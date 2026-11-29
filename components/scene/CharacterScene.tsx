@@ -67,6 +67,17 @@ const TONE_MAPPING_MODE: Record<ToneMappingId, ToneMappingMode> = {
 
 const FLOOR_Y = -1.476;
 
+/**
+ * Camera standoff that fits a vertical span (metres) with margin at a given
+ * vertical FOV. The fixed `FRAMING_SPECS.body.standoff` cannot fit head-to-feet
+ * at the 22° portrait default: it targets the pelvis, so the toes project to
+ * NDC y ≈ -1.6 and are clipped off the bottom edge.
+ */
+function fitStandoff(spanY: number, fovDeg: number, margin = 1.12): number {
+  const half = Math.max(0.05, spanY / 2) * margin;
+  return half / Math.tan((fovDeg * Math.PI) / 360);
+}
+
 function ViewControls({ packMode }: { packMode: boolean }) {
   const rotateSpeed = useCharacter((s) => s.cameraRotateSpeed);
   const cameraLockMode = useCharacter((s) => s.cameraLockMode);
@@ -135,6 +146,18 @@ function CameraRig({ bodyFraming, packMode }: { bodyFraming: boolean; packMode: 
   const target = useRef(new THREE.Vector3());
   const lastNonce = useRef<number | null>(null);
   const publishNow = useRef<(() => void) | null>(null);
+  /* Bones register after the first render, so the very first framing pass sees
+     no `NPC L Toe0 [LToe]` and falls back to a guessed floor height — a body
+     shot then clips the feet. Re-fit once the rig actually exists. */
+  const [rigVersion, setRigVersion] = useState(0);
+  const rigSeen = useRef(false);
+  useFrame(() => {
+    if (rigSeen.current) return;
+    if (scene.getObjectByName('NPC L Toe0 [LToe]')) {
+      rigSeen.current = true;
+      setRigVersion(1);
+    }
+  });
 
   // Sync camera FOV
   useEffect(() => {
@@ -172,12 +195,13 @@ function CameraRig({ bodyFraming, packMode }: { bodyFraming: boolean; packMode: 
     const headBone = scene.getObjectByName('NPC Head [Head]');
     const pelvisBone = scene.getObjectByName('NPC Pelvis [Pelv]');
     const handBone = scene.getObjectByName('NPC L Hand [LHnd]');
+    const toeBone = scene.getObjectByName('NPC L Toe0 [LToe]');
     let headY: number = CAM.y;
     let eyesY: number = CAM.y + 0.025;
     let bodyMidY: number = -0.65;
     let pelvisY: number = -0.75;
     let handsY: number = -0.7;
-    const feetY: number = FLOOR_Y + 0.18;
+    let feetY: number = FLOOR_Y + 0.18;
 
     if (headBone) {
       const headPos = new THREE.Vector3();
@@ -200,6 +224,12 @@ function CameraRig({ bodyFraming, packMode }: { bodyFraming: boolean; packMode: 
       const handPos = new THREE.Vector3();
       handBone.getWorldPosition(handPos);
       handsY = handPos.y;
+    }
+
+    if (toeBone) {
+      const toePos = new THREE.Vector3();
+      toeBone.getWorldPosition(toePos);
+      feetY = toePos.y;
     }
 
     return {
@@ -249,8 +279,10 @@ function CameraRig({ bodyFraming, packMode }: { bodyFraming: boolean; packMode: 
           baseTargetY = anchors.bodyMidY;
         }
       } else if (bodyFraming) {
-        baseStandoff = FRAMING_SPECS.body.standoff * (characterHeight / 1.554);
-        baseTargetY = anchors.bodyMidY;
+        /* Frame head→toe, not the pelvis: a fixed standoff clips the feet. */
+        const span = anchors.headY - anchors.feetY + 0.12;
+        baseStandoff = fitStandoff(span * (characterHeight / 1.554), cameraFov);
+        baseTargetY = (anchors.headY + anchors.feetY) / 2;
       } else if (hair) {
         baseStandoff = FRAMING_SPECS.hair.standoff;
         baseTargetY = anchors.headY;
@@ -272,8 +304,9 @@ function CameraRig({ bodyFraming, packMode }: { bodyFraming: boolean; packMode: 
       } else if (cameraFraming === 'mid') {
         baseTargetY = anchors.bodyMidY + 0.15;
       } else if (cameraFraming === 'body') {
-        baseStandoff *= characterHeight / 1.554;
-        baseTargetY = anchors.bodyMidY;
+        const span = anchors.headY - anchors.feetY + 0.12;
+        baseStandoff = fitStandoff(span * (characterHeight / 1.554), cameraFov);
+        baseTargetY = (anchors.headY + anchors.feetY) / 2;
       } else {
         baseTargetY = spec.targetY;
       }
@@ -330,6 +363,7 @@ function CameraRig({ bodyFraming, packMode }: { bodyFraming: boolean; packMode: 
     camera,
     cameraFov,
     getAnchorWorldY,
+    rigVersion,
   ]);
 
   useEffect(() => {

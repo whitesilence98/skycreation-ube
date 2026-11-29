@@ -6,11 +6,7 @@ import * as THREE from 'three';
 import { useCharacter } from '@/lib/store';
 import type { SkeletonRegistry } from '@/lib/character/skeleton';
 import { buildIdleClip, stepMixer, toAdditiveClip } from '@/lib/character/animation';
-import {
-  buildXp32Clip,
-  preloadXp32Animations,
-  type Xp32AnimationId,
-} from '@/lib/animations/xp32GlbAnimation';
+import { buildAuthoredClip, type AuthoredAnimationId } from '@/lib/animations/authoredAnimation';
 import { resolveArmCollisions } from '@/lib/character/armCollision';
 import { BlinkController, applyBlinkWeights } from '@/lib/morphs/blinkController';
 import { applyFacialExpressionWeights } from '@/lib/morphs/facialExpressionMorphs';
@@ -48,7 +44,7 @@ const POSE_FADE_SECONDS = 0.35;
  *    it to a pure delta, so one idle clip layers over every pose.
  *
  * `rest` mutes idle (base pose holds); pausing pins the mixer's `timeScale` to
- * zero so every bone — and any crossfade in flight — freezes.
+ * zero so every bone â€” and any crossfade in flight â€” freezes.
  *
  * The subscription uses priority `-1` so it runs before `BodyPhysics` (default
  * priority 0), which then settles soft-body bones on top of this frame's pose.
@@ -72,7 +68,6 @@ export function AnimationDirector({
   const lastPulseRef = useRef(blinkPulseNonce);
 
   const mixer = useMemo(() => new THREE.AnimationMixer(registry.group), [registry]);
-
   const poseActionRef = useRef<THREE.AnimationAction | null>(null);
   /** Current + outgoing pose clips, retained so a fade is never uncached. */
   const poseClipsRef = useRef<THREE.AnimationClip[]>([]);
@@ -86,18 +81,7 @@ export function AnimationDirector({
   const animationIdRef = useRef(animationId);
   animationIdRef.current = animationId;
 
-  const [glbReadyVersion, setGlbReadyVersion] = useState(0);
   const [registryVersion, setRegistryVersion] = useState(0);
-
-  useEffect(() => {
-    let cancelled = false;
-    void preloadXp32Animations().then(() => {
-      if (!cancelled) setGlbReadyVersion((v) => v + 1);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -184,8 +168,7 @@ export function AnimationDirector({
     }
 
     if (animationId === 'idle-clip' || animationId === 'selfie') {
-      const xp32Id: Xp32AnimationId = animationId === 'idle-clip' ? 'idle' : 'selfie';
-      const clip = buildXp32Clip(xp32Id, registry);
+      const clip = buildAuthoredClip(animationId as AuthoredAnimationId, registry);
       if (clip) {
         poseActionRef.current?.setEffectiveWeight(0);
         idleActionRef.current?.setEffectiveWeight(0);
@@ -202,7 +185,7 @@ export function AnimationDirector({
 
     poseActionRef.current?.setEffectiveWeight(1);
     idleActionRef.current?.setEffectiveWeight(animationId === 'idle' ? 1 : 0);
-  }, [mixer, registry, animationId, glbReadyVersion, registryVersion]);
+  }, [mixer, registry, animationId, registryVersion]);
 
   useEffect(() => {
     if (blinkPulseNonce === lastPulseRef.current) return;

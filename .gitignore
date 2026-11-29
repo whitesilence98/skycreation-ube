@@ -64,3 +64,8 @@ Thumbs.db
 # local screenshot/verification harness (dev only, never shipped)
 .shots/
 .tmp-*.png
+
+# headless-browser profiles / probe artifacts (keep out of the app tree)
+.cdp-*
+.probe-*
+scratch_*

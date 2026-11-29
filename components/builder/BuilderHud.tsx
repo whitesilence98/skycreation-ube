@@ -17,6 +17,7 @@ import { GraphicsPanel } from '@/components/hud/GraphicsPanel';
 import { CameraPanel } from '@/components/hud/CameraPanel';
 import { SettingsPanel } from '@/components/hud/SettingsPanel';
 import { useRenderStats } from '@/lib/perf';
+import { isAutoAnimation } from '@/lib/animations/authoredAnimation';
 import { cn } from '@/lib/cn';
 
 type RoomVisualTool = 'hdr' | 'graphics' | 'camera' | 'settings';
@@ -106,9 +107,8 @@ export function BuilderHud({ manifest }: { manifest: Mo2Manifest | null }) {
     const builder = useBuilderStore.getState();
     if (builder.activeStation) {
       builder.closeStation();
-      useCharacter
-        .getState()
-        .setAnimationId(builder.mode === 'tour' ? 'idle-clip' : 'idle-clip');
+      const state = useCharacter.getState();
+      if (isAutoAnimation(state.animationId)) state.setAnimationId('idle-clip');
     }
     setPresetsOpen(false);
   }, []);
@@ -328,7 +328,8 @@ export function BuilderHud({ manifest }: { manifest: Mo2Manifest | null }) {
             <button
               type="button"
               onClick={() => {
-                useCharacter.getState().setAnimationId('idle-clip');
+                const state = useCharacter.getState();
+                if (isAutoAnimation(state.animationId)) state.setAnimationId('idle-clip');
                 setMode('decorate');
               }}
               className="min-h-[24px] shrink-0 rounded-[2px] border border-[#dfba73]/45 bg-[#dfba73]/15 px-2 text-[10px] tracking-wider text-[#f2dfbe] uppercase transition-colors hover:border-[#eac87f] hover:bg-[#dfba73]/25 focus-visible:outline focus-visible:outline-[#eac87f]"

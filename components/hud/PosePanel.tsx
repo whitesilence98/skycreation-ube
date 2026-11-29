@@ -42,6 +42,7 @@ export function PosePanel({ onClose }: PosePanelProps = {}) {
   const blinkPreview = useCharacter((s) => s.blinkPreview);
   const setBlinkPreview = useCharacter((s) => s.setBlinkPreview);
   const triggerBlink = useCharacter((s) => s.triggerBlink);
+const setCameraFraming = useCharacter((s) => s.setCameraFraming);
   const facialExpressions = useCharacter((s) => s.facialExpressions);
   const setFacialExpression = useCharacter((s) => s.setFacialExpression);
   const setFacialExpressions = useCharacter((s) => s.setFacialExpressions);
@@ -156,7 +157,16 @@ export function PosePanel({ onClose }: PosePanelProps = {}) {
         <label className="flex items-center justify-between gap-2">
           ANIMATION
           <select aria-label="Animation" value={animationId}
-            onChange={(e) => setAnimationId(e.target.value as 'idle' | 'idle-clip' | 'selfie' | 'rest')}
+            onChange={(e) => {
+              const next = e.target.value as 'idle' | 'idle-clip' | 'selfie' | 'rest';
+              setAnimationId(next);
+              /* The studio camera frames the head: at `face` standoff the hands
+                 sit at NDC y ≈ -4, i.e. entirely off-screen, so a full-body
+                 pose plays invisibly and reads as "the animation is broken".
+                 Frame the body instead — a cameraPoseRequest is clamped by the
+                 tab's OrbitControls maxDistance and would not travel far enough. */
+              setCameraFraming(next === 'idle-clip' || next === 'selfie' ? 'body' : 'auto');
+            }}
             className="border border-[#d4b483]/40 bg-[#14100b] px-2 py-1 focus-visible:outline focus-visible:outline-[#eac87f]">
             <option value="idle">Breathing idle</option>
             <option value="idle-clip">Idle (XP32)</option>

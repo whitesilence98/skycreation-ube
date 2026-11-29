@@ -1134,7 +1134,20 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
       animationId === 'selfie' ||
       animationId === 'rest'
     ) {
-      set({ animationId });
+      /* The XP32 clips are full-body poses. `cameraFraming` is deliberate
+         transient state and is NOT persisted, but `animationId` always is — so
+         restoring a saved `selfie` used to play the pose behind a face close-up
+         and read as "the animation does nothing". Frame the body with the clip
+         itself; the POSES panel keeps calling this too. */
+      const fullBody = animationId === 'idle-clip' || animationId === 'selfie';
+      set((s) => ({
+        animationId,
+        ...(fullBody
+          ? { cameraFraming: 'body' as const }
+          : s.cameraFraming === 'body'
+            ? { cameraFraming: 'auto' as const }
+            : {}),
+      }));
     }
   },
   animationPlaying: true,
@@ -1821,7 +1834,18 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
      place, which is the honest response to garbage. */
   merge: (persisted, current) => {
     const restored = coerceSession(persisted, pickSession(current as PersistedSession));
-    return restored ? { ...current, ...restored, restored: true } : current;
+    if (!restored) return current;
+    /* `animationId` persists, `cameraFraming` does not. A saved full-body clip
+       would otherwise resume behind the default face close-up, where the pose
+       is entirely off-screen and reads as "the animation does not work". The
+       clip chooses its own framing on restore, same as `setAnimationId`. */
+    const fullBody = restored.animationId === 'idle-clip' || restored.animationId === 'selfie';
+    return {
+      ...current,
+      ...restored,
+      restored: true,
+      ...(fullBody ? { cameraFraming: 'body' as const } : {}),
+    };
   },
 }));
 

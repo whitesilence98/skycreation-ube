@@ -8,6 +8,7 @@ import { useCharacter } from '@/lib/store';
 import { SHADOW_QUALITY_SPEC, useGraphicsSettings } from '@/lib/graphicsSettings';
 import { RoomLifeBrain } from '@/lib/builder/lifeBrain';
 import { formatSimClock, useRoomLifeStore } from '@/lib/builder/lifeStore';
+import { isAutoAnimation } from '@/lib/animations/authoredAnimation';
 
 const _hemiSky = new THREE.Color();
 const _hemiGround = new THREE.Color();
@@ -143,7 +144,9 @@ export function RoomLifeController({ playerGroupRef }: RoomLifeControllerProps) 
   const brainRef = useRef<RoomLifeBrain | null>(null);
   if (!brainRef.current) brainRef.current = new RoomLifeBrain();
 
-  const lastAnimRef = useRef<'walk' | 'idle-clip'>('idle-clip');
+  const lastAnimRef = useRef<string>(
+    useCharacter.getState().animationId,
+  );
   const storeSyncAccumRef = useRef(0);
   const clockSyncTimerRef = useRef(0);
   const clockDeltaAccumRef = useRef(0);
@@ -154,8 +157,15 @@ export function RoomLifeController({ playerGroupRef }: RoomLifeControllerProps) 
       brainRef.current?.clearPlan();
       if (mode !== 'tour' && !aiEnabled && !activeStation) {
         if (lastAnimRef.current !== 'idle-clip') {
-          lastAnimRef.current = 'idle-clip';
-          useCharacter.getState().setAnimationId('idle-clip');
+          const state = useCharacter.getState();
+          // ponytail: only idle-clip is background-owned. A user's POSES choice
+          // must never be stomped; extend isAutoAnimation when a driver owns more.
+          if (isAutoAnimation(state.animationId)) {
+            lastAnimRef.current = 'idle-clip';
+            state.setAnimationId('idle-clip');
+          }
+        } else if (!isAutoAnimation(useCharacter.getState().animationId)) {
+          lastAnimRef.current = useCharacter.getState().animationId;
         }
         useRoomLifeStore.getState().setActivity({
           state: 'idle',
@@ -217,9 +227,13 @@ export function RoomLifeController({ playerGroupRef }: RoomLifeControllerProps) 
       player.rotation.y = out.yaw;
     }
 
-    if (out.animationId !== lastAnimRef.current) {
+    const state = useCharacter.getState();
+    if (!isAutoAnimation(state.animationId)) {
+      // User owns the current clip (e.g. selfie). Track it, never overwrite.
+      lastAnimRef.current = state.animationId;
+    } else if (out.animationId !== lastAnimRef.current) {
       lastAnimRef.current = out.animationId;
-      useCharacter.getState().setAnimationId(out.animationId);
+      state.setAnimationId(out.animationId);
     }
 
     if (out.consumedRecentItemId) {
