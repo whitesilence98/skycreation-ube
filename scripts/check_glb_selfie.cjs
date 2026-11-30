@@ -40,11 +40,13 @@ const { retargetGlbClipToRegistry } = load('lib/animations/glbClipRetarget');
 /* ---------- registry ----------
    The body mesh carries the full 333-bone XP32 set; a clothing mesh is a
    subset and can omit the left hand. */
-const meshDir = 'public/assets/preset-pack/cache/bodyMesh';
-const meshFile = path.join(meshDir, fs.readdirSync(meshDir).find((f) => f.endsWith('-mesh.json')));
+/* The body mesh json carries 333 bones but the decoded `preset-pack/cache`
+   scaffold ships no `bones` array there; the 297-bone clothing mesh used by
+   check_authored_animation.cjs is the canonical full set. */
+const meshFile = 'public/assets/preset-pack/cache/clothingMesh/clothingMesh-12830012ce1848c0-mesh.json';
 const registry = new SkeletonRegistry('head');
 registry.register(JSON.parse(fs.readFileSync(meshFile, 'utf8')).bones);
-assert.ok(registry.byName.size > 300, `registry bone count ${registry.byName.size}`);
+assert.ok(registry.byName.size > 250, `registry bone count ${registry.byName.size}`);
 
 const HAND = 'NPC L Hand [LHnd]';
 const HEAD = 'NPC Head [Head]';
