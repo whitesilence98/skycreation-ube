@@ -7,6 +7,7 @@ import { useCharacter } from '@/lib/store';
 import type { SkeletonRegistry } from '@/lib/character/skeleton';
 import { buildIdleClip, stepMixer, toAdditiveClip } from '@/lib/character/animation';
 import { buildAuthoredClip, type AuthoredAnimationId } from '@/lib/animations/authoredAnimation';
+import { loadGlbClipForRegistry } from '@/lib/animations/glbClipRetarget';
 import { resolveArmCollisions } from '@/lib/character/armCollision';
 import { BlinkController, applyBlinkWeights } from '@/lib/morphs/blinkController';
 import { applyFacialExpressionWeights } from '@/lib/morphs/facialExpressionMorphs';
@@ -31,6 +32,9 @@ export interface AnimationDirectorProps {
 }
 
 const POSE_FADE_SECONDS = 0.35;
+
+/** Blender-authored XP32 clip, retargeted at load via `glbClipRetarget`. */
+const GLB_SELFIE_URL = '/assets/animations/selfie.glb';
 
 /**
  * Drives the shared XP32 skeleton with an `AnimationMixer`.
@@ -76,6 +80,8 @@ export function AnimationDirector({
   const locomotionActionRef = useRef<THREE.AnimationAction | null>(null);
   const locomotionClipRef = useRef<THREE.AnimationClip | null>(null);
   const lastPoseIdRef = useRef<string | null>(null);
+  /** Blender-authored GLB clips, retargeted onto this registry. */
+  const [glbClips, setGlbClips] = useState<Map<string, THREE.AnimationClip>>(new Map());
   const playingRef = useRef(animationPlaying);
   playingRef.current = animationPlaying;
   const animationIdRef = useRef(animationId);
@@ -159,6 +165,21 @@ export function AnimationDirector({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mixer, poseClip, poseId, registry]);
 
+  /* Fetch the Blender-authored selfie clip once per registry. Failure is not
+     fatal: the TS-authored stance below stays the fallback. */
+  useEffect(() => {
+    let cancelled = false;
+    loadGlbClipForRegistry(GLB_SELFIE_URL, registry, 'selfie')
+      .catch(() => null)
+      .then((clip) => {
+        if (cancelled || !clip) return;
+        setGlbClips((prev) => new Map(prev).set('selfie', clip));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [registry]);
+
   useEffect(() => {
     locomotionActionRef.current?.stop();
     locomotionActionRef.current = null;
@@ -168,7 +189,11 @@ export function AnimationDirector({
     }
 
     if (animationId === 'idle-clip' || animationId === 'selfie') {
-      const clip = buildAuthoredClip(animationId as AuthoredAnimationId, registry);
+      /* Prefer the Blender-authored GLB once it has landed; the TS-authored
+         stance remains the fallback for the frames before the fetch resolves
+         and for any bone set the retarget cannot map. */
+      const clip =
+        glbClips.get(animationId) ?? buildAuthoredClip(animationId as AuthoredAnimationId, registry);
       if (clip) {
         poseActionRef.current?.setEffectiveWeight(0);
         idleActionRef.current?.setEffectiveWeight(0);
@@ -185,7 +210,7 @@ export function AnimationDirector({
 
     poseActionRef.current?.setEffectiveWeight(1);
     idleActionRef.current?.setEffectiveWeight(animationId === 'idle' ? 1 : 0);
-  }, [mixer, registry, animationId, registryVersion]);
+  }, [mixer, registry, animationId, registryVersion, glbClips]);
 
   useEffect(() => {
     if (blinkPulseNonce === lastPulseRef.current) return;
