@@ -37,6 +37,7 @@ import { GlbHairPart } from '@/components/scene/GlbHairPart';
 import { HairlineUnderlay } from '@/components/scene/HairlineUnderlay';
 import { SkeletonRegistry, applySkeletonWeight } from '@/lib/character/skeleton';
 import { useBodySlideStore } from '@/lib/bodyslide/store';
+import { slidersAtWeight } from '@/lib/bodyslide/presetParser';
 import {
   loadAllBodySlideData,
   applyBodySlideMorphs,
@@ -432,11 +433,13 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
      invisible until both halves arrive, and skips the redundant single fetch
      when a pair exists (`_1` is the part). */
 
+  /* Always the `_0` half: weight is applied as a slider lerp above, so
+     blending the halves too would count it twice. */
   const bodyResource = useWeightedMeshResource(
     parts?.body?.weightVariants,
     bodyMeshUrl,
     'body',
-    weight,
+    0,
   );
   const bodyMesh = bodyResource.mesh;
   const bodyGeo = bodyMesh?.geometry ?? null;
@@ -447,6 +450,16 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
      on the geometry vertex position buffer with zero lag (60 FPS). */
   const bodySlideSliders = useBodySlideStore((s) => s.sliders);
   const nudeSliders = useBodySlideStore((s) => s.nudeSliders);
+  const activePreset = useBodySlideStore((s) => s.activePreset);
+  /* Weight re-reads the applied preset's `small`/`big` rows instead of blending
+     two meshes: BodySlide writes both weights into one NIF, so the body pair's
+     `_0` and `_1` differ only by these slider values (measured 0.06 cm rms
+     between `_0` + the preset rows and the pack's `_1`). A hand-customized map
+     has no second weight to read, so it applies as authored everywhere. */
+  const weightedSliders = useMemo(
+    () => (activePreset ? slidersAtWeight(activePreset, weight) : nudeSliders),
+    [activePreset, weight, nudeSliders],
+  );
   const [bodySlideData, setBodySlideData] = useState<BodySlideDataBundle | null>(null);
   const bodyBasePositionsRef = useRef<Float32Array | null>(null);
 
@@ -485,23 +498,10 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     const target = posAttr.array as Float32Array;
     if (target.length !== base.length) return;
 
-    /* The weight-100 half already carries an authored BodySlide bake, so
-       morphing it again would double every slider. Hold it at that bake and
-       let the weight blend own the silhouette.
-       ponytail: one baked `_1`. Drop the guard once a neutral weight-100 body
-       exists. */
-    if (weight > 0) {
-      target.set(base);
-      posAttr.needsUpdate = true;
-      bodyMesh.geometry.computeVertexNormals();
-      onDirty();
-      return;
-    }
-
     applyBodySlideMorphs(
       target,
       base,
-      nudeSliders,
+      weightedSliders,
       bodySlideData.mappings,
       bodySlideData.osdData,
     );
@@ -509,7 +509,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     posAttr.needsUpdate = true;
     bodyMesh.geometry.computeVertexNormals();
     onDirty();
-  }, [bodyMesh, nudeSliders, bodySlideData, onDirty, weight]);
+  }, [bodyMesh, weightedSliders, bodySlideData, onDirty]);
 
   /* Hands and feet are authored as their own static prebaked pair assets over
      the same body atlas. Unlike the torso they have **no synthetic fallback**:
@@ -520,13 +520,13 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     parts?.hands?.weightVariants,
     parts?.hands?.meshUrl,
     'hands',
-    weight,
+    0,
   );
   const feetResource = useWeightedMeshResource(
     parts?.feet?.weightVariants,
     parts?.feet?.meshUrl,
     'feet',
-    weight,
+    0,
   );
   const handsMesh = handsResource.mesh;
   const feetMesh = feetResource.mesh;
@@ -592,18 +592,10 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     const target = posAttr.array as Float32Array;
     if (target.length !== base.length) return;
 
-    if (weight > 0) {
-      target.set(base);
-      posAttr.needsUpdate = true;
-      handsMesh.geometry.computeVertexNormals();
-      onDirty();
-      return;
-    }
-
     applyBodySlideMorphs(
       target,
       base,
-      nudeSliders,
+      weightedSliders,
       handData.mappings,
       handData.osdData,
     );
@@ -611,7 +603,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     posAttr.needsUpdate = true;
     handsMesh.geometry.computeVertexNormals();
     onDirty();
-  }, [handsMesh, nudeSliders, handData, onDirty, weight]);
+  }, [handsMesh, weightedSliders, handData, onDirty]);
 
   // Apply BodySlide morphs to feet
   useEffect(() => {
@@ -623,18 +615,10 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     const target = posAttr.array as Float32Array;
     if (target.length !== base.length) return;
 
-    if (weight > 0) {
-      target.set(base);
-      posAttr.needsUpdate = true;
-      feetMesh.geometry.computeVertexNormals();
-      onDirty();
-      return;
-    }
-
     applyBodySlideMorphs(
       target,
       base,
-      nudeSliders,
+      weightedSliders,
       feetData.mappings,
       feetData.osdData,
     );
@@ -642,7 +626,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     posAttr.needsUpdate = true;
     feetMesh.geometry.computeVertexNormals();
     onDirty();
-  }, [feetMesh, nudeSliders, feetData, onDirty, weight]);
+  }, [feetMesh, weightedSliders, feetData, onDirty]);
 
   // Authored hair/outfit: multi-part hair and clothing resources.
   const hairParts = useMemo(
@@ -655,7 +639,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     clothingMeshSelection ? parts?.clothing?.weightVariants : undefined,
     clothingMeshUrl,
     'clothing mesh',
-    weight,
+    0,
   );
   const clothingMesh = clothingResource.mesh;
   const clothingBasePositionsRef = useRef<Float32Array | null>(null);
@@ -716,10 +700,8 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     const target = posAttr.array as Float32Array;
     if (target.length !== base.length) return;
 
-    // Same double-apply guard as the torso: the weight-100 garment half is
-    // pre-baked, so only morph the weight-0 half.
-    const hasActiveMorphs = weight === 0
-      && Object.values(bodySlideSliders).some((v) => Math.abs(v) > 0.0001);
+    // Weight is slider selection now, so morphs stay live at every weight.
+    const hasActiveMorphs = Object.values(bodySlideSliders).some((v) => Math.abs(v) > 0.0001);
     if (!hasActiveMorphs) {
       target.set(base);
       posAttr.needsUpdate = true;

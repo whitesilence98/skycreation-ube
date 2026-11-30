@@ -158,6 +158,30 @@ export function parseBodySlidePresetXml(xml: string): BodySlidePreset[] {
 }
 
 /**
+ * Reads a preset's slider map at an arbitrary body weight.
+ *
+ * BodySlide stores the weight-0 value in `size="small"` and the weight-100
+ * value in `size="big"` over the *same* mesh, and the game lerps the two. So
+ * weight is slider selection, not a second mesh: the body pair's `_0` and `_1`
+ * differ only by these rows. `weight = 0` reproduces `_0`, `1` reproduces `_1`.
+ */
+export function slidersAtWeight(
+  preset: Pick<BodySlidePreset, 'sliderDetails' | 'sliders'>,
+  weight: number,
+): Record<string, number> {
+  const w = Math.min(1, Math.max(0, weight));
+  const out: Record<string, number> = { ...preset.sliders };
+  if (w === 0) return out;
+  for (const [name, d] of Object.entries(preset.sliderDetails ?? {})) {
+    const small = d.small ?? d.big;
+    const big = d.big ?? d.small;
+    if (small === undefined || big === undefined) continue;
+    out[name] = small + (big - small) * w;
+  }
+  return out;
+}
+
+/**
  * Parses a BodySlide preset XML string and returns the first preset or one matching presetName.
  */
 export function parseBodySlidePreset(xml: string, presetName?: string): BodySlidePreset | null {

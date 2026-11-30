@@ -11,7 +11,7 @@ import {
   loadClothesPack6SliderSets,
   loadGarmentOsd,
 } from './morphLoader';
-import { BUILTIN_PRESET_SLIDERS } from './store';
+import CONVERTING_OUTFITS_SLIDERS from './convertingOutfitsPreset.json';
 
 export interface BatchBuildProgress {
   current: number;
@@ -65,7 +65,7 @@ export async function runWardrobeBatchBuild(
   } = options;
 
   // Combine standard Converting Outfits baseline with any active user customizations
-  const basePreset = BUILTIN_PRESET_SLIDERS['necoco-converting-outfits'] || {};
+  const basePreset = CONVERTING_OUTFITS_SLIDERS as Record<string, number>;
   const activeSliders: Record<string, number> = {
     ...basePreset,
     ...(sliders || {}),
