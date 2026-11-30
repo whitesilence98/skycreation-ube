@@ -627,7 +627,11 @@ export function isOverlayLayer(raw: unknown): raw is OverlayLayer {
       (typeof o.coverage === 'number' &&
         Number.isFinite(o.coverage) &&
         o.coverage >= 0 &&
-        o.coverage <= 1))
+        o.coverage <= 1)) &&
+    /* An upload's `src` is accepted on read but never written (see
+       `sanitizeOverlayLayers`); validating it here keeps a hand-edited file
+       from smuggling a non-string into the compositor. */
+    (o.src === undefined || typeof o.src === 'string')
   );
 }
 
@@ -635,10 +639,18 @@ export function isOverlayLayers(v: unknown): v is OverlayLayer[] {
   return Array.isArray(v) && v.length <= 16 && v.every(isOverlayLayer);
 }
 
-/** Drop removed kinds and malformed rows; an empty result clears the stack. */
+/**
+ * Drop removed kinds and malformed rows; an empty result clears the stack.
+ *
+ * Uploaded inks are dropped too. Their `src` is a multi-megabyte data-URL: in a
+ * preset it would bloat the file, and in a session it would exceed the storage
+ * quota and take every other saved field down with it. The ceiling is that an
+ * upload survives neither an export nor a reload — `ponytail:` revisit with an
+ * IndexedDB key if uploads are meant to persist.
+ */
 export function sanitizeOverlayLayers(v: unknown): OverlayLayer[] | undefined {
   if (!Array.isArray(v)) return undefined;
-  return v.filter(isOverlayLayer).slice(0, 16);
+  return v.filter((l) => isOverlayLayer(l) && !l.src).slice(0, 16);
 }
 
 function identityPose(): GizmoPose {

@@ -10,7 +10,7 @@ import { SearchInput } from '@/components/hud/common/SearchInput';
 import { convertUrl, fetchCatalogue, matchesQuery } from '@/lib/mo2/client';
 import type { CatalogueEntry } from '@/lib/mo2/types';
 import { TATTOO_INK_SWATCHES, tattooLabel } from '@/components/hud/TattooPicker';
-import type { BodyPaintSlot } from '@/lib/head/bodyPaintTypes';
+import type { BodyPaintBlend, BodyPaintSlot } from '@/lib/head/bodyPaintTypes';
 
 const BODY_PAINT_SLOTS: ReadonlyArray<{ id: BodyPaintSlot; label: string; badge: string }> = [
   { id: 'body', label: 'Body Paint', badge: 'TORSO / SKIN' },
@@ -185,6 +185,23 @@ export function WuxiaBodyPaintPanel() {
                   display={`${Math.round(activeLayer.opacity * 100)}%`}
                   onChange={(opacity) => setBodyPaint(activeSlot, { opacity })}
                 />
+                <div className="flex items-center justify-between text-[10px] font-mono text-[#b8ab97]">
+                  <span>BLEND MODE</span>
+                  <select
+                    aria-label="Blending mode"
+                    value={activeLayer.blend ?? 'normal'}
+                    onChange={(e) =>
+                      setBodyPaint(activeSlot, { blend: e.target.value as BodyPaintBlend })
+                    }
+                    className="min-h-[24px] rounded-xs border border-white/20 bg-black/60 px-2 py-0.5 text-[10px] font-mono text-[#e8d4af] outline-none focus:border-[#eac87f]"
+                  >
+                    {(['normal', 'multiply', 'screen', 'overlay'] as const).map((b) => (
+                      <option key={b} value={b} className="bg-[#12100d] text-[#e8d4af]">
+                        {b.toUpperCase()}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
             )}
 

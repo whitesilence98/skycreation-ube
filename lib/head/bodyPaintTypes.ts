@@ -8,11 +8,17 @@
 
 export type BodyPaintSlot = 'body' | 'hands' | 'feet';
 
+/** Mirrors `OverlayBlend` in `lib/store.ts`, kept local so this module stays
+ *  free of the store (headless check scripts import it). */
+export type BodyPaintBlend = 'normal' | 'multiply' | 'screen' | 'overlay';
+
 export interface BodyPaintLayer {
   textureId: string | null;
   textureUrl: string | null;
   color: string;
   opacity: number;
+  /** Absent means `normal`. */
+  blend?: BodyPaintBlend;
 }
 
 export type BodyPaintMap = Record<BodyPaintSlot, BodyPaintLayer>;
@@ -45,7 +51,15 @@ export function coerceBodyPaintMap(raw: unknown): BodyPaintMap {
       typeof e.opacity === 'number' && Number.isFinite(e.opacity)
         ? Math.min(1, Math.max(0, e.opacity))
         : def[slot].opacity;
-    out[slot] = { textureId, textureUrl, color, opacity };
+    /* An unknown blend is dropped rather than defaulted, so a stale file keeps
+       the absent-key `normal` every reader assumes. */
+    const blend =
+      e.blend === 'normal' || e.blend === 'multiply' || e.blend === 'screen' || e.blend === 'overlay'
+        ? e.blend
+        : undefined;
+    out[slot] = blend
+      ? { textureId, textureUrl, color, opacity, blend }
+      : { textureId, textureUrl, color, opacity };
   }
 
   return out;

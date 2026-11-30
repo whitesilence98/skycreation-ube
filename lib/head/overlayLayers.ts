@@ -33,8 +33,9 @@ export function loadMask(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
-/** The canvas operation each layer blend maps onto. */
-const BLEND_OP: Record<OverlayBlend, GlobalCompositeOperation> = {
+/** The canvas operation each layer blend maps onto. Shared with the body paint
+ *  compositor so both stacks offer the same vocabulary. */
+export const BLEND_OP: Record<OverlayBlend, GlobalCompositeOperation> = {
   normal: 'source-over',
   multiply: 'multiply',
   screen: 'screen',

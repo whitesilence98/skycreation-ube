@@ -5,6 +5,7 @@
  */
 
 import * as THREE from 'three';
+import { BLEND_OP } from '@/lib/head/overlayLayers';
 import {
   hasActiveBodyPaint,
   type BodyPaintLayer,
@@ -72,6 +73,7 @@ export async function buildBodyPaintCanvas(
 
   ctx.save();
   ctx.globalAlpha = Math.min(1, Math.max(0, layer.opacity));
+  ctx.globalCompositeOperation = BLEND_OP[layer.blend ?? 'normal'] ?? 'source-over';
   ctx.drawImage(tintCanvas, 0, 0, size, size);
   ctx.restore();
   return canvas;

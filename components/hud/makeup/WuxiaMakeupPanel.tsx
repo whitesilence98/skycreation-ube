@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useCharacter, type OverlayBlend, type OverlayLayer } from '@/lib/store';
 import { ItemTile } from '@/components/hud/common/ItemTile';
 import { WuxiaSubCategoryRail } from '@/components/hud/common/WuxiaSubCategoryRail';
@@ -17,6 +17,7 @@ import { SKIN_PALETTE_SWATCHES } from '@/components/hud/SkinProperties';
 import { TATTOO_INK_SWATCHES, tattooLabel } from '@/components/hud/TattooPicker';
 import { LASH_INK_SWATCHES } from '@/components/hud/LashesProperties';
 import { MouthPicker } from '@/components/hud/MouthPicker';
+import { toOverlayDataUrl } from '@/lib/head/imageUpload';
 import { cn } from '@/lib/cn';
 
 export type MakeupSectionId =
@@ -284,6 +285,7 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
   const [eyeFilter, setEyeFilter] = useState<'ALL' | 'ZHIZHEN' | 'UBE'>('ALL');
   const [eyeMakeupFilter, setEyeMakeupFilter] = useState<'ALL' | 'EYELINER' | 'EYESHADOW'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const uploadInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     return () => {
@@ -401,6 +403,7 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
   };
 
   const getLayerDisplayName = (layer: OverlayLayer): string => {
+    if (layer.src) return 'Uploaded Ink';
     if (layer.kind === 'tattoo') {
       const entry = tattooEntryById.get(layer.id);
       return entry ? tattooLabel(entry) : layer.id;
@@ -600,6 +603,8 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
     prevLayer: OverlayLayer | undefined,
     defaults: { color: string; opacity: number },
     toastMsg: string,
+    /* Fields the pick itself cannot supply — an upload's `src`. */
+    extra?: Partial<OverlayLayer>,
   ) => {
     const remaining = overlayLayers.filter((l) => !matchesSlot(l));
     if (!nextItem) {
@@ -623,10 +628,30 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
       opacity: prevLayer?.opacity ?? defaults.opacity,
       ...(prevLayer?.blend ? { blend: prevLayer.blend } : {}),
       ...(prevLayer?.coverage !== undefined ? { coverage: prevLayer.coverage } : {}),
+      ...extra,
     };
     setOverlayLayers([...remaining, created]);
     setActiveOverlay(`${created.kind}:${created.id}`);
     showToast?.(toastMsg);
+  };
+
+  /* An uploaded PNG replaces the tattoo slot exactly like a catalogue pick,
+     keeping the tint / opacity the user already dialled in. The blend defaults
+     to `multiply` because ink over skin is a darkening pass, not a flat cover. */
+  const applyUploadedInk = async (file: File) => {
+    const src = await toOverlayDataUrl(file);
+    if (!src) {
+      showToast?.('Could not read that image (needs PNG/JPEG/webp under 8 MB)');
+      return;
+    }
+    replaceCategoryOverlay(
+      (l) => l.kind === 'tattoo',
+      { kind: 'tattoo', id: `upload:${Date.now()}` },
+      activeTattooLayer,
+      { color: '#1a1412', opacity: 0.78 },
+      'Uploaded ink added (session only)',
+      { src, blend: activeTattooLayer?.blend ?? 'multiply' },
+    );
   };
 
   const handleSelectItem = (item: MakeupItemEntry | null) => {
@@ -922,9 +947,44 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
               </div>
             )}
 
+            {/* Hidden picker for the accessory upload tile. `value` is cleared
+                after each pick so choosing the same file twice still fires. */}
+            {currentSection?.id === 'accessory' && (
+              <input
+                ref={uploadInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="hidden"
+                aria-hidden="true"
+                tabIndex={-1}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (file) void applyUploadedInk(file);
+                }}
+              />
+            )}
+
             {/* 4x4 ItemTile Grid (clean breathable height without overlay-chip clutter) */}
             {showItemGrid && (
               <div className="mt-2.5 grid grid-cols-4 gap-2 max-h-[195px] overflow-y-auto scrollbar-none pr-1">
+                {currentSection?.id === 'accessory' && (
+                  <ItemTile
+                    id="accessory-upload"
+                    title="Upload ink (session only)"
+                    ariaLabel="Upload an image to use as ink"
+                    isSelected={Boolean(activeTattooLayer?.src)}
+                    onClick={() => uploadInputRef.current?.click()}
+                    thumbnail={
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-[2px] bg-[#1a1b20] text-[#9f9da6] transition-colors group-hover:text-white">
+                        <span className="text-base leading-none" aria-hidden>
+                          ⬆
+                        </span>
+                        <span className="font-mono text-[10px] leading-none">INK</span>
+                      </div>
+                    }
+                  />
+                )}
                 <ItemTile
                   id="none"
                   title="None"
@@ -1267,6 +1327,8 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
                   onColorChange={(hex) => activeTattooLayer && setOverlayColor('tattoo', activeTattooLayer.id, hex)}
                   onOpacityChange={(v) => activeTattooLayer && setOverlayOpacity('tattoo', activeTattooLayer.id, v)}
                   onBlendChange={(b) => activeTattooLayer && setOverlayBlend('tattoo', activeTattooLayer.id, b)}
+                  onCoverageChange={(v) => activeTattooLayer && setOverlayCoverage('tattoo', activeTattooLayer.id, v)}
+                  showCoverage
                 />
               )}
 
