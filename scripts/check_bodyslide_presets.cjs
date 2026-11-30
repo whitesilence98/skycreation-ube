@@ -110,6 +110,22 @@ assert.strictEqual(outfits[0].name, 'UBE Necoco for Converting Outfits');
 assert(Object.keys(outfits[0].sliders).length > 100, 'Converting outfits should have >100 sliders');
 assert.strictEqual(outfits[0].sliders['AnkleThickness p|n'], -80);
 
+// The inline map in lib/bodyslide/convertingOutfitsPreset.json must equal the
+// weight-0 (size="small") reading of the XML, not the weight-100 rows.
+const inlineOutfits = require('../lib/bodyslide/convertingOutfitsPreset.json');
+const outfitsBig = {};
+for (const m of fs.readFileSync(outfitsPath, 'utf8').matchAll(/<SetSlider\s+([^>]+)\/?>/gi)) {
+  const a = m[1];
+  const n = /name\s*=\s*["']([^"']+)["']/i.exec(a)?.[1];
+  const v = parseFloat(/value\s*=\s*["']([^"']+)["']/i.exec(a)?.[1]);
+  const s = (/size\s*=\s*["']([^"']+)["']/i.exec(a)?.[1] || 'big').toLowerCase();
+  if (!Number.isFinite(v)) continue;
+  if (s === 'big') outfitsBig[n] = v;
+}
+const stale = Object.entries(inlineOutfits).filter(([n, v]) => n in outfitsBig && v === outfitsBig[n] && n in outfits[0].smallSliders && outfits[0].smallSliders[n] !== v);
+assert.strictEqual(stale.length, 0, `convertingOutfitsPreset.json holds weight-100 values for: ${stale.slice(0, 5).map(([n]) => n).join(', ')}`);
+assert.strictEqual(inlineOutfits['Juicy_breasts'], 44, 'inline map must hold the weight-0 value');
+
 // Test UBE Slim Curvy2
 const slimCurvy2 = parseBodySlidePresetXml(fs.readFileSync(slimCurvy2Path, 'utf8'));
 assert.strictEqual(slimCurvy2.length, 1, 'Slim Curvy2 should have 1 preset');
