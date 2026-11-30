@@ -74,11 +74,12 @@ function parseBodySlidePresetXml(xml) {
 
       if (size === 'small') {
         smallSliders[sName] = sValue;
+        // Weight-0 value is the one the app renders (BODY_WEIGHT_ENABLED = false).
+        sliders[sName] = sValue;
+      } else {
         if (sliders[sName] === undefined) {
           sliders[sName] = sValue;
         }
-      } else {
-        sliders[sName] = sValue;
       }
     }
 
@@ -115,7 +116,9 @@ assert.strictEqual(slimCurvy2.length, 1, 'Slim Curvy2 should have 1 preset');
 assert.strictEqual(slimCurvy2[0].name, 'UBE Slim Curvy Preset2');
 assert.strictEqual(Object.keys(slimCurvy2[0].sliders).length, 94, 'Slim Curvy2 should expose 94 unique sliders');
 assert.strictEqual(slimCurvy2[0].set, 'UBE SE 2.0 Release Body');
-assert.strictEqual(typeof slimCurvy2[0].sliders['BellyWidth n|p'], 'number');
+assert.strictEqual(slimCurvy2[0].sliders['Juicy_breasts'], 6, 'weight-0 (small) row must win');
+assert.strictEqual(slimCurvy2[0].sliders['BreastsBigger'], 30, 'big-only row still applies as fallback');
+assert.strictEqual(slimCurvy2[0].sliders['HipSize p|n'], -30, 'weight-0 (small) row must win');
 
 // Test Legacy Silhouette Mapping
 const LEGACY_SILHOUETTE_MAPPING = {

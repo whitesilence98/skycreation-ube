@@ -125,16 +125,22 @@ export function parseBodySlidePresetXml(xml: string): BodySlidePreset[] {
         sliderDetails[sName] = {};
       }
 
+      // A BodySlide preset stores the weight-0 value in `size="small"` and the
+      // weight-100 value in `size="big"`. `sliders` is the effective map the
+      // renderer applies, and the app is weight-locked to 0 (see
+      // BODY_WEIGHT_ENABLED in lib/store.ts), so `small` wins. `big` remains
+      // only as a fallback for sliders that never got a small row.
+      // ponytail: single weight track. Add per-weight lerp when
+      // BODY_WEIGHT_ENABLED turns on.
       if (size === 'small') {
         smallSliders[sName] = sValue;
         sliderDetails[sName].small = sValue;
-        // If big was not set yet, provide small as fallback
+        sliders[sName] = sValue;
+      } else {
+        sliderDetails[sName].big = sValue;
         if (sliders[sName] === undefined) {
           sliders[sName] = sValue;
         }
-      } else {
-        sliders[sName] = sValue;
-        sliderDetails[sName].big = sValue;
       }
     }
 
