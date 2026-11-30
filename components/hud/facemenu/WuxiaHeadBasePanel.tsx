@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useCharacter, BODY_WEIGHT_ENABLED } from '@/lib/store';
+import { useCharacter } from '@/lib/store';
 import { WuxiaBreadcrumbs } from '@/components/hud/common/WuxiaBreadcrumbs';
 import { WuxiaRibbonPill } from '@/components/hud/common/WuxiaRibbonPill';
 import { MouthPicker } from '@/components/hud/MouthPicker';
@@ -130,11 +130,9 @@ export function WuxiaHeadBasePanel({ manifest }: { manifest: Mo2Manifest | null 
                     display={`${Math.round(weight * 100)}%`}
                     onChange={(v) => setWeight(v / 100)}
                   />
-                  {!BODY_WEIGHT_ENABLED && (
-                    <p className="text-[10px] text-[#9b968e]">
-                      Body mesh weight blending is currently locked to _0 slim mesh (`BODY_WEIGHT_ENABLED = false`); neck &amp; actor export weight still update cleanly.
-                    </p>
-                  )}
+                  <p className="text-[10px] text-[#9b968e]">
+                    Body weight blends `femalebody_tangent_0` → `_1`; BodySlide morphs apply at 0% only (the `_1` mesh is pre-baked).
+                  </p>
                 </div>
               </div>
             )}

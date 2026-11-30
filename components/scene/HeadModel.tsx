@@ -485,6 +485,19 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     const target = posAttr.array as Float32Array;
     if (target.length !== base.length) return;
 
+    /* The weight-100 half already carries an authored BodySlide bake, so
+       morphing it again would double every slider. Hold it at that bake and
+       let the weight blend own the silhouette.
+       ponytail: one baked `_1`. Drop the guard once a neutral weight-100 body
+       exists. */
+    if (weight > 0) {
+      target.set(base);
+      posAttr.needsUpdate = true;
+      bodyMesh.geometry.computeVertexNormals();
+      onDirty();
+      return;
+    }
+
     applyBodySlideMorphs(
       target,
       base,
@@ -496,7 +509,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     posAttr.needsUpdate = true;
     bodyMesh.geometry.computeVertexNormals();
     onDirty();
-  }, [bodyMesh, nudeSliders, bodySlideData, onDirty]);
+  }, [bodyMesh, nudeSliders, bodySlideData, onDirty, weight]);
 
   /* Hands and feet are authored as their own static prebaked pair assets over
      the same body atlas. Unlike the torso they have **no synthetic fallback**:
@@ -579,6 +592,14 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     const target = posAttr.array as Float32Array;
     if (target.length !== base.length) return;
 
+    if (weight > 0) {
+      target.set(base);
+      posAttr.needsUpdate = true;
+      handsMesh.geometry.computeVertexNormals();
+      onDirty();
+      return;
+    }
+
     applyBodySlideMorphs(
       target,
       base,
@@ -590,7 +611,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     posAttr.needsUpdate = true;
     handsMesh.geometry.computeVertexNormals();
     onDirty();
-  }, [handsMesh, nudeSliders, handData, onDirty]);
+  }, [handsMesh, nudeSliders, handData, onDirty, weight]);
 
   // Apply BodySlide morphs to feet
   useEffect(() => {
@@ -601,6 +622,14 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     const base = feetBasePositionsRef.current;
     const target = posAttr.array as Float32Array;
     if (target.length !== base.length) return;
+
+    if (weight > 0) {
+      target.set(base);
+      posAttr.needsUpdate = true;
+      feetMesh.geometry.computeVertexNormals();
+      onDirty();
+      return;
+    }
 
     applyBodySlideMorphs(
       target,
@@ -613,7 +642,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     posAttr.needsUpdate = true;
     feetMesh.geometry.computeVertexNormals();
     onDirty();
-  }, [feetMesh, nudeSliders, feetData, onDirty]);
+  }, [feetMesh, nudeSliders, feetData, onDirty, weight]);
 
   // Authored hair/outfit: multi-part hair and clothing resources.
   const hairParts = useMemo(
@@ -687,7 +716,10 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     const target = posAttr.array as Float32Array;
     if (target.length !== base.length) return;
 
-    const hasActiveMorphs = Object.values(bodySlideSliders).some((v) => Math.abs(v) > 0.0001);
+    // Same double-apply guard as the torso: the weight-100 garment half is
+    // pre-baked, so only morph the weight-0 half.
+    const hasActiveMorphs = weight === 0
+      && Object.values(bodySlideSliders).some((v) => Math.abs(v) > 0.0001);
     if (!hasActiveMorphs) {
       target.set(base);
       posAttr.needsUpdate = true;
@@ -708,7 +740,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     posAttr.needsUpdate = true;
     clothingMesh.geometry.computeVertexNormals();
     onDirty();
-  }, [clothingMesh, bodySlideSliders, legacyClothingOsd, legacyClothingMappings, bodySlideData, legacyClothingOffsets, onDirty]);
+  }, [clothingMesh, bodySlideSliders, legacyClothingOsd, legacyClothingMappings, bodySlideData, legacyClothingOffsets, onDirty, weight]);
   /* Worn garments from the paper-doll. Each is its own NIF over its own
      authored atlases, so unlike the whole outfit they have no shared texture
      override — only the embedded-body fallback below applies. */
@@ -1224,7 +1256,10 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     const cache = maskCacheRef.current;
     Promise.all(
       overlayLayers.map(async (layer) => {
-        const src = await resolveConvertUrl({ kind: layer.kind, id: layer.id, mode: 'alpha' });
+        /* An uploaded ink carries its own image; there is no catalogue id to
+           resolve and no pack to invalidate it. */
+        const src =
+          layer.src ?? (await resolveConvertUrl({ kind: layer.kind, id: layer.id, mode: 'alpha' }));
         let mask = cache.get(src);
         if (!mask) {
           mask = loadMask(src);

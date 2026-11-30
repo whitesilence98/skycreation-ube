@@ -67,7 +67,7 @@ import { useBodySlideStore, LEGACY_SILHOUETTE_MAPPING } from '@/lib/bodyslide/st
  * Set to `false` to disable changing body weight and lock to 0% (default slim _0 mesh).
  * ─────────────────────────────────────────────────────────────────────────────
  */
-export const BODY_WEIGHT_ENABLED = false;
+export const BODY_WEIGHT_ENABLED = true;
 
 /** How a tint layer combines with the atlas beneath it. `normal` is the
  *  historical source-over draw and the value an absent `blend` means. */
@@ -89,6 +89,14 @@ export interface OverlayLayer {
    * Absent means 1 (keep the mask's own alpha untouched).
    */
   coverage?: number;
+  /**
+   * Direct image source for an uploaded ink, as a data-URL. When set the
+   * catalogue id is never resolved; `id` is only the identity key
+   * (`upload:<timestamp>`). Uploads are session-only: `lib/session.ts` drops
+   * them before writing, because a 2 MB data-URL would blow the storage quota
+   * for every other saved field.
+   */
+  src?: string;
 }
 
 /** Which category the asset panel is listing. Mirrors the HUD's sub-tabs. */
