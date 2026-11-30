@@ -136,6 +136,45 @@ assert.strictEqual(slimCurvy2[0].sliders['Juicy_breasts'], 6, 'weight-0 (small) 
 assert.strictEqual(slimCurvy2[0].sliders['BreastsBigger'], 30, 'big-only row still applies as fallback');
 assert.strictEqual(slimCurvy2[0].sliders['HipSize p|n'], -30, 'weight-0 (small) row must win');
 
+// Test the rendered body base is the *neutral* BodySlide source, not a
+// previously-built output. The Necoco OSP builds `femalebody_tangent` from
+// `UBE SE 2.0 - Necoco Body.nif` (26.5 cm bust); a NIF that already holds a
+// built preset is ~36 cm and double-morphs on top of every preset applied here.
+// ponytail: skipped when the generated pack is absent (it is gitignored); run
+// `python scripts/sync_pack_assets.py` first if the guard reports nothing.
+const manifestPath = path.join(__dirname, '..', 'public', 'assets', 'preset-pack', 'manifest.json');
+if (fs.existsSync(manifestPath)) {
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const bodyRow = (manifest.assets?.bodyMesh ?? [])[0];
+  assert(bodyRow, 'manifest must expose bodyMesh[0]');
+
+  const w0Path = bodyRow.weightVariants?.w0;
+  assert(w0Path, 'body row must expose weightVariants.w0');
+  const w0File = path.join(__dirname, '..', 'public', w0Path.replace(/^\//, ''));
+  assert(fs.existsSync(w0File), `weightVariants.w0 missing on disk: ${w0Path}`);
+
+  // Bust forward extent in the 74-86% height band, as a fraction of height.
+  const mesh = JSON.parse(fs.readFileSync(w0File, 'utf8'));
+  const pos = mesh.positions;
+  let minY = Infinity, maxY = -Infinity, minZ = Infinity;
+  for (let i = 0; i < pos.length; i += 3) {
+    if (pos[i + 1] < minY) minY = pos[i + 1];
+    if (pos[i + 1] > maxY) maxY = pos[i + 1];
+    if (pos[i + 2] < minZ) minZ = pos[i + 2];
+  }
+  const height = maxY - minY;
+  let bust = 0;
+  for (let v = 0; v < pos.length / 3; v++) {
+    const h = (pos[v * 3 + 1] - minY) / height;
+    if (h < 0.74 || h > 0.86) continue;
+    if (Math.abs(pos[v * 3]) > 0.25) continue;
+    bust = Math.max(bust, (pos[v * 3 + 2] - minZ) / height);
+  }
+  assert(bust > 0.17 && bust < 0.23,
+    `body w0 is not the neutral Necoco source: bust depth ${(bust * 100).toFixed(1)}% of height (expect 20.0%). ` +
+    `Repoint manifest.assets.bodyMesh[0].weightVariants.w0 at a neutral 32512-vert bake.`);
+}
+
 // Test Legacy Silhouette Mapping
 const LEGACY_SILHOUETTE_MAPPING = {
   'body.chestSize': 'Necoco_Overall_Boob',
