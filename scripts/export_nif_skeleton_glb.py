@@ -32,16 +32,29 @@ ROOT_NAME = "SkeletonRoot"
 def to_gltf_frame(world: list[float]) -> list[float]:
     """NIF world 3x4 -> glTF world 3x4.
 
-    Position/axis permutation only, applied as P·M with P = (x, z, -y): the
-    rotation part stays orthonormal and det(+1), so every bone's rest
-    orientation is preserved instead of being re-derived from a mirrored
-    matrix. Scale converts units.
+    Axes: NIF is Z-up. glTF/Blender wants Y-up. Rotation rows use the proper
+    handed swap (x, z, -y) so no bone rest orientation is re-derived; the
+    forward translation keeps its sign, matching this project's existing rigs.
+
+    ponytail: no unit scale here. Scaling parents *and* children cancels out in
+    parent⁻¹·child, so scale is applied once, to the finished local translations
+    and inverse-bind matrices.
     """
-    s = NIF_SCALE
-    r0 = [world[0] * s, world[1] * s, world[2] * s, world[3] * s]
-    r1 = [world[8] * s, world[9] * s, world[10] * s, world[11] * s]
-    r2 = [-world[4] * s, -world[5] * s, -world[6] * s, -world[7] * s]
-    return r0 + r1 + r2
+    return [
+        world[0], world[1], world[2], world[3],
+        world[8], world[9], world[10], world[11],
+        -world[4], -world[5], -world[6], world[7],
+    ]
+
+
+def scale3x4(m: list[float], s: float) -> list[float]:
+    """Scale only the translation column. Scaling the 3x3 too makes the
+    inverse-bind rotation 1/s, and Blender's guess_original_bind_pose then
+    rebuilds bone rests in centimetres."""
+    out = list(m)
+    for k in (3, 7, 11):
+        out[k] *= s
+    return out
 
 
 
@@ -181,6 +194,8 @@ def build_glb(bones: list[dict], out_path: Path) -> None:
         if parent and parent in by_name:
             parent_world = to_gltf_frame(by_name[parent]["world"])
         local = mat3x4_to_local(world_gltf, parent_world)
+        for k in (3, 7, 11):
+            local[k] *= NIF_SCALE
         translation, rotation = mat3x4_to_trs(local)
         entry = {"name": bone["name"], "translation": translation, "rotation": rotation}
         if children[index[bone["name"]]]:
@@ -188,7 +203,7 @@ def build_glb(bones: list[dict], out_path: Path) -> None:
         nodes.append(entry)
 
         # inverse bind = inverse of the bone's world rest
-        inv = inverse3x4(world_gltf)
+        inv = inverse3x4(scale3x4(world_gltf, NIF_SCALE))
         ibm.extend(struct.pack("<16f", *flatten4x4(inv)))
 
     # minimal proxy so importers create a skin
