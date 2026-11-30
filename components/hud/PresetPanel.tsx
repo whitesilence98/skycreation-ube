@@ -44,6 +44,12 @@ const BODY_PRESET_CARDS: BodyPresetCard[] = [
     subtitle: '150+ Morphs',
     description: '150+ Morphs outfit conversion preset',
   },
+  {
+    id: 'ube-slim-curvy2',
+    label: 'UBE SLIM CURVY 2',
+    subtitle: 'Slim Curvy',
+    description: 'UBE Slim Curvy 2 preset (94 morphs)',
+  },
 ];
 
 type Status = { kind: 'ok' | 'warn' | 'error'; text: string } | null;
@@ -364,7 +370,7 @@ export function PresetPanel({ manifest: _manifest }: PresetPanelProps) {
 
               <div className="mt-1 flex items-start gap-1.5 rounded-[2px] border border-[#d4b483]/15 bg-black/30 p-2">
                 <span className="text-[10px] font-mono leading-relaxed text-[#8f8778]">
-                  Presets configure 0Necoco vertex morph deltas across Body, Hands, and Feet geometry in real time.
+                  Presets configure Necoco vertex morph deltas across Body, Hands, and Feet geometry in real time.
                 </span>
               </div>
             </div>

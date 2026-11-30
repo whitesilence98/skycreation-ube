@@ -14,10 +14,12 @@ const presetDir = path.join(__dirname, '..', 'public', 'assets', 'bodyslide', 'p
 const v1Path = path.join(presetDir, 'UBE Necoco V1.xml');
 const v2Path = path.join(presetDir, 'UBE Necoco V2.xml');
 const outfitsPath = path.join(presetDir, 'UBE Necoco for Converting Outfits.xml');
+const slimCurvy2Path = path.join(presetDir, 'UBE Slim Curvy2.xml');
 
 assert(fs.existsSync(v1Path), 'V1 preset file missing');
 assert(fs.existsSync(v2Path), 'V2 preset file missing');
 assert(fs.existsSync(outfitsPath), 'Converting Outfits preset file missing');
+assert(fs.existsSync(slimCurvy2Path), 'UBE Slim Curvy2 preset file missing');
 
 // Load TS/compiled or mock parser function matching presetParser.ts
 function unescapeXml(str) {
@@ -106,6 +108,14 @@ assert.strictEqual(outfits.length, 1);
 assert.strictEqual(outfits[0].name, 'UBE Necoco for Converting Outfits');
 assert(Object.keys(outfits[0].sliders).length > 100, 'Converting outfits should have >100 sliders');
 assert.strictEqual(outfits[0].sliders['AnkleThickness p|n'], -80);
+
+// Test UBE Slim Curvy2
+const slimCurvy2 = parseBodySlidePresetXml(fs.readFileSync(slimCurvy2Path, 'utf8'));
+assert.strictEqual(slimCurvy2.length, 1, 'Slim Curvy2 should have 1 preset');
+assert.strictEqual(slimCurvy2[0].name, 'UBE Slim Curvy Preset2');
+assert.strictEqual(Object.keys(slimCurvy2[0].sliders).length, 94, 'Slim Curvy2 should expose 94 unique sliders');
+assert.strictEqual(slimCurvy2[0].set, 'UBE SE 2.0 Release Body');
+assert.strictEqual(typeof slimCurvy2[0].sliders['BellyWidth n|p'], 'number');
 
 // Test Legacy Silhouette Mapping
 const LEGACY_SILHOUETTE_MAPPING = {

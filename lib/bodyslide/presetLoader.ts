@@ -48,6 +48,13 @@ export const BUILTIN_PRESETS: readonly PresetMeta[] = [
     filePath: '/assets/bodyslide/presets/UBE Necoco V1.xml',
     description: 'Original nude Necoco Body v1 base curves',
   },
+  {
+    id: 'ube-slim-curvy2',
+    name: 'UBE Slim Curvy2',
+    set: 'UBE SE 2.0 Release Body',
+    filePath: '/assets/bodyslide/presets/UBE Slim Curvy2.xml',
+    description: 'UBE Slim Curvy 2 preset (94 morphs)',
+  },
 ] as const;
 
 /**
