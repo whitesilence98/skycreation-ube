@@ -896,13 +896,20 @@ export function applyNeckDelta(
           scratchRotMats.push(new THREE.Matrix3());
         }
 
-        // Precompute world-to-pose skin matrix for each bone: M_b = bone.matrixWorld * inv(restWorld)
+        // Precompute rig-local skin matrix for each bone:
+        // M_b = inv(group.matrixWorld) * bone.matrixWorld * inv(restWorld)
+        // Must match `followHead` (which is also in `skeletonRegistry.group` local space)
+        // so moving/rotating the character in a scene never stretches the neck seam.
+        scratchInvFollowHead.copy(skeletonRegistry.group.matrixWorld).invert();
         for (let b = 0; b < bones.length; b++) {
           const boneName = bones[b].name;
           const bone = skeletonRegistry.byName.get(boneName);
           const restWorld = skeletonRegistry.restWorld(boneName);
           if (bone && restWorld) {
-            scratchBoneMats[b].copy(bone.matrixWorld).multiply(restWorld.invert());
+            scratchBoneMats[b]
+              .copy(scratchInvFollowHead)
+              .multiply(bone.matrixWorld)
+              .multiply(restWorld.invert());
             if (nBody) {
               scratchRotMats[b].setFromMatrix4(scratchBoneMats[b]);
             }
