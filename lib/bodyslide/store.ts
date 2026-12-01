@@ -11,6 +11,7 @@ import {
   BUILTIN_PRESETS,
   loadPresetFromUrl,
   exportBodySlidePresetXml,
+  resolvePresetSliders,
   type BodySlidePreset,
   type ExportBodySlideOptions,
   type PresetMeta,
@@ -155,6 +156,10 @@ export interface BodySlideState {
   sliders: Record<string, number>;
   /** Identifier of the currently applied preset (or null if customized) */
   activePresetId: string | null;
+  /** Last parsed preset object (for toggling Small 0% vs Big 100% without re-fetching) */
+  activePresetData: BodySlidePreset | null;
+  /** Which BodySlide preset weight column to apply: 'small' (0%) or 'big' (100%) */
+  presetWeightSize: 'small' | 'big';
   /** UI search filter query */
   searchQuery: string;
   /** Currently open category accordion header in UI */
@@ -206,6 +211,7 @@ export interface BodySlideState {
   setSearchQuery: (query: string) => void;
   setActiveCategory: (category: string | null) => void;
   setActiveSubTab: (tab: 'bodyslide' | 'skeleton') => void;
+  setPresetWeightSize: (size: 'small' | 'big') => void;
 }
 
 function getInitialUserSliders(): Record<string, number> {
@@ -258,6 +264,8 @@ export const createBodySlideSlice: StateCreator<BodySlideState> = (set, get) => 
   clothedSliders: initialClothed,
   sliders: initialSliders,
   activePresetId: Object.keys(initialUserSliders).length === 0 ? 'default-slim' : null,
+  activePresetData: null,
+  presetWeightSize: 'small',
   searchQuery: '',
   activeCategory: '1. Necoco Boob',
   activeSubTab: 'bodyslide',
@@ -444,6 +452,7 @@ export const createBodySlideSlice: StateCreator<BodySlideState> = (set, get) => 
         clothedSliders,
         sliders,
         activePresetId: 'default-slim',
+        activePresetData: null,
         isLoadingPreset: false,
         presetError: null,
       });
@@ -468,13 +477,15 @@ export const createBodySlideSlice: StateCreator<BodySlideState> = (set, get) => 
         throw new Error(`Failed to load preset from ${url}`);
       }
 
-      const { nudeSliders, clothedSliders, sliders } = computeDualSliders(preset.sliders);
+      const resolved = resolvePresetSliders(preset, get().presetWeightSize);
+      const { nudeSliders, clothedSliders, sliders } = computeDualSliders(resolved);
       set({
-        userSliders: { ...preset.sliders },
+        userSliders: resolved,
         nudeSliders,
         clothedSliders,
         sliders,
         activePresetId: presetId,
+        activePresetData: preset,
         isLoadingPreset: false,
         presetError: null,
       });
@@ -493,13 +504,15 @@ export const createBodySlideSlice: StateCreator<BodySlideState> = (set, get) => 
   },
 
   applyPresetObject: (preset: BodySlidePreset, presetId?: string) => {
-    const { nudeSliders, clothedSliders, sliders } = computeDualSliders(preset.sliders);
+    const resolved = resolvePresetSliders(preset, get().presetWeightSize);
+    const { nudeSliders, clothedSliders, sliders } = computeDualSliders(resolved);
     set({
-      userSliders: { ...preset.sliders },
+      userSliders: resolved,
       nudeSliders,
       clothedSliders,
       sliders,
       activePresetId: presetId ?? null,
+      activePresetData: preset,
     });
   },
 
@@ -540,6 +553,23 @@ export const createBodySlideSlice: StateCreator<BodySlideState> = (set, get) => 
 
   setActiveSubTab: (tab: 'bodyslide' | 'skeleton') => {
     set({ activeSubTab: tab });
+  },
+
+  setPresetWeightSize: (size: 'small' | 'big') => {
+    const { activePresetData } = get();
+    if (!activePresetData) {
+      set({ presetWeightSize: size });
+      return;
+    }
+    const resolved = resolvePresetSliders(activePresetData, size);
+    const { nudeSliders, clothedSliders, sliders } = computeDualSliders(resolved);
+    set({
+      presetWeightSize: size,
+      userSliders: resolved,
+      nudeSliders,
+      clothedSliders,
+      sliders,
+    });
   },
 });
 

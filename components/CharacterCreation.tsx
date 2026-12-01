@@ -10,6 +10,7 @@ import { resetAssetCatalogues } from '@/lib/mo2/client';
 import { restoreSession, useCharacter } from '@/lib/store';
 import { preloadDynamicMeshes } from '@/lib/head/dynamicSculpt';
 import type { Mo2Manifest } from '@/lib/head/faceTexture';
+import type { BackgroundMode } from '@/lib/backgrounds';
 import { WebGLErrorBoundary } from '@/components/scene/WebGLErrorBoundary';
 import { AppRouter } from '@/components/AppRouter';
 
@@ -21,16 +22,6 @@ const REVEAL_FAILSAFE_MS = 20_000;
 const CharacterScene = dynamic(
   () => import('@/components/scene/CharacterScene').then((m) => m.CharacterScene),
   { ssr: false, loading: () => <SceneLoader visible /> },
-);
-
-const BuilderScene = dynamic(
-  () => import('@/components/builder/BuilderScene').then((m) => m.BuilderScene),
-  { ssr: false, loading: () => <SceneLoader visible /> },
-);
-
-const BuilderHud = dynamic(
-  () => import('@/components/builder/BuilderHud').then((m) => m.BuilderHud),
-  { ssr: false },
 );
 
 /** The viewport's own ground: a warm core falling off to near-black. Shared by
@@ -138,7 +129,13 @@ function SceneIssue({ issue }: { issue: string }) {
   );
 }
 
-export function CharacterCreation({ routeMode = 'builder' }: { routeMode?: 'studio' | 'builder' }) {
+export function CharacterCreation({
+  backgroundMode,
+}: {
+  /** Route-fixed backdrop; the normal studio route leaves it unset so the
+   *  user's persisted `backgroundMode` wins. */
+  backgroundMode?: BackgroundMode;
+}) {
   const [manifest, setManifest] = useState<Mo2Manifest | null>(null);
   /** The fetch resolving is what makes `manifest === null` mean "offline"
    *  rather than "not yet" — without it the first paint is indistinguishable
@@ -296,37 +293,34 @@ export function CharacterCreation({ routeMode = 'builder' }: { routeMode?: 'stud
   const loaded = sceneReady && (assetsReady || revealFailsafe);
 
   useEffect(() => {
-    if (useCharacter.getState().appMode !== routeMode) {
-      useCharacter.getState().setAppMode(routeMode);
+    if (useCharacter.getState().appMode !== 'studio') {
+      useCharacter.getState().setAppMode('studio');
     }
-  }, [routeMode]);
+  }, []);
 
   return (
     <main className="relative h-dvh w-full overflow-hidden bg-[#1a1b1f]">
-      <AppRouter fixedAppMode={routeMode} />
+      <AppRouter />
       {/* Nothing is mounted before the manifest settles and names its source:
           an early mount would issue legacy asset requests that pack mode must
           never make. */}
       {sceneReady ? (
         <div className="absolute inset-0">
           <WebGLErrorBoundary>
-            {routeMode === 'builder' ? (
-              <BuilderScene manifest={resolved} />
-            ) : (
-              <CharacterScene
-                manifest={resolved}
-                onAssetsReady={handleAssetsReady}
-                onIssue={handleSceneIssue}
-              />
-            )}
+            <CharacterScene
+              manifest={resolved}
+              onAssetsReady={handleAssetsReady}
+              onIssue={handleSceneIssue}
+              backgroundModeOverride={backgroundMode}
+            />
           </WebGLErrorBoundary>
         </div>
       ) : (
         <ViewportBackdrop />
       )}
-      {unavailable ? <UnavailableNotice manifest={manifest} /> : routeMode === 'studio' ? <SceneLoader visible={!loaded} /> : null}
-      {sceneReady && sceneIssue && loaded && routeMode === 'studio' ? <SceneIssue issue={sceneIssue} /> : null}
-      {sceneReady ? (routeMode === 'builder' ? <BuilderHud manifest={resolved} /> : <Hud manifest={resolved} />) : null}
+      {unavailable ? <UnavailableNotice manifest={manifest} /> : <SceneLoader visible={!loaded} />}
+      {sceneReady && sceneIssue && loaded ? <SceneIssue issue={sceneIssue} /> : null}
+      {sceneReady ? <Hud manifest={resolved} /> : null}
     </main>
   );
 }

@@ -101,6 +101,8 @@ export function PresetPanel({ manifest: _manifest }: PresetPanelProps) {
 
   // Body preset state
   const activeBodyPresetId = useBodySlideStore((s) => s.activePresetId);
+  const presetWeightSize = useBodySlideStore((s) => s.presetWeightSize);
+  const setPresetWeightSize = useBodySlideStore((s) => s.setPresetWeightSize);
   const [status, setStatus] = useState<Status>(null);
   const [showAdvancedLibrary, setShowAdvancedLibrary] = useState(false);
 
@@ -295,9 +297,33 @@ export function PresetPanel({ manifest: _manifest }: PresetPanelProps) {
           ) : (
             /* ── BODY PRESETS (Canonical 0Necoco / BodySlide Presets) ─────────────── */
             <div className="flex flex-col gap-2 pt-0.5">
-              <span className="text-[10px] font-mono tracking-[0.14em] uppercase text-[#c4b595]">
-                CANONICAL BODY PRESETS
-              </span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-mono tracking-[0.14em] uppercase text-[#c4b595]">
+                  CANONICAL BODY PRESETS
+                </span>
+                <div className="flex items-center rounded-[2px] border border-[#f2dcae]/25 bg-black/45 p-0.5 font-mono text-[10px]">
+                  {(['small', 'big'] as const).map((sz) => {
+                    const active = presetWeightSize === sz;
+                    return (
+                      <button
+                        key={sz}
+                        type="button"
+                        onClick={() => setPresetWeightSize(sz)}
+                        aria-pressed={active}
+                        title={sz === 'small' ? 'Apply BodySlide Weight 0 (Small)' : 'Apply BodySlide Weight 100 (Big)'}
+                        className={cn(
+                          'min-h-[24px] px-2 rounded-[1px] tracking-wider uppercase transition-colors',
+                          active
+                            ? 'bg-[#f2dcae]/25 text-[#fff8ea] font-semibold'
+                            : 'text-[#cfc7b6] hover:text-white',
+                        )}
+                      >
+                        {sz === 'small' ? 'SMALL 0%' : 'BIG 100%'}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
               <div className="flex flex-col gap-2">
                 {BODY_PRESET_CARDS.map((card) => {

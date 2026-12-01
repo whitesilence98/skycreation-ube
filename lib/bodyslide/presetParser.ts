@@ -14,10 +14,12 @@ export interface BodySlidePreset {
   set: string;
   /** BodySlide category groups (e.g. ['UBE', 'UBE Female', 'UBE Male', 'UBE Outfit']) */
   groups: string[];
-  /** Primary slider values (size="big" or general value). Values typically range 0 - 100 or signed. */
+  /** Primary slider values (weight-0 `small` when present, else `big` for big-only presets). */
   sliders: Record<string, number>;
-  /** Optional secondary slider values (size="small"). */
+  /** Weight-0 slider values (size="small"). */
   smallSliders?: Record<string, number>;
+  /** Weight-100 slider values (size="big"). */
+  bigSliders?: Record<string, number>;
   /** Detailed slider values indexed by size variant */
   sliderDetails?: Record<string, { big?: number; small?: number }>;
 }
@@ -100,8 +102,8 @@ export function parseBodySlidePresetXml(xml: string): BodySlidePreset[] {
       groups.push(unescapeXml(groupMatch[1]));
     }
 
-    const sliders: Record<string, number> = {};
     const smallSliders: Record<string, number> = {};
+    const bigSliders: Record<string, number> = {};
     const sliderDetails: Record<string, { big?: number; small?: number }> = {};
 
     // Match <SetSlider name="..." size="..." value="..."/>
@@ -125,33 +127,48 @@ export function parseBodySlidePresetXml(xml: string): BodySlidePreset[] {
         sliderDetails[sName] = {};
       }
 
-      // A BodySlide preset stores the weight-0 value in `size="small"` and the
-      // weight-100 value in `size="big"`. `sliders` is the effective map the
-      // renderer applies on `_0`, so `small` wins and `big` remains as fallback
-      // for sliders that never got a `small` row.
       if (size === 'small') {
         smallSliders[sName] = sValue;
         sliderDetails[sName].small = sValue;
-        sliders[sName] = sValue;
       } else {
+        bigSliders[sName] = sValue;
         sliderDetails[sName].big = sValue;
-        if (sliders[sName] === undefined) {
-          sliders[sName] = sValue;
-        }
       }
     }
+
+    // In BodySlide, dual-weight presets leave omitted `size="small"` sliders at 0,
+    // never falling back to `size="big"`. Only big-only presets (no `small` rows)
+    // expose `bigSliders` as `sliders` so they still preview on `_0`.
+    const hasSmall = Object.keys(smallSliders).length > 0;
+    const sliders: Record<string, number> = hasSmall ? { ...smallSliders } : { ...bigSliders };
 
     presets.push({
       name,
       set,
       groups: groups.length > 0 ? groups : [...DEFAULT_UBE_GROUPS],
       sliders,
-      smallSliders: Object.keys(smallSliders).length > 0 ? smallSliders : undefined,
+      smallSliders: hasSmall ? smallSliders : undefined,
+      bigSliders: Object.keys(bigSliders).length > 0 ? bigSliders : undefined,
       sliderDetails: Object.keys(sliderDetails).length > 0 ? sliderDetails : undefined,
     });
   }
 
   return presets;
+}
+
+/**
+ * Resolves the effective slider map for a BodySlide preset at `weightSize`.
+ * - `'small'`: strict weight-0 (`smallSliders`), falling back to `sliders` only for big-only presets.
+ * - `'big'`: weight-100 (`bigSliders`), falling back to `sliders`.
+ */
+export function resolvePresetSliders(
+  preset: BodySlidePreset,
+  weightSize: 'small' | 'big' = 'small',
+): Record<string, number> {
+  if (weightSize === 'big') {
+    return { ...(preset.bigSliders ?? preset.sliders) };
+  }
+  return { ...(preset.smallSliders ?? preset.sliders) };
 }
 
 /**

@@ -451,6 +451,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
      on the geometry vertex position buffer with zero lag (60 FPS). */
   const bodySlideSliders = useBodySlideStore((s) => s.sliders);
   const nudeSliders = useBodySlideStore((s) => s.nudeSliders);
+  const presetWeightSize = useBodySlideStore((s) => s.presetWeightSize);
   const [bodySlideData, setBodySlideData] = useState<BodySlideDataBundle | null>(null);
   const bodyBasePositionsRef = useRef<Float32Array | null>(null);
   const [bodyMorphTick, setBodyMorphTick] = useState(0);
@@ -497,6 +498,9 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
       nudeSliders,
       bodySlideData.mappings,
       bodySlideData.osdData,
+      undefined,
+      undefined,
+      presetWeightSize,
     );
 
     posAttr.needsUpdate = true;
@@ -504,7 +508,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     weldSeamNormals(bodyMesh.geometry);
     setBodyMorphTick((t) => t + 1);
     onDirty();
-  }, [bodyMesh, nudeSliders, bodySlideData, onDirty, weight]);
+  }, [bodyMesh, nudeSliders, bodySlideData, onDirty, weight, presetWeightSize]);
 
   /* Hands and feet are authored as their own static prebaked pair assets over
      the same body atlas. Unlike the torso they have **no synthetic fallback**:

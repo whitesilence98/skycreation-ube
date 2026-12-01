@@ -40,6 +40,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three-stdlib';
 import type { SkeletonRegistry } from '@/lib/character/skeleton';
+import { GLB_ANIMATION_CLIPS } from '@/lib/animations/authoredAnimation';
 
 const SAMPLE_FPS = 30;
 
@@ -118,8 +119,12 @@ export function retargetGlbClipToRegistry(
 
   const targets: { name: string; bone: THREE.Bone; node: THREE.Object3D; depth: number }[] = [];
   for (const [name, bone] of registry.byName) {
-    const node = nodes.get(name);
-    if (!node || !glbRestWorldQ.has(name)) continue;
+    /* GLTFLoader runs node names through `PropertyBinding.sanitizeNodeName`
+       (`NPC L Hand [LHnd]` -> `NPC_L_Hand__LHnd_`), so check both forms. */
+    const node = nodes.get(name) ?? nodes.get(THREE.PropertyBinding.sanitizeNodeName(name));
+    if (!node) continue;
+    const restQ = glbRestWorldQ.get(node.name);
+    if (!restQ) continue;
     targets.push({ name, bone, node, depth: boneDepth(bone) });
   }
   if (targets.length === 0) return null;
@@ -158,7 +163,7 @@ export function retargetGlbClipToRegistry(
 
     for (const { name, bone, node } of targets) {
       node.getWorldQuaternion(animWorldQ).normalize();
-      invRest.copy(glbRestWorldQ.get(name)!).invert();
+      invRest.copy(glbRestWorldQ.get(node.name)!).invert();
       delta.copy(animWorldQ).multiply(invRest).normalize();
       /* Mirror conjugation by the registry frame's reflection. */
       mirrored.set(-delta.x, delta.y, delta.z, -delta.w).normalize();
@@ -203,4 +208,29 @@ export async function loadGlbClipForRegistry(
   const source = gltf.animations[0];
   if (!source) return null;
   return retargetGlbClipToRegistry(gltf.scene, source, registry, id);
+}
+
+/**
+ * Fetch a multi-clip GLB (`animations.glb`) once and retarget every matching
+ * clip onto `registry`, keyed by its app `GlbAnimationId`.
+ */
+export async function loadAllGlbClipsForRegistry(
+  url: string,
+  registry: SkeletonRegistry,
+): Promise<Map<string, THREE.AnimationClip>> {
+  const gltf = await new GLTFLoader().loadAsync(url);
+  const byGlbName = new Map<string, THREE.AnimationClip>();
+  for (const clip of gltf.animations) {
+    if (clip.name) byGlbName.set(clip.name, clip);
+  }
+  const out = new Map<string, THREE.AnimationClip>();
+  for (const meta of GLB_ANIMATION_CLIPS) {
+    const source = byGlbName.get(meta.glbName);
+    if (!source) continue;
+    /* Clone the glTF scene per clip so `mixer.stopAllAction()` on clip N does
+       not leave `gltf.scene` posed when clip N+1 reads `glbRestWorldQ`. */
+    const retargeted = retargetGlbClipToRegistry(gltf.scene.clone(true), source, registry, meta.id);
+    if (retargeted) out.set(meta.id, retargeted);
+  }
+  return out;
 }

@@ -1,24 +1,15 @@
 import { editorCategory, type EditorCategory } from '@/lib/faceControls';
-import type { BuilderMode } from '@/lib/builderStore';
 import type { StudioPage } from '@/lib/store';
 
-export type AppRoute =
-  | {
-      appMode: 'studio';
-      category: EditorCategory;
-      primaryTab: string;
-      studioPage: StudioPage;
-    }
-  | {
-      appMode: 'builder';
-      builderMode: BuilderMode | null;
-    };
-
-export interface AppRouteSnapshot {
-  appMode: 'studio' | 'builder';
+export interface AppRoute {
+  category: EditorCategory;
   primaryTab: string;
   studioPage: StudioPage;
-  builderMode: BuilderMode;
+}
+
+export interface AppRouteSnapshot {
+  primaryTab: string;
+  studioPage: StudioPage;
 }
 
 export const CATEGORY_TO_SLUG: Record<EditorCategory, string> = {
@@ -55,8 +46,6 @@ const SLUG_TO_CATEGORY: Record<string, EditorCategory> = {
   equipment: 'outfit',
 };
 
-const BUILDER_MODES: ReadonlySet<BuilderMode> = new Set(['build', 'decorate', 'tour']);
-
 const SLUG_TO_STUDIO_PAGE: Record<string, StudioPage> = {
   expressions: 'expressions',
   'ube-morphs': 'ube_morphs',
@@ -81,7 +70,7 @@ const STUDIO_PAGE_TO_SLUG: Record<StudioPage, string | null> = {
 };
 
 /**
- * Parse a URL hash string (e.g. `#hair`, `#makeup/smart`, `#features/expressions`, `#room/tour`) into a structured route.
+ * Parse a URL hash string (e.g. `#hair`, `#makeup/smart`, `#features/expressions`) into a structured route.
  * Returns `null` for empty or unrecognized hashes.
  */
 export function parseAppHash(rawHash: string): AppRoute | null {
@@ -89,17 +78,6 @@ export function parseAppHash(rawHash: string): AppRoute | null {
   if (!cleaned) return null;
 
   const [seg1, seg2] = cleaned.split('/');
-
-  if (seg1 === 'room') {
-    if (!seg2) {
-      return { appMode: 'builder', builderMode: null };
-    }
-    if (BUILDER_MODES.has(seg2 as BuilderMode)) {
-      return { appMode: 'builder', builderMode: seg2 as BuilderMode };
-    }
-    return { appMode: 'builder', builderMode: null };
-  }
-
   const category = SLUG_TO_CATEGORY[seg1];
   if (!category) return null;
 
@@ -110,7 +88,6 @@ export function parseAppHash(rawHash: string): AppRoute | null {
       : (mappedPage ?? 'default');
 
   return {
-    appMode: 'studio',
     category,
     primaryTab: CATEGORY_TO_PRIMARY_TAB[category],
     studioPage,
@@ -118,13 +95,9 @@ export function parseAppHash(rawHash: string): AppRoute | null {
 }
 
 /**
- * Convert the current studio/builder store snapshot into its canonical `#` hash path.
+ * Convert the current studio store snapshot into its canonical `#` hash path.
  */
 export function formatAppHash(snapshot: AppRouteSnapshot): string {
-  if (snapshot.appMode === 'builder') {
-    return `#room/${snapshot.builderMode}`;
-  }
-
   const category = editorCategory(snapshot.primaryTab);
   const slug = CATEGORY_TO_SLUG[category];
   if (snapshot.studioPage === 'smart' && category !== 'hair' && category !== 'styling') {

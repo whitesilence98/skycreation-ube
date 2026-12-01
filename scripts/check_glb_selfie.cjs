@@ -53,7 +53,7 @@ const HEAD = 'NPC Head [Head]';
 for (const name of [HAND, HEAD]) assert.ok(registry.byName.has(name), `registry missing ${name}`);
 
 /* ---------- glb -> three ---------- */
-const buf = fs.readFileSync('public/assets/animations/selfie.glb');
+const buf = fs.readFileSync('public/assets/animations/animations.glb');
 assert.equal(buf.toString('ascii', 0, 4), 'glTF', 'glb magic');
 const jsonLen = buf.readUInt32LE(12);
 const doc = JSON.parse(buf.toString('utf8', 20, 20 + jsonLen));
@@ -95,7 +95,7 @@ for (const r of roots) scene.add(objects[r]);
 
 /* Tracks bind by uuid: XP32 names contain `[`/`]`, which PropertyBinding would
    read as array syntax. */
-const anim = doc.animations[0];
+const anim = doc.animations.find((a) => a.name === 'Selfie') || doc.animations[0];
 assert.ok(anim, 'glb has an animation');
 let longest = 0;
 const tracks = [];

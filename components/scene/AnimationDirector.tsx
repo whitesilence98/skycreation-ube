@@ -5,9 +5,9 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useCharacter } from '@/lib/store';
 import type { SkeletonRegistry } from '@/lib/character/skeleton';
-import { buildIdleClip, stepMixer, toAdditiveClip } from '@/lib/character/animation';
-import { buildAuthoredClip, type AuthoredAnimationId } from '@/lib/animations/authoredAnimation';
-import { loadGlbClipForRegistry } from '@/lib/animations/glbClipRetarget';
+import { stepMixer } from '@/lib/character/animation';
+import { isFullBodyAnimation } from '@/lib/animations/authoredAnimation';
+import { loadAllGlbClipsForRegistry } from '@/lib/animations/glbClipRetarget';
 import { resolveArmCollisions } from '@/lib/character/armCollision';
 import { BlinkController, applyBlinkWeights } from '@/lib/morphs/blinkController';
 import { applyFacialExpressionWeights } from '@/lib/morphs/facialExpressionMorphs';
@@ -33,8 +33,8 @@ export interface AnimationDirectorProps {
 
 const POSE_FADE_SECONDS = 0.35;
 
-/** Blender-authored XP32 clip, retargeted at load via `glbClipRetarget`. */
-const GLB_SELFIE_URL = '/assets/animations/selfie.glb';
+/** Blender-authored XP32 clips, retargeted at load via `glbClipRetarget`. */
+const GLB_ANIMATIONS_URL = '/assets/animations/animations.glb';
 
 /**
  * Drives the shared XP32 skeleton with an `AnimationMixer`.
@@ -74,8 +74,6 @@ export function AnimationDirector({
   const poseActionRef = useRef<THREE.AnimationAction | null>(null);
   /** Current + outgoing pose clips, retained so a fade is never uncached. */
   const poseClipsRef = useRef<THREE.AnimationClip[]>([]);
-  const idleActionRef = useRef<THREE.AnimationAction | null>(null);
-  const idleClipRef = useRef<THREE.AnimationClip | null>(null);
   const locomotionActionRef = useRef<THREE.AnimationAction | null>(null);
   const locomotionClipRef = useRef<THREE.AnimationClip | null>(null);
   const lastPoseIdRef = useRef<string | null>(null);
@@ -137,42 +135,26 @@ export function AnimationDirector({
     poseActionRef.current = next;
     lastPoseIdRef.current = poseId;
 
-    /* Rebuild idle from the same bone set. Its delta is pose-independent, but
-       rebuilding keeps the track set aligned with the registered bones. */
-    const idleClip = toAdditiveClip(buildIdleClip(registry.byName.values()));
-    idleActionRef.current?.stop();
-    if (idleClipRef.current) mixer.uncacheClip(idleClipRef.current);
-    const idle = mixer.clipAction(idleClip);
-    idle.setLoop(THREE.LoopRepeat, Infinity);
-    idle.enabled = true;
-    idle.setEffectiveWeight(1);
-    idle.play();
-    idleActionRef.current = idle;
-    idleClipRef.current = idleClip;
-
-    /* Apply the current idle/locomotion/rest choice before the next frame runs. */
+    /* Apply the current locomotion/rest choice before the next frame runs. */
     const curAnim = animationIdRef.current;
-    const isClip =
-      Boolean(locomotionActionRef.current) &&
-      (curAnim === 'idle-clip' || curAnim === 'selfie');
+    const isClip = Boolean(locomotionActionRef.current) && isFullBodyAnimation(curAnim);
     if (isClip) {
       next.setEffectiveWeight(0);
     }
-    idle.setEffectiveWeight(curAnim === 'idle' ? 1 : 0);
     // `animationId` is intentionally read for the new action only; the effect
     // below keeps the live choice in sync without rebuilding pose clips.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mixer, poseClip, poseId, registry]);
 
-  /* Fetch the Blender-authored selfie clip once per registry. Failure is not
-     fatal: the TS-authored stance below stays the fallback. */
+  /* Fetch the Blender-authored clips once per registry. Failure is not
+     fatal: the TS-authored stance below stays the fallback for idle-clip/selfie. */
   useEffect(() => {
     let cancelled = false;
-    loadGlbClipForRegistry(GLB_SELFIE_URL, registry, 'selfie')
+    loadAllGlbClipsForRegistry(GLB_ANIMATIONS_URL, registry)
       .catch(() => null)
-      .then((clip) => {
-        if (cancelled || !clip) return;
-        setGlbClips((prev) => new Map(prev).set('selfie', clip));
+      .then((clips) => {
+        if (cancelled || !clips || clips.size === 0) return;
+        setGlbClips(clips);
       });
     return () => {
       cancelled = true;
@@ -187,15 +169,10 @@ export function AnimationDirector({
       locomotionClipRef.current = null;
     }
 
-    if (animationId === 'idle-clip' || animationId === 'selfie') {
-      /* Prefer the Blender-authored GLB once it has landed; the TS-authored
-         stance remains the fallback for the frames before the fetch resolves
-         and for any bone set the retarget cannot map. */
-      const clip =
-        glbClips.get(animationId) ?? buildAuthoredClip(animationId as AuthoredAnimationId, registry);
+    if (isFullBodyAnimation(animationId)) {
+      const clip = glbClips.get(animationId);
       if (clip) {
         poseActionRef.current?.setEffectiveWeight(0);
-        idleActionRef.current?.setEffectiveWeight(0);
         const action = mixer.clipAction(clip);
         action.setLoop(THREE.LoopRepeat, Infinity);
         action.enabled = true;
@@ -208,7 +185,6 @@ export function AnimationDirector({
     }
 
     poseActionRef.current?.setEffectiveWeight(1);
-    idleActionRef.current?.setEffectiveWeight(animationId === 'idle' ? 1 : 0);
   }, [mixer, registry, animationId, registryVersion, glbClips]);
 
   useEffect(() => {

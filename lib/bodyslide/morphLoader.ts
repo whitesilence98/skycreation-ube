@@ -195,17 +195,28 @@ export function applyBodySlideMorphs(
   osdData: OsdData,
   scale: number = DEFAULT_NIF_TO_RENDER_SCALE,
   shapeOffsets?: Record<string, MeshShapeOffset>,
+  weightSize: 'small' | 'big' = 'small',
 ): boolean {
   targetPositions.set(basePositions);
+
+  // Merge non-zero .osp defaults (e.g. hidden SkinnyMorph small="100" big="0")
+  // for sliders not explicitly present in `sliders`.
+  const effectiveSliders: Record<string, number> = { ...sliders };
+  if (mappings) {
+    for (const [name, m] of Object.entries(mappings)) {
+      if (name in effectiveSliders) continue;
+      const def = weightSize === 'big' ? m.big : m.small;
+      if (def && Math.abs(def) >= 0.0001) {
+        effectiveSliders[name] = def;
+      }
+    }
+  }
 
   let appliedCount = 0;
   const vertCount = basePositions.length / 3;
 
-  for (const [sliderName, weight] of Object.entries(sliders)) {
-    if (!weight || Math.abs(weight) < 0.0001 || !Number.isFinite(weight)) continue;
-
-    // BodySlide percentage weight (100% = 1.0 multiplier)
-    const factor = (weight / 100.0) * scale;
+  for (const [sliderName, rawWeight] of Object.entries(effectiveSliders)) {
+    if (!rawWeight || Math.abs(rawWeight) < 0.0001 || !Number.isFinite(rawWeight)) continue;
 
     // Resolve OSP mapping with full aliasing support:
     // 1. Direct name (e.g. "BreastsBigger")
@@ -221,6 +232,10 @@ export function applyBodySlideMorphs(
         mappings[sliderName.replace(/&gt;/g, '>').replace(/&lt;/g, '<')] ??
         mappings[sliderName.replace(/>/g, '&gt;').replace(/</g, '&lt;')];
     }
+
+    const weight = mapping?.invert ? -rawWeight : rawWeight;
+    // BodySlide percentage weight (100% = 1.0 multiplier)
+    const factor = (weight / 100.0) * scale;
 
     // Fallback: If no OSP mapping exists, resolve directly against osdData!
     const targets =

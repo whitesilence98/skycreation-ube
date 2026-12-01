@@ -53,8 +53,8 @@ function parseBodySlidePresetXml(xml) {
       groups.push(unescapeXml(groupMatch[1]));
     }
 
-    const sliders = {};
     const smallSliders = {};
+    const bigSliders = {};
 
     const sliderRegex = /<SetSlider\s+([^>]+)\/?>/gi;
     let sliderMatch;
@@ -74,16 +74,15 @@ function parseBodySlidePresetXml(xml) {
 
       if (size === 'small') {
         smallSliders[sName] = sValue;
-        // Weight-0 value is the one the app renders (BODY_WEIGHT_ENABLED = false).
-        sliders[sName] = sValue;
       } else {
-        if (sliders[sName] === undefined) {
-          sliders[sName] = sValue;
-        }
+        bigSliders[sName] = sValue;
       }
     }
 
-    presets.push({ name, set, groups, sliders, smallSliders });
+    const hasSmall = Object.keys(smallSliders).length > 0;
+    const sliders = hasSmall ? { ...smallSliders } : { ...bigSliders };
+
+    presets.push({ name, set, groups, sliders, smallSliders, bigSliders });
   }
 
   return presets;
@@ -107,8 +106,11 @@ assert.strictEqual(v2[0].sliders['Necoco_Boob_Addon_Bom39'], 65);
 const outfits = parseBodySlidePresetXml(fs.readFileSync(outfitsPath, 'utf8'));
 assert.strictEqual(outfits.length, 1);
 assert.strictEqual(outfits[0].name, 'UBE Necoco for Converting Outfits');
-assert(Object.keys(outfits[0].sliders).length > 100, 'Converting outfits should have >100 sliders');
-assert.strictEqual(outfits[0].sliders['AnkleThickness p|n'], -80);
+assert(Object.keys(outfits[0].sliders).length > 50, 'Converting outfits small should have >50 sliders');
+assert.strictEqual(outfits[0].sliders['BreastsZero'], undefined, 'big-only BreastsZero must NOT leak into weight-0');
+assert.strictEqual(outfits[0].sliders['BreastUnderCurve'], undefined, 'big-only BreastUnderCurve must NOT leak into weight-0');
+assert.strictEqual(outfits[0].sliders['Necoco_Boob_Base_For_Body_with_Boob'], undefined, 'big-only Necoco_Boob_Base_For_Body_with_Boob must NOT leak into weight-0');
+assert.strictEqual(outfits[0].bigSliders['BreastsZero'], -153, 'bigSliders still preserves BreastsZero');
 
 // The inline map in lib/bodyslide/convertingOutfitsPreset.json must equal the
 // weight-0 (size="small") reading of the XML, not the weight-100 rows.
@@ -130,10 +132,11 @@ assert.strictEqual(inlineOutfits['Juicy_breasts'], 44, 'inline map must hold the
 const slimCurvy2 = parseBodySlidePresetXml(fs.readFileSync(slimCurvy2Path, 'utf8'));
 assert.strictEqual(slimCurvy2.length, 1, 'Slim Curvy2 should have 1 preset');
 assert.strictEqual(slimCurvy2[0].name, 'UBE Slim Curvy Preset2');
-assert.strictEqual(Object.keys(slimCurvy2[0].sliders).length, 94, 'Slim Curvy2 should expose 94 unique sliders');
+assert.strictEqual(Object.keys(slimCurvy2[0].sliders).length, 88, 'Slim Curvy2 should expose 88 weight-0 (small) sliders');
 assert.strictEqual(slimCurvy2[0].set, 'UBE SE 2.0 Release Body');
 assert.strictEqual(slimCurvy2[0].sliders['Juicy_breasts'], 6, 'weight-0 (small) row must win');
-assert.strictEqual(slimCurvy2[0].sliders['BreastsBigger'], 30, 'big-only row still applies as fallback');
+assert.strictEqual(slimCurvy2[0].sliders['BreastsBigger'], undefined, 'big-only row must NOT leak into weight-0');
+assert.strictEqual(slimCurvy2[0].bigSliders['BreastsBigger'], 30, 'bigSliders still holds big-only row');
 assert.strictEqual(slimCurvy2[0].sliders['HipSize p|n'], -30, 'weight-0 (small) row must win');
 
 // Test the rendered body base is the *neutral* BodySlide source, not a

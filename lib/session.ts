@@ -43,6 +43,7 @@ import { CAMERA_ROTATE_SPEED_DEFAULT, CAMERA_ROTATE_SPEED_MIN, CAMERA_ROTATE_SPE
 import { coerceAnatomy, coerceAsymmetry, coerceAnatomyColors } from '@/lib/anatomy/validate';
 import type { AnatomySnapshot, AnatomyMode } from '@/lib/anatomy/params';
 import { createJSONStorage, type PersistStorage, type StateStorage } from 'zustand/middleware';
+import { isAnimationId, type AnimationId } from '@/lib/animations/authoredAnimation';
 import type {
   ActiveCategory, BodyTab, ColorOverlay, EnbPreset, FilterPreset, GizmoPose, GradeSettings,
   OverlayLayer, ToneMappingId, UtilityToggles,
@@ -96,7 +97,7 @@ export interface PersistedSession extends AnatomySnapshot {
   showMesh: boolean;
   garmentVisible: boolean;
   bodyPoseId: string;
-  animationId?: 'idle' | 'idle-clip' | 'selfie' | 'rest';
+  animationId?: AnimationId;
   animationPlaying?: boolean;
   autoBlink?: boolean;
   animationSpeed?: number;
@@ -276,14 +277,9 @@ export function coerceSession(raw: unknown, defaults: PersistedSession): Persist
     garmentVisible: bool(o.garmentVisible, defaults.garmentVisible),
     bodyPoseId: typeof o.bodyPoseId === 'string' ? o.bodyPoseId : defaults.bodyPoseId,
     animationId:
-      o.animationId === 'rest' ||
-      o.animationId === 'idle' ||
-      o.animationId === 'idle-clip' ||
-      o.animationId === 'selfie'
+      isAnimationId(o.animationId)
         ? o.animationId
-        : o.animationId === 'walk' || o.animationId === 'run'
-          ? 'idle-clip'
-          : (defaults.animationId ?? 'idle'),
+        : (defaults.animationId ?? 'mt_idle'),
     animationPlaying: bool(o.animationPlaying, defaults.animationPlaying ?? true),
     autoBlink: bool(o.autoBlink, defaults.autoBlink ?? true),
     animationSpeed: bounded(o.animationSpeed, defaults.animationSpeed ?? 1, 0.2, 2),
@@ -370,7 +366,7 @@ export function pickSession(s: PersistedSession): PersistedSession {
     showMesh: s.showMesh,
     garmentVisible: s.garmentVisible,
     bodyPoseId: s.bodyPoseId,
-    animationId: s.animationId ?? 'idle',
+    animationId: s.animationId ?? 'mt_idle',
     animationPlaying: s.animationPlaying ?? true,
     autoBlink: s.autoBlink ?? true,
     animationSpeed: s.animationSpeed ?? 1,

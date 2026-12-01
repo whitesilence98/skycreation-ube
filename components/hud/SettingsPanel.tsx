@@ -176,7 +176,7 @@ export function SettingsPanel({ onClose }: SettingsPanelProps = {}) {
       title="SETTINGS"
       badge="GRAPHICS / SYSTEM"
       onClose={onClose ?? (() => useCharacter.getState().setWorkspace('edit'))}
-      footerLeading={<span>+ ROOM &amp; STUDIO</span>}
+      footerLeading={<span>+ SCENE &amp; STUDIO</span>}
       footerTrailing={<span>FPS {perf.fps || '—'}</span>}
       showSparkle
     >
@@ -197,7 +197,7 @@ export function SettingsPanel({ onClose }: SettingsPanelProps = {}) {
             )}
           </div>
 
-          <SettingRow label="QUALITY PRESET" hint="Applies to Room & Customize">
+          <SettingRow label="QUALITY PRESET" hint="Applies to Creator & Scenes">
             {PRESET_OPTIONS.map((p) => (
               <PillOption
                 key={p.id}

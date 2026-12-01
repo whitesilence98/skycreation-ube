@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useCharacter, type StudioPage } from '@/lib/store';
 import type { Mo2Manifest } from '@/lib/head/faceTexture';
 import { WuxiaTopNavBar, type TopNavTab } from '@/components/hud/common/WuxiaTopNavBar';
@@ -7,9 +8,18 @@ import { WuxiaExportDropdown } from '@/components/hud/common/WuxiaExportDropdown
 import { WuxiaImportButton } from '@/components/hud/common/WuxiaImportButton';
 
 function TopBarRightActions({ manifest }: { manifest: Mo2Manifest | null }) {
+  const router = useRouter();
   const cameraLockMode = useCharacter((s) => s.cameraLockMode);
   const toggleCameraLockMode = useCharacter((s) => s.toggleCameraLockMode);
   const isCamLocked = cameraLockMode === 'locked';
+
+  const handleCreateCharacter = () => {
+    const state = useCharacter.getState();
+    state.applyFaceBaseline();
+    state.setAppMode('scene');
+    state.setAnimationId('mt_idle');
+    router.push('/scene/geisha');
+  };
 
   return (
     <div className="flex items-center gap-1.5 sm:gap-2 select-none">
@@ -31,12 +41,12 @@ function TopBarRightActions({ manifest }: { manifest: Mo2Manifest | null }) {
       <WuxiaExportDropdown />
       <button
         type="button"
-        onClick={() => window.location.assign('/')}
-        title="Open 3D Room Builder & Tour"
-        className="pointer-events-auto h-7 min-h-[28px] px-2 sm:px-2.5 rounded-[2px] text-[10px] font-mono tracking-widest text-[#fffdf6] bg-[#f7e6c4]/18 hover:bg-[#f7e6c4]/30 border border-[#f7e6c4]/55 transition-all flex items-center gap-1.5 uppercase focus-visible:outline focus-visible:outline-[#fff8ea] shadow-[0_0_8px_rgba(247,230,196,0.18)]"
+        onClick={handleCreateCharacter}
+        title="Finish character creation and enter Geisha Room"
+        className="pointer-events-auto h-7 min-h-[28px] px-2.5 sm:px-3 rounded-[2px] text-[10px] font-mono font-semibold tracking-widest text-black bg-[#f7e6c4] hover:bg-[#fff8ea] border border-[#fff8ea] transition-all flex items-center gap-1.5 uppercase focus-visible:outline focus-visible:outline-[#fff8ea] shadow-[0_0_12px_rgba(247,230,196,0.35)]"
       >
-        <span aria-hidden>⌂</span>
-        <span>Room</span>
+        <span>Create Character</span>
+        <span aria-hidden>→</span>
       </button>
     </div>
   );

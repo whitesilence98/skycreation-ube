@@ -3,6 +3,11 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useCharacter, type PoseCategory } from '@/lib/store';
 import {
+  GLB_ANIMATION_CLIPS,
+  isFullBodyAnimation,
+  type AnimationId,
+} from '@/lib/animations/authoredAnimation';
+import {
   BODY_POSES,
   loadPoseManifest,
   fetchPoseTrack,
@@ -158,20 +163,32 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
           ANIMATION
           <select aria-label="Animation" value={animationId}
             onChange={(e) => {
-              const next = e.target.value as 'idle' | 'idle-clip' | 'selfie' | 'rest';
+              const next = e.target.value as AnimationId;
               setAnimationId(next);
               /* The studio camera frames the head: at `face` standoff the hands
                  sit at NDC y ≈ -4, i.e. entirely off-screen, so a full-body
                  pose plays invisibly and reads as "the animation is broken".
                  Frame the body instead — a cameraPoseRequest is clamped by the
                  tab's OrbitControls maxDistance and would not travel far enough. */
-              setCameraFraming(next === 'idle-clip' || next === 'selfie' ? 'body' : 'auto');
+              setCameraFraming(isFullBodyAnimation(next) ? 'body' : 'auto');
             }}
             className="border border-[#f2dcae]/40 bg-[#14100b] px-2 py-1 focus-visible:outline focus-visible:outline-[#fff8ea]">
-            <option value="idle">Breathing idle</option>
-            <option value="idle-clip">Idle (XP32)</option>
-            <option value="selfie">Selfie (XP32)</option>
             <option value="rest">Static pose</option>
+            <optgroup label="Idle & Pose">
+              {GLB_ANIMATION_CLIPS.filter((c) => c.category === 'Idle').map((c) => (
+                <option key={c.id} value={c.id}>{c.label}</option>
+              ))}
+            </optgroup>
+            <optgroup label="Walk">
+              {GLB_ANIMATION_CLIPS.filter((c) => c.category === 'Walk').map((c) => (
+                <option key={c.id} value={c.id}>{c.label}</option>
+              ))}
+            </optgroup>
+            <optgroup label="Run">
+              {GLB_ANIMATION_CLIPS.filter((c) => c.category === 'Run').map((c) => (
+                <option key={c.id} value={c.id}>{c.label}</option>
+              ))}
+            </optgroup>
           </select>
         </label>
         <button type="button" aria-label={animationPlaying ? 'Pause animation' : 'Play animation'}

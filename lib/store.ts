@@ -1,6 +1,11 @@
 'use client';
 
 import { create } from 'zustand';
+import {
+  isAnimationId,
+  isFullBodyAnimation,
+  type AnimationId,
+} from '@/lib/animations/authoredAnimation';
 import { persist } from 'zustand/middleware';
 import { ANATOMY_PARAMS, ANATOMY_COLOR_DEFS, ANATOMY_BY_ID, type AnatomySnapshot, type AnatomyMode, type AnatomyParamId, type AnatomyColorId, type AnatomyGroupId } from '@/lib/anatomy/params';
 import { coerceAnatomy, coerceAsymmetry, coerceAnatomyColors, applyPresetValues } from '@/lib/anatomy/validate';
@@ -292,9 +297,9 @@ export interface CharacterState extends AnatomySnapshot {
   resetBodyPaint: (slot?: BodyPaintSlot) => void;
   primaryTab: string;
   subTab: string;
-  /** Top-level workspace mode: character studio vs interactive room builder. */
-  appMode: 'studio' | 'builder';
-  setAppMode: (mode: 'studio' | 'builder') => void;
+  /** Top-level workspace mode: character studio vs walkable game scene. */
+  appMode: 'studio' | 'scene';
+  setAppMode: (mode: 'studio' | 'scene') => void;
   transformMode: TransformMode;
   bisymmetry: boolean;
   asymmetry: boolean;
@@ -314,8 +319,8 @@ export interface CharacterState extends AnatomySnapshot {
   /** Speed multiplier for pose transitions and physical motions [0.2..2.0]. */
   animationSpeed: number;
   setAnimationSpeed: (v: number) => void;
-  animationId: 'idle' | 'idle-clip' | 'selfie' | 'rest';
-  setAnimationId: (id: 'idle' | 'idle-clip' | 'selfie' | 'rest') => void;
+  animationId: AnimationId;
+  setAnimationId: (id: AnimationId) => void;
   animationPlaying: boolean;
   setAnimationPlaying: (v: boolean) => void;
   autoBlink: boolean;
@@ -1117,13 +1122,13 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
     }),
   primaryTab: 'FACE',
   subTab: 'SKIN',
-  appMode: 'builder',
+  appMode: 'studio',
   setAppMode: (appMode) =>
     set((s) => ({
       appMode,
-      ...(appMode === 'builder'
-        ? { showMesh: false, previewMode: false, animationId: 'idle-clip' as const }
-        : { animationId: 'idle' as const }),
+      ...(appMode === 'scene'
+        ? { showMesh: false, previewMode: false, animationId: 'mt_idle' as const }
+        : { animationId: 'mt_idle' as const }),
       ...(appMode === 'studio' && s.cameraLockMode === 'locked' ? { cameraFraming: 'auto' as const } : {}),
     })),
   bodyTab: 'gear',
@@ -1140,20 +1145,15 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   setPoseIntensity: (poseIntensity) => set({ poseIntensity: Math.min(1.5, Math.max(0, poseIntensity)) }),
   animationSpeed: 1.0,
   setAnimationSpeed: (animationSpeed) => { if (Number.isFinite(animationSpeed)) set({ animationSpeed: Math.min(2.0, Math.max(0.2, animationSpeed)) }); },
-  animationId: 'idle',
+  animationId: 'mt_idle',
   setAnimationId: (animationId) => {
-    if (
-      animationId === 'idle' ||
-      animationId === 'idle-clip' ||
-      animationId === 'selfie' ||
-      animationId === 'rest'
-    ) {
+    if (isAnimationId(animationId)) {
       /* The XP32 clips are full-body poses. `cameraFraming` is deliberate
          transient state and is NOT persisted, but `animationId` always is — so
-         restoring a saved `selfie` used to play the pose behind a face close-up
+         restoring a saved clip used to play the pose behind a face close-up
          and read as "the animation does nothing". Frame the body with the clip
          itself; the POSES panel keeps calling this too. */
-      const fullBody = animationId === 'idle-clip' || animationId === 'selfie';
+      const fullBody = isFullBodyAnimation(animationId);
       set((s) => ({
         animationId,
         ...(fullBody
@@ -1860,7 +1860,7 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
        would otherwise resume behind the default face close-up, where the pose
        is entirely off-screen and reads as "the animation does not work". The
        clip chooses its own framing on restore, same as `setAnimationId`. */
-    const fullBody = restored.animationId === 'idle-clip' || restored.animationId === 'selfie';
+    const fullBody = restored.animationId === 'mt_idle' || restored.animationId === 'selfie';
     return {
       ...current,
       ...restored,

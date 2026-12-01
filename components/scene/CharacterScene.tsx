@@ -20,6 +20,7 @@ import { HeadModel, type SceneHandles } from '@/components/scene/HeadModel';
 import { EnbReshadeEffect } from '@/components/scene/EnbReshadeEffect';
 import { GradeEffect } from '@/components/scene/GradeEffect';
 import { BackgroundStage } from '@/components/scene/BackgroundStage';
+import type { BackgroundMode } from '@/lib/backgrounds';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader.js';
 import { useHdr } from '@/lib/hdrState';
@@ -50,6 +51,9 @@ interface CharacterSceneProps {
   onAssetsReady?: (ready: boolean) => void;
   /** Pack mode: why the pack cannot draw the head, or null once it can. */
   onIssue?: (issue: string | null) => void;
+  /** Route-fixed backdrop. Overrides the persisted `backgroundMode` so a route
+   *  can own its stage without writing to the shared session. */
+  backgroundModeOverride?: BackgroundMode;
 }
 
 /** Camera distance and target height, calibrated for AAA portrait telephoto framing (85mm equivalent). */
@@ -529,7 +533,7 @@ function PipelineRig({ dof }: { dof: React.RefObject<DepthOfFieldEffect | null> 
   return null;
 }
 
-function SceneContent({ manifest, onAssetsReady, onIssue }: CharacterSceneProps) {
+function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride }: CharacterSceneProps) {
   const onReady = useCallback((_h: SceneHandles) => {}, []);
   const onDirty = useCallback(() => {}, []);
   const dof = useRef<DepthOfFieldEffect>(null);
@@ -547,6 +551,7 @@ function SceneContent({ manifest, onAssetsReady, onIssue }: CharacterSceneProps)
   const primaryTab = useCharacter((s) => s.primaryTab);
   const bodyFraming = (manifest?.sourceLayout === 'pack' && (primaryTab === 'BODY' || primaryTab === 'EQUIPMENT')) || primaryTab === 'PRESET';
   const backgroundMode = useCharacter((s) => s.backgroundMode);
+  const stageMode = backgroundModeOverride ?? backgroundMode;
   const customBackgroundUrl = useCharacter((s) => s.customBackgroundUrl);
   const shadowQuality = useGraphicsSettings((s) => s.shadowQuality);
   const shadowSpec = SHADOW_QUALITY_SPEC[shadowQuality];
@@ -568,7 +573,7 @@ function SceneContent({ manifest, onAssetsReady, onIssue }: CharacterSceneProps)
 
   return (
     <>
-      <BackgroundStage mode={backgroundMode} customUrl={customBackgroundUrl} />
+      <BackgroundStage mode={stageMode} customUrl={customBackgroundUrl} />
       <CameraRig bodyFraming={bodyFraming} packMode={packMode} />
       <PipelineRig dof={dof} />
       <StatsProbe />
@@ -729,7 +734,7 @@ function createCustomRenderer(canvas: HTMLCanvasElement): THREE.WebGLRenderer {
   }
 }
 
-export function CharacterScene({ manifest, onAssetsReady, onIssue }: CharacterSceneProps) {
+export function CharacterScene({ manifest, onAssetsReady, onIssue, backgroundModeOverride }: CharacterSceneProps) {
   return (
     <Canvas
       frameloop="never"
@@ -756,7 +761,12 @@ export function CharacterScene({ manifest, onAssetsReady, onIssue }: CharacterSc
     >
       <FrameRateCap />
       <GraphicsRuntimeBridge />
-      <SceneContent manifest={manifest} onAssetsReady={onAssetsReady} onIssue={onIssue} />
+      <SceneContent
+        manifest={manifest}
+        onAssetsReady={onAssetsReady}
+        onIssue={onIssue}
+        backgroundModeOverride={backgroundModeOverride}
+      />
     </Canvas>
   );
 }
