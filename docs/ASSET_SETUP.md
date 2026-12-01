@@ -7,7 +7,7 @@ This guide explains how to set up the project on a new machine using Git for cod
 ## 1. What Comes From Git vs. Google Drive
 
 - **Included in Git (`git clone`)**:
-  - Application code, UI, Three.js scene, scripts, and agent rules (`AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`).
+  - Application code, UI, Three.js scene, scripts, and agent rules (`AGENTS.md`, `.agents/`).
   - Currently Git-tracked assets: `public/assets/bodyslide/`, `public/assets/wardrobe/`, `public/assets/hair/`, `public/assets/styling/`, `public/assets/morphs/`, `public/assets/enb/`, and `public/assets/taxonomy-manifest.json`.
 - **Downloaded from Google Drive (Gitignored)**:
   - `1-preset-pack-core.zip` (`66.38 MB`) — **Required**: 7 baked skins (`public/assets/preset-pack/textures/skin/`), body skins, default meshes, poses, catalogues, and `manifest.json`.

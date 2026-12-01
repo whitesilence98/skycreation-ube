@@ -10,9 +10,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # CC-Kit React Project Architecture
 
-This project is a Web 3D Skyrim Character Creator & Asset Studio powered by Next.js 16, React 19, Three.js, and Claude Code Game Studios presets.
+This project is a Web 3D Skyrim Character Creator & Asset Studio powered by Next.js 16, React 19, and Three.js.
 
-- See [CLAUDE.md](./CLAUDE.md) for full project stack and guidelines.
 - See [.agents/skills/rigging-expert/](./.agents/skills/rigging-expert/) for 3D rigging and skeletal architecture.
 - See [.agents/skills/skyrim-mod-expert/](./.agents/skills/skyrim-mod-expert/) for Skyrim engine internals, NIF, DDS, and MO2 pipelines.
 - See [.agents/skills/bodyslide-expert/](./.agents/skills/bodyslide-expert/) for BodySlide, 0NecocoSliders, and OSD binary morph pipelines.
