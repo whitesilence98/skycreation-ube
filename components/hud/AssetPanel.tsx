@@ -191,7 +191,7 @@ export function AssetPanel({ manifest, active = false, onClose }: AssetPanelProp
        `_0` half would offer the same boots a second time; the whole-outfit row
        is `full` and belongs to BODY → OUTFIT. Neither is a worn-slot pick. */
     return equipMode
-      ? list.filter((r) => (unrestrictedSlots || equipSlotOf(r) === equipSlot) && !(/_0\.nif$/i.test(r.file ?? '') || (r.weightKey && !r.weightDefault)))
+      ? list.filter((r) => (unrestrictedSlots || equipSlotOf(r) === equipSlot) && !(/_0\.nif$/i.test(r.file ?? '') || /_gnd\.nif$/i.test(r.file ?? '') || (r.weightKey && !r.weightDefault)))
       : activeKind === 'clothingMesh'
         ? list.filter((r) => !/_0\.nif$/i.test(r.file ?? ''))
         : list;
@@ -199,7 +199,7 @@ export function AssetPanel({ manifest, active = false, onClose }: AssetPanelProp
   const catalogue = useMemo(() => {
     const list = (assetCatalogues[activeKind] ?? []) as Entry[];
     return equipMode
-      ? list.filter((e) => (unrestrictedSlots || equipSlotOf(e) === equipSlot) && !(/_0\.nif$/i.test(e.file ?? '') || (e.weightKey && !e.weightDefault)))
+      ? list.filter((e) => (unrestrictedSlots || equipSlotOf(e) === equipSlot) && !(/_0\.nif$/i.test(e.file ?? '') || /_gnd\.nif$/i.test(e.file ?? '') || (e.weightKey && !e.weightDefault)))
       : activeKind === 'clothingMesh'
         ? list.filter((e) => !/_0\.nif$/i.test(e.file ?? ''))
         : list;
@@ -322,6 +322,11 @@ export function AssetPanel({ manifest, active = false, onClose }: AssetPanelProp
       const match = findClothingOption(curated as PartOption[], assetCatalogues, id);
       const targetId = match?.weightVariants?.w0 ?? id;
       setEquip({ [equipSlot]: targetId });
+      /* `outfit` has two stores: this slot map and the single whole-outfit id
+         BODY > OUTFIT writes. They render as two independent meshes, so an
+         outfit picked here while one was already chosen in BODY stacked two
+         bodies. Filling the slot clears the other store. */
+      if (equipSlot === 'outfit') setAssets({ clothingMesh: null });
       return;
     }
     const patch: Partial<Record<AssetKind, string | null>> = { [meshKind]: id };

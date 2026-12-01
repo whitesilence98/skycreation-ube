@@ -58,7 +58,6 @@ export function WardrobeDrawer({ manifest, onClose }: WardrobeDrawerProps) {
   const catalogues = useCharacter((s) => s.assetCatalogues);
   const unrestrictedSlots = useCharacter((s) => s.unrestrictedSlots);
   const toggleUnrestrictedSlots = useCharacter((s) => s.toggleUnrestrictedSlots);
-  const showGroundMeshes = useCharacter((s) => s.showGroundMeshes);
   const showToast = useCharacter((s) => s.showToast);
 
   const [query, setQuery] = useState('');
@@ -86,7 +85,8 @@ export function WardrobeDrawer({ manifest, onClose }: WardrobeDrawerProps) {
     const list: ClothingItem[] = [];
 
     const add = (item: ClothingItem) => {
-      if (!showGroundMeshes && /_gnd\.nif$/i.test(item.file)) {
+      /* `_GND` is a dropped-item world mesh, not a wearable. */
+      if (/_gnd\.nif$/i.test(item.file)) {
         return;
       }
       if (item.weightVariants && item.weightVariants.w0 === item.id && item.weightVariants.w1 !== item.id) {
@@ -112,7 +112,7 @@ export function WardrobeDrawer({ manifest, onClose }: WardrobeDrawerProps) {
     for (const a of archive) add(a);
 
     return list;
-  }, [curated, archive, showGroundMeshes]);
+  }, [curated, archive]);
 
   const activeWornId = equipment[currentSlot];
   const activeWornItem = allClothing.find((r) => {

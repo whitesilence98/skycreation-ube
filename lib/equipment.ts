@@ -16,9 +16,6 @@ export const EQUIP_SLOTS = [
 export type EquipSlot = (typeof EQUIP_SLOTS)[number];
 export type EquipSelection = Partial<Record<EquipSlot, string>>;
 
-/** The whole-outfit pseudo-slot / primary outfit slot. */
-export const FULL_OUTFIT_SLOT = 'outfit' as const;
-
 export const EQUIP_SLOT_LABEL: Record<EquipSlot, string> = {
   outfit: 'OUTFIT',
   top: 'TOP',

@@ -54,21 +54,24 @@ interface GridSlotDef {
   iconType: 'head' | 'robe' | 'hat' | 'scarf' | 'mask' | 'shoulder' | 'earring' | 'talisman' | 'ring';
 }
 
+/* Label comes from EQUIP_SLOT_LABEL, not a hand-written string: the picker
+   filters on the real slot, so a cell named 'Neckwear' while filling `bra`
+   listed bras under a heading that promised scarves. One source of truth. */
 const GRID_SLOTS: GridSlotDef[] = [
   // Row 1
   { id: 'head', label: 'Face / Head', iconType: 'head' },
-  { id: 'top', equipSlot: 'top', label: 'Upper Robe', iconType: 'robe' },
-  { id: 'hat', equipSlot: 'accessories', label: 'Headwear', iconType: 'hat' },
-  { id: 'scarf', equipSlot: 'bra', label: 'Neckwear', iconType: 'scarf' },
+  { id: 'top', equipSlot: 'top', label: EQUIP_SLOT_LABEL.top, iconType: 'robe' },
+  { id: 'accessories', equipSlot: 'accessories', label: EQUIP_SLOT_LABEL.accessories, iconType: 'hat' },
+  { id: 'bra', equipSlot: 'bra', label: EQUIP_SLOT_LABEL.bra, iconType: 'scarf' },
 
   // Row 2
-  { id: 'mask', equipSlot: 'panties', label: 'Mask', iconType: 'mask' },
-  { id: 'shoulder', equipSlot: 'bottom', label: 'Shoulders', iconType: 'shoulder' },
-  { id: 'earring', equipSlot: 'hands', label: 'Earrings', iconType: 'earring' },
-  { id: 'talisman', equipSlot: 'stockings', label: 'Talisman', iconType: 'talisman' },
+  { id: 'panties', equipSlot: 'panties', label: EQUIP_SLOT_LABEL.panties, iconType: 'mask' },
+  { id: 'bottom', equipSlot: 'bottom', label: EQUIP_SLOT_LABEL.bottom, iconType: 'shoulder' },
+  { id: 'hands', equipSlot: 'hands', label: EQUIP_SLOT_LABEL.hands, iconType: 'earring' },
+  { id: 'stockings', equipSlot: 'stockings', label: EQUIP_SLOT_LABEL.stockings, iconType: 'talisman' },
 
   // Row 3
-  { id: 'ring1', equipSlot: 'feet', label: 'Footwear / Ring', iconType: 'ring' },
+  { id: 'feet', equipSlot: 'feet', label: EQUIP_SLOT_LABEL.feet, iconType: 'ring' },
   { id: 'ring2', label: 'Accessory I', iconType: 'ring' },
   { id: 'ring3', label: 'Accessory II', iconType: 'ring' },
   { id: 'ring4', label: 'Accessory III', iconType: 'ring' },
@@ -78,7 +81,6 @@ export function EquipmentPanel({ manifest }: { manifest: Mo2Manifest | null }) {
   const equipment = useCharacter(s => s.equipment);
   const equipSlot = useCharacter(s => s.equipSlot);
   const catalogues = useCharacter(s => s.assetCatalogues);
-  const showGroundMeshes = useCharacter(s => s.showGroundMeshes);
   const workspace = useCharacter(s => s.workspace);
   const setWorkspace = useCharacter(s => s.setWorkspace);
   const curated = useMemo(() => assetOptions(manifest, 'clothingMesh') as ClothingItem[], [manifest]);
@@ -89,7 +91,9 @@ export function EquipmentPanel({ manifest }: { manifest: Mo2Manifest | null }) {
     const seenWeightKeys = new Set<string>();
     const list: ClothingItem[] = [];
     const add = (item: ClothingItem) => {
-      if (!showGroundMeshes && /_gnd\.nif$/i.test(item.file)) return;
+      /* `_GND` is the dropped-item world mesh, never a wearable. It used to sit
+         behind a settings toggle, which only ever produced an unwearable slot. */
+      if (/_gnd\.nif$/i.test(item.file)) return;
       if (item.weightVariants && item.weightVariants.w0 === item.id && item.weightVariants.w1 !== item.id) return;
       if (item.weightKey && !item.weightDefault) return;
       if (/_0\.nif$/i.test(item.file)) return;
@@ -102,7 +106,7 @@ export function EquipmentPanel({ manifest }: { manifest: Mo2Manifest | null }) {
     for (const item of curated) add(item);
     for (const item of archive) add(item);
     return list;
-  }, [curated, archive, showGroundMeshes]);
+  }, [curated, archive]);
 
   const itemFor = (id: string | undefined) =>
     id

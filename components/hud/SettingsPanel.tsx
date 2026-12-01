@@ -149,8 +149,6 @@ export interface SettingsPanelProps {
 export function SettingsPanel({ onClose }: SettingsPanelProps = {}) {
   const unrestrictedSlots = useCharacter((s) => s.unrestrictedSlots);
   const setUnrestrictedSlots = useCharacter((s) => s.setUnrestrictedSlots);
-  const showGroundMeshes = useCharacter((s) => s.showGroundMeshes);
-  const setShowGroundMeshes = useCharacter((s) => s.setShowGroundMeshes);
 
   const showMesh = useCharacter((s) => s.showMesh);
   const setShowMesh = useCharacter((s) => s.setShowMesh);
@@ -315,22 +313,6 @@ export function SettingsPanel({ onClose }: SettingsPanelProps = {}) {
           </p>
         </div>
 
-        {/* Setting 2: Show Ground Meshes */}
-        <div className="mt-2 flex items-center justify-between border-t border-[#d4b483]/14 pt-2">
-          <div className="flex flex-col">
-            <span className="text-[10px] font-medium tracking-wide text-[#d8c39c]">
-              SHOW GROUND CLUTTER (_GND)
-            </span>
-            <span className="text-[10px] tracking-wide text-[#8f8778]">
-              Include static world/dropped item meshes
-            </span>
-          </div>
-          <ToggleSwitch
-            checked={showGroundMeshes}
-            onChange={setShowGroundMeshes}
-            label="Show ground meshes"
-          />
-        </div>
       </div>
 
       {/* ── Section: VIEWPORT & INTERFACE ──────────────────────────── */}

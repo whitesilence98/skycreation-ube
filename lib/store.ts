@@ -535,9 +535,6 @@ export interface CharacterState extends AnatomySnapshot {
   unrestrictedSlots: boolean;
   setUnrestrictedSlots: (val: boolean) => void;
   toggleUnrestrictedSlots: () => void;
-  /** When true, static _GND.nif meshes are included in the equipment list. */
-  showGroundMeshes: boolean;
-  setShowGroundMeshes: (val: boolean) => void;
 
   setActiveRegion: (id: RegionId) => void;
   setFeaturesSection: (section: FaceSectionId | null) => void;
@@ -1346,8 +1343,6 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   unrestrictedSlots: false,
   setUnrestrictedSlots: (unrestrictedSlots) => set({ unrestrictedSlots }),
   toggleUnrestrictedSlots: () => set((s) => ({ unrestrictedSlots: !s.unrestrictedSlots })),
-  showGroundMeshes: false,
-  setShowGroundMeshes: (showGroundMeshes) => set({ showGroundMeshes }),
 
   sliders: presetSliderBank(PRESETS[0]),
   poses: buildPoseBank(),
