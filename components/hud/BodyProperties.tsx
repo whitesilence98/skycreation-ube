@@ -1,6 +1,6 @@
 'use client';
 
-import { useCharacter, BODY_WEIGHT_ENABLED } from '@/lib/store';
+import { useCharacter } from '@/lib/store';
 import { BODY_POSES } from '@/lib/character/poses';
 import { StudioCard } from '@/components/hud/common/StudioCard';
 import { BracketSlider } from '@/components/hud/common/BracketSlider';
@@ -13,10 +13,6 @@ interface BodyPropertiesProps {
 }
 
 export function BodyProperties({ manifest = null, onClose }: BodyPropertiesProps) {
-  const weight = useCharacter((s) => s.weight);
-  const setWeight = useCharacter((s) => s.setWeight);
-  const linkFaceToWeight = useCharacter((s) => s.linkFaceToWeight);
-  const setLinkFaceToWeight = useCharacter((s) => s.setLinkFaceToWeight);
   const garmentVisible = useCharacter((s) => s.garmentVisible);
   const setGarmentVisible = useCharacter((s) => s.setGarmentVisible);
   const bodyPhysicsEnabled = useCharacter((s) => s.bodyPhysicsEnabled);
@@ -44,65 +40,10 @@ export function BodyProperties({ manifest = null, onClose }: BodyPropertiesProps
   const toggleUtil = useCharacter((s) => s.toggleUtil);
   const setWorkspace = useCharacter((s) => s.setWorkspace);
 
-  const hasBodyPair = Boolean(
-    (manifest?.assets?.bodyMesh as Array<{ weightVariants?: unknown }> | undefined)
-      ?.some((row) => row.weightVariants),
-  );
-
   const content = (
     <div className="flex flex-col gap-3">
-
-      {/* ── Body Weight Slider ──────────────────────────────────── */}
-      <section className="mb-[16px]">
-        <BracketSlider
-          label="BODY WEIGHT"
-          min={0}
-          max={1}
-          step={0.01}
-          value={weight}
-          disabled={!BODY_WEIGHT_ENABLED || !hasBodyPair}
-          display={!BODY_WEIGHT_ENABLED ? '0% (DISABLED)' : `${Math.round(weight * 100)}%`}
-          onChange={(v) => {
-            if (BODY_WEIGHT_ENABLED && hasBodyPair) setWeight(v);
-          }}
-        />
-        <p className="-mt-[8px] mb-[10px] text-[10px] leading-[1.5] text-[#a9a192]/65">
-          {!BODY_WEIGHT_ENABLED
-            ? 'Body weight adjustments are temporarily locked at 0% (slim _0 mesh).'
-            : hasBodyPair
-              ? 'Blends femalebody_0 (slim) → femalebody_1 (full muscular).'
-              : 'Active body mesh ships no weight variants (_0/_1 pair).'}
-        </p>
-
-        {/* Link Face to Weight */}
-        <button
-          type="button"
-          onClick={() => setLinkFaceToWeight(!linkFaceToWeight)}
-          title="Link Face to Weight: FaceGen fullness and neck perimeter scale with body weight (Skyrim Creation Engine parity)"
-          className={cn(
-            'flex w-full items-center justify-between border px-[8px] py-[6px] text-[10px] tracking-[0.09em] transition-colors',
-            linkFaceToWeight
-              ? 'border-[#d4b483]/70 bg-[#d4b483]/14 text-[#e8c691] font-medium shadow-[0_0_10px_rgba(212,180,131,0.15)]'
-              : 'border-[#8c8477]/30 bg-black/20 text-[#a8a294]/70 hover:border-[#d4b483]/45 hover:text-[#d5cdbd]',
-          )}
-        >
-          <span className="flex items-center gap-[6px]">
-            <span
-              className={cn(
-                'inline-block h-[5px] w-[5px] rounded-full transition-colors',
-                linkFaceToWeight ? 'bg-[#d4b483] shadow-[0_0_6px_#d4b483]' : 'bg-[#8c8477]/40',
-              )}
-            />
-            LINK FACE TO WEIGHT
-          </span>
-          <span className="num text-[10px] uppercase text-[#c9b184]/80">
-            {linkFaceToWeight ? 'ACTIVE' : 'OFF'}
-          </span>
-        </button>
-      </section>
-
       {/* ── Garment Visibility ──────────────────────────────────── */}
-      <section className="mb-[16px] border-t border-[#d4b483]/15 pt-[12px]">
+      <section className="mb-[16px] border-t border-[#f2dcae]/15 pt-[12px]">
         <h4 className="mb-[6px] text-[10px] font-medium tracking-[0.12em] text-[#d8c9ad]">GARMENT LAYER</h4>
         <button
           type="button"
@@ -111,15 +52,15 @@ export function BodyProperties({ manifest = null, onClose }: BodyPropertiesProps
           className={cn(
             'flex w-full items-center justify-between border px-[8px] py-[6px] text-[10px] tracking-[0.09em] transition-colors',
             garmentVisible
-              ? 'border-[#d4b483]/70 bg-[#d4b483]/14 text-[#e8c691] font-medium'
-              : 'border-[#8c8477]/30 bg-black/20 text-[#a8a294]/70 hover:border-[#d4b483]/45 hover:text-[#d5cdbd]',
+              ? 'border-[#f2dcae]/70 bg-[#f2dcae]/14 text-[#e8c691] font-medium'
+              : 'border-[#bbb2a3]/30 bg-black/20 text-[#a8a294]/70 hover:border-[#f2dcae]/45 hover:text-[#d5cdbd]',
           )}
         >
           <span className="flex items-center gap-[6px]">
             <span
               className={cn(
                 'inline-block h-[5px] w-[5px] rounded-full transition-colors',
-                garmentVisible ? 'bg-[#d4b483] shadow-[0_0_6px_#d4b483]' : 'bg-[#8c8477]/40',
+                garmentVisible ? 'bg-[#f2dcae] shadow-[0_0_6px_#f2dcae]' : 'bg-[#bbb2a3]/40',
               )}
             />
             OUTFIT MESH VISIBLE
@@ -134,7 +75,7 @@ export function BodyProperties({ manifest = null, onClose }: BodyPropertiesProps
       </section>
 
       {/* ── Soft Body Physics & Collisions (CBPC Style) ────────────── */}
-      <section className="mb-[16px] border-t border-[#d4b483]/15 pt-[12px]">
+      <section className="mb-[16px] border-t border-[#f2dcae]/15 pt-[12px]">
         <div className="mb-[8px] flex items-center justify-between">
           <h4 className="text-[10px] font-medium tracking-[0.12em] text-[#d8c9ad]">
             PHYSICS &amp; DYNAMICS (CBPC)
@@ -147,8 +88,8 @@ export function BodyProperties({ manifest = null, onClose }: BodyPropertiesProps
             className={cn(
               'border px-[6px] py-[2px] text-[10px] tracking-[0.08em] leading-tight transition-colors',
               bodyPhysicsEnabled
-                ? 'border-[#d4b483]/60 bg-[#d4b483]/12 text-[#e8c691] hover:border-[#d4b483] hover:bg-[#d4b483]/22 active:scale-95'
-                : 'border-[#8c8477]/20 bg-transparent text-[#8c8477]/40 cursor-not-allowed',
+                ? 'border-[#f2dcae]/60 bg-[#f2dcae]/12 text-[#e8c691] hover:border-[#f2dcae] hover:bg-[#f2dcae]/22 active:scale-95'
+                : 'border-[#bbb2a3]/20 bg-transparent text-[#bbb2a3]/40 cursor-not-allowed',
             )}
           >
             TEST JIGGLE ⟲
@@ -163,15 +104,15 @@ export function BodyProperties({ manifest = null, onClose }: BodyPropertiesProps
           className={cn(
             'flex w-full items-center justify-between border px-[8px] py-[6px] text-[10px] tracking-[0.09em] transition-colors mb-[8px]',
             bodyPhysicsEnabled
-              ? 'border-[#d4b483]/70 bg-[#d4b483]/14 text-[#e8c691] font-medium shadow-[0_0_10px_rgba(212,180,131,0.12)]'
-              : 'border-[#8c8477]/30 bg-black/20 text-[#a8a294]/70 hover:border-[#d4b483]/45 hover:text-[#d5cdbd]',
+              ? 'border-[#f2dcae]/70 bg-[#f2dcae]/14 text-[#e8c691] font-medium shadow-[0_0_10px_rgba(242,220,174,0.12)]'
+              : 'border-[#bbb2a3]/30 bg-black/20 text-[#a8a294]/70 hover:border-[#f2dcae]/45 hover:text-[#d5cdbd]',
           )}
         >
           <span className="flex items-center gap-[6px]">
             <span
               className={cn(
                 'inline-block h-[5px] w-[5px] rounded-full transition-colors',
-                bodyPhysicsEnabled ? 'bg-[#d4b483] shadow-[0_0_6px_#d4b483]' : 'bg-[#8c8477]/40',
+                bodyPhysicsEnabled ? 'bg-[#f2dcae] shadow-[0_0_6px_#f2dcae]' : 'bg-[#bbb2a3]/40',
               )}
             />
             SOFT BODY PHYSICS
@@ -209,15 +150,15 @@ export function BodyProperties({ manifest = null, onClose }: BodyPropertiesProps
               className={cn(
                 'flex w-full items-center justify-between border px-[8px] py-[5px] text-[10px] tracking-[0.09em] transition-colors',
                 bodyCollisionsEnabled
-                  ? 'border-[#d4b483]/50 bg-[#d4b483]/10 text-[#e8c691]'
-                  : 'border-[#8c8477]/30 bg-black/20 text-[#a8a294]/70 hover:border-[#d4b483]/45 hover:text-[#d5cdbd]',
+                  ? 'border-[#f2dcae]/50 bg-[#f2dcae]/10 text-[#e8c691]'
+                  : 'border-[#bbb2a3]/30 bg-black/20 text-[#a8a294]/70 hover:border-[#f2dcae]/45 hover:text-[#d5cdbd]',
               )}
             >
               <span className="flex items-center gap-[6px]">
                 <span
                   className={cn(
                     'inline-block h-[5px] w-[5px] rounded-full transition-colors',
-                    bodyCollisionsEnabled ? 'bg-[#d4b483] shadow-[0_0_6px_#d4b483]' : 'bg-[#8c8477]/40',
+                    bodyCollisionsEnabled ? 'bg-[#f2dcae] shadow-[0_0_6px_#f2dcae]' : 'bg-[#bbb2a3]/40',
                   )}
                 />
                 HAND / LIMB COLLISIONS
@@ -234,7 +175,7 @@ export function BodyProperties({ manifest = null, onClose }: BodyPropertiesProps
       </section>
 
       {/* ── Secondary Physics (SMP Hair & Garments) ─────────────── */}
-      <section className="mb-[16px] border-t border-[#d4b483]/15 pt-[12px]">
+      <section className="mb-[16px] border-t border-[#f2dcae]/15 pt-[12px]">
         <div className="mb-[8px] flex items-center justify-between">
           <h4 className="text-[10px] font-medium tracking-[0.12em] text-[#d8c9ad]">
             SECONDARY DYNAMICS (SMP / SPRINGBONE)
@@ -247,8 +188,8 @@ export function BodyProperties({ manifest = null, onClose }: BodyPropertiesProps
             className={cn(
               'border px-[6px] py-[2px] text-[10px] tracking-[0.08em] leading-tight transition-colors',
               secondaryPhysicsEnabled
-                ? 'border-[#d4b483]/60 bg-[#d4b483]/12 text-[#e8c691] hover:border-[#d4b483] hover:bg-[#d4b483]/22 active:scale-95'
-                : 'border-[#8c8477]/20 bg-transparent text-[#8c8477]/40 cursor-not-allowed',
+                ? 'border-[#f2dcae]/60 bg-[#f2dcae]/12 text-[#e8c691] hover:border-[#f2dcae] hover:bg-[#f2dcae]/22 active:scale-95'
+                : 'border-[#bbb2a3]/20 bg-transparent text-[#bbb2a3]/40 cursor-not-allowed',
             )}
           >
             TEST SWAY ⟲
@@ -263,15 +204,15 @@ export function BodyProperties({ manifest = null, onClose }: BodyPropertiesProps
           className={cn(
             'flex w-full items-center justify-between border px-[8px] py-[6px] text-[10px] tracking-[0.09em] transition-colors mb-[8px]',
             secondaryPhysicsEnabled
-              ? 'border-[#d4b483]/70 bg-[#d4b483]/14 text-[#e8c691] font-medium shadow-[0_0_10px_rgba(212,180,131,0.12)]'
-              : 'border-[#8c8477]/30 bg-black/20 text-[#a8a294]/70 hover:border-[#d4b483]/45 hover:text-[#d5cdbd]',
+              ? 'border-[#f2dcae]/70 bg-[#f2dcae]/14 text-[#e8c691] font-medium shadow-[0_0_10px_rgba(242,220,174,0.12)]'
+              : 'border-[#bbb2a3]/30 bg-black/20 text-[#a8a294]/70 hover:border-[#f2dcae]/45 hover:text-[#d5cdbd]',
           )}
         >
           <span className="flex items-center gap-[6px]">
             <span
               className={cn(
                 'inline-block h-[5px] w-[5px] rounded-full transition-colors',
-                secondaryPhysicsEnabled ? 'bg-[#d4b483] shadow-[0_0_6px_#d4b483]' : 'bg-[#8c8477]/40',
+                secondaryPhysicsEnabled ? 'bg-[#f2dcae] shadow-[0_0_6px_#f2dcae]' : 'bg-[#bbb2a3]/40',
               )}
             />
             SECONDARY PHYSICS ENGINE
@@ -292,8 +233,8 @@ export function BodyProperties({ manifest = null, onClose }: BodyPropertiesProps
                 className={cn(
                   'flex items-center justify-between border px-[6px] py-[5px] text-[9px] tracking-wider transition-colors',
                   hairPhysicsEnabled
-                    ? 'border-[#d4b483]/60 bg-[#d4b483]/12 text-[#e8c691]'
-                    : 'border-[#8c8477]/30 bg-black/20 text-[#8c8477]/60 hover:text-white',
+                    ? 'border-[#f2dcae]/60 bg-[#f2dcae]/12 text-[#e8c691]'
+                    : 'border-[#bbb2a3]/30 bg-black/20 text-[#bbb2a3]/60 hover:text-white',
                 )}
               >
                 <span>HAIR SWAY</span>
@@ -307,8 +248,8 @@ export function BodyProperties({ manifest = null, onClose }: BodyPropertiesProps
                 className={cn(
                   'flex items-center justify-between border px-[6px] py-[5px] text-[9px] tracking-wider transition-colors',
                   clothPhysicsEnabled
-                    ? 'border-[#d4b483]/60 bg-[#d4b483]/12 text-[#e8c691]'
-                    : 'border-[#8c8477]/30 bg-black/20 text-[#8c8477]/60 hover:text-white',
+                    ? 'border-[#f2dcae]/60 bg-[#f2dcae]/12 text-[#e8c691]'
+                    : 'border-[#bbb2a3]/30 bg-black/20 text-[#bbb2a3]/60 hover:text-white',
                 )}
               >
                 <span>CLOTH FLOW</span>
@@ -349,7 +290,7 @@ export function BodyProperties({ manifest = null, onClose }: BodyPropertiesProps
       </section>
 
       {/* ── Quick Pose Presets ──────────────────────────────────── */}
-      <section className="border-t border-[#d4b483]/15 pt-[12px]">
+      <section className="border-t border-[#f2dcae]/15 pt-[12px]">
         <div className="mb-[6px] flex items-baseline justify-between">
           <h4 className="text-[10px] font-medium tracking-[0.12em] text-[#d8c9ad]">STANCE &amp; POSE</h4>
           <button
@@ -375,8 +316,8 @@ export function BodyProperties({ manifest = null, onClose }: BodyPropertiesProps
                 className={cn(
                   'flex items-center justify-center border px-[4px] py-[6px] text-[10px] tracking-[0.1em] transition-colors',
                   active
-                    ? 'border-[#d4b483] bg-[#d4b483]/16 text-[#f0e6d4] font-medium shadow-[0_0_8px_rgba(212,180,131,0.18)]'
-                    : 'border-[#d4b483]/25 bg-black/20 text-[#a8a294]/75 hover:border-[#d4b483]/50 hover:text-[#d5cdbd]',
+                    ? 'border-[#f2dcae] bg-[#f2dcae]/16 text-[#f0e6d4] font-medium shadow-[0_0_8px_rgba(242,220,174,0.18)]'
+                    : 'border-[#f2dcae]/25 bg-black/20 text-[#a8a294]/75 hover:border-[#f2dcae]/50 hover:text-[#d5cdbd]',
                 )}
               >
                 {pose.label}

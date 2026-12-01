@@ -303,7 +303,7 @@ function OutfitFooter() {
               }
             }}
           >
-            <summary className="flex cursor-pointer list-none items-center gap-1.5 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#eac87f]">
+            <summary className="flex cursor-pointer list-none items-center gap-1.5 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#fff8ea]">
               <Key>V</Key>
               <span>More Options</span>
             </summary>
@@ -410,7 +410,7 @@ function OutfitFooter() {
             const cur = state().previewMode;
             state().setPreviewMode(!cur);
           }}
-          className="flex items-center gap-2 rounded-sm bg-[#dfba73] px-3.5 py-1.5 text-xs font-semibold text-black shadow-md transition-all hover:bg-[#eac87f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+          className="flex items-center gap-2 rounded-sm bg-[#f7e6c4] px-3.5 py-1.5 text-xs font-semibold text-black shadow-md transition-all hover:bg-[#fff8ea] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
         >
           <span className="font-mono text-[10px] bg-black/20 px-1 rounded-[2px] text-black">Space</span>
           <span>Preview</span>
@@ -529,7 +529,7 @@ function HairFooter({ onToggleImport }: { onToggleImport?: () => void }) {
         <button
           type="button"
           onClick={() => setPreviewMode(!preview)}
-          className="flex items-center gap-2 rounded-sm bg-[#dfba73] px-3.5 py-1.5 text-xs font-semibold text-black shadow-md transition-all hover:bg-[#eac87f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+          className="flex items-center gap-2 rounded-sm bg-[#f7e6c4] px-3.5 py-1.5 text-xs font-semibold text-black shadow-md transition-all hover:bg-[#fff8ea] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
         >
           <span className="font-mono text-[10px] bg-black/20 px-1 rounded-[2px] text-black">Space</span>
           <span>Preview</span>
@@ -714,11 +714,11 @@ function PhysiqueFooter({ onToggleImport }: { onToggleImport?: () => void }) {
             title="Save Physique checkpoint & conform all 51 wardrobe outfits"
             className={
               isDirty
-                ? 'flex items-center gap-1.5 rounded-sm border border-[#eac87f] bg-[#d4b483]/25 px-3 py-1.5 text-xs font-semibold text-[#f5e6c8] shadow-[0_0_12px_rgba(234,200,127,0.3)] transition-all hover:bg-[#d4b483]/35 disabled:opacity-50'
-                : 'flex items-center gap-1.5 rounded-sm border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#d4d3d9] transition-all hover:border-[#dfba73]/50 hover:text-white disabled:opacity-50'
+                ? 'flex items-center gap-1.5 rounded-sm border border-[#fff8ea] bg-[#f2dcae]/25 px-3 py-1.5 text-xs font-semibold text-[#f5e6c8] shadow-[0_0_12px_rgba(255,248,234,0.3)] transition-all hover:bg-[#f2dcae]/35 disabled:opacity-50'
+                : 'flex items-center gap-1.5 rounded-sm border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#d4d3d9] transition-all hover:border-[#f7e6c4]/50 hover:text-white disabled:opacity-50'
             }
           >
-            <span className="text-[#eac87f]">✦</span>
+            <span className="text-[#fff8ea]">✦</span>
             <span>{isDirty ? 'Save Physique' : 'Save & Fit Outfits'}</span>
           </button>
 
@@ -726,7 +726,7 @@ function PhysiqueFooter({ onToggleImport }: { onToggleImport?: () => void }) {
           <button
             type="button"
             onClick={() => setPreviewMode(!preview)}
-            className="flex items-center gap-2 rounded-sm bg-[#dfba73] px-3.5 py-1.5 text-xs font-semibold text-black shadow-md transition-all hover:bg-[#eac87f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            className="flex items-center gap-2 rounded-sm bg-[#f7e6c4] px-3.5 py-1.5 text-xs font-semibold text-black shadow-md transition-all hover:bg-[#fff8ea] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
           >
             <span className="font-mono text-[10px] bg-black/20 px-1 rounded-[2px] text-black">Space</span>
             <span>Preview</span>
@@ -862,7 +862,7 @@ function FeaturesFooter({ onToggleImport }: { onToggleImport?: () => void }) {
             state().applyFaceBaseline();
             setPreviewMode(!preview);
           }}
-          className="flex items-center gap-2 rounded-sm bg-[#dfba73] px-3.5 py-1.5 text-xs font-semibold text-black shadow-md transition-all hover:bg-[#eac87f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+          className="flex items-center gap-2 rounded-sm bg-[#f7e6c4] px-3.5 py-1.5 text-xs font-semibold text-black shadow-md transition-all hover:bg-[#fff8ea] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
         >
           <span className="font-mono text-[10px] bg-black/20 px-1 rounded-[2px] text-black">Space</span>
           <span>Preview</span>
@@ -981,7 +981,7 @@ function MakeupFooter({ onToggleImport }: { onToggleImport?: () => void }) {
         <button
           type="button"
           onClick={() => setPreviewMode(!preview)}
-          className="flex items-center gap-2 rounded-sm bg-[#dfba73] px-3.5 py-1.5 text-xs font-semibold text-black shadow-md transition-all hover:bg-[#eac87f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+          className="flex items-center gap-2 rounded-sm bg-[#f7e6c4] px-3.5 py-1.5 text-xs font-semibold text-black shadow-md transition-all hover:bg-[#fff8ea] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
         >
           <span className="font-mono text-[10px] bg-black/20 px-1 rounded-[2px] text-black">Space</span>
           <span>Preview</span>
@@ -1058,7 +1058,7 @@ export function PresetFooter() {
             onClick={() => state().showToast('Character Creator Guide & Assistant')}
             className="flex items-center gap-1.5 transition-colors hover:text-white"
           >
-            <IconHelper className="h-4 w-4 text-[#dfba73]" />
+            <IconHelper className="h-4 w-4 text-[#f7e6c4]" />
             <span>Helper</span>
           </button>
 
@@ -1117,7 +1117,7 @@ export function PresetFooter() {
         <button
           type="button"
           onClick={handleEditFace}
-          className="flex items-center gap-2 rounded-sm bg-[#dfba73] px-3.5 py-1.5 text-xs font-semibold text-black shadow-md transition-all hover:bg-[#eac87f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+          className="flex items-center gap-2 rounded-sm bg-[#f7e6c4] px-3.5 py-1.5 text-xs font-semibold text-black shadow-md transition-all hover:bg-[#fff8ea] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
         >
           <span className="font-mono text-[10px] bg-black/20 px-1 rounded-[2px] text-black">Space</span>
           <span>Edit Face</span>

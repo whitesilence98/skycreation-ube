@@ -8,8 +8,8 @@ import { ENV_MODES, type EnvMode } from '@/lib/envModes';
 import { StudioCard } from '@/components/hud/common/StudioCard';
 import { HudSlider } from '@/components/hud/HudSlider';
 
-const buttonClass = 'border border-[#d4b483]/35 px-2 py-1.5 text-[11px] text-[#e6d3ac] hover:bg-[#d4b483]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#eac87f]';
-const selectClass = 'w-full border border-[#d4b483]/35 bg-[#161311] p-2 text-[12px] text-[#eee0c8] focus-visible:outline focus-visible:outline-[#eac87f]';
+const buttonClass = 'border border-[#f2dcae]/35 px-2 py-1.5 text-[11px] text-[#e6d3ac] hover:bg-[#f2dcae]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#fff8ea]';
+const selectClass = 'w-full border border-[#f2dcae]/35 bg-[#161311] p-2 text-[12px] text-[#eee0c8] focus-visible:outline focus-visible:outline-[#fff8ea]';
 const ENV_LABELS: Record<EnvMode, string> = { off: 'Baseline', studio: 'Studio', sunset: 'Sunset', forest: 'Forest', tavern: 'Hearth', dawn: 'Dawn' };
 
 export function HdrPanel({ onClose }: { onClose: () => void }) {
@@ -37,7 +37,7 @@ export function HdrPanel({ onClose }: { onClose: () => void }) {
       <label className="block space-y-2">
         <span className="block text-[#eee0c8]">Import HDRI (.hdr / .exr)</span>
         <input type="file" accept=".hdr,.exr" aria-label="Import HDR environment panorama"
-          className="block w-full min-w-0 text-[11px] text-[#d8c9b2] file:mr-2 file:border file:border-[#d4b483]/35 file:bg-[#161311] file:p-2 file:text-[#e6d3ac] focus-visible:outline focus-visible:outline-[#eac87f]"
+          className="block w-full min-w-0 text-[11px] text-[#d8c9b2] file:mr-2 file:border file:border-[#f2dcae]/35 file:bg-[#161311] file:p-2 file:text-[#e6d3ac] focus-visible:outline focus-visible:outline-[#fff8ea]"
           onChange={async event => {
             const file = event.target.files?.[0]; event.target.value = '';
             if (!file) return;
@@ -57,7 +57,7 @@ export function HdrPanel({ onClose }: { onClose: () => void }) {
           }} />
       </label>
       <p className="text-[11px]">Up to 32 MiB, 4096 px per edge, 8 megapixels. Single-part scanline EXR only. Large files can briefly pause the viewport during local decoding.</p>
-      <div role="status" aria-live="polite" className="break-words border border-[#d4b483]/25 p-2">
+      <div role="status" aria-live="polite" className="break-words border border-[#f2dcae]/25 p-2">
         {reading ? 'Reading file…' : status === 'loading' ? 'Preparing environment…' : status === 'ready' ? `Active: ${source?.name}` : status === 'error' ? 'HDRI failed; procedural lighting is active.' : 'Procedural studio lighting is active.'}
       </div>
       {(inputError || error) && <p role="alert" className="text-[#f2cfaa]">{inputError || error}</p>}

@@ -107,7 +107,7 @@ export function WuxiaSubCategoryRail({
             onClick={() => {
               tab.onSelect();
             }}
-            className="group flex flex-col items-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#eac87f]"
+            className="group flex flex-col items-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#fff8ea]"
             aria-current={isActive ? 'page' : undefined}
             aria-label={tab.label}
             title={tab.title}

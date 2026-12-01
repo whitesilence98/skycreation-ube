@@ -24,7 +24,7 @@ export const TATTOO_INK_SWATCHES: Array<{ name: string; hex: string }> = [
 const DEFAULT_INK = TATTOO_INK_SWATCHES[0].hex;
 
 const focus =
-  'focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#eac87f]';
+  'focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#fff8ea]';
 
 export function tattooLabel(entry: CatalogueEntry): string {
   return (entry.label || entry.file)
@@ -120,11 +120,11 @@ export function TattooPicker({ onDirty }: { onDirty?: () => void }) {
   return (
     <div className="flex flex-col gap-2.5">
       {/* ── Top Header ── */}
-      <div className="flex items-center justify-between border-b border-[#d4b483]/14 pb-1">
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#efece6]">
+      <div className="flex items-center justify-between border-b border-[#f2dcae]/14 pb-1">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#fffdfa]">
           TATTOOS &amp; WARPAINT
         </span>
-        <span className="font-mono text-[10px] text-[#a49a88]">
+        <span className="font-mono text-[10px] text-[#cfc7b6]">
           {loading ? 'LOADING…' : `${entries.length} WARPAINTS`}
         </span>
       </div>
@@ -154,14 +154,14 @@ export function TattooPicker({ onDirty }: { onDirty?: () => void }) {
             )}
           </div>
           {full && layers.length === 0 && (
-            <p className="border border-[#d4b483]/20 bg-black/30 px-2 py-1 text-[10px] font-mono text-[#c5b595] leading-normal">
+            <p className="border border-[#f2dcae]/20 bg-black/30 px-2 py-1 text-[10px] font-mono text-[#c5b595] leading-normal">
               Stack full with makeup — remove a layer to add a warpaint.
             </p>
           )}
 
           <div className="thin-scroll max-h-[85px] space-y-[3px] overflow-y-auto">
             {layers.length === 0 && (
-              <p className="border border-[#d4b483]/15 bg-black/30 px-2 py-2 text-center text-[10px] font-mono leading-relaxed text-[#c4bba8]">
+              <p className="border border-[#f2dcae]/15 bg-black/30 px-2 py-2 text-center text-[10px] font-mono leading-relaxed text-[#c4bba8]">
                 No warpaints applied. Pick designs below to stack.
               </p>
             )}
@@ -175,8 +175,8 @@ export function TattooPicker({ onDirty }: { onDirty?: () => void }) {
                   className={cn(
                     'flex items-center gap-[5px] rounded-xs border px-[6px] py-[3px] transition-colors',
                     active
-                      ? 'border-[#eac87f] bg-[#d4b483]/15 shadow-[0_0_8px_rgba(234,200,127,0.3)]'
-                      : 'border-[#d4b483]/20 bg-black/30 hover:border-[#d4b483]/40',
+                      ? 'border-[#fff8ea] bg-[#f2dcae]/15 shadow-[0_0_8px_rgba(255,248,234,0.3)]'
+                      : 'border-[#f2dcae]/20 bg-black/30 hover:border-[#f2dcae]/40',
                   )}
                 >
                   <button
@@ -187,7 +187,7 @@ export function TattooPicker({ onDirty }: { onDirty?: () => void }) {
                     className={cn('flex min-w-0 flex-1 items-center gap-[6px] text-left', focus)}
                   >
                     <span
-                      className="h-[8px] w-[8px] shrink-0 rounded-full border border-[#d4b483]/60 shadow-[0_0_4px_rgba(212,180,131,0.4)]"
+                      className="h-[8px] w-[8px] shrink-0 rounded-full border border-[#f2dcae]/60 shadow-[0_0_4px_rgba(242,220,174,0.4)]"
                       style={{ backgroundColor: layer.color }}
                     />
                     <span className="min-w-0 flex-1 truncate text-[10px] font-mono text-[#ddceb5] leading-tight">
@@ -231,12 +231,12 @@ export function TattooPicker({ onDirty }: { onDirty?: () => void }) {
         </div>
 
         {/* ── 2. CATALOGUE GRID ───────────────────────────────────────── */}
-        <div className="flex flex-col gap-2 border-t border-[#d4b483]/18 pt-2">
+        <div className="flex flex-col gap-2 border-t border-[#f2dcae]/18 pt-2">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-mono tracking-[0.14em] uppercase text-[#c4b595]">
               WARPAINT DESIGNS
             </span>
-            <span className="text-[10px] font-mono tracking-tight text-[#a49a88] leading-tight">
+            <span className="text-[10px] font-mono tracking-tight text-[#cfc7b6] leading-tight">
               {loading ? 'LOADING…' : `${filtered.length} DESIGNS`}
             </span>
           </div>
@@ -258,12 +258,12 @@ export function TattooPicker({ onDirty }: { onDirty?: () => void }) {
                 {Array.from({ length: 12 }, (_, i) => (
                   <div
                     key={i}
-                    className="aspect-square animate-pulse rounded-full border border-[#d4b483]/15 bg-[#d4b483]/5 motion-reduce:animate-none"
+                    className="aspect-square animate-pulse rounded-full border border-[#f2dcae]/15 bg-[#f2dcae]/5 motion-reduce:animate-none"
                   />
                 ))}
               </div>
             ) : filtered.length === 0 ? (
-              <p className="border border-[#d4b483]/20 bg-black/30 px-[10px] py-[16px] text-center text-[10px] leading-relaxed text-[#c5b595]">
+              <p className="border border-[#f2dcae]/20 bg-black/30 px-[10px] py-[16px] text-center text-[10px] leading-relaxed text-[#c5b595]">
                 {entries.length
                   ? 'No matching warpaints. Try another search.'
                   : error ? 'No warpaints could be listed.' : 'No warpaints available in pack.'}
@@ -293,8 +293,8 @@ export function TattooPicker({ onDirty }: { onDirty?: () => void }) {
                         className={cn(
                           'relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-full border p-[2px] transition-all duration-200',
                           isSelected
-                            ? 'border-[#eac87f] bg-[#eac87f]/16 shadow-[0_0_10px_rgba(234,200,127,0.45)]'
-                            : 'border-[#d4b483]/25 bg-[#0b0a08]/80 group-hover:border-[#d4b483]/60 group-hover:bg-[#16120e]',
+                            ? 'border-[#fff8ea] bg-[#fff8ea]/16 shadow-[0_0_10px_rgba(255,248,234,0.45)]'
+                            : 'border-[#f2dcae]/25 bg-[#0b0a08]/80 group-hover:border-[#f2dcae]/60 group-hover:bg-[#16120e]',
                         )}
                       >
                         <OverlaySwatch kind="tattoo" id={entry.id} color={layer?.color ?? DEFAULT_INK} />
@@ -304,7 +304,7 @@ export function TattooPicker({ onDirty }: { onDirty?: () => void }) {
                         </span>
 
                         {isSelected && (
-                          <span className="pointer-events-none absolute -top-[1px] h-[3px] w-[3px] rounded-full bg-[#f2dfbe] shadow-[0_0_5px_rgba(242,223,190,0.9)]" />
+                          <span className="pointer-events-none absolute -top-[1px] h-[3px] w-[3px] rounded-full bg-[#fffdf6] shadow-[0_0_5px_rgba(255,253,248,0.9)]" />
                         )}
                       </span>
 
@@ -312,7 +312,7 @@ export function TattooPicker({ onDirty }: { onDirty?: () => void }) {
                         className={cn(
                           'mt-[2px] w-full truncate text-center text-[10px] tracking-[0.04em] leading-tight transition-colors',
                           isSelected
-                            ? 'font-medium text-[#f0e2ca]'
+                            ? 'font-medium text-[#fff6e2]'
                             : 'text-[#a9a192] group-hover:text-[#d5ccbb]',
                         )}
                       >

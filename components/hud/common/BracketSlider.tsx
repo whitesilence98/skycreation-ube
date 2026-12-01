@@ -71,11 +71,11 @@ export function BracketSlider({
   return (
     <div className={cn('flex flex-col gap-0.5', disabled && 'opacity-40 cursor-not-allowed')} title={title}>
       <div className="flex items-center justify-between text-[10px] font-mono tracking-wider mb-1">
-        <span className="text-[#a89e8f] uppercase">{label}</span>
-        <span className="text-[#eac87f] font-medium tabular-nums">{readout}</span>
+        <span className="text-[#d2cab9] uppercase">{label}</span>
+        <span className="text-[#fff8ea] font-medium tabular-nums">{readout}</span>
       </div>
-      <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#a49a88]">
-        <span className="select-none text-[#a49a88] font-light" aria-hidden="true">[</span>
+      <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#cfc7b6]">
+        <span className="select-none text-[#cfc7b6] font-light" aria-hidden="true">[</span>
         <div
           ref={trackRef}
           role="slider"
@@ -116,23 +116,23 @@ export function BracketSlider({
           className={cn(
             'relative h-[24px] min-h-[24px] flex-1 flex items-center',
             disabled ? 'cursor-not-allowed' : 'cursor-pointer',
-            'focus-visible:outline-2 focus-visible:outline-[#eac87f] focus-visible:outline-offset-2',
+            'focus-visible:outline-2 focus-visible:outline-[#fff8ea] focus-visible:outline-offset-2',
           )}
         >
           {/* Hairline Track line */}
-          <div className="h-[1px] w-full bg-[#786650]/80">
+          <div className="h-[1px] w-full bg-[#a89a80]/80">
             <div
-              className="h-[1px] bg-[#d4b483]"
+              className="h-[1px] bg-[#f2dcae]"
               style={{ width: `${pct}%` }}
             />
           </div>
           {/* Vertical Bar Indicator Thumb */}
           <div
-            className="pointer-events-none absolute top-1/2 h-[10px] w-[2px] -translate-x-1/2 -translate-y-1/2 bg-[#f0e2ca] shadow-[0_0_4px_rgba(0,0,0,0.9)]"
+            className="pointer-events-none absolute top-1/2 h-[10px] w-[2px] -translate-x-1/2 -translate-y-1/2 bg-[#fff6e2] shadow-[0_0_4px_rgba(0,0,0,0.9)]"
             style={{ left: `${pct}%` }}
           />
         </div>
-        <span className="select-none text-[#a49a88] font-light" aria-hidden="true">]</span>
+        <span className="select-none text-[#cfc7b6] font-light" aria-hidden="true">]</span>
       </div>
     </div>
   );

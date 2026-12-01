@@ -63,7 +63,6 @@ export function AnimationDirector({
   const animationId = useCharacter((s) => s.animationId);
   const animationPlaying = useCharacter((s) => s.animationPlaying);
   const animationSpeed = useCharacter((s) => s.animationSpeed);
-  const weight = useCharacter((s) => s.weight);
   const autoBlink = useCharacter((s) => s.autoBlink);
   const blinkPreview = useCharacter((s) => s.blinkPreview);
   const blinkPulseNonce = useCharacter((s) => s.blinkPulseNonce);
@@ -237,7 +236,7 @@ export function AnimationDirector({
   useFrame((_, delta) => {
     if (!poseActionRef.current) return;
     stepMixer(mixer, delta, animationPlaying, animationSpeed);
-    resolveArmCollisions(registry, weight);
+    resolveArmCollisions(registry, 0);
     const { left, right } =
       blinkPreview !== null
         ? { left: blinkPreview, right: blinkPreview }

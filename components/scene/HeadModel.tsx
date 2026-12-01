@@ -7,9 +7,10 @@ import {
   buildNeckGeometry,
   buildTorsoGeometry,
   applyNeckDelta,
+  weldSeamNormals,
   type HeadBuild,
 } from '@/lib/head/geometry';
-import { detectHeadBaseWeight } from '@/lib/head/neckDeltas';
+import { detectBodyCollarWeight, detectHeadBaseWeight } from '@/lib/head/neckDeltas';
 import { createBrowMesh, prepareBrowTexture } from '@/lib/head/brows';
 import { createRig, poseRegionBone, applyCreationEngineWeight, verifyRigWiring, type Rig } from '@/lib/head/rig';
 import {
@@ -35,9 +36,9 @@ import { EquippedGarment } from '@/components/scene/EquippedGarment';
 import { EquippedHairPart } from '@/components/scene/EquippedHairPart';
 import { GlbHairPart } from '@/components/scene/GlbHairPart';
 import { HairlineUnderlay } from '@/components/scene/HairlineUnderlay';
+import { applyCraniumShrink, ensureScratch } from '@/lib/hair/craniumShrink';
 import { SkeletonRegistry, applySkeletonWeight } from '@/lib/character/skeleton';
 import { useBodySlideStore } from '@/lib/bodyslide/store';
-import { slidersAtWeight } from '@/lib/bodyslide/presetParser';
 import {
   loadAllBodySlideData,
   applyBodySlideMorphs,
@@ -137,7 +138,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
      rendering an old mesh. */
   const packMode = manifest?.sourceLayout === 'pack';
 
-  const weight = useCharacter((s) => s.weight);
+  const weight = 0;
   /* `linkFaceToWeight` is not read in the render body any more: the facial
      pose pass below reads it from `getState()` when it runs. A render-level
      subscription would re-render the whole character tree for a value only
@@ -280,6 +281,8 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     };
   }, [ubeMorphs]);
   const morphedHeadBaseRef = useRef<Float32Array | null>(null);
+  /** Scratch base for the cranium shrink; never written back into `headBuild`. */
+  const shrunkBaseRef = useRef<Float32Array | null>(null);
   const browsBasePositionsRef = useRef<Float32Array | null>(null);
   const eyeBasePositionsRef = useRef<Float32Array | null>(null);
   const lashesBasePositionsRef = useRef<Float32Array | null>(null);
@@ -433,13 +436,11 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
      invisible until both halves arrive, and skips the redundant single fetch
      when a pair exists (`_1` is the part). */
 
-  /* Always the `_0` half: weight is applied as a slider lerp above, so
-     blending the halves too would count it twice. */
   const bodyResource = useWeightedMeshResource(
     parts?.body?.weightVariants,
     bodyMeshUrl,
     'body',
-    0,
+    weight,
   );
   const bodyMesh = bodyResource.mesh;
   const bodyGeo = bodyMesh?.geometry ?? null;
@@ -450,18 +451,9 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
      on the geometry vertex position buffer with zero lag (60 FPS). */
   const bodySlideSliders = useBodySlideStore((s) => s.sliders);
   const nudeSliders = useBodySlideStore((s) => s.nudeSliders);
-  const activePreset = useBodySlideStore((s) => s.activePreset);
-  /* Weight re-reads the applied preset's `small`/`big` rows instead of blending
-     two meshes: BodySlide writes both weights into one NIF, so the body pair's
-     `_0` and `_1` differ only by these slider values (measured 0.06 cm rms
-     between `_0` + the preset rows and the pack's `_1`). A hand-customized map
-     has no second weight to read, so it applies as authored everywhere. */
-  const weightedSliders = useMemo(
-    () => (activePreset ? slidersAtWeight(activePreset, weight) : nudeSliders),
-    [activePreset, weight, nudeSliders],
-  );
   const [bodySlideData, setBodySlideData] = useState<BodySlideDataBundle | null>(null);
   const bodyBasePositionsRef = useRef<Float32Array | null>(null);
+  const [bodyMorphTick, setBodyMorphTick] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -498,18 +490,21 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     const target = posAttr.array as Float32Array;
     if (target.length !== base.length) return;
 
+    /* The weight-100 (`_1`) pipeline is removed; always apply BodySlide morphs on `_0`. */
     applyBodySlideMorphs(
       target,
       base,
-      weightedSliders,
+      nudeSliders,
       bodySlideData.mappings,
       bodySlideData.osdData,
     );
 
     posAttr.needsUpdate = true;
     bodyMesh.geometry.computeVertexNormals();
+    weldSeamNormals(bodyMesh.geometry);
+    setBodyMorphTick((t) => t + 1);
     onDirty();
-  }, [bodyMesh, weightedSliders, bodySlideData, onDirty]);
+  }, [bodyMesh, nudeSliders, bodySlideData, onDirty, weight]);
 
   /* Hands and feet are authored as their own static prebaked pair assets over
      the same body atlas. Unlike the torso they have **no synthetic fallback**:
@@ -520,13 +515,13 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     parts?.hands?.weightVariants,
     parts?.hands?.meshUrl,
     'hands',
-    0,
+    weight,
   );
   const feetResource = useWeightedMeshResource(
     parts?.feet?.weightVariants,
     parts?.feet?.meshUrl,
     'feet',
-    0,
+    weight,
   );
   const handsMesh = handsResource.mesh;
   const feetMesh = feetResource.mesh;
@@ -595,15 +590,16 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     applyBodySlideMorphs(
       target,
       base,
-      weightedSliders,
+      nudeSliders,
       handData.mappings,
       handData.osdData,
     );
 
     posAttr.needsUpdate = true;
     handsMesh.geometry.computeVertexNormals();
+    weldSeamNormals(handsMesh.geometry);
     onDirty();
-  }, [handsMesh, weightedSliders, handData, onDirty]);
+  }, [handsMesh, nudeSliders, handData, onDirty, weight]);
 
   // Apply BodySlide morphs to feet
   useEffect(() => {
@@ -618,28 +614,35 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     applyBodySlideMorphs(
       target,
       base,
-      weightedSliders,
+      nudeSliders,
       feetData.mappings,
       feetData.osdData,
     );
 
     posAttr.needsUpdate = true;
     feetMesh.geometry.computeVertexNormals();
+    weldSeamNormals(feetMesh.geometry);
     onDirty();
-  }, [feetMesh, weightedSliders, feetData, onDirty]);
+  }, [feetMesh, nudeSliders, feetData, onDirty, weight]);
 
   // Authored hair/outfit: multi-part hair and clothing resources.
   const hairParts = useMemo(
     () => parts?.hairParts ?? (parts?.hair?.meshUrl ? [parts.hair] : []),
     [parts?.hairParts, parts?.hair],
   );
+  /* Cranium shrink: an AAA-style masked inward push on the hair-covered skull
+     so a new hairstyle seats over the head instead of the head poking through
+     its thin spots. Applied only while a hairstyle is worn. */
+  const craniumShrinkOn = useCharacter((s) => s.craniumShrink);
+  const craniumShrinkMm = useCharacter((s) => s.craniumShrinkMm);
+  const craniumBands = useCharacter((s) => s.craniumBands);
   const clothingMeshSelection = useCharacter((s) => s.assetSelection.clothingMesh);
   const clothingMeshUrl = clothingMeshSelection ? parts?.clothing?.meshUrl : undefined;
   const clothingResource = useWeightedMeshResource(
     clothingMeshSelection ? parts?.clothing?.weightVariants : undefined,
     clothingMeshUrl,
     'clothing mesh',
-    0,
+    weight,
   );
   const clothingMesh = clothingResource.mesh;
   const clothingBasePositionsRef = useRef<Float32Array | null>(null);
@@ -700,7 +703,6 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     const target = posAttr.array as Float32Array;
     if (target.length !== base.length) return;
 
-    // Weight is slider selection now, so morphs stay live at every weight.
     const hasActiveMorphs = Object.values(bodySlideSliders).some((v) => Math.abs(v) > 0.0001);
     if (!hasActiveMorphs) {
       target.set(base);
@@ -721,6 +723,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
 
     posAttr.needsUpdate = true;
     clothingMesh.geometry.computeVertexNormals();
+    weldSeamNormals(clothingMesh.geometry);
     onDirty();
   }, [clothingMesh, bodySlideSliders, legacyClothingOsd, legacyClothingMappings, bodySlideData, legacyClothingOffsets, onDirty, weight]);
   /* Worn garments from the paper-doll. Each is its own NIF over its own
@@ -1041,14 +1044,37 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     return { relTransform: null, followHead: null };
   }, [skeletonRegistry, rig]);
 
+  const bodyCollarWeight = useMemo(
+    () => (bodyMesh ? detectBodyCollarWeight(bodyMesh.positions) : 1.0),
+    [bodyMesh],
+  );
+
   const applyFollow = useCallback(
     (relTransform: THREE.Matrix4 | null, followHead: THREE.Matrix4 | null) => {
       const basePos = morphedHeadBaseRef.current || headBuild.basePositions;
       const hasTriMorph = Boolean(morphedHeadBaseRef.current);
+
+      /* Cranium shrink runs before the neck closure so the seam snap sees one
+         coherent surface. `shrunkBaseRef` is scratch: `basePositions` is never
+         mutated, so the sculpt brush, `.tri` morphs and body weight keep their
+         authored bases and 0 mm restores the head exactly. */
+      let composedBase = basePos;
+      const shrinkMm = hairParts.length > 0 && craniumShrinkOn ? craniumShrinkMm : 0;
+      if (shrinkMm > 0) {
+        shrunkBaseRef.current = ensureScratch(shrunkBaseRef.current, basePos.length);
+        composedBase = applyCraniumShrink(
+          basePos,
+          headBuild.baseNormals,
+          shrinkMm,
+          shrunkBaseRef.current,
+          craniumBands,
+        );
+      }
+
       applyNeckDelta(
         headBuild.geometry,
-        basePos,
-        weight,
+        composedBase,
+        bodyCollarWeight,
         relTransform,
         hasTriMorph ? undefined : headBuild.baseNormals,
         !importedHead,
@@ -1061,20 +1087,19 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
               followHead,
             }
           : null,
+        hasTriMorph,
       );
-      if (hasTriMorph) {
-        headBuild.geometry.computeVertexNormals();
-      }
       onDirty();
     },
-    [headBuild, weight, bodyMesh, skeletonRegistry, onDirty, importedHead],
+    [headBuild, bodyCollarWeight, bodyMesh, skeletonRegistry, onDirty, importedHead,
+      hairParts.length, craniumShrinkOn, craniumShrinkMm, craniumBands],
   );
 
-  // Re-compose head geometry cleanly whenever .tri morphs or sculpt brush strokes update
+  // Re-compose head geometry cleanly whenever .tri morphs, sculpt brush strokes, or body morphs update
   useEffect(() => {
     const { relTransform, followHead } = syncFollow();
     applyFollow(relTransform, followHead);
-  }, [faceTriBundle, faceSliders, ubeMorphs, ubeLoadTick, sculptBrushVersion, syncFollow, applyFollow]);
+  }, [faceTriBundle, faceSliders, ubeMorphs, ubeLoadTick, sculptBrushVersion, bodyMorphTick, syncFollow, applyFollow, craniumShrinkOn, craniumShrinkMm, craniumBands, hairParts.length]);
 
   /* Last head+spine world matrices the follow was computed from. Paused and
      rest frames leave them identical, so the seam/facial-follow work is skipped

@@ -430,60 +430,29 @@ def main() -> int:
         check(len(origins) == 1,
               f"presets sharing face {digest[:12]} resolve differently: {sorted(origins)}")
 
-    # Every canonical body part is weighted in the same head-centred frame.
+    # Every canonical body part is a single `_0` mesh in the same head-centred frame.
     for kind in ("bodyMesh", "handsMesh", "feetMesh"):
         row = (assets.get(kind) or [{}])[0]
-        variants = row.get("weightVariants") or {}
-        check(set(variants) == {"w0", "w1"}, f"{kind}: missing weight pair")
-        docs = []
-        for half, url in variants.items():
-            check_url(url, PUBLIC, public_base, f"{kind}.{half}")
+        url = row.get("meshUrl")
+        check(bool(url), f"{kind}: missing meshUrl")
+        if url:
+            check_url(url, PUBLIC, public_base, f"{kind}.meshUrl")
             doc = load(PUBLIC / url.lstrip("/"))
-            if not isinstance(doc, dict):
-                continue
-            docs.append(doc)
-            v = doc["vertexCount"]
-            check(bool(doc.get("bones")), f"{kind}.{half}: missing skeleton")
-            check(len(doc.get("skinIndex", [])) == v * 4, f"{kind}.{half}: skinIndex length")
-            check(len(doc.get("skinWeight", [])) == v * 4, f"{kind}.{half}: skinWeight length")
-            check(row.get("meshFrame") == "head", f"{kind}: wrong frame")
-        if len(docs) == 2:
-            for key in ("indices", "skinIndex", "skinWeight", "bones") + (() if kind == "bodyMesh" else ("uvs",)):
-                check(docs[0].get(key) == docs[1].get(key), f"{kind}: pair {key} differs")
+            if isinstance(doc, dict):
+                v = doc["vertexCount"]
+                check(bool(doc.get("bones")), f"{kind}: missing skeleton")
+                check(len(doc.get("skinIndex", [])) == v * 4, f"{kind}: skinIndex length")
+                check(len(doc.get("skinWeight", [])) == v * 4, f"{kind}: skinWeight length")
+                check(row.get("meshFrame") == "head", f"{kind}: wrong frame")
 
-    # ── garments pair, classify, and list one row per garment ────────────────
-    # Clothing ships the same `_0`/`_1` halves as the body, so the pair must be
-    # joined (or the WEIGHT slider would move the body out from under the
-    # garment) and the manifest must list the `_1` half only (or the picker
-    # would offer every garment twice). The classifier is what filters the
-    # picker by slot; a garment without one would vanish from EQUIPMENT.
+    # ── garments classify by equipSlot ───────────────────────────────────────
     EQUIP_SLOTS = set(PRODUCER_EQUIP_SLOTS) | {"full"}
     for e in kinds.get("clothingMesh", []):
         if e.get("decodable") is False:
             continue
         check(e.get("equipSlot") in EQUIP_SLOTS,
               f"clothingMesh {e.get('id')} ({e.get('file')}): equipSlot {e.get('equipSlot')!r}")
-        half = re.search(r"_([01])\.nif$", str(e.get("file", "")), re.I)
-        if not half:
-            continue
-        check(bool(e.get("weightKey")), f"clothingMesh {e.get('id')}: _0/_1 stem without weightKey")
-        variants = e.get("weightVariants") or {}
-        check(set(variants) == {"w0", "w1"},
-              f"clothingMesh {e.get('id')}: {e.get('file')} has no joined weight pair")
-        check(e.get("weightDefault") == (1 if half.group(1) == "1" else None),
-              f"clothingMesh {e.get('id')}: only the _1 half may be the default half")
-        for side, other in (("w0", "0"), ("w1", "1")):
-            twin = next((o for o in kinds.get("clothingMesh", []) if o["id"] == variants.get(side)), None)
-            if twin is None:
-                check(False, f"clothingMesh {e.get('id')}: {side} is not a catalogue id")
-                continue
-            check(bool(re.search(rf"_{other}\.nif$", str(twin.get("file")), re.I)),
-                  f"clothingMesh {e.get('id')}: {side} names {twin.get('file')}")
-            check(twin.get("equipSlot") == e.get("equipSlot"),
-                  f"clothingMesh {e.get('id')}: pair halves disagree on equipSlot")
     for e in assets.get("clothingMesh") or []:
-        if e.get("weightKey") and not e.get("weightDefault"):
-            check(False, f"manifest clothingMesh {e.get('id')}: {e.get('file')} is a non-default pair half")
         if e.get("equipSlot") is not None:
             check(e.get("equipSlot") in EQUIP_SLOTS,
                   f"manifest clothingMesh {e.get('id')}: equipSlot {e.get('equipSlot')!r}")

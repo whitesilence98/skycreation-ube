@@ -136,11 +136,11 @@ export function BrowsPicker({ manifest }: { manifest: Mo2Manifest | null }) {
   return (
     <div className="flex flex-col gap-2.5">
       {/* ── Top Header ── */}
-      <div className="flex items-center justify-between border-b border-[#d4b483]/14 pb-1">
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#efece6]">
+      <div className="flex items-center justify-between border-b border-[#f2dcae]/14 pb-1">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#fffdfa]">
           BROWS &amp; ARCH
         </span>
-        <span className="font-mono text-[10px] text-[#a49a88]">
+        <span className="font-mono text-[10px] text-[#cfc7b6]">
           {loading ? 'LOADING…' : `${allBrows.length} STYLES`}
         </span>
       </div>
@@ -153,7 +153,7 @@ export function BrowsPicker({ manifest }: { manifest: Mo2Manifest | null }) {
             <button
               type="button"
               onClick={() => setShowMeshOptions(!showMeshOptions)}
-              className="text-[10px] font-mono tracking-wider text-[#d4b483] hover:text-[#fff0d4] transition-colors leading-tight"
+              className="text-[10px] font-mono tracking-wider text-[#f2dcae] hover:text-[#fff0d4] transition-colors leading-tight"
             >
               {showMeshOptions ? '▲ HIDE 3D MESH' : '▲ 3D MESH SHAPES'}
             </button>
@@ -162,7 +162,7 @@ export function BrowsPicker({ manifest }: { manifest: Mo2Manifest | null }) {
           {/* 3D Brow Mesh Selector (Optional toggle) */}
           {showMeshOptions && browMeshes.length > 0 && (
             <div className="flex flex-col gap-1.5 rounded-[2px] border border-[#463a2e] bg-[#1a1512]/95 p-2 transition-all">
-              <span className="text-[10px] font-mono tracking-wider text-[#d4b483]/90 uppercase leading-tight">
+              <span className="text-[10px] font-mono tracking-wider text-[#f2dcae]/90 uppercase leading-tight">
                 3D BROW SKELETAL MESH
               </span>
               <div className="grid grid-cols-2 gap-1.5">
@@ -177,7 +177,7 @@ export function BrowsPicker({ manifest }: { manifest: Mo2Manifest | null }) {
                       className={cn(
                         'flex items-center justify-between rounded-[2px] border px-2 py-1 text-[10px] font-mono leading-tight transition-all',
                         isSelected
-                          ? 'border-[#b89552] bg-[#4a3d2a]/95 text-[#f2dfbe] font-bold shadow-[0_0_8px_rgba(184,149,82,0.35)]'
+                          ? 'border-[#b89552] bg-[#4a3d2a]/95 text-[#fffdf6] font-bold shadow-[0_0_8px_rgba(226,198,142,0.35)]'
                           : 'border-[#382d22] bg-[#16120f]/90 text-[#8f8576] hover:border-[#6a553c] hover:text-[#e8ded0]',
                       )}
                     >
@@ -251,7 +251,7 @@ export function BrowsPicker({ manifest }: { manifest: Mo2Manifest | null }) {
                   className={cn(
                     'group relative flex aspect-[2.1/1] w-full cursor-pointer flex-col items-center justify-center overflow-hidden rounded-[2px] border p-[3px] transition-all duration-150 select-none',
                     isSelected
-                      ? 'border-[#b89552] bg-[#4a3d2a]/95 shadow-[0_0_12px_rgba(184,149,82,0.35)] ring-1 ring-[#b89552]/70'
+                      ? 'border-[#b89552] bg-[#4a3d2a]/95 shadow-[0_0_12px_rgba(226,198,142,0.35)] ring-1 ring-[#b89552]/70'
                       : 'border-[#382d22] bg-[#1a1512]/92 hover:border-[#6a553c] hover:bg-[#251e19]',
                   )}
                   title={cleanLabel}
@@ -288,7 +288,7 @@ export function BrowsPicker({ manifest }: { manifest: Mo2Manifest | null }) {
                     {isFavorite || isSelected ? (
                       <span className="text-[#f5cf73] drop-shadow-[0_0_6px_rgba(245,207,115,0.8)]">★</span>
                     ) : (
-                      <span className="text-[#6b5d4e] hover:text-[#d4b483]">☆</span>
+                      <span className="text-[#6b5d4e] hover:text-[#f2dcae]">☆</span>
                     )}
                   </button>
 
@@ -298,7 +298,7 @@ export function BrowsPicker({ manifest }: { manifest: Mo2Manifest | null }) {
                       'absolute bottom-[2px] inset-x-[3px] truncate rounded-[1px] px-1 py-[2px] text-center text-[10px] font-mono tracking-tight leading-tight transition-colors',
                       isSelected
                         ? 'bg-black/85 font-medium text-[#f4e6cf]'
-                        : 'bg-black/80 text-[#a49a88] group-hover:text-[#d4cbb8]',
+                        : 'bg-black/80 text-[#cfc7b6] group-hover:text-[#d4cbb8]',
                     )}
                   >
                     {cleanLabel}

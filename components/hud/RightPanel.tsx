@@ -31,7 +31,7 @@ export function RightPanel({
             type="checkbox"
             checked={showMesh}
             onChange={(e) => useCharacter.getState().setShowMesh(e.target.checked)}
-            className="h-3.5 w-3.5 rounded-none border border-[#dfba73]/40 bg-black/40 text-[#dfba73] focus:ring-1 focus:ring-[#dfba73] focus:ring-offset-0 cursor-pointer"
+            className="h-3.5 w-3.5 rounded-none border border-[#f7e6c4]/40 bg-black/40 text-[#f7e6c4] focus:ring-1 focus:ring-[#f7e6c4] focus:ring-offset-0 cursor-pointer"
           />
           <span>Show face mesh</span>
         </label>
@@ -53,9 +53,9 @@ export function RightPanel({
               onClick={() => useCharacter.getState().setTransformMode(value)}
               className={cn(
                 'min-h-[28px] h-7 px-2 rounded-[2px] text-[11px] font-medium tracking-wide transition-all select-none',
-                'focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#dfba73]',
+                'focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#f7e6c4]',
                 isActive
-                  ? 'border border-[#dfba73] bg-[#dfba73]/15 text-[#dfba73] shadow-[0_0_8px_rgba(223,186,115,0.2)] font-semibold'
+                  ? 'border border-[#f7e6c4] bg-[#f7e6c4]/15 text-[#f7e6c4] shadow-[0_0_8px_rgba(247,230,196,0.2)] font-semibold'
                   : 'border border-white/10 bg-white/5 text-[#a8a5b0] hover:border-white/20 hover:bg-white/10 hover:text-white'
               )}
             >

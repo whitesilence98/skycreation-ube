@@ -17,7 +17,7 @@ export interface EnvPresetSpec {
 export const ENV_CONFIG: Record<EnvMode, EnvPresetSpec> = {
   off: {
     label: 'ENV: OFF',
-    dot: 'bg-[#8c8477]/40 shadow-none',
+    dot: 'bg-[#bbb2a3]/40 shadow-none',
     next: 'studio',
     description: 'Default baseline lighting (no environment effect)',
     baseIntensity: 0.85,

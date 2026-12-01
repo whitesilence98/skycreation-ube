@@ -335,13 +335,13 @@ export function PresetLibrary() {
   /* ── Render ──────────────────────────────────────────────────────────── */
 
   return (
-    <div className="flex flex-col gap-2 border-t border-[#d4b483]/14 pt-2.5 select-none text-[#e6e1d8]">
+    <div className="flex flex-col gap-2 border-t border-[#f2dcae]/14 pt-2.5 select-none text-[#e6e1d8]">
       <div className="flex items-center justify-between">
         <span className="text-[10px] font-mono tracking-[0.14em] uppercase text-[#c4b595]">
           YOUR PRESETS
         </span>
         <div className="flex items-center gap-1.5">
-          <span className="text-[10px] font-mono tracking-wider text-[#8f8778]">
+          <span className="text-[10px] font-mono tracking-wider text-[#bdb5a6]">
             {records.length}/{PRESET_LIBRARY_LIMIT}
           </span>
           <button
@@ -350,7 +350,7 @@ export function PresetLibrary() {
             disabled={busy}
             aria-label="Refresh saved presets"
             title="Refresh saved presets"
-            className="flex min-h-[24px] min-w-[24px] items-center justify-center rounded-xs px-1 text-[11px] leading-none text-[#c4b595] transition-colors hover:text-[#f2dfbe] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#eac87f] disabled:opacity-40"
+            className="flex min-h-[24px] min-w-[24px] items-center justify-center rounded-xs px-1 text-[11px] leading-none text-[#c4b595] transition-colors hover:text-[#fffdf6] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea] disabled:opacity-40"
           >
             ↻
           </button>
@@ -364,10 +364,10 @@ export function PresetLibrary() {
         title={saveTitle}
         className={cn(
           'min-h-[28px] w-full rounded-xs border px-2.5 py-1.5 text-[10px] font-mono tracking-[0.12em] uppercase transition-colors',
-          'border-[#d4b483]/35 bg-[#d4b483]/10 text-[#e8dcce]',
-          'hover:border-[#d4b483]/70 hover:bg-[#d4b483]/20 hover:text-[#fff0d4]',
-          'focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#eac87f]',
-          'disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#d4b483]/35 disabled:hover:bg-[#d4b483]/10',
+          'border-[#f2dcae]/35 bg-[#f2dcae]/10 text-[#e8dcce]',
+          'hover:border-[#f2dcae]/70 hover:bg-[#f2dcae]/20 hover:text-[#fff0d4]',
+          'focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]',
+          'disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#f2dcae]/35 disabled:hover:bg-[#f2dcae]/10',
         )}
       >
         Save current character
@@ -379,7 +379,7 @@ export function PresetLibrary() {
           import/export still work.
         </p>
       ) : records.length === 0 ? (
-        <p className="text-[10px] leading-relaxed text-[#8f8778]">
+        <p className="text-[10px] leading-relaxed text-[#bdb5a6]">
           No saved presets yet. Save the current character to build your library.
         </p>
       ) : (
@@ -396,22 +396,22 @@ export function PresetLibrary() {
                   disabled={busy}
                   aria-label={`Load preset ${record.label}`}
                   title={`Load “${record.label}”`}
-                  className="flex min-h-[44px] min-w-0 flex-1 items-center gap-2 rounded-xs border border-[#d4b483]/20 bg-black/35 p-1.5 text-left transition-colors hover:border-[#d4b483]/55 disabled:opacity-50 focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#eac87f]"
+                  className="flex min-h-[44px] min-w-0 flex-1 items-center gap-2 rounded-xs border border-[#f2dcae]/20 bg-black/35 p-1.5 text-left transition-colors hover:border-[#f2dcae]/55 disabled:opacity-50 focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]"
                 >
                   {record.thumbnail ? (
                     <img
                       src={record.thumbnail}
                       alt=""
-                      className="h-9 w-9 shrink-0 rounded-xs border border-[#d4b483]/20 object-cover"
+                      className="h-9 w-9 shrink-0 rounded-xs border border-[#f2dcae]/20 object-cover"
                     />
                   ) : (
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xs border border-[#d4b483]/20 text-[10px] text-[#8f8778]">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xs border border-[#f2dcae]/20 text-[10px] text-[#bdb5a6]">
                       —
                     </span>
                   )}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[10px] text-[#e8dcce]">{record.label}</span>
-                    <span className="block font-mono text-[10px] text-[#8f8778]">
+                    <span className="block font-mono text-[10px] text-[#bdb5a6]">
                       {formatRelativeDate(record.updatedAt)}
                     </span>
                   </span>
@@ -421,7 +421,7 @@ export function PresetLibrary() {
                   <summary
                     aria-label={`Actions for ${record.label}`}
                     title="Preset actions"
-                    className="flex min-h-[24px] min-w-[24px] cursor-pointer list-none items-center justify-center rounded-xs border border-[#d4b483]/20 px-1.5 text-[#c4b595] transition-colors hover:border-[#d4b483]/55 hover:text-[#f2dfbe] [&::-webkit-details-marker]:hidden"
+                    className="flex min-h-[24px] min-w-[24px] cursor-pointer list-none items-center justify-center rounded-xs border border-[#f2dcae]/20 px-1.5 text-[#c4b595] transition-colors hover:border-[#f2dcae]/55 hover:text-[#fffdf6] [&::-webkit-details-marker]:hidden"
                   >
                     ⋯
                   </summary>
@@ -435,7 +435,7 @@ export function PresetLibrary() {
                           setRenameValue(record.label);
                         })
                       }
-                      className="min-h-[24px] rounded-xs px-1.5 py-1 text-left text-[10px] text-[#d8c39c] hover:bg-[#d4b483]/15 hover:text-[#fff0d4] disabled:opacity-40"
+                      className="min-h-[24px] rounded-xs px-1.5 py-1 text-left text-[10px] text-[#d8c39c] hover:bg-[#f2dcae]/15 hover:text-[#fff0d4] disabled:opacity-40"
                     >
                       Rename
                     </button>
@@ -443,7 +443,7 @@ export function PresetLibrary() {
                       type="button"
                       disabled={busy}
                       onClick={(e) => fromMenu(e, () => void updateRecord(record))}
-                      className="min-h-[24px] rounded-xs px-1.5 py-1 text-left text-[10px] text-[#d8c39c] hover:bg-[#d4b483]/15 hover:text-[#fff0d4] disabled:opacity-40"
+                      className="min-h-[24px] rounded-xs px-1.5 py-1 text-left text-[10px] text-[#d8c39c] hover:bg-[#f2dcae]/15 hover:text-[#fff0d4] disabled:opacity-40"
                     >
                       Update from current
                     </button>
@@ -451,7 +451,7 @@ export function PresetLibrary() {
                       type="button"
                       disabled={busy}
                       onClick={(e) => fromMenu(e, () => exportRecord(record))}
-                      className="min-h-[24px] rounded-xs px-1.5 py-1 text-left text-[10px] text-[#d8c39c] hover:bg-[#d4b483]/15 hover:text-[#fff0d4] disabled:opacity-40"
+                      className="min-h-[24px] rounded-xs px-1.5 py-1 text-left text-[10px] text-[#d8c39c] hover:bg-[#f2dcae]/15 hover:text-[#fff0d4] disabled:opacity-40"
                     >
                       Export JSON
                     </button>
@@ -479,12 +479,12 @@ export function PresetLibrary() {
                     maxLength={PRESET_LABEL_MAX}
                     autoFocus
                     onChange={(e) => setRenameValue(e.target.value)}
-                    className="min-w-0 flex-1 rounded-xs border border-[#d4b483]/30 bg-black/45 px-1.5 py-1 text-[10px] text-[#e8dcce] focus:outline focus:outline-1 focus:outline-[#eac87f]"
+                    className="min-w-0 flex-1 rounded-xs border border-[#f2dcae]/30 bg-black/45 px-1.5 py-1 text-[10px] text-[#e8dcce] focus:outline focus:outline-1 focus:outline-[#fff8ea]"
                   />
                   <button
                     type="submit"
                     disabled={busy}
-                    className="min-h-[24px] rounded-xs border border-[#d4b483]/35 bg-[#d4b483]/10 px-1.5 py-1 text-[10px] font-mono uppercase tracking-wider text-[#e8dcce] hover:bg-[#d4b483]/20 disabled:opacity-40"
+                    className="min-h-[24px] rounded-xs border border-[#f2dcae]/35 bg-[#f2dcae]/10 px-1.5 py-1 text-[10px] font-mono uppercase tracking-wider text-[#e8dcce] hover:bg-[#f2dcae]/20 disabled:opacity-40"
                   >
                     Save label
                   </button>
@@ -492,7 +492,7 @@ export function PresetLibrary() {
                     type="button"
                     disabled={busy}
                     onClick={() => setRenameId(null)}
-                    className="min-h-[24px] rounded-xs px-1.5 py-1 text-[10px] font-mono uppercase tracking-wider text-[#8f8778] hover:text-[#c4b9a3] disabled:opacity-40"
+                    className="min-h-[24px] rounded-xs px-1.5 py-1 text-[10px] font-mono uppercase tracking-wider text-[#bdb5a6] hover:text-[#c4b9a3] disabled:opacity-40"
                   >
                     Cancel
                   </button>
@@ -535,7 +535,7 @@ export function PresetLibrary() {
             setDraftError(null);
           }
         }}
-        className="m-auto w-[min(92vw,320px)] max-h-[90vh] overflow-y-auto scrollbar-none rounded-xs border border-[#d4b483]/30 bg-[#161311] p-3 text-[#e6e1d8] shadow-[0_16px_40px_rgba(0,0,0,0.85)] backdrop:bg-black/70"
+        className="m-auto w-[min(92vw,320px)] max-h-[90vh] overflow-y-auto scrollbar-none rounded-xs border border-[#f2dcae]/30 bg-[#161311] p-3 text-[#e6e1d8] shadow-[0_16px_40px_rgba(0,0,0,0.85)] backdrop:bg-black/70"
       >
         {draft && (
           <form onSubmit={(e) => void submitDraft(e)} className="flex flex-col gap-2.5">
@@ -551,10 +551,10 @@ export function PresetLibrary() {
                 <img
                   src={draft.thumbnail}
                   alt="Preset preview"
-                  className="h-16 w-16 shrink-0 rounded-xs border border-[#d4b483]/25 object-cover"
+                  className="h-16 w-16 shrink-0 rounded-xs border border-[#f2dcae]/25 object-cover"
                 />
               ) : (
-                <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xs border border-[#d4b483]/20 bg-black/45 text-[10px] text-[#8f8778]">
+                <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xs border border-[#f2dcae]/20 bg-black/45 text-[10px] text-[#bdb5a6]">
                   No preview
                 </span>
               )}
@@ -568,13 +568,13 @@ export function PresetLibrary() {
                     value={draft.label}
                     maxLength={PRESET_LABEL_MAX}
                     onChange={(e) => setDraft({ ...draft, label: e.target.value })}
-                    className="w-full rounded-xs border border-[#d4b483]/30 bg-black/45 px-1.5 py-1 text-[11px] text-[#e8dcce] focus:outline focus:outline-1 focus:outline-[#eac87f]"
+                    className="w-full rounded-xs border border-[#f2dcae]/30 bg-black/45 px-1.5 py-1 text-[11px] text-[#e8dcce] focus:outline focus:outline-1 focus:outline-[#fff8ea]"
                   />
                 </label>
               </div>
             </div>
 
-            <p className="text-[10px] leading-relaxed text-[#8f8778]">
+            <p className="text-[10px] leading-relaxed text-[#bdb5a6]">
               Saved in this browser only — no cross-device backup.
             </p>
 
@@ -589,14 +589,14 @@ export function PresetLibrary() {
                 type="button"
                 onClick={closeDraft}
                 disabled={busy}
-                className="min-h-[24px] rounded-xs px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-[#8f8778] transition-colors hover:text-[#c4b9a3] disabled:opacity-40"
+                className="min-h-[24px] rounded-xs px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-[#bdb5a6] transition-colors hover:text-[#c4b9a3] disabled:opacity-40"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="min-h-[24px] rounded-xs border border-[#d4b483]/40 bg-[#d4b483]/15 px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-[#f2dfbe] transition-colors hover:bg-[#d4b483]/25 disabled:opacity-40"
+                className="min-h-[24px] rounded-xs border border-[#f2dcae]/40 bg-[#f2dcae]/15 px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-[#fffdf6] transition-colors hover:bg-[#f2dcae]/25 disabled:opacity-40"
               >
                 Save preset
               </button>

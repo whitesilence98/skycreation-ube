@@ -39,6 +39,12 @@ import { clearSculptBrushDeltas, type SculptBrushMode } from '@/lib/head/sculptB
 import { getFaceSlidersForSection, useFaceMorphStore } from '@/lib/morphs/faceMorphStore';
 import { FACE_SECTIONS, type FaceSectionId } from '@/lib/faceControls';
 import {
+  CRANIUM_SHRINK_LIMITS,
+  DEFAULT_CRANIUM_BANDS,
+  coerceCraniumBands,
+  type CraniumMaskBands,
+} from '@/lib/hair/craniumShrink';
+import {
   SESSION_KEY,
   SESSION_VERSION,
   coerceSession,
@@ -59,15 +65,8 @@ import { type CameraFraming, type CameraLockMode, type CameraPoseRequest, CAMERA
 import { LIGHTING_DEFAULTS, coerceLighting, bounded, wrapDegrees, type LightingSettings } from '@/lib/lighting';
 import { useBodySlideStore, LEGACY_SILHOUETTE_MAPPING } from '@/lib/bodyslide/store';
 
-/**
- * ─────────────────────────────────────────────────────────────────────────────
- * FEATURE FLAG: BODY WEIGHT SCALING
- * ─────────────────────────────────────────────────────────────────────────────
- * Set to `true` to re-enable body weight scaling and dynamic _0/_1 slider lerping.
- * Set to `false` to disable changing body weight and lock to 0% (default slim _0 mesh).
- * ─────────────────────────────────────────────────────────────────────────────
- */
-export const BODY_WEIGHT_ENABLED = true;
+/** Body weight is permanently locked to 0 (`_0` neutral mesh + BodySlide OSD morphs). */
+export const BODY_WEIGHT_ENABLED = false;
 
 /** How a tint layer combines with the atlas beneath it. `normal` is the
  *  historical source-over draw and the value an absent `blend` means. */
@@ -454,6 +453,16 @@ export interface CharacterState extends AnatomySnapshot {
   /** Whether the scalp cap and hairline underlay are visible (default: true). */
   showScalp: boolean;
   setShowScalp: (showScalp: boolean) => void;
+  /** Push the hair-covered cranium inward so a hairstyle seats over the skull. */
+  craniumShrink: boolean;
+  setCraniumShrink: (v: boolean) => void;
+  /** Inward offset in millimetres (0 = off). */
+  craniumShrinkMm: number;
+  setCraniumShrinkMm: (v: number) => void;
+  /** Mask band edges in head-local metres; see `lib/hair/craniumShrink`. */
+  craniumBands: CraniumMaskBands;
+  setCraniumBand: (key: keyof CraniumMaskBands, v: number) => void;
+  resetCraniumBands: () => void;
   /** Eyebrow opacity [0..1]. Default 1.0 (100%). */
   browOpacity: number;
   setBrowOpacity: (v: number) => void;
@@ -1191,9 +1200,8 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
     })),
   /* Default weight is 0 (slim _0 mesh) matching Skyrim Creation Engine base. */
   weight: 0,
-  setWeight: (weight) => {
-    if (!BODY_WEIGHT_ENABLED) return;
-    set({ weight: Math.min(1, Math.max(0, weight)) });
+  setWeight: (_weight) => {
+    /* Weight-1 (`_1`) pipeline removed; body weight stays locked at 0 (`_0`). */
   },
   linkFaceToWeight: true,
   setLinkFaceToWeight: (linkFaceToWeight) => set({ linkFaceToWeight }),
@@ -1310,6 +1318,17 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   })),
   showScalp: true,
   setShowScalp: (showScalp) => set({ showScalp }),
+  craniumShrink: true,
+  setCraniumShrink: (craniumShrink) => set({ craniumShrink }),
+  craniumShrinkMm: CRANIUM_SHRINK_LIMITS.default,
+  setCraniumShrinkMm: (v) => set({
+    craniumShrinkMm: Math.min(CRANIUM_SHRINK_LIMITS.max, Math.max(CRANIUM_SHRINK_LIMITS.min, v)),
+  }),
+  craniumBands: DEFAULT_CRANIUM_BANDS,
+  setCraniumBand: (key, v) => set((s) => ({
+    craniumBands: coerceCraniumBands({ ...s.craniumBands, [key]: v }),
+  })),
+  resetCraniumBands: () => set({ craniumBands: DEFAULT_CRANIUM_BANDS }),
   browOpacity: PRESETS[0].browOpacity ?? 1.0,
   setBrowOpacity: (browOpacity) => set({ browOpacity: Math.min(1, Math.max(0, browOpacity)) }),
   browGloss: PRESETS[0].browGloss ?? 0.15,
@@ -1621,7 +1640,7 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
         linkBrowToHair: def?.linkBrowToHair ?? s.linkBrowToHair,
         overlayLayers: def?.overlays ? ([...def.overlays] as OverlayLayer[]) : s.overlayLayers,
         activeOverlay: def?.overlays ? null : s.activeOverlay,
-        ...(BODY_WEIGHT_ENABLED && def?.weight !== undefined ? { weight: def.weight } : { weight: 0 }),
+        weight: 0,
       };
     }),
 
@@ -1759,9 +1778,8 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
         /* A preset that names no gear keeps what is worn, exactly like the
            view fields above — a `.jslot` has no notion of the paper-doll. */
         equipment: payload.equipment ?? s.equipment,
-        /* A `.jslot` records `actor.weight` as 0–100; `parsePreset` divides it.
-           When BODY_WEIGHT_ENABLED is false, weight is locked at 0. Defaults to 0 (_0 body). */
-        weight: BODY_WEIGHT_ENABLED ? (payload.weight ?? 0) : 0,
+        /* Legacy `.jslot` / preset weight is tolerated on read; runtime body stays on `_0` (weight 0). */
+        weight: 0,
         linkFaceToWeight: (payload as { linkFaceToWeight?: boolean }).linkFaceToWeight ?? s.linkFaceToWeight,
         linkBrowToHair: (payload as { linkBrowToHair?: boolean }).linkBrowToHair ?? s.linkBrowToHair,
         lashesColor: payload.lashesColor ?? s.lashesColor,

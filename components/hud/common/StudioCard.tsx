@@ -61,10 +61,10 @@ export function StudioCard({
         {/* Ornate Nordic Antique Corner Brackets */}
         {!isEmbedded && (
           <>
-            <span className="pointer-events-none absolute -top-[1px] -left-[1px] h-[6px] w-[6px] border-t border-l border-[#d4b483]/60" />
-            <span className="pointer-events-none absolute -top-[1px] -right-[1px] h-[6px] w-[6px] border-t border-r border-[#d4b483]/60" />
-            <span className="pointer-events-none absolute -bottom-[1px] -left-[1px] h-[6px] w-[6px] border-b border-l border-[#d4b483]/60" />
-            <span className="pointer-events-none absolute -bottom-[1px] -right-[1px] h-[6px] w-[6px] border-b border-r border-[#d4b483]/60" />
+            <span className="pointer-events-none absolute -top-[1px] -left-[1px] h-[6px] w-[6px] border-t border-l border-[#f2dcae]/60" />
+            <span className="pointer-events-none absolute -top-[1px] -right-[1px] h-[6px] w-[6px] border-t border-r border-[#f2dcae]/60" />
+            <span className="pointer-events-none absolute -bottom-[1px] -left-[1px] h-[6px] w-[6px] border-b border-l border-[#f2dcae]/60" />
+            <span className="pointer-events-none absolute -bottom-[1px] -right-[1px] h-[6px] w-[6px] border-b border-r border-[#f2dcae]/60" />
           </>
         )}
 
@@ -78,7 +78,7 @@ export function StudioCard({
               )}
               onClick={minimized ? () => setMinimized(false) : undefined}
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-[#eac87f] shadow-[0_0_5px_rgba(234,200,127,0.7)] shrink-0" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#fff8ea] shadow-[0_0_5px_rgba(255,248,234,0.7)] shrink-0" />
               {title && (
                 <h2 className="text-[11.5px] font-semibold tracking-wider text-[#e2cba0] uppercase font-sans truncate">
                   {title}
@@ -88,7 +88,7 @@ export function StudioCard({
 
             <div className="flex items-center gap-1.5 shrink-0">
               {badge && (
-                <span className="text-[10px] font-mono tracking-wider text-[#a49a88] leading-none">
+                <span className="text-[10px] font-mono tracking-wider text-[#cfc7b6] leading-none">
                   {badge}
                 </span>
               )}
@@ -102,7 +102,7 @@ export function StudioCard({
                   }}
                   aria-label={minimized ? 'Expand panel' : 'Minimize panel'}
                   title={minimized ? 'Expand panel' : 'Minimize panel'}
-                  className="flex h-[24px] w-[24px] items-center justify-center rounded-[2px] border border-[#d4b483]/22 text-[#a89b85] transition-all hover:border-[#d4b483]/60 hover:text-[#f0e6d4] hover:bg-[#d4b483]/10"
+                  className="flex h-[24px] w-[24px] items-center justify-center rounded-[2px] border border-[#f2dcae]/22 text-[#a89b85] transition-all hover:border-[#f2dcae]/60 hover:text-[#f0e6d4] hover:bg-[#f2dcae]/10"
                 >
                   <span className="text-[11px] leading-none select-none font-mono">
                     {minimized ? '＋' : '−'}
@@ -115,7 +115,7 @@ export function StudioCard({
                   onClick={onClose}
                   aria-label="Close panel"
                   title="Close (Esc)"
-                  className="flex h-[24px] w-[24px] items-center justify-center rounded-[2px] border border-[#d4b483]/22 text-[#a89b85] transition-all hover:border-[#d4b483]/60 hover:text-[#f0e6d4] hover:bg-[#d4b483]/10"
+                  className="flex h-[24px] w-[24px] items-center justify-center rounded-[2px] border border-[#f2dcae]/22 text-[#a89b85] transition-all hover:border-[#f2dcae]/60 hover:text-[#f0e6d4] hover:bg-[#f2dcae]/10"
                 >
                   <span className="text-[10px] leading-none select-none font-mono">✕</span>
                 </button>
@@ -134,7 +134,7 @@ export function StudioCard({
             <div className="flex items-center gap-1.5">
               {footerTrailing && <span>{footerTrailing}</span>}
               {showSparkle && (
-                <span className="text-[13px] leading-none text-[#d4b483]/35 select-none pointer-events-none">
+                <span className="text-[13px] leading-none text-[#f2dcae]/35 select-none pointer-events-none">
                   ✧
                 </span>
               )}

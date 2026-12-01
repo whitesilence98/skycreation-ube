@@ -198,7 +198,7 @@ export function HairStyles({ manifest: _manifest }: { manifest: Mo2Manifest | nu
                   key={sec.id}
                   type="button"
                   onClick={() => setActiveSection(sec.id)}
-                  className="group flex h-11 w-full items-center justify-between rounded-sm border border-white/5 bg-[#1f2026]/75 px-3.5 text-left transition-all hover:border-[#dfba73]/40 hover:bg-[#272830] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dfba73] cursor-pointer"
+                  className="group flex h-11 w-full items-center justify-between rounded-sm border border-white/5 bg-[#1f2026]/75 px-3.5 text-left transition-all hover:border-[#f7e6c4]/40 hover:bg-[#272830] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e6c4] cursor-pointer"
                   role="menuitem"
                 >
                   <div className="flex flex-col">
@@ -206,7 +206,7 @@ export function HairStyles({ manifest: _manifest }: { manifest: Mo2Manifest | nu
                       {sec.label}
                     </span>
                     {sec.badge && (
-                      <span className="font-mono text-[9px] text-[#75737d] group-hover:text-[#dfba73]/80">
+                      <span className="font-mono text-[9px] text-[#75737d] group-hover:text-[#f7e6c4]/80">
                         {sec.badge}
                       </span>
                     )}
@@ -229,7 +229,7 @@ export function HairStyles({ manifest: _manifest }: { manifest: Mo2Manifest | nu
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="text-sm font-medium text-white">{activeGroup.label}</div>
-                  <span className="rounded-xs bg-[#eac87f]/15 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-[#eac87f]">
+                  <span className="rounded-xs bg-[#fff8ea]/15 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-[#fff8ea]">
                     {activeGroup.partCount} PARTS
                   </span>
                 </div>
@@ -273,7 +273,7 @@ export function HairStyles({ manifest: _manifest }: { manifest: Mo2Manifest | nu
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder="Search hairstyle…"
                         aria-label="Search hairstyle"
-                        className="h-8 w-full rounded-sm border border-white/10 bg-[#1e1e23]/90 px-2.5 font-mono text-xs text-[#e6e1d8] placeholder-[#7a7882] backdrop-blur-md transition-colors focus:border-[#eac87f] focus:outline-none"
+                        className="h-8 w-full rounded-sm border border-white/10 bg-[#1e1e23]/90 px-2.5 font-mono text-xs text-[#e6e1d8] placeholder-[#7a7882] backdrop-blur-md transition-colors focus:border-[#fff8ea] focus:outline-none"
                       />
                     </div>
                   )}
@@ -307,8 +307,8 @@ export function HairStyles({ manifest: _manifest }: { manifest: Mo2Manifest | nu
                                 className="h-full w-full object-cover rounded-xs"
                               />
                             ) : (
-                              <div className="h-full w-full flex flex-col items-center justify-center bg-[#1c1d24]/90 border border-white/5 rounded-xs p-2 text-center select-none group-hover:border-[#dfba73]/30 transition-all">
-                                <span className="font-mono text-xs font-semibold tracking-wider text-[#eac87f]">GLB</span>
+                              <div className="h-full w-full flex flex-col items-center justify-center bg-[#1c1d24]/90 border border-white/5 rounded-xs p-2 text-center select-none group-hover:border-[#f7e6c4]/30 transition-all">
+                                <span className="font-mono text-xs font-semibold tracking-wider text-[#fff8ea]">GLB</span>
                                 <span className="text-[10px] text-[#9f9da6] mt-0.5 line-clamp-1">{g.label}</span>
                               </div>
                             )
@@ -333,7 +333,7 @@ export function HairStyles({ manifest: _manifest }: { manifest: Mo2Manifest | nu
                         setHair({ tone: '#ffffff' });
                         showToast?.('Reset to original hair tone');
                       }}
-                      className="text-[10px] font-mono text-[#dfba73] hover:text-white transition-colors"
+                      className="text-[10px] font-mono text-[#f7e6c4] hover:text-white transition-colors"
                     >
                       ↺ Reset
                     </button>
@@ -354,14 +354,14 @@ export function HairStyles({ manifest: _manifest }: { manifest: Mo2Manifest | nu
                           className={cn(
                             'group flex flex-col items-center gap-1.5 p-2 rounded-sm border transition-all text-center',
                             isSelected
-                              ? 'border-[#dfba73] bg-[#22232a] shadow-[0_0_8px_rgba(223,186,115,0.25)]'
+                              ? 'border-[#f7e6c4] bg-[#22232a] shadow-[0_0_8px_rgba(247,230,196,0.25)]'
                               : 'border-white/5 bg-[#1f2026]/80 hover:border-white/20 hover:bg-[#25262f]'
                           )}
                         >
                           <span
                             className={cn(
                               'h-7 w-7 rounded-full border shadow-sm transition-transform group-hover:scale-105',
-                              isSelected ? 'border-white ring-2 ring-[#dfba73]' : 'border-white/20'
+                              isSelected ? 'border-white ring-2 ring-[#f7e6c4]' : 'border-white/20'
                             )}
                             style={{ backgroundColor: s.hex }}
                           />
@@ -384,7 +384,7 @@ export function HairStyles({ manifest: _manifest }: { manifest: Mo2Manifest | nu
                     className={cn(
                       'mt-2 flex w-full items-center justify-between border px-3 py-2 rounded-sm text-xs font-mono tracking-wider transition-colors',
                       linkBrowToHair
-                        ? 'border-[#eac87f] bg-[#d4b483]/15 text-[#f2dfbe]'
+                        ? 'border-[#fff8ea] bg-[#f2dcae]/15 text-[#fffdf6]'
                         : 'border-white/10 bg-black/30 text-[#8a8793] hover:border-white/30 hover:text-white'
                     )}
                   >
@@ -392,12 +392,12 @@ export function HairStyles({ manifest: _manifest }: { manifest: Mo2Manifest | nu
                       <span
                         className={cn(
                           'h-2 w-2 rounded-full transition-colors',
-                          linkBrowToHair ? 'bg-[#eac87f] shadow-[0_0_5px_#eac87f]' : 'bg-neutral-600'
+                          linkBrowToHair ? 'bg-[#fff8ea] shadow-[0_0_5px_#fff8ea]' : 'bg-neutral-600'
                         )}
                       />
                       LINK BROWS TO HAIR
                     </span>
-                    <span className="text-[10px] font-semibold uppercase text-[#dfba73]">
+                    <span className="text-[10px] font-semibold uppercase text-[#f7e6c4]">
                       {linkBrowToHair ? 'ACTIVE' : 'OFF'}
                     </span>
                   </button>
@@ -417,7 +417,7 @@ export function HairStyles({ manifest: _manifest }: { manifest: Mo2Manifest | nu
                         setHair({ tone: '#ffffff' });
                         showToast?.('Reset to original hair tone');
                       }}
-                      className="text-[10px] font-mono text-[#dfba73] hover:text-white transition-colors"
+                      className="text-[10px] font-mono text-[#f7e6c4] hover:text-white transition-colors"
                     >
                       ↺ Reset
                     </button>
@@ -484,7 +484,7 @@ export function HairStyles({ manifest: _manifest }: { manifest: Mo2Manifest | nu
                     className={cn(
                       'mt-2 flex w-full items-center justify-between border px-3 py-2 rounded-sm text-xs font-mono tracking-wider transition-colors',
                       showScalp
-                        ? 'border-[#eac87f] bg-[#d4b483]/15 text-[#f2dfbe]'
+                        ? 'border-[#fff8ea] bg-[#f2dcae]/15 text-[#fffdf6]'
                         : 'border-white/10 bg-black/30 text-[#8a8793] hover:border-white/30 hover:text-white'
                     )}
                   >
@@ -492,12 +492,12 @@ export function HairStyles({ manifest: _manifest }: { manifest: Mo2Manifest | nu
                       <span
                         className={cn(
                           'h-2 w-2 rounded-full transition-colors',
-                          showScalp ? 'bg-[#eac87f] shadow-[0_0_5px_#eac87f]' : 'bg-neutral-600'
+                          showScalp ? 'bg-[#fff8ea] shadow-[0_0_5px_#fff8ea]' : 'bg-neutral-600'
                         )}
                       />
                       HAIRLINE &amp; SCALP CAP
                     </span>
-                    <span className="text-[10px] font-semibold uppercase text-[#dfba73]">
+                    <span className="text-[10px] font-semibold uppercase text-[#f7e6c4]">
                       {showScalp ? 'VISIBLE' : 'HIDDEN'}
                     </span>
                   </button>
@@ -513,7 +513,7 @@ export function HairStyles({ manifest: _manifest }: { manifest: Mo2Manifest | nu
                     className={cn(
                       'mt-2 flex w-full items-center justify-between border px-3 py-2 rounded-sm text-xs font-mono tracking-wider transition-colors',
                       linkBrowToHair
-                        ? 'border-[#eac87f] bg-[#d4b483]/15 text-[#f2dfbe]'
+                        ? 'border-[#fff8ea] bg-[#f2dcae]/15 text-[#fffdf6]'
                         : 'border-white/10 bg-black/30 text-[#8a8793] hover:border-white/30 hover:text-white'
                     )}
                   >
@@ -521,12 +521,12 @@ export function HairStyles({ manifest: _manifest }: { manifest: Mo2Manifest | nu
                       <span
                         className={cn(
                           'h-2 w-2 rounded-full transition-colors',
-                          linkBrowToHair ? 'bg-[#eac87f] shadow-[0_0_5px_#eac87f]' : 'bg-neutral-600'
+                          linkBrowToHair ? 'bg-[#fff8ea] shadow-[0_0_5px_#fff8ea]' : 'bg-neutral-600'
                         )}
                       />
                       LINK BROWS TO HAIR
                     </span>
-                    <span className="text-[10px] font-semibold uppercase text-[#dfba73]">
+                    <span className="text-[10px] font-semibold uppercase text-[#f7e6c4]">
                       {linkBrowToHair ? 'ACTIVE' : 'OFF'}
                     </span>
                   </button>
@@ -545,7 +545,7 @@ export function HairStyles({ manifest: _manifest }: { manifest: Mo2Manifest | nu
                         className={cn(
                           'border px-2 py-0.5 text-[10px] font-mono tracking-wider transition-colors rounded-sm',
                           hairPhysicsEnabled
-                            ? 'border-[#dfba73]/40 bg-[#dfba73]/10 text-[#dfba73] hover:border-[#dfba73] hover:bg-[#dfba73]/20 active:scale-95'
+                            ? 'border-[#f7e6c4]/40 bg-[#f7e6c4]/10 text-[#f7e6c4] hover:border-[#f7e6c4] hover:bg-[#f7e6c4]/20 active:scale-95'
                             : 'border-white/10 bg-transparent text-white/30 cursor-not-allowed'
                         )}
                       >
@@ -563,7 +563,7 @@ export function HairStyles({ manifest: _manifest }: { manifest: Mo2Manifest | nu
                       className={cn(
                         'flex w-full items-center justify-between border px-3 py-2 rounded-sm text-xs font-mono tracking-wider transition-colors',
                         hairPhysicsEnabled
-                          ? 'border-[#eac87f] bg-[#d4b483]/15 text-[#f2dfbe]'
+                          ? 'border-[#fff8ea] bg-[#f2dcae]/15 text-[#fffdf6]'
                           : 'border-white/10 bg-black/30 text-[#8a8793] hover:border-white/30 hover:text-white'
                       )}
                     >
@@ -571,12 +571,12 @@ export function HairStyles({ manifest: _manifest }: { manifest: Mo2Manifest | nu
                         <span
                           className={cn(
                             'h-2 w-2 rounded-full transition-colors',
-                            hairPhysicsEnabled ? 'bg-[#eac87f] shadow-[0_0_5px_#eac87f]' : 'bg-neutral-600'
+                            hairPhysicsEnabled ? 'bg-[#fff8ea] shadow-[0_0_5px_#fff8ea]' : 'bg-neutral-600'
                           )}
                         />
                         HAIR SECONDARY DYNAMICS
                       </span>
-                      <span className="text-[10px] font-semibold uppercase text-[#dfba73]">
+                      <span className="text-[10px] font-semibold uppercase text-[#f7e6c4]">
                         {hairPhysicsEnabled ? 'ACTIVE' : 'OFF'}
                       </span>
                     </button>

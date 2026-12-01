@@ -40,7 +40,7 @@ export function WuxiaSculptBrushPanel() {
             resetBrush();
             useCharacter.getState().showToast('Cleared brush sculpt deltas');
           }}
-          className="flex min-h-[28px] items-center gap-1 rounded-sm border border-white/10 bg-[#1f2026]/80 px-2.5 text-[10px] tracking-wider uppercase text-[#c4bcae] hover:border-[#dfba73]/50 hover:text-[#eac87f] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#eac87f]"
+          className="flex min-h-[28px] items-center gap-1 rounded-sm border border-white/10 bg-[#1f2026]/80 px-2.5 text-[10px] tracking-wider uppercase text-[#c4bcae] hover:border-[#f7e6c4]/50 hover:text-[#fff8ea] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]"
         >
           <span aria-hidden>↺</span>
           <span>Clear Sculpt</span>
@@ -92,7 +92,7 @@ export function WuxiaSculptBrushPanel() {
             className={cn(
               'flex min-h-[28px] flex-1 items-center justify-center gap-1.5 rounded-sm border px-2.5 text-[10px] font-mono uppercase tracking-wider transition-colors',
               symmetry
-                ? 'border-[#dfba73]/70 bg-[#dfba73]/20 text-[#f5ecd8]'
+                ? 'border-[#f7e6c4]/70 bg-[#f7e6c4]/20 text-[#fffdf6]'
                 : 'border-white/10 bg-black/30 text-[#b6ad9c] hover:text-white',
             )}
           >

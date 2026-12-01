@@ -6,7 +6,6 @@ import { WuxiaBreadcrumbs } from '@/components/hud/common/WuxiaBreadcrumbs';
 import { WuxiaRibbonPill } from '@/components/hud/common/WuxiaRibbonPill';
 import { MouthPicker } from '@/components/hud/MouthPicker';
 import { HairProperties } from '@/components/hud/HairProperties';
-import { BracketSlider } from '@/components/hud/common/BracketSlider';
 import { fetchCatalogue, matchesQuery } from '@/lib/mo2/client';
 import type { Mo2Manifest } from '@/lib/head/faceTexture';
 import type { CatalogueEntry } from '@/lib/mo2/types';
@@ -16,7 +15,7 @@ import { cn } from '@/lib/cn';
 type HeadBaseSection = 'identity' | 'head_mesh' | 'mouth' | 'hair_fit';
 
 const HEAD_BASE_SECTIONS: ReadonlyArray<{ id: HeadBaseSection; label: string; badge: string }> = [
-  { id: 'identity', label: 'Character Identity & Weight', badge: 'NAME / BASE' },
+  { id: 'identity', label: 'Character Identity', badge: 'NAME' },
   { id: 'head_mesh', label: 'Base Head & Sculpt Mesh', badge: 'HEAD PART' },
   { id: 'mouth', label: 'Mouth & Teeth', badge: 'TEETH / TONGUE' },
   { id: 'hair_fit', label: 'Hair Fit, Offset & Finish', badge: 'PHYSICS / GLOSS' },
@@ -27,8 +26,6 @@ export function WuxiaHeadBasePanel({ manifest }: { manifest: Mo2Manifest | null 
   const [query, setQuery] = useState('');
   const name = useCharacter((s) => s.name);
   const setName = useCharacter((s) => s.setName);
-  const weight = useCharacter((s) => s.weight);
-  const setWeight = useCharacter((s) => s.setWeight);
   const selection = useCharacter((s) => s.assetSelection);
   const setAssets = useCharacter((s) => s.setAssets);
   const catalogues = useCharacter((s) => s.assetCatalogues);
@@ -77,7 +74,7 @@ export function WuxiaHeadBasePanel({ manifest }: { manifest: Mo2Manifest | null 
                 type="button"
                 role="menuitem"
                 onClick={() => setSection(sec.id)}
-                className="group flex h-11 min-h-[44px] shrink-0 w-full items-center justify-between rounded-sm border border-white/5 bg-[#1f2026]/75 px-3.5 text-left transition-all hover:border-[#dfba73]/40 hover:bg-[#272830] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dfba73]"
+                className="group flex h-11 min-h-[44px] shrink-0 w-full items-center justify-between rounded-sm border border-white/5 bg-[#1f2026]/75 px-3.5 text-left transition-all hover:border-[#f7e6c4]/40 hover:bg-[#272830] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e6c4]"
               >
                 <span className="text-xs tracking-wide text-[#d4d3d9] group-hover:text-white">
                   {sec.label}
@@ -116,24 +113,9 @@ export function WuxiaHeadBasePanel({ manifest }: { manifest: Mo2Manifest | null 
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Character name"
-                    className="h-9 rounded-sm border border-white/15 bg-black/40 px-2.5 text-xs font-sans text-white focus:border-[#eac87f] focus:outline-none"
+                    className="h-9 rounded-sm border border-white/15 bg-black/40 px-2.5 text-xs font-sans text-white focus:border-[#fff8ea] focus:outline-none"
                   />
                 </label>
-
-                <div className="flex flex-col gap-1.5 border-t border-white/8 pt-2.5">
-                  <BracketSlider
-                    label="Skyrim Actor Weight"
-                    value={Math.round(weight * 100)}
-                    min={0}
-                    max={100}
-                    step={1}
-                    display={`${Math.round(weight * 100)}%`}
-                    onChange={(v) => setWeight(v / 100)}
-                  />
-                  <p className="text-[10px] text-[#9b968e]">
-                    Body weight blends `femalebody_tangent_0` → `_1`; BodySlide morphs apply at 0% only (the `_1` mesh is pre-baked).
-                  </p>
-                </div>
               </div>
             )}
 
@@ -151,8 +133,8 @@ export function WuxiaHeadBasePanel({ manifest }: { manifest: Mo2Manifest | null 
                     className={cn(
                       'flex min-h-[36px] items-center justify-between rounded-sm border px-3 text-left text-[11px] transition-colors',
                       !selection.headMesh
-                        ? 'border-[#eac87f] bg-[#dfba73]/20 text-white'
-                        : 'border-white/8 bg-[#181920]/70 text-[#b6ad9c] hover:border-[#dfba73]/40 hover:text-white',
+                        ? 'border-[#fff8ea] bg-[#f7e6c4]/20 text-white'
+                        : 'border-white/8 bg-[#181920]/70 text-[#b6ad9c] hover:border-[#f7e6c4]/40 hover:text-white',
                     )}
                   >
                     <span>Default Pack Head</span>
@@ -168,8 +150,8 @@ export function WuxiaHeadBasePanel({ manifest }: { manifest: Mo2Manifest | null 
                         className={cn(
                           'flex min-h-[36px] items-center justify-between rounded-sm border px-3 text-left text-[11px] transition-colors',
                           active
-                            ? 'border-[#eac87f] bg-[#dfba73]/20 text-white'
-                            : 'border-white/8 bg-[#181920]/70 text-[#c9c5ba] hover:border-[#dfba73]/40 hover:text-white',
+                            ? 'border-[#fff8ea] bg-[#f7e6c4]/20 text-white'
+                            : 'border-white/8 bg-[#181920]/70 text-[#c9c5ba] hover:border-[#f7e6c4]/40 hover:text-white',
                         )}
                       >
                         <span className="truncate">{entry.label || entry.file}</span>

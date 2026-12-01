@@ -124,7 +124,7 @@ export function PresetIO({ manifest }: PresetIOProps) {
         <span>IMPORT</span>
       </button>
 
-      <span className="h-[9px] w-px bg-[#d4b483]/20" />
+      <span className="h-[9px] w-px bg-[#f2dcae]/20" />
 
       {/* ── EXPORT Dropdown ─────────────────────────────────────── */}
       <div className="relative" ref={menuRef}>
@@ -138,13 +138,13 @@ export function PresetIO({ manifest }: PresetIOProps) {
           className={cn(
             'group flex items-center gap-[4px] text-[10px] tracking-[0.13em] transition-all duration-150',
             open
-              ? 'text-[#eac87f] drop-shadow-[0_0_6px_rgba(234,200,127,0.45)]'
+              ? 'text-[#fff8ea] drop-shadow-[0_0_6px_rgba(255,248,234,0.45)]'
               : 'text-[#b6ad9d]/80 hover:text-[#eee2ca]',
             exportingGlb && 'opacity-60',
           )}
         >
           {exportingGlb ? (
-            <span className="h-[9px] w-[9px] animate-spin rounded-full border border-t-transparent border-[#eac87f]" />
+            <span className="h-[9px] w-[9px] animate-spin rounded-full border border-t-transparent border-[#fff8ea]" />
           ) : (
             <IconExport className="h-[9px] w-[9px] opacity-70 transition-transform group-hover:translate-y-[1px]" />
           )}
@@ -154,7 +154,7 @@ export function PresetIO({ manifest }: PresetIOProps) {
           <IconChevronUp
             className={cn(
               'h-[8px] w-[8px] opacity-70 transition-transform duration-200',
-              open ? 'rotate-180 text-[#eac87f]' : 'group-hover:-translate-y-[1px]',
+              open ? 'rotate-180 text-[#fff8ea]' : 'group-hover:-translate-y-[1px]',
             )}
           />
         </button>
@@ -166,18 +166,18 @@ export function PresetIO({ manifest }: PresetIOProps) {
             className="absolute bottom-[calc(100%+10px)] right-0 z-50 flex w-[270px] flex-col rounded-[2px] border border-[#463a2e] bg-[#161311]/96 p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.85)] backdrop-blur-md animate-in fade-in zoom-in-95 duration-150"
           >
             {/* Antique Nordic brass corner brackets matching StudioCard */}
-            <div className="pointer-events-none absolute -left-[1px] -top-[1px] h-1.5 w-1.5 border-l border-t border-[#d4b483]/60" />
-            <div className="pointer-events-none absolute -right-[1px] -top-[1px] h-1.5 w-1.5 border-r border-t border-[#d4b483]/60" />
-            <div className="pointer-events-none absolute -bottom-[1px] -left-[1px] h-1.5 w-1.5 border-b border-l border-[#d4b483]/60" />
-            <div className="pointer-events-none absolute -bottom-[1px] -right-[1px] h-1.5 w-1.5 border-b border-r border-[#d4b483]/60" />
+            <div className="pointer-events-none absolute -left-[1px] -top-[1px] h-1.5 w-1.5 border-l border-t border-[#f2dcae]/60" />
+            <div className="pointer-events-none absolute -right-[1px] -top-[1px] h-1.5 w-1.5 border-r border-t border-[#f2dcae]/60" />
+            <div className="pointer-events-none absolute -bottom-[1px] -left-[1px] h-1.5 w-1.5 border-b border-l border-[#f2dcae]/60" />
+            <div className="pointer-events-none absolute -bottom-[1px] -right-[1px] h-1.5 w-1.5 border-b border-r border-[#f2dcae]/60" />
 
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-[#463a2e]/60 px-2 py-1.5 text-[10px] font-mono tracking-wider text-[#a89e8f]/90 leading-tight">
+            <div className="flex items-center justify-between border-b border-[#463a2e]/60 px-2 py-1.5 text-[10px] font-mono tracking-wider text-[#d2cab9]/90 leading-tight">
               <div className="flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#eac87f] shadow-[0_0_5px_#eac87f]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#fff8ea] shadow-[0_0_5px_#fff8ea]" />
                 <span className="font-semibold text-[#e8c691]">EXPORT ASSET</span>
               </div>
-              <span className="text-[10px] text-[#8c8477]">3 FORMATS</span>
+              <span className="text-[10px] text-[#bbb2a3]">3 FORMATS</span>
             </div>
 
             {/* Menu options */}
@@ -190,9 +190,9 @@ export function PresetIO({ manifest }: PresetIOProps) {
                   setOpen(false);
                   onExport();
                 }}
-                className="group relative flex w-full items-start gap-2.5 rounded-[2px] border border-transparent px-2 py-1.5 text-left transition-all duration-150 hover:border-[#d4b483]/45 hover:bg-[#d4b483]/12"
+                className="group relative flex w-full items-start gap-2.5 rounded-[2px] border border-transparent px-2 py-1.5 text-left transition-all duration-150 hover:border-[#f2dcae]/45 hover:bg-[#f2dcae]/12"
               >
-                <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] border border-[#d4b483]/30 bg-black/45 text-[#d4b483] transition-all group-hover:border-[#eac87f] group-hover:text-[#f2dfbe] group-hover:shadow-[0_0_8px_rgba(234,200,127,0.3)]">
+                <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] border border-[#f2dcae]/30 bg-black/45 text-[#f2dcae] transition-all group-hover:border-[#fff8ea] group-hover:text-[#fffdf6] group-hover:shadow-[0_0_8px_rgba(255,248,234,0.3)]">
                   <IconExport className="h-3.5 w-3.5" />
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col">
@@ -200,7 +200,7 @@ export function PresetIO({ manifest }: PresetIOProps) {
                     <span className="text-[10px] font-medium tracking-[0.1em] text-[#e8dcce] group-hover:text-[#fff]">
                       CHARACTER PRESET
                     </span>
-                    <span className="rounded-xs border border-[#d4b483]/35 bg-[#d4b483]/15 px-1 py-0.5 font-mono text-[10px] tracking-wider text-[#eac87f]">
+                    <span className="rounded-xs border border-[#f2dcae]/35 bg-[#f2dcae]/15 px-1 py-0.5 font-mono text-[10px] tracking-wider text-[#fff8ea]">
                       .JSON
                     </span>
                   </div>
@@ -221,11 +221,11 @@ export function PresetIO({ manifest }: PresetIOProps) {
                   onExportGlb();
                 }}
                 disabled={exportingGlb}
-                className="group relative flex w-full items-start gap-2.5 rounded-[2px] border border-transparent px-2 py-1.5 text-left transition-all duration-150 hover:border-[#d4b483]/45 hover:bg-[#d4b483]/12 disabled:opacity-40"
+                className="group relative flex w-full items-start gap-2.5 rounded-[2px] border border-transparent px-2 py-1.5 text-left transition-all duration-150 hover:border-[#f2dcae]/45 hover:bg-[#f2dcae]/12 disabled:opacity-40"
               >
-                <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] border border-[#d4b483]/30 bg-black/45 text-[#d4b483] transition-all group-hover:border-[#eac87f] group-hover:text-[#f2dfbe] group-hover:shadow-[0_0_8px_rgba(234,200,127,0.3)]">
+                <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] border border-[#f2dcae]/30 bg-black/45 text-[#f2dcae] transition-all group-hover:border-[#fff8ea] group-hover:text-[#fffdf6] group-hover:shadow-[0_0_8px_rgba(255,248,234,0.3)]">
                   {exportingGlb ? (
-                    <span className="h-3 w-3 animate-spin rounded-full border border-t-transparent border-[#eac87f]" />
+                    <span className="h-3 w-3 animate-spin rounded-full border border-t-transparent border-[#fff8ea]" />
                   ) : (
                     <IconCube className="h-3.5 w-3.5" />
                   )}
@@ -235,7 +235,7 @@ export function PresetIO({ manifest }: PresetIOProps) {
                     <span className="text-[10px] font-medium tracking-[0.1em] text-[#e8dcce] group-hover:text-[#fff]">
                       {exportingGlb ? 'EXPORTING 3D MESH...' : '3D MODEL & RIG'}
                     </span>
-                    <span className="rounded-xs border border-[#d4b483]/35 bg-[#d4b483]/15 px-1 py-0.5 font-mono text-[10px] tracking-wider text-[#eac87f]">
+                    <span className="rounded-xs border border-[#f2dcae]/35 bg-[#f2dcae]/15 px-1 py-0.5 font-mono text-[10px] tracking-wider text-[#fff8ea]">
                       .GLB
                     </span>
                   </div>
@@ -253,17 +253,17 @@ export function PresetIO({ manifest }: PresetIOProps) {
                 role="menuitem"
                 onClick={onStartBatchBuild}
                 disabled={isBatchBuilding || exportingGlb}
-                className="group relative flex w-full items-start gap-2.5 rounded-[2px] border border-transparent px-2 py-1.5 text-left transition-all duration-150 hover:border-[#d4b483]/45 hover:bg-[#d4b483]/12 disabled:opacity-40"
+                className="group relative flex w-full items-start gap-2.5 rounded-[2px] border border-transparent px-2 py-1.5 text-left transition-all duration-150 hover:border-[#f2dcae]/45 hover:bg-[#f2dcae]/12 disabled:opacity-40"
               >
-                <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] border border-[#d4b483]/30 bg-black/45 text-[#d4b483] transition-all group-hover:border-[#eac87f] group-hover:text-[#f2dfbe] group-hover:shadow-[0_0_8px_rgba(234,200,127,0.3)]">
-                  <span className="text-[12px] font-bold text-[#eac87f]">✦</span>
+                <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] border border-[#f2dcae]/30 bg-black/45 text-[#f2dcae] transition-all group-hover:border-[#fff8ea] group-hover:text-[#fffdf6] group-hover:shadow-[0_0_8px_rgba(255,248,234,0.3)]">
+                  <span className="text-[12px] font-bold text-[#fff8ea]">✦</span>
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col">
                   <div className="flex items-center justify-between gap-1.5">
                     <span className="text-[10px] font-medium tracking-[0.1em] text-[#e8dcce] group-hover:text-[#fff]">
                       BATCH BUILD WARDROBE
                     </span>
-                    <span className="rounded-xs border border-[#d4b483]/35 bg-[#d4b483]/15 px-1 py-0.5 font-mono text-[10px] tracking-wider text-[#eac87f]">
+                    <span className="rounded-xs border border-[#f2dcae]/35 bg-[#f2dcae]/15 px-1 py-0.5 font-mono text-[10px] tracking-wider text-[#fff8ea]">
                       51 MESHES
                     </span>
                   </div>
@@ -275,8 +275,8 @@ export function PresetIO({ manifest }: PresetIOProps) {
             </div>
 
             {/* Footer */}
-            <div className="border-t border-[#463a2e]/50 px-2 py-1 text-right font-mono text-[10px] text-[#8c8477] leading-tight">
-              CHARACTER: <span className="text-[#d4b483]">{characterName || 'LYRA'}</span>
+            <div className="border-t border-[#463a2e]/50 px-2 py-1 text-right font-mono text-[10px] text-[#bbb2a3] leading-tight">
+              CHARACTER: <span className="text-[#f2dcae]">{characterName || 'LYRA'}</span>
             </div>
           </div>
         )}

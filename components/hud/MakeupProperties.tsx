@@ -35,11 +35,11 @@ export function MakeupProperties({ onClose, kind = 'makeup' }: MakeupPropertiesP
   const content = (
     <div className="flex flex-col gap-3 pt-1">
       {/* ── Subheader ── */}
-      <div className="flex items-center justify-between border-b border-[#d4b483]/14 pb-1">
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#efece6]">
+      <div className="flex items-center justify-between border-b border-[#f2dcae]/14 pb-1">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#fffdfa]">
           {isTattoo ? 'TATTOO & INK' : 'MAKEUP & TINT'}
         </span>
-        <span className="font-mono text-[10px] text-[#a49a88]">
+        <span className="font-mono text-[10px] text-[#cfc7b6]">
           {layer ? (isTattoo ? 'TATTOO' : subtype ?? 'MAKEUP') : 'EMPTY'}
         </span>
       </div>
@@ -52,8 +52,8 @@ export function MakeupProperties({ onClose, kind = 'makeup' }: MakeupPropertiesP
       ) : (
         <div className="flex flex-col gap-3 pt-1">
           {/* Active Layer Label */}
-          <div className="rounded-[2px] border border-[#d4b483]/15 bg-black/40 px-2 py-1.5">
-            <span className="text-[8.5px] font-mono tracking-widest text-[#d4b483]/70 uppercase">
+          <div className="rounded-[2px] border border-[#f2dcae]/15 bg-black/40 px-2 py-1.5">
+            <span className="text-[8.5px] font-mono tracking-widest text-[#f2dcae]/70 uppercase">
               ACTIVE LAYER:
             </span>
             <p className="truncate font-mono text-[9.5px] text-[#e8d4af]" title={label}>
@@ -82,9 +82,9 @@ export function MakeupProperties({ onClose, kind = 'makeup' }: MakeupPropertiesP
                   type="color"
                   value={layer.color}
                   onChange={(event) => setColor(kind, layer.id, event.target.value)}
-                  className="h-4 w-7 cursor-pointer rounded-xs border border-[#d4b483]/40 bg-transparent p-0"
+                  className="h-4 w-7 cursor-pointer rounded-xs border border-[#f2dcae]/40 bg-transparent p-0"
                 />
-                <span className="text-[9.5px] text-[#eac87f] font-mono uppercase">{layer.color}</span>
+                <span className="text-[9.5px] text-[#fff8ea] font-mono uppercase">{layer.color}</span>
               </div>
             </div>
             <div className="grid grid-cols-8 gap-1 pt-0.5">
@@ -100,7 +100,7 @@ export function MakeupProperties({ onClose, kind = 'makeup' }: MakeupPropertiesP
                     onClick={() => setColor(kind, layer.id, swatch.hex)}
                     className={cn(
                       'aspect-square rounded-[1px] border transition-transform hover:scale-110',
-                      isActive ? 'border-[#f0dfbe] ring-1 ring-[#eac87f]' : 'border-[#d4b483]/25',
+                      isActive ? 'border-[#f0dfbe] ring-1 ring-[#fff8ea]' : 'border-[#f2dcae]/25',
                     )}
                     style={{ backgroundColor: swatch.hex }}
                   />
@@ -116,7 +116,7 @@ export function MakeupProperties({ onClose, kind = 'makeup' }: MakeupPropertiesP
               aria-label="Blending mode"
               value={layer.blend ?? 'normal'}
               onChange={(event) => setBlend(kind, layer.id, event.target.value as OverlayBlend)}
-              className="rounded-xs border border-[#d4b483]/30 bg-[#120f0d] px-2 py-1 text-[9.5px] font-mono text-[#e8d4af] outline-none focus:border-[#eac87f]"
+              className="rounded-xs border border-[#f2dcae]/30 bg-[#120f0d] px-2 py-1 text-[9.5px] font-mono text-[#e8d4af] outline-none focus:border-[#fff8ea]"
             >
               {['normal', 'multiply', 'screen', 'overlay'].map((blend) => (
                 <option key={blend} value={blend}>

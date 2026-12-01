@@ -55,8 +55,8 @@ export function SkinProperties() {
   return (
     <div className="flex flex-col gap-3 pt-1">
       {/* ── Subheader with Quick Actions ── */}
-      <div className="flex items-center justify-between border-b border-[#d4b483]/14 pb-1">
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#efece6]">
+      <div className="flex items-center justify-between border-b border-[#f2dcae]/14 pb-1">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#fffdfa]">
           SKIN COLOR &amp; PROPERTIES
         </span>
         <button
@@ -66,8 +66,8 @@ export function SkinProperties() {
           className={cn(
             'border px-1.5 py-0.5 text-[9px] font-mono tracking-wider leading-tight transition-colors',
             activeColor.toLowerCase() === '#ffffff'
-              ? 'border-[#eac87f] bg-[#d4b483]/20 text-[#f0e6d4]'
-              : 'border-[#463a2e] text-[#8f8778] hover:border-[#7a6952] hover:text-[#d8c9ad]',
+              ? 'border-[#fff8ea] bg-[#f2dcae]/20 text-[#f0e6d4]'
+              : 'border-[#463a2e] text-[#bdb5a6] hover:border-[#7a6952] hover:text-[#d8c9ad]',
           )}
         >
           [ORIGINAL]
@@ -125,7 +125,7 @@ export function SkinProperties() {
           onChange={setSkinNormalStrength}
         />
         <div className="flex items-center justify-between gap-1.5 pt-1">
-          <span className="font-mono text-[10px] text-[#8f8778] uppercase tracking-wider">A/B Normal Depth</span>
+          <span className="font-mono text-[10px] text-[#bdb5a6] uppercase tracking-wider">A/B Normal Depth</span>
           <div className="flex gap-1">
             <button
               type="button"
@@ -133,8 +133,8 @@ export function SkinProperties() {
               title="Flat surface (no normal map depth)"
               className={`px-2 py-0.5 text-[10px] font-mono rounded transition-all min-h-[24px] ${
                 skinNormalStrength === 0
-                  ? 'bg-[#eac87f] text-black font-semibold shadow-sm'
-                  : 'bg-white/5 hover:bg-white/10 text-[#8f8778] hover:text-[#d8c9ad] border border-white/10'
+                  ? 'bg-[#fff8ea] text-black font-semibold shadow-sm'
+                  : 'bg-white/5 hover:bg-white/10 text-[#bdb5a6] hover:text-[#d8c9ad] border border-white/10'
               }`}
             >
               FLAT (0.0)
@@ -145,8 +145,8 @@ export function SkinProperties() {
               title="Standard 1.0x authored normal depth"
               className={`px-2 py-0.5 text-[10px] font-mono rounded transition-all min-h-[24px] ${
                 Math.abs(skinNormalStrength - 1.0) < 0.01
-                  ? 'bg-[#eac87f] text-black font-semibold shadow-sm'
-                  : 'bg-white/5 hover:bg-white/10 text-[#8f8778] hover:text-[#d8c9ad] border border-white/10'
+                  ? 'bg-[#fff8ea] text-black font-semibold shadow-sm'
+                  : 'bg-white/5 hover:bg-white/10 text-[#bdb5a6] hover:text-[#d8c9ad] border border-white/10'
               }`}
             >
               1.0x (DEFAULT)
@@ -157,8 +157,8 @@ export function SkinProperties() {
               title="Sculpted 2.0x punchy normal depth"
               className={`px-2 py-0.5 text-[10px] font-mono rounded transition-all min-h-[24px] ${
                 Math.abs(skinNormalStrength - 2.0) < 0.01
-                  ? 'bg-[#eac87f] text-black font-semibold shadow-sm'
-                  : 'bg-white/5 hover:bg-white/10 text-[#8f8778] hover:text-[#d8c9ad] border border-white/10'
+                  ? 'bg-[#fff8ea] text-black font-semibold shadow-sm'
+                  : 'bg-white/5 hover:bg-white/10 text-[#bdb5a6] hover:text-[#d8c9ad] border border-white/10'
               }`}
             >
               2.0x (PUNCHY)

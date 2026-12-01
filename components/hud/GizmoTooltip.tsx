@@ -37,10 +37,10 @@ export function GizmoTooltip() {
         transformOrigin: 'left center',
       }}
     >
-      <div className="h-px w-6 bg-[#d4b483]/45" />
+      <div className="h-px w-6 bg-[#f2dcae]/45" />
       <div className="tooltip-dark px-2 py-[5px] text-[10px] leading-[1.35] tracking-[0.14em] text-[#cfc6b4]">
         <div className="flex items-center gap-1">
-          <span className="inline-block h-[3px] w-[3px] rounded-full bg-[#d4b483]" />
+          <span className="inline-block h-[3px] w-[3px] rounded-full bg-[#f2dcae]" />
           <span className="text-[#e4d8c2]">{label}</span>
         </div>
         <div className="pl-[7px] uppercase text-[#9c9384]">{mode.toUpperCase()}</div>

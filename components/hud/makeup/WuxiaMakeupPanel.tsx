@@ -111,7 +111,7 @@ function WuxiaColorSection({
             style={{ backgroundColor: color }}
             aria-hidden
           />
-          <span className="font-mono text-[10px] text-[#dfba73] uppercase">{color}</span>
+          <span className="font-mono text-[10px] text-[#f7e6c4] uppercase">{color}</span>
           <button
             type="button"
             disabled={disabled}
@@ -120,8 +120,8 @@ function WuxiaColorSection({
             className={cn(
               'min-h-[24px] rounded-[2px] border px-2 font-mono text-[10px] tracking-wider transition-colors disabled:opacity-40',
               studioOpen
-                ? 'border-[#eac87f] bg-[#d4b483]/20 text-[#f2dfbe]'
-                : 'border-white/15 bg-black/40 text-[#c4b595] hover:border-[#dfba73]/60 hover:text-white',
+                ? 'border-[#fff8ea] bg-[#f2dcae]/20 text-[#fffdf6]'
+                : 'border-white/15 bg-black/40 text-[#c4b595] hover:border-[#f7e6c4]/60 hover:text-white',
             )}
           >
             {studioOpen ? 'CLOSE 2D' : '2D PICKER'}
@@ -147,7 +147,7 @@ function WuxiaColorSection({
               className={cn(
                 'min-h-[24px] h-6 w-full rounded-[2px] transition-all disabled:opacity-40',
                 active
-                  ? 'border-2 border-[#f0dfbe] ring-1 ring-[#eac87f]/80 shadow-[0_0_8px_rgba(234,200,127,0.45)]'
+                  ? 'border-2 border-[#f0dfbe] ring-1 ring-[#fff8ea]/80 shadow-[0_0_8px_rgba(255,248,234,0.45)]'
                   : 'border border-white/15 hover:border-white/45',
               )}
               style={{ backgroundColor: swatch.hex }}
@@ -157,7 +157,7 @@ function WuxiaColorSection({
       </div>
 
       {studioOpen && !disabled && (
-        <div className="rounded-[2px] border border-[#d4b483]/25 bg-black/50 p-2">
+        <div className="rounded-[2px] border border-[#f2dcae]/25 bg-black/50 p-2">
           <ColorStudio2D
             color={color}
             onChange={onChange}
@@ -214,14 +214,14 @@ function WuxiaOverlayLayerControls({
 
   return (
     <div className="flex flex-col gap-2.5">
-      <div className="flex items-center justify-between gap-2 rounded-[2px] border border-[#d4b483]/20 bg-black/40 px-2.5 py-1.5">
+      <div className="flex items-center justify-between gap-2 rounded-[2px] border border-[#f2dcae]/20 bg-black/40 px-2.5 py-1.5">
         <span className="truncate font-mono text-[10px] text-[#e8d4af]" title={layerLabel}>
           {layerLabel}
         </span>
         <div className="flex items-center gap-1.5 shrink-0">
           {headerExtra}
           {subtypeBadge && (
-            <span className="rounded-[2px] bg-[#dfba73]/15 px-1.5 py-0.5 font-mono text-[10px] text-[#dfba73]">
+            <span className="rounded-[2px] bg-[#f7e6c4]/15 px-1.5 py-0.5 font-mono text-[10px] text-[#f7e6c4]">
               {subtypeBadge}
             </span>
           )}
@@ -253,7 +253,7 @@ function WuxiaOverlayLayerControls({
             aria-label="Blending mode"
             value={layer.blend ?? 'normal'}
             onChange={(e) => onBlendChange(e.target.value as OverlayBlend)}
-            className="min-h-[24px] rounded-xs border border-white/20 bg-black/60 px-2 py-0.5 text-[10px] font-mono text-[#e8d4af] outline-none focus:border-[#eac87f]"
+            className="min-h-[24px] rounded-xs border border-white/20 bg-black/60 px-2 py-0.5 text-[10px] font-mono text-[#e8d4af] outline-none focus:border-[#fff8ea]"
           >
             {(['normal', 'multiply', 'screen', 'overlay'] as const).map((b) => (
               <option key={b} value={b} className="bg-[#12100d] text-[#e8d4af]">
@@ -808,7 +808,7 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
                   key={sec.id}
                   type="button"
                   onClick={() => handleSectionSelect(sec.id)}
-                  className="group flex h-11 w-full items-center justify-between rounded-sm border border-white/5 bg-[#1f2026]/75 px-3.5 text-left transition-all hover:border-[#dfba73]/40 hover:bg-[#272830] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dfba73] cursor-pointer min-h-[44px]"
+                  className="group flex h-11 w-full items-center justify-between rounded-sm border border-white/5 bg-[#1f2026]/75 px-3.5 text-left transition-all hover:border-[#f7e6c4]/40 hover:bg-[#272830] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e6c4] cursor-pointer min-h-[44px]"
                   role="menuitem"
                 >
                   <div className="flex flex-col">
@@ -816,7 +816,7 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
                       {sec.label}
                     </span>
                     {sec.badge && (
-                      <span className="font-mono text-[10px] text-[#75737d] group-hover:text-[#dfba73]/80">
+                      <span className="font-mono text-[10px] text-[#75737d] group-hover:text-[#f7e6c4]/80">
                         {sec.badge}
                       </span>
                     )}
@@ -858,7 +858,7 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
                     showToast?.('Skin tone restored to authored texture');
                   }}
                   title="Reset skin tone tint to authored texture"
-                  className="min-h-[24px] rounded-xs border border-white/10 bg-black/40 px-2 py-0.5 font-mono text-[10px] tracking-wider text-[#a49a88] hover:border-[#dfba73] hover:text-[#f0e2ca] transition-colors"
+                  className="min-h-[24px] rounded-xs border border-white/10 bg-black/40 px-2 py-0.5 font-mono text-[10px] tracking-wider text-[#cfc7b6] hover:border-[#f7e6c4] hover:text-[#fff6e2] transition-colors"
                 >
                   ↺ RESET TINT
                 </button>
@@ -873,8 +873,8 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
                   className={cn(
                     'min-h-[24px] rounded-xs border px-2 py-0.5 font-mono text-[10px] tracking-wider transition-colors',
                     linkBrowToHair
-                      ? 'border-[#eac87f] bg-[#d4b483]/20 text-[#f2dfbe]'
-                      : 'border-white/10 bg-black/40 text-[#a49a88] hover:border-white/30',
+                      ? 'border-[#fff8ea] bg-[#f2dcae]/20 text-[#fffdf6]'
+                      : 'border-white/10 bg-black/40 text-[#cfc7b6] hover:border-white/30',
                   )}
                 >
                   {linkBrowToHair ? '✦ LINKED TO HAIR' : 'CUSTOM COLOR'}
@@ -893,7 +893,7 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
                     className={cn(
                       'min-h-[24px] px-2 py-0.5 rounded-[2px] transition-colors',
                       eyeFilter === tab
-                        ? 'bg-[#dfba73]/25 text-[#f2dfbe] font-bold'
+                        ? 'bg-[#f7e6c4]/25 text-[#fffdf6] font-bold'
                         : 'text-[#8e8c95] hover:text-white',
                     )}
                   >
@@ -913,7 +913,7 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
                     className={cn(
                       'min-h-[24px] px-2 py-0.5 rounded-[2px] transition-colors',
                       eyeMakeupFilter === tab
-                        ? 'bg-[#dfba73]/25 text-[#f2dfbe] font-bold'
+                        ? 'bg-[#f7e6c4]/25 text-[#fffdf6] font-bold'
                         : 'text-[#8e8c95] hover:text-white',
                     )}
                   >
@@ -932,7 +932,7 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={`Search ${currentSection?.label.toLowerCase()}…`}
                   aria-label={`Search ${currentSection?.label}`}
-                  className="min-h-[26px] w-full rounded-[2px] border border-white/10 bg-black/40 px-2.5 pr-7 font-mono text-[10px] text-[#efece6] placeholder:text-[#8e8c95] focus:border-[#dfba73] focus:outline-none"
+                  className="min-h-[26px] w-full rounded-[2px] border border-white/10 bg-black/40 px-2.5 pr-7 font-mono text-[10px] text-[#fffdfa] placeholder:text-[#8e8c95] focus:border-[#f7e6c4] focus:outline-none"
                 />
                 {searchQuery && (
                   <button
@@ -971,7 +971,7 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
                 {currentSection?.id === 'accessory' && (
                   <ItemTile
                     id="accessory-upload"
-                    title="Upload ink (session only)"
+                    title="Upload ink — auto-fitted & inverted (session only)"
                     ariaLabel="Upload an image to use as ink"
                     isSelected={Boolean(activeTattooLayer?.src)}
                     onClick={() => uploadInputRef.current?.click()}
@@ -1135,7 +1135,7 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
                               className={cn(
                                 'px-2 py-0.5 text-[10px] font-mono rounded transition-all min-h-[24px]',
                                 isActive
-                                  ? 'bg-[#dfba73] text-black font-semibold shadow-sm'
+                                  ? 'bg-[#f7e6c4] text-black font-semibold shadow-sm'
                                   : 'bg-white/5 hover:bg-white/10 text-[#9f9da6] hover:text-white border border-white/10',
                               )}
                             >
@@ -1160,7 +1160,7 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
                       setAssets({ eyeMesh: val });
                       showToast?.(val ? 'Updated eye mesh' : 'Reset to default UBE eye mesh');
                     }}
-                    className="min-h-[26px] w-full rounded-[2px] border border-white/15 bg-black/50 px-2 py-0.5 text-[10px] text-[#e8d4af] outline-none focus:border-[#eac87f]"
+                    className="min-h-[26px] w-full rounded-[2px] border border-white/15 bg-black/50 px-2 py-0.5 text-[10px] text-[#e8d4af] outline-none focus:border-[#fff8ea]"
                   >
                     <option value="" className="bg-[#12100d] text-[#e8d4af]">
                       Default UBE (eyesfemale)
@@ -1177,12 +1177,12 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
               {currentSection?.id === 'brows' && (
                 <div className="flex flex-col gap-2.5">
                   {linkBrowToHair ? (
-                    <div className="flex items-center justify-between border border-[#eac87f]/25 bg-[#d4b483]/10 px-2 py-1 text-[10px] font-mono text-[#eac87f]">
+                    <div className="flex items-center justify-between border border-[#fff8ea]/25 bg-[#f2dcae]/10 px-2 py-1 text-[10px] font-mono text-[#fff8ea]">
                       <span>
                         SYNCED WITH HAIR (
                         {hairTone && hairTone.toLowerCase() !== '#ffffff' ? hairTone.toUpperCase() : 'NATURAL'})
                       </span>
-                      <span className="text-[#a49a88]">PICK TO CUSTOMIZE</span>
+                      <span className="text-[#cfc7b6]">PICK TO CUSTOMIZE</span>
                     </div>
                   ) : (
                     <div className="flex items-center justify-between border border-white/10 bg-black/30 px-2 py-1 text-[10px] font-mono text-[#a89f91]">
@@ -1193,7 +1193,7 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
                           setLinkBrowToHair(true);
                           showToast?.('✦ Brow color linked to hair');
                         }}
-                        className="min-h-[24px] px-1 text-[10px] tracking-wider text-[#eac87f] hover:underline"
+                        className="min-h-[24px] px-1 text-[10px] tracking-wider text-[#fff8ea] hover:underline"
                       >
                         [RESET &amp; LINK]
                       </button>
@@ -1279,7 +1279,7 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
                               className={cn(
                                 'min-h-[24px] px-1.5 rounded-[1px] transition-colors',
                                 editing
-                                  ? 'bg-[#dfba73]/30 text-[#f2dfbe] font-semibold'
+                                  ? 'bg-[#f7e6c4]/30 text-[#fffdf6] font-semibold'
                                   : 'text-[#8e8c95] hover:text-white',
                               )}
                             >

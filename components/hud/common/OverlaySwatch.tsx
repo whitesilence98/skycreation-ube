@@ -16,7 +16,7 @@ export function OverlaySwatch({ kind, id, color }: { kind: string; id: string; c
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const src = convertUrl({ kind, id, mode: 'alpha' });
   return (
-    <span className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-full border border-[#d4b483]/20 bg-[radial-gradient(ellipse_at_center,#4a3f32_0%,#221d17_62%,#0f0d0b_100%)] p-[3px] transition-transform duration-200 group-hover:scale-105">
+    <span className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-full border border-[#f2dcae]/20 bg-[radial-gradient(ellipse_at_center,#4a3f32_0%,#221d17_62%,#0f0d0b_100%)] p-[3px] transition-transform duration-200 group-hover:scale-105">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={src}

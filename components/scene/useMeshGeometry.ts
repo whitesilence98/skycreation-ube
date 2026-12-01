@@ -15,7 +15,6 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { getDynamicMesh, registerDynamicMesh } from '@/lib/head/dynamicSculpt';
 import { retrieveDynamicMesh } from '@/lib/head/dynamicStorage';
-import { BODY_WEIGHT_ENABLED } from '@/lib/store';
 
 export interface MeshGroup {
   start: number;
@@ -462,57 +461,17 @@ export function applyWeightedPositions(
  * A pair stays hidden until both halves load. Loading settles once both requests
  * resolve or fail, with either failure exposed to the caller.
  */
+/**
+ * Fetch a single `_0` body/extremity/garment mesh.
+ * Weight-1 (`_1`) blending has been removed in favor of BodySlide OSD morphs on `_0`.
+ */
 export function useWeightedMeshResource(
   variants: { w0: string; w1: string } | undefined,
   singleUrl: string | undefined,
   label: string,
-  weight: number,
+  _weight: number,
 ): MeshResource {
-  const w0 = variants?.w0;
-  const w1 = variants?.w1;
-  const low = useMeshResource(w0, `${label} weight 0`);
-  const high = useMeshResource(BODY_WEIGHT_ENABLED ? w1 : undefined, `${label} weight 1`);
-  /* A pair's `_0` half is the default slim mesh when weight scaling is disabled.
-     Fetching the single URL as well would download and decode the same mesh twice. */
-  const single = useMeshResource(variants ? undefined : singleUrl, label);
-
-  const activePairRef = useRef<LoadedMesh | null>(null);
-
-  useEffect(() => {
-    if (!BODY_WEIGHT_ENABLED) return;
-    // Only blend when both halves have settled for the current variant pair
-    if (!low.mesh || !high.mesh || !low.settled || !high.settled) return;
-    const norm0 = low.mesh.geometry.getAttribute('normal')?.array as Float32Array | undefined;
-    const norm1 = high.mesh.geometry.getAttribute('normal')?.array as Float32Array | undefined;
-    applyWeightedPositions(high.mesh.geometry, low.mesh.positions, high.mesh.positions, weight, norm0, norm1);
-    activePairRef.current = high.mesh;
-  }, [low.mesh, high.mesh, low.settled, high.settled, weight]);
-
-  if (!variants) {
-    activePairRef.current = null;
-    return single;
-  }
-
-  if (!BODY_WEIGHT_ENABLED) {
-    activePairRef.current = null;
-    // When weight scaling is disabled, both character body and outfits
-    // consistently use the base slim _0 mesh (0% weight).
-    return low;
-  }
-
-  const pairReady = Boolean(low.mesh && high.mesh && low.settled && high.settled);
-  if (pairReady) {
-    activePairRef.current = high.mesh;
-  }
-
-  return {
-    mesh: pairReady ? high.mesh : activePairRef.current,
-    error:
-      low.error ??
-      high.error ??
-      (low.settled && high.settled && !pairReady ? `${label}: weight pair is incomplete` : null),
-    settled: low.settled && high.settled,
-  };
+  return useMeshResource(variants?.w0 ?? singleUrl, label);
 }
 
 /**

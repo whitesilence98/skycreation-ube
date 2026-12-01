@@ -56,7 +56,7 @@ export function WuxiaExpressionsPanel() {
                 resetFacialExpressions();
                 setBlinkPreview(null);
               }}
-              className="flex min-h-[28px] items-center gap-1 rounded-sm border border-white/10 bg-[#1f2026]/80 px-2.5 text-[10px] tracking-wider uppercase text-[#c4bcae] hover:border-[#dfba73]/50 hover:text-[#eac87f] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#eac87f]"
+              className="flex min-h-[28px] items-center gap-1 rounded-sm border border-white/10 bg-[#1f2026]/80 px-2.5 text-[10px] tracking-wider uppercase text-[#c4bcae] hover:border-[#f7e6c4]/50 hover:text-[#fff8ea] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]"
             >
               <span aria-hidden>↺</span>
               <span>Reset All</span>
@@ -79,8 +79,8 @@ export function WuxiaExpressionsPanel() {
               className={cn(
                 'min-h-[24px] rounded-sm border px-2 text-[10px] font-mono uppercase tracking-wider transition-colors',
                 blinkPreview !== null
-                  ? 'border-[#eac87f] bg-[#dfba73]/25 text-[#f7eedc]'
-                  : 'border-white/10 bg-black/30 text-[#b6ad9c] hover:border-[#dfba73]/40 hover:text-white',
+                  ? 'border-[#fff8ea] bg-[#f7e6c4]/25 text-[#fffdf6]'
+                  : 'border-white/10 bg-black/30 text-[#b6ad9c] hover:border-[#f7e6c4]/40 hover:text-white',
               )}
             >
               {blinkPreview !== null ? 'Open Eyes' : 'Hold Closed'}
@@ -101,12 +101,12 @@ export function WuxiaExpressionsPanel() {
                   type="button"
                   role="menuitem"
                   onClick={() => setActiveGroup(sec.id)}
-                  className="group flex h-11 min-h-[44px] shrink-0 w-full items-center justify-between rounded-sm border border-white/5 bg-[#1f2026]/75 px-3.5 text-left transition-all hover:border-[#dfba73]/40 hover:bg-[#272830] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dfba73]"
+                  className="group flex h-11 min-h-[44px] shrink-0 w-full items-center justify-between rounded-sm border border-white/5 bg-[#1f2026]/75 px-3.5 text-left transition-all hover:border-[#f7e6c4]/40 hover:bg-[#272830] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e6c4]"
                 >
                   <span className="flex items-center gap-2 text-xs tracking-wide text-[#d4d3d9] group-hover:text-white">
                     <span>{sec.label}</span>
                     {activeCount > 0 && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#eac87f] shadow-[0_0_6px_rgba(234,200,127,0.75)]" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#fff8ea] shadow-[0_0_6px_rgba(255,248,234,0.75)]" />
                     )}
                   </span>
                   <span className="flex items-center gap-2">
@@ -136,7 +136,7 @@ export function WuxiaExpressionsPanel() {
               onClick={() => {
                 for (const item of items) setFacialExpression(item.id, 0);
               }}
-              className="flex h-7 min-h-[28px] items-center gap-1 rounded-sm border border-white/10 bg-[#1f2026]/80 px-2.5 text-[10px] tracking-wider uppercase text-[#c4bcae] hover:border-[#dfba73]/50 hover:text-[#eac87f]"
+              className="flex h-7 min-h-[28px] items-center gap-1 rounded-sm border border-white/10 bg-[#1f2026]/80 px-2.5 text-[10px] tracking-wider uppercase text-[#c4bcae] hover:border-[#f7e6c4]/50 hover:text-[#fff8ea]"
             >
               <span aria-hidden>↺</span>
               <span>Reset</span>

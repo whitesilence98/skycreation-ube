@@ -100,15 +100,15 @@ export function BodySlidePanel({ categoryFilter, hideSkeletonHeader }: BodySlide
   );
 
   return (
-    <div className="flex flex-col gap-3 text-[#efece6]">
+    <div className="flex flex-col gap-3 text-[#fffdfa]">
       {/* ── 1. Proportions & Stature (Skeleton Scale) ────────────── */}
       {!hideSkeletonHeader && (
-        <div className="flex flex-col gap-1 border-b border-[#d4b483]/14 pb-2.5">
-          <div className="mb-1 flex items-center justify-between border-b border-[#d4b483]/14 pb-1">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#d4b483]">
+        <div className="flex flex-col gap-1 border-b border-[#f2dcae]/14 pb-2.5">
+          <div className="mb-1 flex items-center justify-between border-b border-[#f2dcae]/14 pb-1">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#f2dcae]">
               PROPORTIONS & STATURE
             </span>
-            <span className="font-mono text-[10px] text-[#8f8778]">SKELETON SCALE</span>
+            <span className="font-mono text-[10px] text-[#bdb5a6]">SKELETON SCALE</span>
           </div>
           <div className="flex flex-col gap-1">
             {SKELETON_PROPORTIONS.map((p) => (
@@ -128,14 +128,14 @@ export function BodySlidePanel({ categoryFilter, hideSkeletonHeader }: BodySlide
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search 220+ body morphs..."
-              className="w-full rounded-[2px] border border-[#d4b483]/20 bg-black/40 px-2 py-1 pl-6 font-mono text-[10px] text-[#efece6] placeholder:text-[#8f8778] transition-all focus:border-[#d4b483]/60 focus:bg-black/60 focus:outline-none min-h-[26px]"
+              className="w-full rounded-[2px] border border-[#f2dcae]/20 bg-black/40 px-2 py-1 pl-6 font-mono text-[10px] text-[#fffdfa] placeholder:text-[#bdb5a6] transition-all focus:border-[#f2dcae]/60 focus:bg-black/60 focus:outline-none min-h-[26px]"
             />
-            <span className="absolute left-2 top-1.5 text-[10px] text-[#8f8778]">⌕</span>
+            <span className="absolute left-2 top-1.5 text-[10px] text-[#bdb5a6]">⌕</span>
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-1 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center text-[12px] text-[#8f8778] hover:text-[#efece6] transition-colors"
+                className="absolute right-1 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center text-[12px] text-[#bdb5a6] hover:text-[#fffdfa] transition-colors"
                 title="Clear search"
               >
                 ×
@@ -146,7 +146,7 @@ export function BodySlidePanel({ categoryFilter, hideSkeletonHeader }: BodySlide
             <button
               type="button"
               onClick={expandAll}
-              className="rounded-[2px] border border-[#d4b483]/15 bg-black/30 px-1.5 py-1 text-[#a49a88] transition-all hover:border-[#d4b483]/35 hover:text-[#efece6] min-h-[26px]"
+              className="rounded-[2px] border border-[#f2dcae]/15 bg-black/30 px-1.5 py-1 text-[#cfc7b6] transition-all hover:border-[#f2dcae]/35 hover:text-[#fffdfa] min-h-[26px]"
               title="Expand all categories"
             >
               EXPAND
@@ -154,7 +154,7 @@ export function BodySlidePanel({ categoryFilter, hideSkeletonHeader }: BodySlide
             <button
               type="button"
               onClick={collapseAll}
-              className="rounded-[2px] border border-[#d4b483]/15 bg-black/30 px-1.5 py-1 text-[#a49a88] transition-all hover:border-[#d4b483]/35 hover:text-[#efece6] min-h-[26px]"
+              className="rounded-[2px] border border-[#f2dcae]/15 bg-black/30 px-1.5 py-1 text-[#cfc7b6] transition-all hover:border-[#f2dcae]/35 hover:text-[#fffdfa] min-h-[26px]"
               title="Collapse all categories"
             >
               COLLAPSE
@@ -165,7 +165,7 @@ export function BodySlidePanel({ categoryFilter, hideSkeletonHeader }: BodySlide
         {/* Categories Accordion */}
         <div className="flex flex-col gap-1.5">
           {filteredCategories.length === 0 ? (
-            <div className="rounded-[2px] border border-[#d4b483]/10 bg-black/30 p-3 text-center font-mono text-[10px] text-[#8f8778]">
+            <div className="rounded-[2px] border border-[#f2dcae]/10 bg-black/30 p-3 text-center font-mono text-[10px] text-[#bdb5a6]">
               No morph sliders matching &quot;{searchQuery}&quot;
             </div>
           ) : (
@@ -181,26 +181,26 @@ export function BodySlidePanel({ categoryFilter, hideSkeletonHeader }: BodySlide
               return (
                 <div
                   key={cat.name}
-                  className="rounded-[2px] border border-[#d4b483]/15 bg-black/25 overflow-hidden transition-all"
+                  className="rounded-[2px] border border-[#f2dcae]/15 bg-black/25 overflow-hidden transition-all"
                 >
                   {/* Category Header */}
                   <div
                     onClick={() => toggleCategory(cat.name)}
-                    className="flex cursor-pointer items-center justify-between px-2.5 py-1.5 font-mono text-[10px] transition-all hover:bg-[#d4b483]/10 select-none min-h-[30px]"
+                    className="flex cursor-pointer items-center justify-between px-2.5 py-1.5 font-mono text-[10px] transition-all hover:bg-[#f2dcae]/10 select-none min-h-[30px]"
                   >
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] text-[#d4b483] transition-transform">
+                      <span className="text-[10px] text-[#f2dcae] transition-transform">
                         {isExpanded ? '▼' : '▶'}
                       </span>
                       <span className="font-semibold uppercase tracking-wider text-[#e6decb]">
                         {formatCategoryName(cat.name)}
                       </span>
-                      <span className="text-[10px] text-[#8f8778]">({cat.sliders.length})</span>
+                      <span className="text-[10px] text-[#bdb5a6]">({cat.sliders.length})</span>
                     </div>
 
                     <div className="flex items-center gap-2">
                       {catActiveCount > 0 && (
-                        <span className="rounded-[2px] bg-[#d4b483]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#eac87f]">
+                        <span className="rounded-[2px] bg-[#f2dcae]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#fff8ea]">
                           {catActiveCount} active
                         </span>
                       )}
@@ -210,7 +210,7 @@ export function BodySlidePanel({ categoryFilter, hideSkeletonHeader }: BodySlide
                           e.stopPropagation();
                           resetCategorySliders(cat);
                         }}
-                        className="min-h-[24px] px-1 text-[10px] text-[#8f8778] transition-colors hover:text-[#d09e88]"
+                        className="min-h-[24px] px-1 text-[10px] text-[#bdb5a6] transition-colors hover:text-[#d09e88]"
                         title={`Reset ${cat.name} sliders`}
                       >
                         RESET
@@ -220,7 +220,7 @@ export function BodySlidePanel({ categoryFilter, hideSkeletonHeader }: BodySlide
 
                   {/* Category Sliders List */}
                   {isExpanded && (
-                    <div className="flex flex-col gap-1 border-t border-[#d4b483]/10 bg-black/40 p-2">
+                    <div className="flex flex-col gap-1 border-t border-[#f2dcae]/10 bg-black/40 p-2">
                       {cat.sliders.map((s) => (
                         <MorphSliderRow key={s.name} slider={s} />
                       ))}

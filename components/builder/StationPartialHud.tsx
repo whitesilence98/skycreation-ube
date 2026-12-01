@@ -58,7 +58,7 @@ export function StationPartialHud({
   return (
     <aside
       aria-label={title}
-      className="pointer-events-auto absolute top-[62px] left-2 sm:left-5 z-30 flex w-[348px] max-w-[calc(100vw-16px)] max-h-[calc(100dvh-82px)] flex-col overflow-hidden rounded-[3px] border border-[#dfba73]/30 bg-[#14151b]/88 shadow-[0_14px_42px_rgba(0,0,0,0.68)] backdrop-blur-xl"
+      className="pointer-events-auto absolute top-[62px] left-2 sm:left-5 z-30 flex w-[348px] max-w-[calc(100vw-16px)] max-h-[calc(100dvh-82px)] flex-col overflow-hidden rounded-[3px] border border-[#f7e6c4]/30 bg-[#14151b]/88 shadow-[0_14px_42px_rgba(0,0,0,0.68)] backdrop-blur-xl"
     >
       <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3.5 py-2.5">
         <div className="min-w-0">
@@ -72,7 +72,7 @@ export function StationPartialHud({
         <button
           type="button"
           onClick={onClose}
-          className="min-h-[28px] shrink-0 rounded-[2px] border border-[#dfba73]/55 bg-[#dfba73]/18 px-2.5 text-[10px] font-mono tracking-widest text-[#f7eedc] uppercase transition-colors hover:bg-[#dfba73]/30 focus-visible:outline focus-visible:outline-[#eac87f]"
+          className="min-h-[28px] shrink-0 rounded-[2px] border border-[#f7e6c4]/55 bg-[#f7e6c4]/18 px-2.5 text-[10px] font-mono tracking-widest text-[#fffdf6] uppercase transition-colors hover:bg-[#f7e6c4]/30 focus-visible:outline focus-visible:outline-[#fff8ea]"
         >
           ✓ Done
         </button>

@@ -74,7 +74,7 @@ export function WuxiaBodyPaintPanel() {
             <button
               type="button"
               onClick={() => resetBodyPaint()}
-              className="flex min-h-[28px] items-center gap-1 rounded-sm border border-white/10 bg-[#1f2026]/80 px-2.5 text-[10px] tracking-wider uppercase text-[#c4bcae] hover:border-[#dfba73]/50 hover:text-[#eac87f] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#eac87f]"
+              className="flex min-h-[28px] items-center gap-1 rounded-sm border border-white/10 bg-[#1f2026]/80 px-2.5 text-[10px] tracking-wider uppercase text-[#c4bcae] hover:border-[#f7e6c4]/50 hover:text-[#fff8ea] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]"
             >
               <span aria-hidden>↺</span>
               <span>Clear All</span>
@@ -95,7 +95,7 @@ export function WuxiaBodyPaintPanel() {
                   type="button"
                   role="menuitem"
                   onClick={() => setActiveSlot(slot.id)}
-                  className="group flex h-11 min-h-[44px] shrink-0 w-full items-center justify-between rounded-sm border border-white/5 bg-[#1f2026]/75 px-3.5 text-left transition-all hover:border-[#dfba73]/40 hover:bg-[#272830] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dfba73]"
+                  className="group flex h-11 min-h-[44px] shrink-0 w-full items-center justify-between rounded-sm border border-white/5 bg-[#1f2026]/75 px-3.5 text-left transition-all hover:border-[#f7e6c4]/40 hover:bg-[#272830] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e6c4]"
                 >
                   <span className="flex items-center gap-2 text-xs tracking-wide text-[#d4d3d9] group-hover:text-white">
                     <span>{slot.label}</span>
@@ -131,7 +131,7 @@ export function WuxiaBodyPaintPanel() {
             <button
               type="button"
               onClick={() => resetBodyPaint(activeSlot)}
-              className="flex h-7 min-h-[28px] items-center gap-1 rounded-sm border border-white/10 bg-[#1f2026]/80 px-2.5 text-[10px] tracking-wider uppercase text-[#c4bcae] hover:border-[#dfba73]/50 hover:text-[#eac87f]"
+              className="flex h-7 min-h-[28px] items-center gap-1 rounded-sm border border-white/10 bg-[#1f2026]/80 px-2.5 text-[10px] tracking-wider uppercase text-[#c4bcae] hover:border-[#f7e6c4]/50 hover:text-[#fff8ea]"
             >
               <span aria-hidden>↺</span>
               <span>Clear</span>
@@ -171,7 +171,7 @@ export function WuxiaBodyPaintPanel() {
                       className="h-6 w-6 rounded-full border border-white/25 transition-transform hover:scale-110"
                       style={{
                         backgroundColor: sw.hex,
-                        outline: activeLayer.color.toLowerCase() === sw.hex.toLowerCase() ? '2px solid #eac87f' : undefined,
+                        outline: activeLayer.color.toLowerCase() === sw.hex.toLowerCase() ? '2px solid #fff8ea' : undefined,
                       }}
                     />
                   ))}
@@ -193,7 +193,7 @@ export function WuxiaBodyPaintPanel() {
                     onChange={(e) =>
                       setBodyPaint(activeSlot, { blend: e.target.value as BodyPaintBlend })
                     }
-                    className="min-h-[24px] rounded-xs border border-white/20 bg-black/60 px-2 py-0.5 text-[10px] font-mono text-[#e8d4af] outline-none focus:border-[#eac87f]"
+                    className="min-h-[24px] rounded-xs border border-white/20 bg-black/60 px-2 py-0.5 text-[10px] font-mono text-[#e8d4af] outline-none focus:border-[#fff8ea]"
                   >
                     {(['normal', 'multiply', 'screen', 'overlay'] as const).map((b) => (
                       <option key={b} value={b} className="bg-[#12100d] text-[#e8d4af]">

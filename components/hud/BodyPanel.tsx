@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useCharacter, BODY_WEIGHT_ENABLED } from '@/lib/store';
+import { useCharacter } from '@/lib/store';
 import { ANATOMY_PARAMS, type AnatomyParamId } from '@/lib/anatomy/params';
 import { BracketSlider } from '@/components/hud/common/BracketSlider';
 import { HudSlider } from '@/components/hud/HudSlider';
@@ -97,8 +97,8 @@ interface SectionConfig {
 const PHYSIQUE_SECTIONS: SectionConfig[] = [
   {
     id: 'weight_build',
-    label: 'Weight & Base Build',
-    badge: 'WEIGHT / CBPC',
+    label: 'Base Build & CBPC',
+    badge: 'BUILD / CBPC',
   },
   {
     id: 'boobs_breasts',
@@ -172,10 +172,6 @@ interface BodyPanelProps {
 }
 
 export function BodyPanel({ manifest = null }: BodyPanelProps) {
-  const weight = useCharacter((s) => s.weight);
-  const setWeight = useCharacter((s) => s.setWeight);
-  const linkFaceToWeight = useCharacter((s) => s.linkFaceToWeight);
-  const setLinkFaceToWeight = useCharacter((s) => s.setLinkFaceToWeight);
   const garmentVisible = useCharacter((s) => s.garmentVisible);
   const setGarmentVisible = useCharacter((s) => s.setGarmentVisible);
   const skinGloss = useCharacter((s) => s.skinGloss);
@@ -232,11 +228,6 @@ export function BodyPanel({ manifest = null }: BodyPanelProps) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeSection, setCameraFraming]);
 
-  const hasBodyPair = Boolean(
-    (manifest?.assets?.bodyMesh as Array<{ weightVariants?: unknown }> | undefined)
-      ?.some((row) => row.weightVariants),
-  );
-
   const currentSection = activeSection
     ? PHYSIQUE_SECTIONS.find((s) => s.id === activeSection)
     : null;
@@ -265,7 +256,7 @@ export function BodyPanel({ manifest = null }: BodyPanelProps) {
                   className={cn(
                     'rounded-[2px] px-1.5 py-0.5 font-mono text-[10px] tracking-wider',
                     isDirty
-                      ? 'bg-[#dfba73]/20 text-[#eac87f] border border-[#dfba73]/40'
+                      ? 'bg-[#f7e6c4]/20 text-[#fff8ea] border border-[#f7e6c4]/40'
                       : 'bg-white/5 text-[#8f8d97]',
                   )}
                 >
@@ -278,7 +269,7 @@ export function BodyPanel({ manifest = null }: BodyPanelProps) {
                 className={cn(
                   'flex items-center gap-1.5 rounded-[2px] border px-2.5 py-1 text-[10px] font-mono tracking-wider transition-all min-h-[26px]',
                   garmentVisible
-                    ? 'border-[#eac87f] bg-[#d4b483]/20 text-[#f2dfbe] shadow-[0_0_6px_rgba(234,200,127,0.3)]'
+                    ? 'border-[#fff8ea] bg-[#f2dcae]/20 text-[#fffdf6] shadow-[0_0_6px_rgba(255,248,234,0.3)]'
                     : 'border-[#d09e88]/50 bg-[#d09e88]/15 text-[#e0a898]',
                 )}
                 title="Toggle between wearing outfit and viewing bare anatomy"
@@ -286,7 +277,7 @@ export function BodyPanel({ manifest = null }: BodyPanelProps) {
                 <span
                   className={cn(
                     'h-1.5 w-1.5 rounded-full',
-                    garmentVisible ? 'bg-[#eac87f] shadow-[0_0_4px_#eac87f]' : 'bg-[#e0a898]',
+                    garmentVisible ? 'bg-[#fff8ea] shadow-[0_0_4px_#fff8ea]' : 'bg-[#e0a898]',
                   )}
                 />
                 <span>{garmentVisible ? 'OUTFIT ON' : 'ANATOMY ONLY'}</span>
@@ -303,7 +294,7 @@ export function BodyPanel({ manifest = null }: BodyPanelProps) {
                   key={sec.id}
                   type="button"
                   onClick={() => handleSelectSection(sec.id)}
-                  className="group flex h-11 w-full items-center justify-between rounded-sm border border-white/5 bg-[#1f2026]/75 px-3.5 text-left transition-all hover:border-[#dfba73]/40 hover:bg-[#272830] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dfba73] min-h-[44px]"
+                  className="group flex h-11 w-full items-center justify-between rounded-sm border border-white/5 bg-[#1f2026]/75 px-3.5 text-left transition-all hover:border-[#f7e6c4]/40 hover:bg-[#272830] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e6c4] min-h-[44px]"
                   role="menuitem"
                 >
                   <span className="text-xs tracking-wide text-[#d4d3d9] transition-colors group-hover:text-white truncate">
@@ -315,7 +306,7 @@ export function BodyPanel({ manifest = null }: BodyPanelProps) {
                       <span className="font-mono text-[10px] text-[#8a8793]">{sec.count}</span>
                     )}
                     {sec.badge && (
-                      <span className="rounded bg-[#dfba73]/15 px-1.5 py-0.5 text-[10px] font-mono text-[#dfba73]">
+                      <span className="rounded bg-[#f7e6c4]/15 px-1.5 py-0.5 text-[10px] font-mono text-[#f7e6c4]">
                         {sec.badge}
                       </span>
                     )}
@@ -340,11 +331,11 @@ export function BodyPanel({ manifest = null }: BodyPanelProps) {
                 className={cn(
                   'flex-1 flex items-center justify-center gap-1.5 rounded-sm border px-3 py-2 font-mono text-[11px] font-semibold tracking-wider transition-all min-h-[38px] disabled:opacity-50',
                   isDirty
-                    ? 'border-[#eac87f] bg-[#d4b483]/25 text-[#f5e6c8] shadow-[0_0_12px_rgba(234,200,127,0.28)] hover:bg-[#d4b483]/35'
-                    : 'border-white/15 bg-[#1f2026]/85 text-[#cfced4] hover:border-[#dfba73]/50 hover:text-white',
+                    ? 'border-[#fff8ea] bg-[#f2dcae]/25 text-[#f5e6c8] shadow-[0_0_12px_rgba(255,248,234,0.28)] hover:bg-[#f2dcae]/35'
+                    : 'border-white/15 bg-[#1f2026]/85 text-[#cfced4] hover:border-[#f7e6c4]/50 hover:text-white',
                 )}
               >
-                <span className="text-[#eac87f]">✦</span>
+                <span className="text-[#fff8ea]">✦</span>
                 <span>{isDirty ? 'SAVE BODY CONFIG' : 'FIT & SAVE BODY'}</span>
               </button>
               {isDirty && (
@@ -388,7 +379,7 @@ export function BodyPanel({ manifest = null }: BodyPanelProps) {
                 className={cn(
                   'flex items-center gap-1.5 rounded-[2px] border px-2 py-0.5 text-[10px] font-mono tracking-wider transition-all min-h-[24px]',
                   garmentVisible
-                    ? 'border-[#eac87f] bg-[#d4b483]/20 text-[#f2dfbe] shadow-[0_0_6px_rgba(234,200,127,0.3)]'
+                    ? 'border-[#fff8ea] bg-[#f2dcae]/20 text-[#fffdf6] shadow-[0_0_6px_rgba(255,248,234,0.3)]'
                     : 'border-[#d09e88]/50 bg-[#d09e88]/15 text-[#e0a898]',
                 )}
                 title="Toggle between wearing outfit and viewing bare anatomy"
@@ -396,7 +387,7 @@ export function BodyPanel({ manifest = null }: BodyPanelProps) {
                 <span
                   className={cn(
                     'h-1.5 w-1.5 rounded-full',
-                    garmentVisible ? 'bg-[#eac87f] shadow-[0_0_4px_#eac87f]' : 'bg-[#e0a898]',
+                    garmentVisible ? 'bg-[#fff8ea] shadow-[0_0_4px_#fff8ea]' : 'bg-[#e0a898]',
                   )}
                 />
                 <span>{garmentVisible ? 'OUTFIT ON' : 'ANATOMY ONLY'}</span>
@@ -410,129 +401,18 @@ export function BodyPanel({ manifest = null }: BodyPanelProps) {
                   ─────────────────────────────────────────────────────────── */}
               {activeSection === 'weight_build' && (
                 <div className="flex flex-col gap-3">
-                  {/* Master Body Weight Slider */}
-                  <div
-                    className="flex flex-col gap-1.5 border-b border-[#d4b483]/14 pb-2.5"
-                    title={!BODY_WEIGHT_ENABLED ? "Body weight temporarily locked to base _0 mesh for maximum stability" : undefined}
-                  >
-                    <BracketSlider
-                      label="BODY WEIGHT"
-                      min={0}
-                      max={1}
-                      step={0.01}
-                      value={weight}
-                      disabled={!BODY_WEIGHT_ENABLED || !hasBodyPair}
-                      display={!BODY_WEIGHT_ENABLED ? '0% [LOCKED TO _0 BODY]' : `${Math.round(weight * 100)}%`}
-                      title={!BODY_WEIGHT_ENABLED ? "Body weight temporarily locked to base _0 mesh for maximum stability" : undefined}
-                      onChange={(v) => {
-                        if (BODY_WEIGHT_ENABLED && hasBodyPair) setWeight(v);
-                      }}
-                    />
-
-                    {/* Quick Weight Preset Buttons */}
-                    <div
-                      className="mt-1 flex items-center justify-between gap-1.5 text-[10px] font-mono leading-none"
-                      title={!BODY_WEIGHT_ENABLED ? "Body weight temporarily locked to base _0 mesh for maximum stability" : undefined}
-                    >
-                      <button
-                        type="button"
-                        disabled={!BODY_WEIGHT_ENABLED}
-                        title={!BODY_WEIGHT_ENABLED ? "Body weight temporarily locked to base _0 mesh for maximum stability" : "Set weight to 0% (Slim _0)"}
-                        onClick={() => setWeight(0)}
-                        className={cn(
-                          'flex-1 rounded-[2px] border py-1 tracking-wider transition-all min-h-[26px]',
-                          !BODY_WEIGHT_ENABLED
-                            ? 'border-[#eac87f]/50 bg-[#d4b483]/15 font-bold text-[#f2dfbe] cursor-not-allowed shadow-[0_0_6px_rgba(234,200,127,0.2)]'
-                            : weight === 0
-                              ? 'border-[#eac87f] bg-[#d4b483]/25 font-bold text-[#f2dfbe] shadow-[0_0_6px_rgba(234,200,127,0.3)]'
-                              : 'border-[#d4b483]/25 bg-black/40 text-[#a9a192]/80 hover:border-[#d4b483]/50 hover:text-[#d5ccbb]',
-                        )}
-                      >
-                        {!BODY_WEIGHT_ENABLED ? 'SLIM [LOCKED]' : 'SLIM [0%]'}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={!BODY_WEIGHT_ENABLED}
-                        title={!BODY_WEIGHT_ENABLED ? "Body weight temporarily locked to base _0 mesh for maximum stability" : "Set weight to 50% (Medium)"}
-                        onClick={() => setWeight(0.5)}
-                        className={cn(
-                          'flex-1 rounded-[2px] border py-1 tracking-wider transition-all min-h-[26px]',
-                          !BODY_WEIGHT_ENABLED
-                            ? 'border-white/5 bg-black/20 text-[#8c8477]/40 cursor-not-allowed opacity-35'
-                            : Math.abs(weight - 0.5) < 0.02
-                              ? 'border-[#eac87f] bg-[#d4b483]/25 font-bold text-[#f2dfbe] shadow-[0_0_6px_rgba(234,200,127,0.3)]'
-                              : 'border-[#d4b483]/25 bg-black/40 text-[#a9a192]/80 hover:border-[#d4b483]/50 hover:text-[#d5ccbb]',
-                        )}
-                      >
-                        MEDIUM [50%]
-                      </button>
-                      <button
-                        type="button"
-                        disabled={!BODY_WEIGHT_ENABLED}
-                        title={!BODY_WEIGHT_ENABLED ? "Body weight temporarily locked to base _0 mesh for maximum stability" : "Set weight to 100% (Full _1)"}
-                        onClick={() => setWeight(1)}
-                        className={cn(
-                          'flex-1 rounded-[2px] border py-1 tracking-wider transition-all min-h-[26px]',
-                          !BODY_WEIGHT_ENABLED
-                            ? 'border-white/5 bg-black/20 text-[#8c8477]/40 cursor-not-allowed opacity-35'
-                            : weight === 1
-                              ? 'border-[#eac87f] bg-[#d4b483]/25 font-bold text-[#f2dfbe] shadow-[0_0_6px_rgba(234,200,127,0.3)]'
-                              : 'border-[#d4b483]/25 bg-black/40 text-[#a9a192]/80 hover:border-[#d4b483]/50 hover:text-[#d5ccbb]',
-                        )}
-                      >
-                        FULL [100%]
-                      </button>
-                    </div>
-
-                    {!BODY_WEIGHT_ENABLED && (
-                      <div className="mt-1 flex items-center justify-between text-[10px] font-mono text-[#a49a88] px-0.5 leading-tight">
-                        <span className="text-[#eac87f]/90 flex items-center gap-1 font-medium">
-                          <span className="inline-block h-1 w-1 rounded-full bg-[#eac87f]" />
-                          [LOCKED TO _0 BODY]
-                        </span>
-                        <span className="text-[#8c8477]/80">STABILITY LOCK</span>
-                      </div>
-                    )}
-
-                    {/* Link Face to Weight */}
-                    <button
-                      type="button"
-                      onClick={() => setLinkFaceToWeight(!linkFaceToWeight)}
-                      title="FaceGen fullness and neck perimeter scale with body weight (Skyrim Creation Engine parity)"
-                      className={cn(
-                        'mt-1 flex w-full items-center justify-between border px-2 py-1.5 text-[10px] font-mono tracking-wider leading-tight transition-colors min-h-[26px]',
-                        linkFaceToWeight
-                          ? 'border-[#eac87f] bg-[#d4b483]/16 text-[#f2dfbe] font-medium shadow-[0_0_8px_rgba(212,180,131,0.2)]'
-                          : 'border-[#8c8477]/30 bg-black/30 text-[#a8a294]/70 hover:border-[#d4b483]/50 hover:text-[#d5cdbd]',
-                      )}
-                    >
-                      <span className="flex items-center gap-1.5">
-                        <span
-                          className={cn(
-                            'inline-block h-1.5 w-1.5 rounded-full transition-colors',
-                            linkFaceToWeight ? 'bg-[#eac87f] shadow-[0_0_5px_#eac87f]' : 'bg-[#8c8477]/40',
-                          )}
-                        />
-                        LINK FACE TO WEIGHT
-                      </span>
-                      <span className="text-[10px] font-medium uppercase text-[#c9b184] leading-tight">
-                        {linkFaceToWeight ? 'ACTIVE' : 'OFF'}
-                      </span>
-                    </button>
-                  </div>
-
                   {/* Master Height Slider */}
-                  <div className="flex flex-col gap-1 border-b border-[#d4b483]/14 pb-2.5">
+                  <div className="flex flex-col gap-1 border-b border-[#f2dcae]/14 pb-2.5">
                     <BodyShapeSlider id="body.heightCm" customLabel="OVERALL HEIGHT" />
                   </div>
 
                   {/* Garment Layer Toggle */}
-                  <div className="flex items-center justify-between border-b border-[#d4b483]/10 pb-2.5">
+                  <div className="flex items-center justify-between border-b border-[#f2dcae]/10 pb-2.5">
                     <div className="flex flex-col">
-                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#efece6] leading-tight">
+                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#fffdfa] leading-tight">
                         GARMENT LAYER
                       </span>
-                      <span className="text-[10px] text-[#a49a88] leading-tight">
+                      <span className="text-[10px] text-[#cfc7b6] leading-tight">
                         {garmentVisible ? 'Outfits visible on model' : 'Hiding clothes for anatomy inspection'}
                       </span>
                     </div>
@@ -543,14 +423,14 @@ export function BodyPanel({ manifest = null }: BodyPanelProps) {
                       className={cn(
                         'flex items-center gap-1.5 rounded-[2px] border px-2.5 py-1 text-[10px] font-mono tracking-wider leading-tight transition-all',
                         garmentVisible
-                          ? 'border-[#eac87f] bg-[#d4b483]/20 text-[#f2dfbe] shadow-[0_0_6px_rgba(234,200,127,0.3)]'
+                          ? 'border-[#fff8ea] bg-[#f2dcae]/20 text-[#fffdf6] shadow-[0_0_6px_rgba(255,248,234,0.3)]'
                           : 'border-[#d09e88]/50 bg-[#d09e88]/15 text-[#e0a898]',
                       )}
                     >
                       <span
                         className={cn(
                           'h-1.5 w-1.5 rounded-full',
-                          garmentVisible ? 'bg-[#eac87f] shadow-[0_0_4px_#eac87f]' : 'bg-[#e0a898]',
+                          garmentVisible ? 'bg-[#fff8ea] shadow-[0_0_4px_#fff8ea]' : 'bg-[#e0a898]',
                         )}
                       />
                       <span>{garmentVisible ? 'OUTFIT ON' : 'ANATOMY ONLY'}</span>
@@ -558,19 +438,19 @@ export function BodyPanel({ manifest = null }: BodyPanelProps) {
                   </div>
 
                   {/* Skin Shader Metrics */}
-                  <div className="flex flex-col gap-2 border-b border-[#d4b483]/10 pb-2.5">
-                    <div className="flex items-center justify-between border-b border-[#d4b483]/14 pb-1">
-                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#efece6] leading-tight">
+                  <div className="flex flex-col gap-2 border-b border-[#f2dcae]/10 pb-2.5">
+                    <div className="flex items-center justify-between border-b border-[#f2dcae]/14 pb-1">
+                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#fffdfa] leading-tight">
                         SKIN SHADER METRICS
                       </span>
-                      <span className="font-mono text-[10px] text-[#a49a88] leading-tight">SSS / GLOSS</span>
+                      <span className="font-mono text-[10px] text-[#cfc7b6] leading-tight">SSS / GLOSS</span>
                     </div>
 
                     <div className="flex flex-col gap-2">
                       <div>
                         <div className="mb-0.5 flex justify-between text-[10px] font-mono leading-tight">
                           <span className="text-[#a9a192]">SKIN GLOSS</span>
-                          <span className="text-[#eac87f]">{Math.round(skinGloss * 100)}%</span>
+                          <span className="text-[#fff8ea]">{Math.round(skinGloss * 100)}%</span>
                         </div>
                         <input
                           type="range"
@@ -579,14 +459,14 @@ export function BodyPanel({ manifest = null }: BodyPanelProps) {
                           step={0.01}
                           value={skinGloss}
                           onChange={(e) => setSkinGloss(parseFloat(e.target.value))}
-                          className="h-1 w-full cursor-pointer appearance-none rounded-full bg-[#201d18] accent-[#eac87f]"
+                          className="h-1 w-full cursor-pointer appearance-none rounded-full bg-[#201d18] accent-[#fff8ea]"
                         />
                       </div>
 
                       <div>
                         <div className="mb-0.5 flex justify-between text-[10px] font-mono leading-tight">
                           <span className="text-[#a9a192]">SUBSURFACE SCATTERING</span>
-                          <span className="text-[#eac87f]">{Math.round(skinSss * 100)}%</span>
+                          <span className="text-[#fff8ea]">{Math.round(skinSss * 100)}%</span>
                         </div>
                         <input
                           type="range"
@@ -595,7 +475,7 @@ export function BodyPanel({ manifest = null }: BodyPanelProps) {
                           step={0.01}
                           value={skinSss}
                           onChange={(e) => setSkinSss(parseFloat(e.target.value))}
-                          className="h-1 w-full cursor-pointer appearance-none rounded-full bg-[#201d18] accent-[#eac87f]"
+                          className="h-1 w-full cursor-pointer appearance-none rounded-full bg-[#201d18] accent-[#fff8ea]"
                         />
                       </div>
                     </div>
@@ -603,11 +483,11 @@ export function BodyPanel({ manifest = null }: BodyPanelProps) {
 
                   {/* CBPC Physics Controls */}
                   <div className="flex flex-col gap-2">
-                    <div className="flex items-center justify-between border-b border-[#d4b483]/14 pb-1">
-                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#efece6] leading-tight">
+                    <div className="flex items-center justify-between border-b border-[#f2dcae]/14 pb-1">
+                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#fffdfa] leading-tight">
                         CBPC SOFT-BODY PHYSICS
                       </span>
-                      <span className={cn('font-mono text-[10px] leading-tight', bodyPhysicsEnabled ? 'text-[#eac87f]' : 'text-[#8f8778]')}>
+                      <span className={cn('font-mono text-[10px] leading-tight', bodyPhysicsEnabled ? 'text-[#fff8ea]' : 'text-[#bdb5a6]')}>
                         {bodyPhysicsEnabled ? 'ENABLED' : 'OFF'}
                       </span>
                     </div>
@@ -617,7 +497,7 @@ export function BodyPanel({ manifest = null }: BodyPanelProps) {
                         type="button"
                         onClick={triggerPhysicsImpulse}
                         title="Trigger a momentary impulse to preview physics bounce"
-                        className="flex-1 rounded-[2px] border border-[#d4b483]/30 bg-black/40 py-1.5 font-mono text-[10px] tracking-wider leading-tight text-[#d8c9ad] transition-all hover:border-[#eac87f] hover:text-[#fff0d4] min-h-[26px]"
+                        className="flex-1 rounded-[2px] border border-[#f2dcae]/30 bg-black/40 py-1.5 font-mono text-[10px] tracking-wider leading-tight text-[#d8c9ad] transition-all hover:border-[#fff8ea] hover:text-[#fff0d4] min-h-[26px]"
                       >
                         TEST BOUNCE
                       </button>
@@ -628,8 +508,8 @@ export function BodyPanel({ manifest = null }: BodyPanelProps) {
                         className={cn(
                           'flex-1 rounded-[2px] border py-1.5 font-mono text-[10px] tracking-wider leading-tight transition-all min-h-[26px]',
                           workspace === 'physics'
-                            ? 'border-[#eac87f] bg-[#d4b483]/25 font-bold text-[#f2dfbe] shadow-[0_0_8px_rgba(234,200,127,0.35)]'
-                            : 'border-[#d4b483]/35 bg-[#d4b483]/12 text-[#e8c98e] hover:border-[#eac87f] hover:bg-[#d4b483]/22 hover:text-[#fff0d4]',
+                            ? 'border-[#fff8ea] bg-[#f2dcae]/25 font-bold text-[#fffdf6] shadow-[0_0_8px_rgba(255,248,234,0.35)]'
+                            : 'border-[#f2dcae]/35 bg-[#f2dcae]/12 text-[#e8c98e] hover:border-[#fff8ea] hover:bg-[#f2dcae]/22 hover:text-[#fff0d4]',
                         )}
                       >
                         <span>{workspace === 'physics' ? 'CLOSE [ESC]' : 'PHYSICS STUDIO →'}</span>
@@ -779,12 +659,12 @@ export function BodyPanel({ manifest = null }: BodyPanelProps) {
               {activeSection === 'skeleton_scale' && (
                 <div className="flex flex-col gap-3">
                   {/* Proportions & Stature */}
-                  <div className="flex flex-col gap-1 border-b border-[#d4b483]/10 pb-2.5">
-                    <div className="mb-1 flex items-center justify-between border-b border-[#d4b483]/14 pb-1">
-                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#efece6] leading-tight">
+                  <div className="flex flex-col gap-1 border-b border-[#f2dcae]/10 pb-2.5">
+                    <div className="mb-1 flex items-center justify-between border-b border-[#f2dcae]/14 pb-1">
+                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#fffdfa] leading-tight">
                         PROPORTIONS &amp; STATURE
                       </span>
-                      <span className="font-mono text-[10px] text-[#a49a88] leading-tight">SKELETON SCALE</span>
+                      <span className="font-mono text-[10px] text-[#cfc7b6] leading-tight">SKELETON SCALE</span>
                     </div>
                     {PROPORTION_SLIDERS.map((s) => (
                       <BodyShapeSlider key={s.id} id={s.id} customLabel={s.customLabel} />
@@ -792,17 +672,17 @@ export function BodyPanel({ manifest = null }: BodyPanelProps) {
                   </div>
 
                   {/* Curvature & Silhouette */}
-                  <div className="flex flex-col gap-1 border-b border-[#d4b483]/10 pb-2.5">
-                    <div className="mb-1 flex items-center justify-between border-b border-[#d4b483]/14 pb-1">
-                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#efece6] leading-tight">
+                  <div className="flex flex-col gap-1 border-b border-[#f2dcae]/10 pb-2.5">
+                    <div className="mb-1 flex items-center justify-between border-b border-[#f2dcae]/14 pb-1">
+                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#fffdfa] leading-tight">
                         CURVATURE &amp; SILHOUETTE
                       </span>
-                      <span className="font-mono text-[10px] text-[#a49a88] leading-tight">VOLUME &amp; PROFILE</span>
+                      <span className="font-mono text-[10px] text-[#cfc7b6] leading-tight">VOLUME &amp; PROFILE</span>
                     </div>
                     {SILHOUETTE_SLIDERS.map((s) => (
                       <BodyShapeSlider key={s.id} id={s.id} customLabel={s.customLabel} />
                     ))}
-                    <p className="mt-1 text-[10px] leading-relaxed text-[#a49a88]">
+                    <p className="mt-1 text-[10px] leading-relaxed text-[#cfc7b6]">
                       Bone-transform scaling (RaceMenu parity). 50 = baseline unchanged.
                     </p>
                   </div>

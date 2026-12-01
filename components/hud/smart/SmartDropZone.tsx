@@ -77,7 +77,7 @@ function MeshPreview({ preview }: { preview: { edges: Float32Array; size: number
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, size, size);
-    ctx.strokeStyle = 'rgba(234,200,127,0.55)';
+    ctx.strokeStyle = 'rgba(255,248,234,0.55)';
     ctx.lineWidth = 0.6;
     ctx.beginPath();
     const edges = preview.edges;

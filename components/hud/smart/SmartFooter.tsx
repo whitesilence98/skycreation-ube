@@ -138,7 +138,7 @@ export function SmartFooter() {
           onClick={apply}
           disabled={!canApply}
           title={sessionOnly ? 'This sculpt is session-only — download the .jslot to keep it' : undefined}
-          className="flex items-center gap-2 rounded-[2px] border border-[#eac87f] bg-gradient-to-br from-[#d4b483] to-[#b89862] px-4 py-2 text-xs font-semibold text-[#12100c] shadow-[0_0_16px_rgba(212,180,131,0.22)] transition-all hover:from-[#e0c293] hover:to-[#c4a46e] disabled:cursor-not-allowed disabled:border-[#d4b483]/30 disabled:from-transparent disabled:to-transparent disabled:text-[#cfcacf]/40 disabled:shadow-none"
+          className="flex items-center gap-2 rounded-[2px] border border-[#fff8ea] bg-gradient-to-br from-[#f2dcae] to-[#e2c68e] px-4 py-2 text-xs font-semibold text-[#12100c] shadow-[0_0_16px_rgba(242,220,174,0.22)] transition-all hover:from-[#e0c293] hover:to-[#c4a46e] disabled:cursor-not-allowed disabled:border-[#f2dcae]/30 disabled:from-transparent disabled:to-transparent disabled:text-[#cfcacf]/40 disabled:shadow-none"
         >
           <Key>Space</Key>
           <span>Apply</span>

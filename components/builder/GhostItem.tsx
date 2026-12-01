@@ -123,7 +123,7 @@ function HologramMesh({
                 rotation={[-Math.PI / 2, 0, arr.rot]}
               >
                 <coneGeometry args={[0.045, 0.09, 3]} />
-                <meshBasicMaterial color={valid ? '#dfba73' : '#ff5252'} transparent opacity={0.9} />
+                <meshBasicMaterial color={valid ? '#f7e6c4' : '#ff5252'} transparent opacity={0.9} />
               </mesh>
             ))}
           </>

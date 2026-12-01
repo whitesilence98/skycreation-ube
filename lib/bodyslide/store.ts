@@ -11,11 +11,11 @@ import {
   BUILTIN_PRESETS,
   loadPresetFromUrl,
   exportBodySlidePresetXml,
-  slidersAtWeight,
   type BodySlidePreset,
   type ExportBodySlideOptions,
   type PresetMeta,
 } from './presetLoader';
+import CONVERTING_OUTFITS_SLIDERS from './convertingOutfitsPreset.json';
 import { UBE_BODY_CATEGORIES, type BodySlideCategory } from './categories';
 import type { BatchBuildProgress } from './batchBuilder';
 
@@ -32,12 +32,10 @@ export const ALL_UBE_BODY_SLIDER_NAMES: readonly string[] = Object.freeze(
 /** Canonical base sliders for UBE Necoco Body (Baked into newbody baseline) */
 export const DEFAULT_NECOCO_SLIDERS: Readonly<Record<string, number>> = Object.freeze({});
 
-/* Presets are read from their XML, never from a hardcoded map: a map cannot
-   carry the `size="small"` rows the weight lerp needs, and these copies had
-   drifted from the files. `default-slim` stays empty because it is the
-   zero-slider baseline, not a preset file. */
+/** Legacy V1 base sliders preserved for preset loading */
 export const BUILTIN_PRESET_SLIDERS: Record<string, Record<string, number>> = {
   'default-slim': {},
+  'necoco-converting-outfits': { ...CONVERTING_OUTFITS_SLIDERS },
 };
 
 /**
@@ -157,12 +155,6 @@ export interface BodySlideState {
   sliders: Record<string, number>;
   /** Identifier of the currently applied preset (or null if customized) */
   activePresetId: string | null;
-  /**
-   * The applied preset's parsed XML, kept so the slider map can be re-read at a
-   * different body weight. `null` when the user has customized by hand, because
-   * a manual edit is authored at one weight and cannot be re-derived.
-   */
-  activePreset: BodySlidePreset | null;
   /** UI search filter query */
   searchQuery: string;
   /** Currently open category accordion header in UI */
@@ -266,7 +258,6 @@ export const createBodySlideSlice: StateCreator<BodySlideState> = (set, get) => 
   clothedSliders: initialClothed,
   sliders: initialSliders,
   activePresetId: Object.keys(initialUserSliders).length === 0 ? 'default-slim' : null,
-  activePreset: null,
   searchQuery: '',
   activeCategory: '1. Necoco Boob',
   activeSubTab: 'bodyslide',
@@ -453,14 +444,13 @@ export const createBodySlideSlice: StateCreator<BodySlideState> = (set, get) => 
         clothedSliders,
         sliders,
         activePresetId: 'default-slim',
-        activePreset: null,
         isLoadingPreset: false,
         presetError: null,
       });
       return;
     }
 
-    // Resolve preset meta from catalogue or treat as custom path
+    // Resolve preset meta from catalogue or treat as custom path (V1/V2/Converting/SlimCurvy2 all read their XML)
     const meta = presets.find(
       (p) =>
         p.id.toLowerCase() === query ||
@@ -485,7 +475,6 @@ export const createBodySlideSlice: StateCreator<BodySlideState> = (set, get) => 
         clothedSliders,
         sliders,
         activePresetId: presetId,
-        activePreset: preset,
         isLoadingPreset: false,
         presetError: null,
       });
@@ -511,7 +500,6 @@ export const createBodySlideSlice: StateCreator<BodySlideState> = (set, get) => 
       clothedSliders,
       sliders,
       activePresetId: presetId ?? null,
-      activePreset: preset,
     });
   },
 

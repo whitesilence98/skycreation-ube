@@ -62,7 +62,7 @@ function defaultColor(subtype: MakeupCategory): string {
     : subtype === 'EYESHADOW' ? '#33221c' : '#961c28';
 }
 
-const focus = 'focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#eac87f]';
+const focus = 'focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#fff8ea]';
 
 export function MakeupPicker({ onDirty }: { onDirty?: () => void }) {
   const catalogues = useCharacter((s) => s.assetCatalogues);
@@ -147,11 +147,11 @@ export function MakeupPicker({ onDirty }: { onDirty?: () => void }) {
   return (
     <div className="flex flex-col gap-2.5">
       {/* ── Top Header ── */}
-      <div className="flex items-center justify-between border-b border-[#d4b483]/14 pb-1">
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#efece6]">
+      <div className="flex items-center justify-between border-b border-[#f2dcae]/14 pb-1">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#fffdfa]">
           MAKEUP &amp; TINTS
         </span>
-        <span className="font-mono text-[10px] text-[#a49a88]">
+        <span className="font-mono text-[10px] text-[#cfc7b6]">
           {loading ? 'LOADING…' : `${entries.length} STYLES`}
         </span>
       </div>
@@ -183,7 +183,7 @@ export function MakeupPicker({ onDirty }: { onDirty?: () => void }) {
 
           <div className="thin-scroll max-h-[85px] space-y-[3px] overflow-y-auto">
             {layers.length === 0 && (
-              <p className="border border-[#d4b483]/15 bg-black/30 px-2 py-2 text-center text-[9.5px] font-mono leading-relaxed text-[#b5ab99]/70">
+              <p className="border border-[#f2dcae]/15 bg-black/30 px-2 py-2 text-center text-[9.5px] font-mono leading-relaxed text-[#b5ab99]/70">
                 No makeup applied. Pick styles below to stack.
               </p>
             )}
@@ -197,8 +197,8 @@ export function MakeupPicker({ onDirty }: { onDirty?: () => void }) {
                   className={cn(
                     'flex items-center gap-[5px] rounded-xs border px-[6px] py-[3px] transition-colors',
                     active
-                      ? 'border-[#eac87f] bg-[#d4b483]/15 shadow-[0_0_8px_rgba(234,200,127,0.3)]'
-                      : 'border-[#d4b483]/20 bg-black/30 hover:border-[#d4b483]/40',
+                      ? 'border-[#fff8ea] bg-[#f2dcae]/15 shadow-[0_0_8px_rgba(255,248,234,0.3)]'
+                      : 'border-[#f2dcae]/20 bg-black/30 hover:border-[#f2dcae]/40',
                   )}
                 >
                   <button
@@ -209,7 +209,7 @@ export function MakeupPicker({ onDirty }: { onDirty?: () => void }) {
                     className={cn('flex min-w-0 flex-1 items-center gap-[6px] text-left', focus)}
                   >
                     <span
-                      className="h-[8px] w-[8px] shrink-0 rounded-full border border-[#d4b483]/60 shadow-[0_0_4px_rgba(212,180,131,0.4)]"
+                      className="h-[8px] w-[8px] shrink-0 rounded-full border border-[#f2dcae]/60 shadow-[0_0_4px_rgba(242,220,174,0.4)]"
                       style={{ backgroundColor: layer.color }}
                     />
                     <span className="min-w-0 flex-1 truncate text-[9.5px] font-mono text-[#ddceb5]">
@@ -254,12 +254,12 @@ export function MakeupPicker({ onDirty }: { onDirty?: () => void }) {
 
         {/* ── 2. ACTIVE LAYER TUNING (COLOR, OPACITY, BLEND, SPREAD) ── */}
         {selected && (
-          <div className="flex flex-col gap-2 rounded-xs border border-[#d4b483]/22 bg-black/40 p-2.5">
+          <div className="flex flex-col gap-2 rounded-xs border border-[#f2dcae]/22 bg-black/40 p-2.5">
             <div className="flex items-center justify-between text-[9.5px] font-mono">
               <span className="text-[#c4b595] uppercase font-medium truncate max-w-[170px]">
                 L{layers.indexOf(selected) + 1}: {selectedEntry ? makeupLabel(selectedEntry) : selected.id}
               </span>
-              <span className="text-[#8f8778] uppercase text-[9px]">[{selectedSubtype}]</span>
+              <span className="text-[#bdb5a6] uppercase text-[9px]">[{selectedSubtype}]</span>
             </div>
 
             {/* Color Swatch & Palette */}
@@ -271,7 +271,7 @@ export function MakeupPicker({ onDirty }: { onDirty?: () => void }) {
 
               <div className="flex items-center gap-2">
                 <label
-                  className="relative aspect-square w-[34px] shrink-0 cursor-pointer overflow-hidden rounded-xs border border-[#d4b483]/50 shadow-[0_0_6px_rgba(0,0,0,0.5)] transition-transform hover:scale-105"
+                  className="relative aspect-square w-[34px] shrink-0 cursor-pointer overflow-hidden rounded-xs border border-[#f2dcae]/50 shadow-[0_0_6px_rgba(0,0,0,0.5)] transition-transform hover:scale-105"
                   style={{ backgroundColor: selected.color }}
                   title="Click to open color picker"
                 >
@@ -296,7 +296,7 @@ export function MakeupPicker({ onDirty }: { onDirty?: () => void }) {
                         className={cn(
                           'h-[14px] w-[14px] rounded-[1px] border transition-all duration-100',
                           isMatch
-                            ? 'scale-110 border-[#eac87f] ring-1 ring-[#eac87f] shadow-[0_0_6px_rgba(234,200,127,0.6)]'
+                            ? 'scale-110 border-[#fff8ea] ring-1 ring-[#fff8ea] shadow-[0_0_6px_rgba(255,248,234,0.6)]'
                             : 'border-black/50 hover:scale-110 hover:border-white/60',
                         )}
                         style={{ backgroundColor: swatch.hex }}
@@ -320,18 +320,18 @@ export function MakeupPicker({ onDirty }: { onDirty?: () => void }) {
                 step={0.01}
                 value={selected.opacity}
                 onChange={(e) => setOpacity('makeup', selected.id, parseFloat(e.target.value))}
-                className="h-1 w-full cursor-pointer appearance-none rounded-full bg-[#201d18] accent-[#d4b483]"
+                className="h-1 w-full cursor-pointer appearance-none rounded-full bg-[#201d18] accent-[#f2dcae]"
               />
             </div>
 
             {/* Blend Mode & Coverage (Spread) */}
-            <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#d4b483]/14">
+            <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#f2dcae]/14">
               <div className="flex items-center gap-1.5 text-[9.5px] font-mono">
                 <span className="text-[#c4b595] uppercase">BLEND:</span>
                 <select
                   value={selected.blend ?? 'normal'}
                   onChange={(e) => setBlend('makeup', selected.id, e.target.value as OverlayBlend)}
-                  className="rounded-xs border border-[#d4b483]/30 bg-black/60 px-1 py-0.5 text-[9px] font-mono text-[#e8d4af] outline-none focus:border-[#eac87f]"
+                  className="rounded-xs border border-[#f2dcae]/30 bg-black/60 px-1 py-0.5 text-[9px] font-mono text-[#e8d4af] outline-none focus:border-[#fff8ea]"
                 >
                   {['normal', 'multiply', 'screen', 'overlay'].map((b) => (
                     <option key={b} value={b} className="bg-[#12100d] text-[#e8d4af]">
@@ -350,7 +350,7 @@ export function MakeupPicker({ onDirty }: { onDirty?: () => void }) {
                   step={0.01}
                   value={selected.coverage ?? 1}
                   onChange={(e) => setCoverage('makeup', selected.id, parseFloat(e.target.value))}
-                  className="h-1 w-14 cursor-pointer appearance-none rounded-full bg-[#201d18] accent-[#d4b483]"
+                  className="h-1 w-14 cursor-pointer appearance-none rounded-full bg-[#201d18] accent-[#f2dcae]"
                   title={`Coverage: ${Math.round((selected.coverage ?? 1) * 100)}%`}
                 />
                 <span className="text-[#d8c39c] text-[8.5px]">[{Math.round((selected.coverage ?? 1) * 100)}%]</span>
@@ -360,18 +360,18 @@ export function MakeupPicker({ onDirty }: { onDirty?: () => void }) {
         )}
 
         {/* ── 3. PRESET SELECTOR & CATALOGUE ──────────────────────────── */}
-        <div className="flex flex-col gap-2 border-t border-[#d4b483]/18 pt-2">
+        <div className="flex flex-col gap-2 border-t border-[#f2dcae]/18 pt-2">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-mono tracking-[0.14em] uppercase text-[#c4b595]">
               PRESET STYLES
             </span>
-            <span className="text-[9.5px] font-mono tracking-tight text-[#8f8778]">
+            <span className="text-[9.5px] font-mono tracking-tight text-[#bdb5a6]">
               {loading ? 'LOADING…' : `${filtered.length} STYLES`}
             </span>
           </div>
 
           {/* Sub-category Segmented Filters */}
-          <div className="flex items-stretch border border-[#d4b483]/22 bg-black/40 text-[9px] tracking-[0.06em]">
+          <div className="flex items-stretch border border-[#f2dcae]/22 bg-black/40 text-[9px] tracking-[0.06em]">
             {CATEGORIES.map((cat, idx) => {
               const count = cat === 'ALL' ? classified.length : classified.filter((e) => e.subtype === cat).length;
               const isActive = category === cat;
@@ -383,10 +383,10 @@ export function MakeupPicker({ onDirty }: { onDirty?: () => void }) {
                   onClick={() => setCategory(cat)}
                   className={cn(
                     'flex-1 py-[3px] text-center transition-colors',
-                    idx > 0 && 'border-l border-[#d4b483]/22',
+                    idx > 0 && 'border-l border-[#f2dcae]/22',
                     isActive
-                      ? 'bg-[#d4b483]/20 font-medium text-[#f0dfbe]'
-                      : 'text-[#8f8778]/70 hover:text-[#c4b9a3]',
+                      ? 'bg-[#f2dcae]/20 font-medium text-[#f0dfbe]'
+                      : 'text-[#bdb5a6]/70 hover:text-[#c4b9a3]',
                     focus,
                   )}
                 >
@@ -405,7 +405,7 @@ export function MakeupPicker({ onDirty }: { onDirty?: () => void }) {
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search makeup styles…"
               aria-label="Search makeup styles"
-              className="w-full border border-[#d4b483]/26 bg-black/48 px-[7px] py-[3px] text-[10px] tracking-[0.06em] text-[#e2d8c6] placeholder-[#8f8778]/55 outline-none transition-colors focus:border-[#d4b483]/60"
+              className="w-full border border-[#f2dcae]/26 bg-black/48 px-[7px] py-[3px] text-[10px] tracking-[0.06em] text-[#e2d8c6] placeholder-[#bdb5a6]/55 outline-none transition-colors focus:border-[#f2dcae]/60"
             />
             {query && (
               <button
@@ -416,7 +416,7 @@ export function MakeupPicker({ onDirty }: { onDirty?: () => void }) {
                   search.current?.focus();
                 }}
                 className={cn(
-                  'absolute right-[6px] top-1/2 -translate-y-1/2 text-[10px] text-[#8f8778] hover:text-[#e2d8c6]',
+                  'absolute right-[6px] top-1/2 -translate-y-1/2 text-[10px] text-[#bdb5a6] hover:text-[#e2d8c6]',
                   focus,
                 )}
               >
@@ -432,12 +432,12 @@ export function MakeupPicker({ onDirty }: { onDirty?: () => void }) {
                 {Array.from({ length: 8 }, (_, i) => (
                   <div
                     key={i}
-                    className="aspect-square animate-pulse rounded-full border border-[#d4b483]/15 bg-[#d4b483]/5 motion-reduce:animate-none"
+                    className="aspect-square animate-pulse rounded-full border border-[#f2dcae]/15 bg-[#f2dcae]/5 motion-reduce:animate-none"
                   />
                 ))}
               </div>
             ) : filtered.length === 0 ? (
-              <p className="border border-[#d4b483]/20 bg-black/30 px-[10px] py-[16px] text-center text-[10px] leading-relaxed text-[#c5b595]">
+              <p className="border border-[#f2dcae]/20 bg-black/30 px-[10px] py-[16px] text-center text-[10px] leading-relaxed text-[#c5b595]">
                 {entries.length
                   ? 'No matching styles. Try another search or category.'
                   : 'No makeup styles available in pack.'}
@@ -463,8 +463,8 @@ export function MakeupPicker({ onDirty }: { onDirty?: () => void }) {
                         className={cn(
                           'relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-full border p-[2px] transition-all duration-200',
                           isSelected
-                            ? 'border-[#eac87f] bg-[#eac87f]/16 shadow-[0_0_10px_rgba(234,200,127,0.45)]'
-                            : 'border-[#d4b483]/25 bg-[#0b0a08]/80 group-hover:border-[#d4b483]/60 group-hover:bg-[#16120e]',
+                            ? 'border-[#fff8ea] bg-[#fff8ea]/16 shadow-[0_0_10px_rgba(255,248,234,0.45)]'
+                            : 'border-[#f2dcae]/25 bg-[#0b0a08]/80 group-hover:border-[#f2dcae]/60 group-hover:bg-[#16120e]',
                         )}
                       >
                         <OverlaySwatch kind="makeup" id={entry.id} color={layer?.color ?? defaultColor(subtype)} />
@@ -474,7 +474,7 @@ export function MakeupPicker({ onDirty }: { onDirty?: () => void }) {
                         </span>
 
                         {isSelected && (
-                          <span className="pointer-events-none absolute -top-[1px] h-[3px] w-[3px] rounded-full bg-[#f2dfbe] shadow-[0_0_5px_rgba(242,223,190,0.9)]" />
+                          <span className="pointer-events-none absolute -top-[1px] h-[3px] w-[3px] rounded-full bg-[#fffdf6] shadow-[0_0_5px_rgba(255,253,248,0.9)]" />
                         )}
                       </span>
 
@@ -482,7 +482,7 @@ export function MakeupPicker({ onDirty }: { onDirty?: () => void }) {
                         className={cn(
                           'mt-[2px] w-full truncate text-center text-[9px] tracking-[0.04em] transition-colors',
                           isSelected
-                            ? 'font-medium text-[#f0e2ca]'
+                            ? 'font-medium text-[#fff6e2]'
                             : 'text-[#a9a192]/70 group-hover:text-[#d5ccbb]',
                         )}
                       >

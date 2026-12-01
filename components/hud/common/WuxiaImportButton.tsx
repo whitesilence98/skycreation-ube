@@ -40,14 +40,14 @@ export function WuxiaImportButton({ manifest }: { manifest: Mo2Manifest | null }
         title="Import character preset (.json, .jslot) or MO2 head (.nif)"
         className={cn(
           'group flex h-7 items-center gap-1.5 rounded-[2px] border px-2.5 text-[10px] font-mono tracking-widest uppercase transition-all duration-150',
-          'border-[#dfba73]/35 bg-[#1b1916]/80 text-[#dfba73] hover:border-[#dfba73]/70 hover:bg-[#dfba73]/15 hover:text-white',
+          'border-[#f7e6c4]/35 bg-[#1b1916]/80 text-[#f7e6c4] hover:border-[#f7e6c4]/70 hover:bg-[#f7e6c4]/15 hover:text-white',
           importing && 'opacity-60 cursor-wait',
         )}
       >
         {importing ? (
-          <span className="h-2.5 w-2.5 animate-spin rounded-full border border-t-transparent border-[#dfba73]" />
+          <span className="h-2.5 w-2.5 animate-spin rounded-full border border-t-transparent border-[#f7e6c4]" />
         ) : (
-          <IconImport className="h-3 w-3 text-[#dfba73] transition-transform duration-150 group-hover:translate-y-[1px] group-hover:text-white" />
+          <IconImport className="h-3 w-3 text-[#f7e6c4] transition-transform duration-150 group-hover:translate-y-[1px] group-hover:text-white" />
         )}
         <span>{importing ? 'IMPORTING...' : 'IMPORT'}</span>
       </button>

@@ -23,11 +23,11 @@ export function LashesProperties() {
   return (
     <div className="flex flex-col gap-3 pt-1">
       {/* ── Subheader ── */}
-      <div className="flex items-center justify-between border-b border-[#d4b483]/14 pb-1">
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#efece6]">
+      <div className="flex items-center justify-between border-b border-[#f2dcae]/14 pb-1">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#fffdfa]">
           LASH COLOR &amp; PROPERTIES
         </span>
-        <span className="font-mono text-[10px] text-[#a49a88]">
+        <span className="font-mono text-[10px] text-[#cfc7b6]">
           {Math.round(lashesOpacity * 100)}%
         </span>
       </div>
@@ -39,9 +39,9 @@ export function LashesProperties() {
               type="color"
               value={lashesColor}
               onChange={(event) => setLashesColor(event.target.value)}
-              className="h-4 w-7 cursor-pointer rounded-xs border border-[#d4b483]/40 bg-transparent p-0"
+              className="h-4 w-7 cursor-pointer rounded-xs border border-[#f2dcae]/40 bg-transparent p-0"
             />
-            <span className="text-[9.5px] text-[#eac87f] font-mono uppercase">{lashesColor}</span>
+            <span className="text-[9.5px] text-[#fff8ea] font-mono uppercase">{lashesColor}</span>
           </div>
         </div>
 
@@ -58,7 +58,7 @@ export function LashesProperties() {
                 onClick={() => setLashesColor(swatch.hex)}
                 className={cn(
                   'aspect-square rounded-[1px] border transition-transform hover:scale-110',
-                  isActive ? 'border-[#f0dfbe] ring-1 ring-[#eac87f]' : 'border-[#d4b483]/25',
+                  isActive ? 'border-[#f0dfbe] ring-1 ring-[#fff8ea]' : 'border-[#f2dcae]/25',
                 )}
                 style={{ backgroundColor: swatch.hex }}
               />

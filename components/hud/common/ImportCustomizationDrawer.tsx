@@ -57,7 +57,7 @@ export function ImportCustomizationDrawer({ isOpen, onClose }: ImportCustomizati
           onClick={onClose}
           aria-label="Close drawer"
           title="Close (Esc)"
-          className="flex h-7 w-7 items-center justify-center rounded-[2px] text-[#93828c] transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#eac87f]"
+          className="flex h-7 w-7 items-center justify-center rounded-[2px] text-[#93828c] transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#fff8ea]"
         >
           <IconDoubleChevron className="h-4 w-4 rotate-180" />
         </button>
@@ -69,7 +69,7 @@ export function ImportCustomizationDrawer({ isOpen, onClose }: ImportCustomizati
           type="button"
           onClick={() => showToast('Select an image with a QR code to import')}
           aria-label="Add image with QR code"
-          className="group relative flex h-36 w-full flex-col items-center justify-center rounded-[2px] border border-white/10 bg-[#1e2025]/80 p-4 transition-all hover:border-[#d4b483]/50 hover:bg-[#25272e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#eac87f]"
+          className="group relative flex h-36 w-full flex-col items-center justify-center rounded-[2px] border border-white/10 bg-[#1e2025]/80 p-4 transition-all hover:border-[#f2dcae]/50 hover:bg-[#25272e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#fff8ea]"
         >
           {/* Subtle patterned background overlay */}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.04)_0%,transparent_70%)] pointer-events-none" />
@@ -96,7 +96,7 @@ export function ImportCustomizationDrawer({ isOpen, onClose }: ImportCustomizati
             value={code}
             onChange={e => setCode(e.target.value)}
             placeholder="Paste code here…"
-            className="h-10 w-full rounded-[2px] border border-white/10 bg-[#1f2025] px-3 pr-16 font-mono text-xs text-[#e6e1d8] transition-colors focus:border-[#eac87f] focus:outline-none"
+            className="h-10 w-full rounded-[2px] border border-white/10 bg-[#1f2025] px-3 pr-16 font-mono text-xs text-[#e6e1d8] transition-colors focus:border-[#fff8ea] focus:outline-none"
           />
           {/* Trash (Clear) and Copy Action Buttons */}
           <div className="absolute right-2 flex items-center gap-1.5">

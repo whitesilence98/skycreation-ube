@@ -1746,74 +1746,60 @@ def _prebake_body_mesh(cfg: dict, cutoff: float, diagnostics: list[str]) -> tupl
 
 
 def _prebake_weight_body(cfg: dict, cutoff: float, diagnostics: list[str], kind: str = "bodyMesh") -> dict[str, Any] | None:
-    """Prebake the canonical female body, hands or feet weight pair, with skinning."""
+    """Prebake the canonical `_0` female body, hands or feet mesh, with skinning."""
     out = Path(cfg["out"])
+    entries = _read_entries(out, kind)
     rows = [
-        e for e in _read_entries(out, kind)
-        if e.get("weightVariants") and e.get("decodable") is not False
-        and not e.get("unavailable")
+        e for e in entries
+        if e.get("decodable") is not False and not e.get("unavailable")
     ]
     if not rows:
         return None
-    # Canonical order, not file order. The pack can hold several genuine
-    # `_0`/`_1` pairs — `femalebody`, `1stpersonfemalebody`, `femalebodyastrid`
-    # — and only one of them is the character's body. The plain `femalebody`
-    # pair is the one Skyrim itself equips; anything else (a first-person
-    # duplicate, a named NPC) must never become the default.
+    canonical = {"bodyMesh": "femalebody", "handsMesh": "femalehands", "feetMesh": "femalefeet"}[kind]
     def body_rank(e: dict[str, Any]) -> tuple[int, int]:
-        key = str(e.get("weightKey") or "")
-        canonical = {"bodyMesh": "femalebody", "handsMesh": "femalehands", "feetMesh": "femalefeet"}[kind]
-        preferred = 0 if key in (canonical, canonical + "_tangent") else 1 if key.startswith("female") else 2 if key.startswith("male") else 3
-        return (preferred, -int(e.get("weightDefault") or 0))
+        key = str(e.get("weightKey") or Path(e.get("file", "")).stem.lower())
+        stem = re.sub(r"_[01]$", "", key)
+        preferred = 0 if stem in (canonical, canonical + "_tangent") else 1 if stem.startswith("female") else 2 if stem.startswith("male") else 3
+        is_zero = 0 if re.search(r"_0\.nif$", str(e.get("file", "")), re.I) else 1
+        return (preferred, is_zero)
 
     entry = sorted(rows, key=body_rank)[0]
     root = pack_root(cfg)
     src = pack_rel(root, entry["rel"])
     if src is None:
-        diagnostics.append(f"Weight {kind} source is missing or outside the pack: {entry['rel']}")
+        diagnostics.append(f"{kind} source is missing or outside the pack: {entry['rel']}")
         return None
     try:
         from convert_worker import nif_geometry  # local: keeps catalogue import light
 
-        w0_id, w1_id = entry["weightVariants"]["w0"], entry["weightVariants"]["w1"]
-        # Both halves are prebaked to static JSON, the same way every other
-        # shipped mesh is: the pack contract forbids an `/api/...` route in a
-        # manifest URL, and a body that only exists behind a running converter
-        # would be missing from a static deploy.
-        urls: dict[str, str] = {}
-        for half in (w0_id, w1_id):
-            row = next((e for e in _read_entries(out, kind) if e["id"] == half), None)
-            if row is None:
-                raise ValueError(f"paired half {half} is not in the catalogue")
-            half_src = pack_rel(root, row["rel"])
-            if half_src is None:
-                raise ValueError(f"{row['rel']} is missing from the pack")
-            mesh_id = row["id"]
-            dst = out / "meshes" / f"{mesh_id}.json"
-            if not is_fresh(half_src, dst, cutoff):
-                geo = nif_geometry(half_src, "head", authored=True)
-                if not geo.get("vertexCount") or not geo.get("triangleCount"):
-                    raise ValueError(f"{row['rel']} decoded to no geometry")
-                atomic_json(dst, geo, indent=None)
-            urls[half] = f"{cfg['publicBase']}/meshes/{mesh_id}.json"
-        print(f"[+] {kind}  {src.name} weight pair -> {entry['weightKey']}")
+        w0_id = (entry.get("weightVariants") or {}).get("w0") or entry["id"]
+        row = next((e for e in entries if e["id"] == w0_id), entry)
+        half_src = pack_rel(root, row["rel"])
+        if half_src is None:
+            raise ValueError(f"{row['rel']} is missing from the pack")
+        mesh_id = row["id"]
+        dst = out / "meshes" / f"{mesh_id}.json"
+        if not is_fresh(half_src, dst, cutoff):
+            geo = nif_geometry(half_src, "head", authored=True)
+            if not geo.get("vertexCount") or not geo.get("triangleCount"):
+                raise ValueError(f"{row['rel']} decoded to no geometry")
+            atomic_json(dst, geo, indent=None)
+        mesh_url = f"{cfg['publicBase']}/meshes/{mesh_id}.json"
+        print(f"[+] {kind}  {half_src.name} (_0) -> {mesh_url}")
         return {
-            "id": entry["id"],
-            "mod": entry.get("mod") or "meshes",
-            "file": src.name,
-            "label": f"{entry['label']} (weight pair)",
-            "rel": entry["rel"],
-            "catalogueId": entry["id"],
-            # The default half, for any code path that only knows `meshUrl`.
-            "meshUrl": urls[w1_id],
-            "weightVariants": {"w0": urls[w0_id], "w1": urls[w1_id]},
-            "weightKey": entry["weightKey"],
+            "id": row["id"],
+            "mod": row.get("mod") or "meshes",
+            "file": half_src.name,
+            "label": row["label"],
+            "rel": row["rel"],
+            "catalogueId": row["id"],
+            "meshUrl": mesh_url,
             "isRealMesh": True,
             "meshFrame": "head",
         }
     except Exception as exc:  # noqa: BLE001
-        diagnostics.append(f"Weight {kind} unavailable: {exc}")
-        print(f"[!] weight {kind} failed: {exc}", file=sys.stderr)
+        diagnostics.append(f"{kind} unavailable: {exc}")
+        print(f"[!] {kind} failed: {exc}", file=sys.stderr)
         return None
 
 
@@ -2086,11 +2072,8 @@ def _authored_rows(cfg: dict, kind: str, reason: str) -> tuple[list[dict[str, An
     catalogued = _read_entries(out, kind)
     rows: list[dict[str, Any]] = []
     unavailable = 0
-    # A clothing pair whose halves did not join still has both halves on disk.
-    # Listing the `_0` twin would show one broken garment twice, so only the
-    # `_1` half (or the solo file) is kept. Hair is deliberately excluded: its
-    # `_0`/`_1` files are separate styles in this pack, not weight halves, and
-    # nothing pairs them.
+    # A clothing `_0`/`_1` pair becomes one row using `_0` (falling back to `_1`
+    # only if `_0` is absent). Hair `_0`/`_1` files are separate styles.
     half_counts: dict[str, int] = {}
     if kind == "clothingMesh":
         for e in catalogued:
@@ -2099,13 +2082,12 @@ def _authored_rows(cfg: dict, kind: str, reason: str) -> tuple[list[dict[str, An
                 group = str(Path(e["rel"]).parent).lower() + "\\" + key[0]
                 half_counts[group] = half_counts.get(group, 0) + 1
     for e in catalogued:
-        if e.get("weightKey") and not e.get("weightDefault"):
-            continue
-        key = weight_key(Path(e["file"]).stem)
-        if key and key[1] == 0 and e.get("weightKey") is None:
-            group = str(Path(e["rel"]).parent).lower() + "\\" + key[0]
-            if half_counts.get(group, 0) >= 2:
-                continue
+        if kind == "clothingMesh":
+            key = weight_key(Path(e["file"]).stem)
+            if key and key[1] == 1:
+                group = str(Path(e["rel"]).parent).lower() + "\\" + key[0]
+                if half_counts.get(group, 0) >= 2:
+                    continue
         base = {
             "id": e["id"], "mod": e["mod"], "file": e["file"], "label": e["label"],
             "rel": e["rel"], "catalogueId": e["id"], "authored": True,
@@ -2113,12 +2095,6 @@ def _authored_rows(cfg: dict, kind: str, reason: str) -> tuple[list[dict[str, An
         }
         if e.get("equipSlot"):
             base["equipSlot"] = e["equipSlot"]
-        if e.get("weightKey"):
-            base.update({
-                "weightKey": e["weightKey"],
-                "weightVariants": e["weightVariants"],
-                "weightDefault": e["weightDefault"],
-            })
         if e.get("decodable") is False:
             base.update({
                 "available": False, "decodable": False,

@@ -31,7 +31,7 @@ function FpsBadge() {
     fps >= 50
       ? 'border-emerald-500/35 text-emerald-300'
       : fps >= 30
-        ? 'border-[#dfba73]/45 text-[#eac87f]'
+        ? 'border-[#f7e6c4]/45 text-[#fff8ea]'
         : 'border-rose-500/45 text-rose-300';
 
   return (
@@ -163,10 +163,10 @@ export function BuilderHud({ manifest }: { manifest: Mo2Manifest | null }) {
             }}
             aria-pressed={presetsOpen && !activeStation}
             className={cn(
-              'flex min-h-[28px] items-center gap-1.5 rounded-[2px] border px-2 sm:px-2.5 text-[10px] font-mono tracking-widest uppercase transition-colors focus-visible:outline focus-visible:outline-[#eac87f]',
+              'flex min-h-[28px] items-center gap-1.5 rounded-[2px] border px-2 sm:px-2.5 text-[10px] font-mono tracking-widest uppercase transition-colors focus-visible:outline focus-visible:outline-[#fff8ea]',
               presetsOpen && !activeStation
-                ? 'border-[#eac87f] bg-[#dfba73]/25 text-[#f7eedc]'
-                : 'border-[#dfba73]/40 bg-[#1b1c23]/85 text-[#f2dfbe] hover:border-[#dfba73] hover:bg-[#dfba73]/20',
+                ? 'border-[#fff8ea] bg-[#f7e6c4]/25 text-[#fffdf6]'
+                : 'border-[#f7e6c4]/40 bg-[#1b1c23]/85 text-[#fffdf6] hover:border-[#f7e6c4] hover:bg-[#f7e6c4]/20',
             )}
             title="Load or save character presets"
           >
@@ -180,7 +180,7 @@ export function BuilderHud({ manifest }: { manifest: Mo2Manifest | null }) {
               type="button"
               onClick={() => setPanelOpen((v) => !v)}
               aria-expanded={panelOpen}
-              className="flex md:hidden min-h-[28px] items-center rounded-[2px] border border-white/15 bg-[#1b1c23]/85 px-2 text-[10px] font-mono text-[#dcd6cb] uppercase"
+              className="flex md:hidden min-h-[28px] items-center rounded-[2px] border border-white/15 bg-[#1b1c23]/85 px-2 text-[10px] font-mono text-[#eee7da] uppercase"
             >
               {panelOpen ? 'Hide' : 'Catalog'}
             </button>
@@ -197,10 +197,10 @@ export function BuilderHud({ manifest }: { manifest: Mo2Manifest | null }) {
               aria-pressed={openTool === 'hdr'}
               title="Lighting & HDRI Environment"
               className={cn(
-                'min-h-[28px] rounded-[2px] border px-2 font-mono text-[10px] tracking-wider uppercase transition-colors focus-visible:outline focus-visible:outline-[#eac87f]',
+                'min-h-[28px] rounded-[2px] border px-2 font-mono text-[10px] tracking-wider uppercase transition-colors focus-visible:outline focus-visible:outline-[#fff8ea]',
                 openTool === 'hdr'
-                  ? 'border-[#eac87f] bg-[#dfba73]/25 text-[#f7eedc]'
-                  : 'border-white/15 bg-[#1b1c23]/85 text-[#dcd6cb] hover:border-[#dfba73]/60 hover:text-white',
+                  ? 'border-[#fff8ea] bg-[#f7e6c4]/25 text-[#fffdf6]'
+                  : 'border-white/15 bg-[#1b1c23]/85 text-[#eee7da] hover:border-[#f7e6c4]/60 hover:text-white',
               )}
             >
               <span aria-hidden>☀</span>
@@ -212,12 +212,12 @@ export function BuilderHud({ manifest }: { manifest: Mo2Manifest | null }) {
               aria-pressed={openTool === 'graphics'}
               title="ENB, ReShade & Post-Processing"
               className={cn(
-                'min-h-[28px] rounded-[2px] border px-2 font-mono text-[10px] tracking-wider uppercase transition-colors focus-visible:outline focus-visible:outline-[#eac87f]',
+                'min-h-[28px] rounded-[2px] border px-2 font-mono text-[10px] tracking-wider uppercase transition-colors focus-visible:outline focus-visible:outline-[#fff8ea]',
                 openTool === 'graphics'
-                  ? 'border-[#eac87f] bg-[#dfba73]/25 text-[#f7eedc]'
+                  ? 'border-[#fff8ea] bg-[#f7e6c4]/25 text-[#fffdf6]'
                   : enbEnabled
-                    ? 'border-[#dfba73]/55 bg-[#dfba73]/12 text-[#f2dfbe] hover:border-[#eac87f]'
-                    : 'border-white/15 bg-[#1b1c23]/85 text-[#dcd6cb] hover:border-[#dfba73]/60 hover:text-white',
+                    ? 'border-[#f7e6c4]/55 bg-[#f7e6c4]/12 text-[#fffdf6] hover:border-[#fff8ea]'
+                    : 'border-white/15 bg-[#1b1c23]/85 text-[#eee7da] hover:border-[#f7e6c4]/60 hover:text-white',
               )}
             >
               <span aria-hidden>🎨</span>
@@ -229,10 +229,10 @@ export function BuilderHud({ manifest }: { manifest: Mo2Manifest | null }) {
               aria-pressed={openTool === 'camera'}
               title="Camera Framing, FOV & Lighting Rig"
               className={cn(
-                'min-h-[28px] rounded-[2px] border px-2 font-mono text-[10px] tracking-wider uppercase transition-colors focus-visible:outline focus-visible:outline-[#eac87f]',
+                'min-h-[28px] rounded-[2px] border px-2 font-mono text-[10px] tracking-wider uppercase transition-colors focus-visible:outline focus-visible:outline-[#fff8ea]',
                 openTool === 'camera'
-                  ? 'border-[#eac87f] bg-[#dfba73]/25 text-[#f7eedc]'
-                  : 'border-white/15 bg-[#1b1c23]/85 text-[#dcd6cb] hover:border-[#dfba73]/60 hover:text-white',
+                  ? 'border-[#fff8ea] bg-[#f7e6c4]/25 text-[#fffdf6]'
+                  : 'border-white/15 bg-[#1b1c23]/85 text-[#eee7da] hover:border-[#f7e6c4]/60 hover:text-white',
               )}
             >
               <span aria-hidden>📷</span>
@@ -244,10 +244,10 @@ export function BuilderHud({ manifest }: { manifest: Mo2Manifest | null }) {
               aria-pressed={openTool === 'settings'}
               title="Graphics, Performance & System Settings"
               className={cn(
-                'min-h-[28px] rounded-[2px] border px-2 font-mono text-[10px] tracking-wider uppercase transition-colors focus-visible:outline focus-visible:outline-[#eac87f]',
+                'min-h-[28px] rounded-[2px] border px-2 font-mono text-[10px] tracking-wider uppercase transition-colors focus-visible:outline focus-visible:outline-[#fff8ea]',
                 openTool === 'settings'
-                  ? 'border-[#eac87f] bg-[#dfba73]/25 text-[#f7eedc]'
-                  : 'border-white/15 bg-[#1b1c23]/85 text-[#dcd6cb] hover:border-[#dfba73]/60 hover:text-white',
+                  ? 'border-[#fff8ea] bg-[#f7e6c4]/25 text-[#fffdf6]'
+                  : 'border-white/15 bg-[#1b1c23]/85 text-[#eee7da] hover:border-[#f7e6c4]/60 hover:text-white',
               )}
             >
               <span aria-hidden>⚙</span>
@@ -259,7 +259,7 @@ export function BuilderHud({ manifest }: { manifest: Mo2Manifest | null }) {
             type="button"
             onClick={() => setGrid(grid === 0.5 ? 1.0 : 0.5)}
             title="Toggle placement grid snap increment"
-            className="hidden 2xl:inline-flex min-h-[28px] items-center rounded-[2px] border border-white/15 bg-[#1b1c23]/85 px-2.5 font-mono text-[10px] tracking-wider text-[#dcd6cb] uppercase transition-colors hover:border-[#dfba73]/60 hover:text-white"
+            className="hidden 2xl:inline-flex min-h-[28px] items-center rounded-[2px] border border-white/15 bg-[#1b1c23]/85 px-2.5 font-mono text-[10px] tracking-wider text-[#eee7da] uppercase transition-colors hover:border-[#f7e6c4]/60 hover:text-white"
           >
             GRID: {grid.toFixed(1)}m
           </button>
@@ -267,7 +267,7 @@ export function BuilderHud({ manifest }: { manifest: Mo2Manifest | null }) {
             type="button"
             onClick={() => setSnapAngle(snapAngle === 45 ? 90 : 45)}
             title="Toggle rotation snap increment"
-            className="hidden 2xl:inline-flex min-h-[28px] items-center rounded-[2px] border border-white/15 bg-[#1b1c23]/85 px-2.5 font-mono text-[10px] tracking-wider text-[#dcd6cb] uppercase transition-colors hover:border-[#dfba73]/60 hover:text-white"
+            className="hidden 2xl:inline-flex min-h-[28px] items-center rounded-[2px] border border-white/15 bg-[#1b1c23]/85 px-2.5 font-mono text-[10px] tracking-wider text-[#eee7da] uppercase transition-colors hover:border-[#f7e6c4]/60 hover:text-white"
           >
             {snapAngle}° SNAP
           </button>
@@ -305,9 +305,9 @@ export function BuilderHud({ manifest }: { manifest: Mo2Manifest | null }) {
           <button
             type="button"
             onClick={() => activateStationForItem(selectedItem)}
-            className="pointer-events-auto flex min-h-[34px] items-center gap-2 rounded-[2px] border border-[#eac87f] bg-[#1a1914]/92 px-3 py-1.5 text-[11px] font-mono tracking-wider text-[#f7eedc] uppercase shadow-[0_0_16px_rgba(234,200,127,0.3)] hover:bg-[#dfba73]/25"
+            className="pointer-events-auto flex min-h-[34px] items-center gap-2 rounded-[2px] border border-[#fff8ea] bg-[#1a1914]/92 px-3 py-1.5 text-[11px] font-mono tracking-wider text-[#fffdf6] uppercase shadow-[0_0_16px_rgba(255,248,234,0.3)] hover:bg-[#f7e6c4]/25"
           >
-            <span className="rounded-[2px] border border-[#dfba73] bg-[#dfba73]/25 px-1.5 py-0.5 text-[10px] font-bold text-[#eac87f]">
+            <span className="rounded-[2px] border border-[#f7e6c4] bg-[#f7e6c4]/25 px-1.5 py-0.5 text-[10px] font-bold text-[#fff8ea]">
               E
             </span>
             <span>{selectedStationMeta.label}</span>
@@ -318,9 +318,9 @@ export function BuilderHud({ manifest }: { manifest: Mo2Manifest | null }) {
       {/* Tour Mode Status Pill & Interactive Prompt Button */}
       {mode === 'tour' && !overlayActive && (
         <div className="pointer-events-none absolute top-[64px] left-4 z-20 flex flex-col gap-2">
-          <div className="pointer-events-auto flex items-start justify-between gap-3 rounded-[2px] border border-[#dfba73]/35 bg-[#14151b]/85 px-3 py-2 text-[11px] font-mono text-[#e2dcd1] backdrop-blur-md">
+          <div className="pointer-events-auto flex items-start justify-between gap-3 rounded-[2px] border border-[#f7e6c4]/35 bg-[#14151b]/85 px-3 py-2 text-[11px] font-mono text-[#f5efe4] backdrop-blur-md">
             <div>
-              <div className="text-[10px] tracking-widest text-[#eac87f] uppercase">Room Tour Active</div>
+              <div className="text-[10px] tracking-widest text-[#fff8ea] uppercase">Room Tour Active</div>
               <div className="mt-0.5 text-[10px] text-[#a7a29b]">
                 Walk up to a Vanity, Mirror, Rack, Dresser, or Bed to customize
               </div>
@@ -332,7 +332,7 @@ export function BuilderHud({ manifest }: { manifest: Mo2Manifest | null }) {
                 if (isAutoAnimation(state.animationId)) state.setAnimationId('idle-clip');
                 setMode('decorate');
               }}
-              className="min-h-[24px] shrink-0 rounded-[2px] border border-[#dfba73]/45 bg-[#dfba73]/15 px-2 text-[10px] tracking-wider text-[#f2dfbe] uppercase transition-colors hover:border-[#eac87f] hover:bg-[#dfba73]/25 focus-visible:outline focus-visible:outline-[#eac87f]"
+              className="min-h-[24px] shrink-0 rounded-[2px] border border-[#f7e6c4]/45 bg-[#f7e6c4]/15 px-2 text-[10px] tracking-wider text-[#fffdf6] uppercase transition-colors hover:border-[#fff8ea] hover:bg-[#f7e6c4]/25 focus-visible:outline focus-visible:outline-[#fff8ea]"
             >
               Exit Tour
             </button>
@@ -341,9 +341,9 @@ export function BuilderHud({ manifest }: { manifest: Mo2Manifest | null }) {
             <button
               type="button"
               onClick={triggerInteract}
-              className="pointer-events-auto flex min-h-[36px] items-center gap-2 rounded-[2px] border border-[#eac87f] bg-[#1a1914]/92 px-3 py-1.5 text-[11px] font-mono tracking-wider text-[#f7eedc] uppercase shadow-[0_0_16px_rgba(234,200,127,0.3)] hover:bg-[#dfba73]/25"
+              className="pointer-events-auto flex min-h-[36px] items-center gap-2 rounded-[2px] border border-[#fff8ea] bg-[#1a1914]/92 px-3 py-1.5 text-[11px] font-mono tracking-wider text-[#fffdf6] uppercase shadow-[0_0_16px_rgba(255,248,234,0.3)] hover:bg-[#f7e6c4]/25"
             >
-              <span className="rounded-[2px] border border-[#dfba73] bg-[#dfba73]/25 px-1.5 py-0.5 text-[10px] font-bold text-[#eac87f]">
+              <span className="rounded-[2px] border border-[#f7e6c4] bg-[#f7e6c4]/25 px-1.5 py-0.5 text-[10px] font-bold text-[#fff8ea]">
                 E
               </span>
               <span>{nearbyInteract.label}</span>
@@ -359,7 +359,7 @@ export function BuilderHud({ manifest }: { manifest: Mo2Manifest | null }) {
       {toast && (
         <div
           role="status"
-          className="pointer-events-none absolute bottom-12 left-1/2 -translate-x-1/2 z-40 rounded-[2px] border border-[#dfba73]/50 bg-[#14151b]/92 px-3.5 py-1.5 text-[11px] font-mono tracking-wider text-[#f5ecd8] shadow-lg backdrop-blur-md"
+          className="pointer-events-none absolute bottom-12 left-1/2 -translate-x-1/2 z-40 rounded-[2px] border border-[#f7e6c4]/50 bg-[#14151b]/92 px-3.5 py-1.5 text-[11px] font-mono tracking-wider text-[#fffdf6] shadow-lg backdrop-blur-md"
         >
           {toast}
         </div>

@@ -113,21 +113,21 @@ export function WuxiaExportDropdown() {
           className={cn(
             'group flex h-7 items-center gap-1.5 rounded-[2px] border px-2.5 text-[10px] font-mono tracking-widest uppercase transition-all duration-150',
             open
-              ? 'border-[#dfba73] bg-[#dfba73]/20 text-[#f2dfbe] shadow-[0_0_10px_rgba(223,186,115,0.35)]'
-              : 'border-[#dfba73]/35 bg-[#1b1916]/80 text-[#dfba73] hover:border-[#dfba73]/70 hover:bg-[#dfba73]/15 hover:text-white',
+              ? 'border-[#f7e6c4] bg-[#f7e6c4]/20 text-[#fffdf6] shadow-[0_0_10px_rgba(247,230,196,0.35)]'
+              : 'border-[#f7e6c4]/35 bg-[#1b1916]/80 text-[#f7e6c4] hover:border-[#f7e6c4]/70 hover:bg-[#f7e6c4]/15 hover:text-white',
             exportingGlb && 'opacity-60 cursor-wait',
           )}
         >
           {exportingGlb ? (
-            <span className="h-2.5 w-2.5 animate-spin rounded-full border border-t-transparent border-[#dfba73]" />
+            <span className="h-2.5 w-2.5 animate-spin rounded-full border border-t-transparent border-[#f7e6c4]" />
           ) : (
-            <span className="text-[11px] leading-none text-[#dfba73]">📦</span>
+            <span className="text-[11px] leading-none text-[#f7e6c4]">📦</span>
           )}
           <span>{exportingGlb ? 'EXPORTING...' : 'EXPORT'}</span>
           <span
             className={cn(
               'text-[8px] opacity-70 transition-transform duration-200',
-              open ? 'rotate-180 text-[#dfba73]' : '',
+              open ? 'rotate-180 text-[#f7e6c4]' : '',
             )}
           >
             ▼
@@ -138,21 +138,21 @@ export function WuxiaExportDropdown() {
           <div
             role="menu"
             aria-label="Export Formats"
-            className="absolute top-[calc(100%+8px)] right-0 z-50 flex w-[280px] flex-col rounded-[2px] border border-[#dfba73]/40 bg-[#161413]/98 p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.92)] backdrop-blur-md animate-in fade-in zoom-in-95 duration-150 select-none"
+            className="absolute top-[calc(100%+8px)] right-0 z-50 flex w-[280px] flex-col rounded-[2px] border border-[#f7e6c4]/40 bg-[#161413]/98 p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.92)] backdrop-blur-md animate-in fade-in zoom-in-95 duration-150 select-none"
           >
             {/* Antique brass corner brackets */}
-            <div className="pointer-events-none absolute -left-[1px] -top-[1px] h-1.5 w-1.5 border-l border-t border-[#dfba73]/80" />
-            <div className="pointer-events-none absolute -right-[1px] -top-[1px] h-1.5 w-1.5 border-r border-t border-[#dfba73]/80" />
-            <div className="pointer-events-none absolute -bottom-[1px] -left-[1px] h-1.5 w-1.5 border-b border-l border-[#dfba73]/80" />
-            <div className="pointer-events-none absolute -bottom-[1px] -right-[1px] h-1.5 w-1.5 border-b border-r border-[#dfba73]/80" />
+            <div className="pointer-events-none absolute -left-[1px] -top-[1px] h-1.5 w-1.5 border-l border-t border-[#f7e6c4]/80" />
+            <div className="pointer-events-none absolute -right-[1px] -top-[1px] h-1.5 w-1.5 border-r border-t border-[#f7e6c4]/80" />
+            <div className="pointer-events-none absolute -bottom-[1px] -left-[1px] h-1.5 w-1.5 border-b border-l border-[#f7e6c4]/80" />
+            <div className="pointer-events-none absolute -bottom-[1px] -right-[1px] h-1.5 w-1.5 border-b border-r border-[#f7e6c4]/80" />
 
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-[#dfba73]/20 px-2.5 py-1.5 text-[10px] font-mono tracking-wider text-[#a89e8f]/90 leading-tight">
+            <div className="flex items-center justify-between border-b border-[#f7e6c4]/20 px-2.5 py-1.5 text-[10px] font-mono tracking-wider text-[#d2cab9]/90 leading-tight">
               <div className="flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#dfba73] shadow-[0_0_5px_#dfba73]" />
-                <span className="font-semibold text-[#f2dfbe]">EXPORT CHARACTER</span>
+                <span className="h-1.5 w-1.5 rounded-full bg-[#f7e6c4] shadow-[0_0_5px_#f7e6c4]" />
+                <span className="font-semibold text-[#fffdf6]">EXPORT CHARACTER</span>
               </div>
-              <span className="text-[10px] text-[#8c8477]">5 OPTIONS</span>
+              <span className="text-[10px] text-[#bbb2a3]">5 OPTIONS</span>
             </div>
 
             {/* Menu options */}
@@ -166,21 +166,21 @@ export function WuxiaExportDropdown() {
                   onExportGlb({ includeLighting: true });
                 }}
                 disabled={exportingGlb}
-                className="group relative flex w-full items-start gap-2.5 rounded-[2px] border border-transparent px-2.5 py-2 text-left transition-all duration-150 hover:border-[#dfba73]/45 hover:bg-[#dfba73]/12 disabled:opacity-40"
+                className="group relative flex w-full items-start gap-2.5 rounded-[2px] border border-transparent px-2.5 py-2 text-left transition-all duration-150 hover:border-[#f7e6c4]/45 hover:bg-[#f7e6c4]/12 disabled:opacity-40"
               >
-                <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] border border-[#dfba73]/40 bg-black/50 text-[#dfba73] transition-all group-hover:border-[#dfba73] group-hover:text-white group-hover:shadow-[0_0_8px_rgba(223,186,115,0.4)]">
+                <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] border border-[#f7e6c4]/40 bg-black/50 text-[#f7e6c4] transition-all group-hover:border-[#f7e6c4] group-hover:text-white group-hover:shadow-[0_0_8px_rgba(247,230,196,0.4)]">
                   {exportingGlb ? (
-                    <span className="h-3 w-3 animate-spin rounded-full border border-t-transparent border-[#dfba73]" />
+                    <span className="h-3 w-3 animate-spin rounded-full border border-t-transparent border-[#f7e6c4]" />
                   ) : (
                     <IconCube className="h-3.5 w-3.5" />
                   )}
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col">
                   <div className="flex items-center justify-between gap-1.5">
-                    <span className="text-[11px] font-medium tracking-[0.08em] text-[#f2dfbe] group-hover:text-white">
+                    <span className="text-[11px] font-medium tracking-[0.08em] text-[#fffdf6] group-hover:text-white">
                       3D MODEL &amp; RIG (STUDIO LIT)
                     </span>
-                    <span className="rounded-xs border border-[#dfba73]/40 bg-[#dfba73]/15 px-1 py-0.5 font-mono text-[10px] tracking-wider text-[#dfba73]">
+                    <span className="rounded-xs border border-[#f7e6c4]/40 bg-[#f7e6c4]/15 px-1 py-0.5 font-mono text-[10px] tracking-wider text-[#f7e6c4]">
                       .GLB
                     </span>
                   </div>
@@ -190,7 +190,7 @@ export function WuxiaExportDropdown() {
                 </div>
               </button>
 
-              <div className="mx-1 h-px bg-[#dfba73]/15" />
+              <div className="mx-1 h-px bg-[#f7e6c4]/15" />
 
               {/* 2. 3D Model & Rig .GLB (No Lighting) */}
               <button
@@ -201,21 +201,21 @@ export function WuxiaExportDropdown() {
                   onExportGlb({ includeLighting: false });
                 }}
                 disabled={exportingGlb}
-                className="group relative flex w-full items-start gap-2.5 rounded-[2px] border border-transparent px-2.5 py-2 text-left transition-all duration-150 hover:border-[#dfba73]/45 hover:bg-[#dfba73]/12 disabled:opacity-40"
+                className="group relative flex w-full items-start gap-2.5 rounded-[2px] border border-transparent px-2.5 py-2 text-left transition-all duration-150 hover:border-[#f7e6c4]/45 hover:bg-[#f7e6c4]/12 disabled:opacity-40"
               >
-                <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] border border-[#dfba73]/40 bg-black/50 text-[#dfba73] transition-all group-hover:border-[#dfba73] group-hover:text-white group-hover:shadow-[0_0_8px_rgba(223,186,115,0.4)]">
+                <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] border border-[#f7e6c4]/40 bg-black/50 text-[#f7e6c4] transition-all group-hover:border-[#f7e6c4] group-hover:text-white group-hover:shadow-[0_0_8px_rgba(247,230,196,0.4)]">
                   {exportingGlb ? (
-                    <span className="h-3 w-3 animate-spin rounded-full border border-t-transparent border-[#dfba73]" />
+                    <span className="h-3 w-3 animate-spin rounded-full border border-t-transparent border-[#f7e6c4]" />
                   ) : (
                     <IconCube className="h-3.5 w-3.5" />
                   )}
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col">
                   <div className="flex items-center justify-between gap-1.5">
-                    <span className="text-[11px] font-medium tracking-[0.08em] text-[#f2dfbe] group-hover:text-white">
+                    <span className="text-[11px] font-medium tracking-[0.08em] text-[#fffdf6] group-hover:text-white">
                       3D MODEL &amp; RIG (NO LIGHTING)
                     </span>
-                    <span className="rounded-xs border border-[#dfba73]/40 bg-[#dfba73]/15 px-1 py-0.5 font-mono text-[10px] tracking-wider text-[#dfba73]">
+                    <span className="rounded-xs border border-[#f7e6c4]/40 bg-[#f7e6c4]/15 px-1 py-0.5 font-mono text-[10px] tracking-wider text-[#f7e6c4]">
                       .GLB
                     </span>
                   </div>
@@ -225,7 +225,7 @@ export function WuxiaExportDropdown() {
                 </div>
               </button>
 
-              <div className="mx-1 h-px bg-[#dfba73]/15" />
+              <div className="mx-1 h-px bg-[#f7e6c4]/15" />
 
               {/* 3. Dedicated Skin UV Atlas Export (1 Material) */}
               <button
@@ -236,21 +236,21 @@ export function WuxiaExportDropdown() {
                   onExportGlb({ includeLighting: true, mergeSkinAtlas: true });
                 }}
                 disabled={exportingGlb}
-                className="group relative flex w-full items-start gap-2.5 rounded-[2px] border border-transparent px-2.5 py-2 text-left transition-all duration-150 hover:border-[#dfba73]/45 hover:bg-[#dfba73]/12 disabled:opacity-40"
+                className="group relative flex w-full items-start gap-2.5 rounded-[2px] border border-transparent px-2.5 py-2 text-left transition-all duration-150 hover:border-[#f7e6c4]/45 hover:bg-[#f7e6c4]/12 disabled:opacity-40"
               >
-                <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] border border-[#dfba73]/40 bg-black/50 text-[#dfba73] transition-all group-hover:border-[#dfba73] group-hover:text-white group-hover:shadow-[0_0_8px_rgba(223,186,115,0.4)]">
+                <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] border border-[#f7e6c4]/40 bg-black/50 text-[#f7e6c4] transition-all group-hover:border-[#f7e6c4] group-hover:text-white group-hover:shadow-[0_0_8px_rgba(247,230,196,0.4)]">
                   {exportingGlb ? (
-                    <span className="h-3 w-3 animate-spin rounded-full border border-t-transparent border-[#dfba73]" />
+                    <span className="h-3 w-3 animate-spin rounded-full border border-t-transparent border-[#f7e6c4]" />
                   ) : (
                     <IconCube className="h-3.5 w-3.5" />
                   )}
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col">
                   <div className="flex items-center justify-between gap-1.5">
-                    <span className="text-[11px] font-medium tracking-[0.08em] text-[#f2dfbe] group-hover:text-white">
+                    <span className="text-[11px] font-medium tracking-[0.08em] text-[#fffdf6] group-hover:text-white">
                       SKIN UV ATLAS (1 MAT)
                     </span>
-                    <span className="rounded-xs border border-[#dfba73]/40 bg-[#dfba73]/15 px-1 py-0.5 font-mono text-[10px] tracking-wider text-[#dfba73]">
+                    <span className="rounded-xs border border-[#f7e6c4]/40 bg-[#f7e6c4]/15 px-1 py-0.5 font-mono text-[10px] tracking-wider text-[#f7e6c4]">
                       .GLB
                     </span>
                   </div>
@@ -260,7 +260,7 @@ export function WuxiaExportDropdown() {
                 </div>
               </button>
 
-              <div className="mx-1 h-px bg-[#dfba73]/15" />
+              <div className="mx-1 h-px bg-[#f7e6c4]/15" />
 
               {/* 2. Character Preset JSON */}
               <button
@@ -270,17 +270,17 @@ export function WuxiaExportDropdown() {
                   setOpen(false);
                   onExportJson();
                 }}
-                className="group relative flex w-full items-start gap-2.5 rounded-[2px] border border-transparent px-2.5 py-2 text-left transition-all duration-150 hover:border-[#dfba73]/45 hover:bg-[#dfba73]/12"
+                className="group relative flex w-full items-start gap-2.5 rounded-[2px] border border-transparent px-2.5 py-2 text-left transition-all duration-150 hover:border-[#f7e6c4]/45 hover:bg-[#f7e6c4]/12"
               >
-                <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] border border-[#dfba73]/40 bg-black/50 text-[#dfba73] transition-all group-hover:border-[#dfba73] group-hover:text-white group-hover:shadow-[0_0_8px_rgba(223,186,115,0.4)]">
+                <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] border border-[#f7e6c4]/40 bg-black/50 text-[#f7e6c4] transition-all group-hover:border-[#f7e6c4] group-hover:text-white group-hover:shadow-[0_0_8px_rgba(247,230,196,0.4)]">
                   <IconPreset className="h-3.5 w-3.5" />
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col">
                   <div className="flex items-center justify-between gap-1.5">
-                    <span className="text-[11px] font-medium tracking-[0.08em] text-[#f2dfbe] group-hover:text-white">
+                    <span className="text-[11px] font-medium tracking-[0.08em] text-[#fffdf6] group-hover:text-white">
                       CHARACTER PRESET
                     </span>
-                    <span className="rounded-xs border border-[#dfba73]/40 bg-[#dfba73]/15 px-1 py-0.5 font-mono text-[9px] tracking-wider text-[#dfba73]">
+                    <span className="rounded-xs border border-[#f7e6c4]/40 bg-[#f7e6c4]/15 px-1 py-0.5 font-mono text-[9px] tracking-wider text-[#f7e6c4]">
                       .JSON
                     </span>
                   </div>
@@ -290,7 +290,7 @@ export function WuxiaExportDropdown() {
                 </div>
               </button>
 
-              <div className="mx-1 h-px bg-[#dfba73]/15" />
+              <div className="mx-1 h-px bg-[#f7e6c4]/15" />
 
               {/* 3. Wardrobe Batch Build */}
               <button
@@ -298,17 +298,17 @@ export function WuxiaExportDropdown() {
                 role="menuitem"
                 onClick={onStartBatchBuild}
                 disabled={isBatchBuilding}
-                className="group relative flex w-full items-start gap-2.5 rounded-[2px] border border-transparent px-2.5 py-2 text-left transition-all duration-150 hover:border-[#dfba73]/45 hover:bg-[#dfba73]/12 disabled:opacity-40"
+                className="group relative flex w-full items-start gap-2.5 rounded-[2px] border border-transparent px-2.5 py-2 text-left transition-all duration-150 hover:border-[#f7e6c4]/45 hover:bg-[#f7e6c4]/12 disabled:opacity-40"
               >
-                <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] border border-[#dfba73]/40 bg-black/50 text-[#dfba73] transition-all group-hover:border-[#dfba73] group-hover:text-white group-hover:shadow-[0_0_8px_rgba(223,186,115,0.4)]">
+                <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] border border-[#f7e6c4]/40 bg-black/50 text-[#f7e6c4] transition-all group-hover:border-[#f7e6c4] group-hover:text-white group-hover:shadow-[0_0_8px_rgba(247,230,196,0.4)]">
                   <IconHanger className="h-3.5 w-3.5" />
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col">
                   <div className="flex items-center justify-between gap-1.5">
-                    <span className="text-[11px] font-medium tracking-[0.08em] text-[#f2dfbe] group-hover:text-white">
+                    <span className="text-[11px] font-medium tracking-[0.08em] text-[#fffdf6] group-hover:text-white">
                       CONFORM WARDROBE
                     </span>
-                    <span className="rounded-xs border border-[#dfba73]/40 bg-[#dfba73]/15 px-1 py-0.5 font-mono text-[9px] tracking-wider text-[#dfba73]">
+                    <span className="rounded-xs border border-[#f7e6c4]/40 bg-[#f7e6c4]/15 px-1 py-0.5 font-mono text-[9px] tracking-wider text-[#f7e6c4]">
                       BATCH
                     </span>
                   </div>

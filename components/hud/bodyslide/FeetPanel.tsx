@@ -113,14 +113,14 @@ export function FeetPanel() {
   return (
     <div className="flex flex-col gap-3">
       {/* ── Top Action Bar ─────────────────────────────────────────── */}
-      <div className="flex items-center justify-between rounded-[4px] border border-[#d4b483]/20 bg-black/30 p-2 backdrop-blur-md">
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#efece6]">
+      <div className="flex items-center justify-between rounded-[4px] border border-[#f2dcae]/20 bg-black/30 p-2 backdrop-blur-md">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#fffdfa]">
           FEET &amp; TOES MORPHS
         </span>
         <button
           type="button"
           onClick={resetAllFeet}
-          className="min-h-[24px] rounded px-2 font-mono text-[10px] text-[#a49a88] transition-colors hover:bg-white/5 hover:text-[#d4b483]"
+          className="min-h-[24px] rounded px-2 font-mono text-[10px] text-[#cfc7b6] transition-colors hover:bg-white/5 hover:text-[#f2dcae]"
           title="Reset all feet sliders to 0"
         >
           [RESET FEET]
@@ -134,13 +134,13 @@ export function FeetPanel() {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder={`Search ${totalSlidersCount} feet & toe sliders...`}
-          className="min-h-[30px] w-full rounded border border-[#d4b483]/20 bg-black/40 px-2.5 font-mono text-[10px] text-[#efece6] placeholder-[#a49a88]/60 focus:border-[#eac87f] focus:outline-none"
+          className="min-h-[30px] w-full rounded border border-[#f2dcae]/20 bg-black/40 px-2.5 font-mono text-[10px] text-[#fffdfa] placeholder-[#cfc7b6]/60 focus:border-[#fff8ea] focus:outline-none"
         />
         {searchQuery && (
           <button
             type="button"
             onClick={() => setSearchQuery('')}
-            className="absolute right-2 min-h-[24px] min-w-[24px] flex items-center justify-center font-mono text-[10px] text-[#a49a88] hover:text-[#efece6] transition-colors"
+            className="absolute right-2 min-h-[24px] min-w-[24px] flex items-center justify-center font-mono text-[10px] text-[#cfc7b6] hover:text-[#fffdfa] transition-colors"
             title="Clear search"
           >
             &times;
@@ -159,7 +159,7 @@ export function FeetPanel() {
           return (
             <div
               key={cat.name}
-              className="flex flex-col rounded-[3px] border border-[#d4b483]/15 bg-black/20"
+              className="flex flex-col rounded-[3px] border border-[#f2dcae]/15 bg-black/20"
             >
               {/* Category Header Bar */}
               <div
@@ -167,21 +167,21 @@ export function FeetPanel() {
                 onClick={() => toggleCategory(cat.name)}
               >
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-[10px] text-[#d4b483]">
+                  <span className="font-mono text-[10px] text-[#f2dcae]">
                     {isExpanded ? '▼' : '▶'}
                   </span>
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#efece6]">
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#fffdfa]">
                     {cat.name}
                   </span>
                   {activeCount > 0 && (
-                    <span className="rounded bg-[#d4b483]/20 px-1.5 py-0.5 font-mono text-[10px] text-[#eac87f]">
+                    <span className="rounded bg-[#f2dcae]/20 px-1.5 py-0.5 font-mono text-[10px] text-[#fff8ea]">
                       {activeCount} active
                     </span>
                   )}
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-[10px] text-[#a49a88]">
+                  <span className="font-mono text-[10px] text-[#cfc7b6]">
                     {cat.sliders.length} sliders
                   </span>
                   {activeCount > 0 && (
@@ -191,7 +191,7 @@ export function FeetPanel() {
                         e.stopPropagation();
                         resetCategory(cat.name);
                       }}
-                      className="min-h-[24px] min-w-[24px] flex items-center justify-center px-1 font-mono text-[10px] text-[#a49a88] hover:text-[#eac87f] transition-colors"
+                      className="min-h-[24px] min-w-[24px] flex items-center justify-center px-1 font-mono text-[10px] text-[#cfc7b6] hover:text-[#fff8ea] transition-colors"
                       title="Reset this category"
                     >
                       [RESET]
@@ -202,7 +202,7 @@ export function FeetPanel() {
 
               {/* Collapsible Sliders List */}
               {isExpanded && (
-                <div className="flex flex-col gap-1 border-t border-[#d4b483]/10 px-2.5 pt-2 pb-1">
+                <div className="flex flex-col gap-1 border-t border-[#f2dcae]/10 px-2.5 pt-2 pb-1">
                   {cat.sliders.map((s) => {
                     const val = sliders[s.name] ?? s.defaultValue ?? 0;
                     const { min, max } = getSliderBounds(s);

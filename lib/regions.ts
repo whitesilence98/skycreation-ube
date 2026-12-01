@@ -354,7 +354,7 @@ export const PRESETS: PresetDef[] = [
     headMeshId: 'preset-279bbfa8f35ce962-face',
     weight: 0.0,
     assets: {
-      hairMesh: 'dint_hair_12',
+      hairMesh: 'reiko_hair',
       skin: 'skin-zhizhen-ube',
       headMesh: 'preset-279bbfa8f35ce962-face',
       preset: 'preset-279bbfa8f35ce962',

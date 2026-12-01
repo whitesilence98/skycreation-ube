@@ -267,7 +267,7 @@ export function ColorStudio2D({
               top: `${(1 - hsv[2]) * 100}%`,
             }}
           >
-            <div className="h-full w-full rotate-45 border border-[#efece6] shadow-[0_0_4px_rgba(0,0,0,0.95)]" />
+            <div className="h-full w-full rotate-45 border border-[#fffdfa] shadow-[0_0_4px_rgba(0,0,0,0.95)]" />
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="h-1 w-1 rounded-full bg-white shadow-[0_0_2px_rgba(0,0,0,0.9)]" />
             </div>
@@ -359,7 +359,7 @@ export function ColorStudio2D({
                 className={cn(
                   'aspect-square rounded-[2px] border transition-transform hover:scale-105 focus:outline-none',
                   isActive
-                    ? 'border-[#eac87f] ring-1 ring-[#eac87f] shadow-[0_0_6px_rgba(234,200,127,0.5)]'
+                    ? 'border-[#fff8ea] ring-1 ring-[#fff8ea] shadow-[0_0_6px_rgba(255,248,234,0.5)]'
                     : 'border-[#443729] hover:border-[#7a6952]',
                 )}
                 style={
@@ -407,7 +407,7 @@ export function ColorStudio2D({
                 setHsv(rgbToHsv(nr, ng, nb));
               }
             }}
-            className="w-[66px] rounded-[2px] border border-[#443729] bg-[#1a1512] px-1.5 py-0.5 text-center text-[#eac87f] outline-none focus:border-[#b89552]"
+            className="w-[66px] rounded-[2px] border border-[#443729] bg-[#1a1512] px-1.5 py-0.5 text-center text-[#fff8ea] outline-none focus:border-[#b89552]"
           />
         </div>
       </div>

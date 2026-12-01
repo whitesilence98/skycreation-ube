@@ -191,17 +191,17 @@ export function AssetPanel({ manifest, active = false, onClose }: AssetPanelProp
        `_0` half would offer the same boots a second time; the whole-outfit row
        is `full` and belongs to BODY → OUTFIT. Neither is a worn-slot pick. */
     return equipMode
-      ? list.filter((r) => (unrestrictedSlots || equipSlotOf(r) === equipSlot) && !(/_0\.nif$/i.test(r.file ?? '') || /_gnd\.nif$/i.test(r.file ?? '') || (r.weightKey && !r.weightDefault)))
+      ? list.filter((r) => (unrestrictedSlots || equipSlotOf(r) === equipSlot) && !(/_1\.nif$/i.test(r.file ?? '') || /_gnd\.nif$/i.test(r.file ?? '')))
       : activeKind === 'clothingMesh'
-        ? list.filter((r) => !/_0\.nif$/i.test(r.file ?? ''))
+        ? list.filter((r) => !/_1\.nif$/i.test(r.file ?? ''))
         : list;
   }, [manifest, activeKind, equipMode, equipSlot, unrestrictedSlots]);
   const catalogue = useMemo(() => {
     const list = (assetCatalogues[activeKind] ?? []) as Entry[];
     return equipMode
-      ? list.filter((e) => (unrestrictedSlots || equipSlotOf(e) === equipSlot) && !(/_0\.nif$/i.test(e.file ?? '') || /_gnd\.nif$/i.test(e.file ?? '') || (e.weightKey && !e.weightDefault)))
+      ? list.filter((e) => (unrestrictedSlots || equipSlotOf(e) === equipSlot) && !(/_1\.nif$/i.test(e.file ?? '') || /_gnd\.nif$/i.test(e.file ?? '')))
       : activeKind === 'clothingMesh'
-        ? list.filter((e) => !/_0\.nif$/i.test(e.file ?? ''))
+        ? list.filter((e) => !/_1\.nif$/i.test(e.file ?? ''))
         : list;
   }, [assetCatalogues, activeKind, equipMode, equipSlot, unrestrictedSlots]);
   const textureCatalogue = useMemo(
@@ -402,7 +402,7 @@ export function AssetPanel({ manifest, active = false, onClose }: AssetPanelProp
           'shrink-0 border px-[3px] py-[1px] text-[10px] tracking-[0.08em]',
           applied
             ? 'border-[#4fd1c5]/40 bg-[#4fd1c5]/[0.08] text-[#8fe3da]/85'
-            : 'border-[#d4b483]/34 bg-[#d4b483]/[0.06] text-[#c9b184]/80',
+            : 'border-[#f2dcae]/34 bg-[#f2dcae]/[0.06] text-[#c9b184]/80',
         )}
       >
         {applied ? '◈ PAIRED' : '◇ OVERRIDE'}
@@ -449,18 +449,18 @@ export function AssetPanel({ manifest, active = false, onClose }: AssetPanelProp
       showSparkle
     >
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-[2px] py-[4px] thin-scroll font-mono">
-          <div className="mb-[7px] flex items-center gap-[5px] text-[10px] tracking-[0.13em] text-[#8f8778]/72">
+          <div className="mb-[7px] flex items-center gap-[5px] text-[10px] tracking-[0.13em] text-[#bdb5a6]/72">
             <IconSparkle className="h-[9px] w-[9px] text-[#c9b184]/55" />
             <span className="truncate normal-case" title={manifest.source}>
               {manifest.source}
             </span>
           </div>
 
-          <div className="mb-[6px] flex items-baseline justify-between border-b border-[#d4b483]/14 pb-[4px]">
+          <div className="mb-[6px] flex items-baseline justify-between border-b border-[#f2dcae]/14 pb-[4px]">
             <span className="text-[10px] tracking-[0.14em] text-[#d8c39c]">
               {equipMode ? `EQUIPMENT · ${EQUIP_SLOT_LABEL[equipSlot]}` : spec.label}
             </span>
-            <span className="num text-[10px] tracking-[0.06em] text-[#8f8778]/60">
+            <span className="num text-[10px] tracking-[0.06em] text-[#bdb5a6]/60">
               {loading.has(activeKind)
                 ? 'INDEXING…'
                 : mode === 'asset'
@@ -473,7 +473,7 @@ export function AssetPanel({ manifest, active = false, onClose }: AssetPanelProp
               PRESET have neither, so they read ASSET. EQUIPMENT is mesh-only
               by construction (a garment's atlas rides its own NIF), so it
               reads MESH rather than offering a segment with nothing behind it. */}
-          <div className="mb-[6px] flex items-stretch border border-[#d4b483]/22">
+          <div className="mb-[6px] flex items-stretch border border-[#f2dcae]/22">
             {spec.mesh && spec.texture && !equipMode ? (
               (['mesh', 'texture'] as const).map((m) => (
                 <button
@@ -484,7 +484,7 @@ export function AssetPanel({ manifest, active = false, onClose }: AssetPanelProp
                   className={cn(
                     'flex-1 px-[4px] py-[3px] text-[10px] tracking-[0.12em] transition-colors',
                     panelMode === m
-                      ? 'bg-[#d4b483]/[0.1] text-[#f2e4c8]'
+                      ? 'bg-[#f2dcae]/[0.1] text-[#f2e4c8]'
                       : 'text-[#9b9284]/70 hover:text-[#e8ddc8]',
                   )}
                 >
@@ -492,7 +492,7 @@ export function AssetPanel({ manifest, active = false, onClose }: AssetPanelProp
                 </button>
               ))
             ) : (
-              <span className="flex-1 bg-[#d4b483]/[0.1] px-[4px] py-[3px] text-center text-[10px] tracking-[0.12em] text-[#f2e4c8]">
+              <span className="flex-1 bg-[#f2dcae]/[0.1] px-[4px] py-[3px] text-center text-[10px] tracking-[0.12em] text-[#f2e4c8]">
                 {mode === 'mesh' ? 'MESH' : mode === 'texture' ? 'TEX' : 'ASSET'}
               </span>
             )}
@@ -503,7 +503,7 @@ export function AssetPanel({ manifest, active = false, onClose }: AssetPanelProp
             onChange={(e) => setQuery(e.target.value)}
             placeholder="FILTER"
             aria-label={`Filter ${spec.label}`}
-            className="mb-[6px] w-full border border-[#d4b483]/25 bg-black/40 px-[6px] py-[4px] text-[10px] tracking-[0.12em] text-[#e8ddc8] uppercase placeholder:text-[#7d6f5e]/70 focus:border-[#d4b483]/55 focus:outline-none"
+            className="mb-[6px] w-full border border-[#f2dcae]/25 bg-black/40 px-[6px] py-[4px] text-[10px] tracking-[0.12em] text-[#e8ddc8] uppercase placeholder:text-[#7d6f5e]/70 focus:border-[#f2dcae]/55 focus:outline-none"
           />
 
           {overlayLayers.length > 0 && (
@@ -540,7 +540,7 @@ export function AssetPanel({ manifest, active = false, onClose }: AssetPanelProp
                       <div
                         key={row.key}
                         style={{ height: ROW_H }}
-                        className="flex items-center truncate text-[10px] tracking-[0.1em] text-[#d4b483]/60"
+                        className="flex items-center truncate text-[10px] tracking-[0.1em] text-[#f2dcae]/60"
                       >
                         {row.label}
                       </div>
@@ -600,8 +600,8 @@ export function AssetPanel({ manifest, active = false, onClose }: AssetPanelProp
                         className={cn(
                           'flex items-center gap-[5px] border px-[4px] text-left text-[10px] tracking-[0.03em] transition-colors',
                           active
-                            ? 'border-[#d8b273]/85 bg-[#d4b483]/[0.09] text-[#f2e4c8]'
-                            : 'border-[#d4b483]/22 bg-[#d4b483]/[0.05] text-[#cdc2ac]/78 hover:border-[#d4b483]/52 hover:text-[#e8ddc8]',
+                            ? 'border-[#d8b273]/85 bg-[#f2dcae]/[0.09] text-[#f2e4c8]'
+                            : 'border-[#f2dcae]/22 bg-[#f2dcae]/[0.05] text-[#cdc2ac]/78 hover:border-[#f2dcae]/52 hover:text-[#e8ddc8]',
                           ((opt as { usable?: boolean }).usable === false || blocked) && !active && 'opacity-45',
                           blocked && 'cursor-default',
                         )}
@@ -609,7 +609,7 @@ export function AssetPanel({ manifest, active = false, onClose }: AssetPanelProp
                         <span
                           className={cn(
                             'inline-block h-[3px] w-[3px] shrink-0 rounded-full',
-                            blocked ? 'bg-[#b56a5a]' : active ? 'bg-[#e8c98e]' : 'bg-[#8f8778]/45',
+                            blocked ? 'bg-[#b56a5a]' : active ? 'bg-[#e8c98e]' : 'bg-[#bdb5a6]/45',
                           )}
                         />
                         <span className="min-w-0 flex-1 truncate">{opt.label ?? opt.mod}</span>
@@ -618,7 +618,7 @@ export function AssetPanel({ manifest, active = false, onClose }: AssetPanelProp
                             UNAVAILABLE
                           </span>
                         ) : untextured ? (
-                          <span className="shrink-0 border border-[#d4b483]/40 bg-[#d4b483]/[0.08] px-[3px] py-[1px] text-[10px] tracking-[0.08em] text-[#c9b184]/85">
+                          <span className="shrink-0 border border-[#f2dcae]/40 bg-[#f2dcae]/[0.08] px-[3px] py-[1px] text-[10px] tracking-[0.08em] text-[#c9b184]/85">
                             UNTEXTURED
                           </span>
                         ) : (
@@ -670,12 +670,12 @@ export function AssetPanel({ manifest, active = false, onClose }: AssetPanelProp
                       className={cn(
                         'flex w-full items-center gap-[4px] border px-[3px] text-left text-[10px] tracking-[0.03em] transition-colors',
                         active
-                          ? 'border-[#d8b273]/85 bg-[#d4b483]/[0.09] text-[#f2e4c8]'
-                          : 'border-transparent text-[#cdc2ac]/78 hover:border-[#d4b483]/40 hover:text-[#e8ddc8]',
+                          ? 'border-[#d8b273]/85 bg-[#f2dcae]/[0.09] text-[#f2e4c8]'
+                          : 'border-transparent text-[#cdc2ac]/78 hover:border-[#f2dcae]/40 hover:text-[#e8ddc8]',
                       )}
                     >
                       {mode === 'mesh' ? (
-                        <span className="shrink-0 border border-[#d4b483]/25 px-[2px] text-[10px] tracking-[0.06em] text-[#c9b184]/80">
+                        <span className="shrink-0 border border-[#f2dcae]/25 px-[2px] text-[10px] tracking-[0.06em] text-[#c9b184]/80">
                           {entryChip(e)}
                         </span>
                       ) : (
@@ -685,7 +685,7 @@ export function AssetPanel({ manifest, active = false, onClose }: AssetPanelProp
                           loading="lazy"
                           width={12}
                           height={12}
-                          className="h-[12px] w-[12px] shrink-0 border border-[#d4b483]/20 object-cover"
+                          className="h-[12px] w-[12px] shrink-0 border border-[#f2dcae]/20 object-cover"
                         />
                       )}
                       <span className="min-w-0 flex-1 truncate">{e.label}</span>
@@ -706,8 +706,8 @@ export function AssetPanel({ manifest, active = false, onClose }: AssetPanelProp
           {/* Pickers, not readouts: the bone map is only useful when no list
               is being browsed, so it stays below the list rather than above. */}
           {activeCategory === 'skeleton' && manifest.skeleton?.nodes?.length ? (
-            <div className="mt-[8px] border-t border-[#d4b483]/14 pt-[7px]">
-              <div className="mb-[4px] text-[10px] tracking-[0.12em] text-[#8f8778]/60">BONE MAP</div>
+            <div className="mt-[8px] border-t border-[#f2dcae]/14 pt-[7px]">
+              <div className="mb-[4px] text-[10px] tracking-[0.12em] text-[#bdb5a6]/60">BONE MAP</div>
               <div className="flex flex-wrap gap-[3px]">
                 {['Head', 'Nose', 'Brow_L', 'Brow_R', 'Jaw', 'Lips', 'Cheek_L', 'Cheek_R', 'Forehead'].map((b) => (
                   <span
@@ -722,8 +722,8 @@ export function AssetPanel({ manifest, active = false, onClose }: AssetPanelProp
           ) : null}
 
           {activeCategory === 'preset' && manifest.preset?.morphs?.length ? (
-            <div className="mt-[8px] border-t border-[#d4b483]/14 pt-[7px]">
-              <div className="mb-[4px] flex items-baseline justify-between text-[10px] tracking-[0.12em] text-[#8f8778]/60">
+            <div className="mt-[8px] border-t border-[#f2dcae]/14 pt-[7px]">
+              <div className="mb-[4px] flex items-baseline justify-between text-[10px] tracking-[0.12em] text-[#bdb5a6]/60">
                 <span>RACEMENU MORPHS</span>
                 <span className="num text-[#c9b184]/72">{manifest.preset.morphs.length}</span>
               </div>
@@ -731,7 +731,7 @@ export function AssetPanel({ manifest, active = false, onClose }: AssetPanelProp
                 {manifest.preset.morphs.slice(0, 8).map((m) => (
                   <span
                     key={m.name}
-                    className="border border-[#d4b483]/22 bg-[#d4b483]/[0.05] px-[4px] py-[1px] text-[10px] tracking-[0.04em] text-[#cdc2ac]/78"
+                    className="border border-[#f2dcae]/22 bg-[#f2dcae]/[0.05] px-[4px] py-[1px] text-[10px] tracking-[0.04em] text-[#cdc2ac]/78"
                   >
                     {m.name}
                   </span>

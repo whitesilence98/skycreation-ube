@@ -48,7 +48,7 @@ function SectionTitle({ children, sub }: { children: React.ReactNode; sub?: stri
     <div className="mb-[4px]">
       <h3 className="text-[10px] font-normal tracking-[0.13em] text-[#e6dcc8]/92">{children}</h3>
       {sub && (
-        <p className="mt-[1px] text-[10px] tracking-[0.12em] text-[#a49a88]/62">{sub}</p>
+        <p className="mt-[1px] text-[10px] tracking-[0.12em] text-[#cfc7b6]/62">{sub}</p>
       )}
     </div>
   );
@@ -149,7 +149,7 @@ export function GraphicsPanel({ onClose }: GraphicsPanelProps = {}) {
                     aria-haspopup="listbox"
                     aria-expanded={pickerOpen}
                     aria-label="ENB preset"
-                    className="flex h-[17px] w-full items-center justify-between border border-[#d4b483]/40 bg-black/36 px-[5px] text-[10px] tracking-[0.1em] text-[#e8dcc2] transition-colors hover:border-[#d4b483]/62 focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#eac87f]/80"
+                    className="flex h-[17px] w-full items-center justify-between border border-[#f2dcae]/40 bg-black/36 px-[5px] text-[10px] tracking-[0.1em] text-[#e8dcc2] transition-colors hover:border-[#f2dcae]/62 focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]/80"
                   >
                     {/* The mockup carries the on/off state inside the picker
                         rather than beside it, so the toggle beside it can stay
@@ -161,14 +161,14 @@ export function GraphicsPanel({ onClose }: GraphicsPanelProps = {}) {
                       <span
                         className={cn(
                           'ml-auto flex shrink-0 items-center gap-[3px] text-[10px] tracking-[0.08em]',
-                          enbEnabled ? 'text-[#eac87f]' : 'text-[#8e8574]',
+                          enbEnabled ? 'text-[#fff8ea]' : 'text-[#8e8574]',
                         )}
                       >
                         <span
                           className={cn(
                             'h-[3px] w-[3px] rounded-full',
                             enbEnabled
-                              ? 'bg-[#eac87f] shadow-[0_0_5px_rgba(234,200,127,0.75)]'
+                              ? 'bg-[#fff8ea] shadow-[0_0_5px_rgba(255,248,234,0.75)]'
                               : 'bg-[#8e8574]',
                           )}
                         />
@@ -195,7 +195,7 @@ export function GraphicsPanel({ onClose }: GraphicsPanelProps = {}) {
                     <ul
                       role="listbox"
                       aria-label="ENB presets"
-                      className="absolute left-0 right-0 top-[19px] z-20 flex flex-col border border-[#d4b483]/45 bg-[#0d0b08]/97 py-[2px] shadow-[0_10px_24px_rgba(0,0,0,0.6)]"
+                      className="absolute left-0 right-0 top-[19px] z-20 flex flex-col border border-[#f2dcae]/45 bg-[#0d0b08]/97 py-[2px] shadow-[0_10px_24px_rgba(0,0,0,0.6)]"
                     >
                       {ENB_OPTIONS.map((o) => (
                         <li key={o.id} role="option" aria-selected={o.id === enbPreset}>
@@ -208,8 +208,8 @@ export function GraphicsPanel({ onClose }: GraphicsPanelProps = {}) {
                             className={cn(
                               'flex h-[15px] w-full items-center px-[6px] text-left text-[10px] tracking-[0.1em] transition-colors',
                               o.id === enbPreset
-                                ? 'bg-[#d4b483]/14 text-[#f2e7cf]'
-                                : 'text-[#c8bfae]/82 hover:bg-[#d4b483]/[0.08] hover:text-[#eee4cf]',
+                                ? 'bg-[#f2dcae]/14 text-[#f2e7cf]'
+                                : 'text-[#c8bfae]/82 hover:bg-[#f2dcae]/[0.08] hover:text-[#eee4cf]',
                             )}
                           >
                             {o.label}
@@ -243,7 +243,7 @@ export function GraphicsPanel({ onClose }: GraphicsPanelProps = {}) {
                   value={toneMapping}
                   onChange={(e) => setToneMapping(e.target.value as ToneMappingId)}
                   aria-label="Tone mapping"
-                  className="h-[18px] min-w-0 flex-1 border border-[#d4b483]/40 bg-black/36 px-[4px] text-[10px] tracking-[0.08em] text-[#e8dcc2] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#eac87f]/80"
+                  className="h-[18px] min-w-0 flex-1 border border-[#f2dcae]/40 bg-black/36 px-[4px] text-[10px] tracking-[0.08em] text-[#e8dcc2] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]/80"
                 >
                   {TONE_MAPPING_OPTIONS.map((option) => (
                     <option key={option.id} value={option.id}>{option.label}</option>
@@ -330,7 +330,7 @@ export function GraphicsPanel({ onClose }: GraphicsPanelProps = {}) {
                         'h-[4px] w-[4px] rounded-full transition-all',
                         skinSss > 0
                           ? 'bg-[#e0b877] shadow-[0_0_6px_#e0b877]'
-                          : 'bg-[#8c8477]/40 shadow-none',
+                          : 'bg-[#bbb2a3]/40 shadow-none',
                       )}
                     />
                     <span className={skinSss > 0 ? 'text-[#e8dcc2]' : 'text-[#9a9181]/60'}>SSS</span>
@@ -357,8 +357,8 @@ export function GraphicsPanel({ onClose }: GraphicsPanelProps = {}) {
                       className={cn(
                         'flex h-[17px] items-center justify-between border px-[5px] text-[10px] tracking-[0.08em] transition-all duration-150',
                         on
-                          ? 'border-[#d4b483]/52 bg-[#d4b483]/[0.09] text-[#f0e3c6]'
-                          : 'border-[#8c8477]/28 bg-black/30 text-[#a9a192]/72 hover:border-[#d4b483]/45 hover:text-[#e4dbc9]',
+                          ? 'border-[#f2dcae]/52 bg-[#f2dcae]/[0.09] text-[#f0e3c6]'
+                          : 'border-[#bbb2a3]/28 bg-black/30 text-[#a9a192]/72 hover:border-[#f2dcae]/45 hover:text-[#e4dbc9]',
                       )}
                     >
                       <span className="truncate">[ {label} ]</span>
@@ -367,7 +367,7 @@ export function GraphicsPanel({ onClose }: GraphicsPanelProps = {}) {
                           'ml-[3px] h-[4px] w-[4px] shrink-0 rounded-full transition-all',
                           on
                             ? 'bg-[#e0b877] shadow-[0_0_6px_#e0b877]'
-                            : 'bg-[#8c8477]/35 shadow-none',
+                            : 'bg-[#bbb2a3]/35 shadow-none',
                         )}
                       />
                     </button>
@@ -382,7 +382,7 @@ export function GraphicsPanel({ onClose }: GraphicsPanelProps = {}) {
                   disabled
                   aria-disabled="true"
                   title="Not available: postprocessing has no motion-blur effect and the composer exposes no velocity buffer"
-                  className="flex h-[17px] cursor-not-allowed items-center justify-between border border-[#8c8477]/20 bg-black/20 px-[5px] text-[10px] tracking-[0.08em] text-[#8c8477]/45"
+                  className="flex h-[17px] cursor-not-allowed items-center justify-between border border-[#bbb2a3]/20 bg-black/20 px-[5px] text-[10px] tracking-[0.08em] text-[#bbb2a3]/45"
                 >
                   <span className="truncate">[ Motion Blur ]</span>
                   <span className="ml-[3px] shrink-0">N/A</span>
@@ -415,7 +415,7 @@ export function GraphicsPanel({ onClose }: GraphicsPanelProps = {}) {
                         onChange={(e) => setOverlay(i as 0 | 1 | 2, { color: e.target.value })}
                         aria-label={`Overlay ${i + 1} colour`}
                         title="Tint colour"
-                        className="h-[10px] w-[15px] shrink-0 cursor-pointer border border-[#8c8477]/40 bg-transparent p-0"
+                        className="h-[10px] w-[15px] shrink-0 cursor-pointer border border-[#bbb2a3]/40 bg-transparent p-0"
                       />
                       <input
                         type="range"
@@ -436,7 +436,7 @@ export function GraphicsPanel({ onClose }: GraphicsPanelProps = {}) {
                         onClick={() => setOverlay(i as 0 | 1 | 2, { amount: 0, enabled: false })}
                         aria-label={`Reset overlay ${i + 1}`}
                         title="Reset this overlay"
-                        className="flex h-[11px] w-[11px] shrink-0 items-center justify-center border border-[#8c8477]/35 text-[10px] leading-none text-[#a9a192]/70 transition-colors hover:border-[#d4b483]/55 hover:text-[#e8dcc2]"
+                        className="flex h-[11px] w-[11px] shrink-0 items-center justify-center border border-[#bbb2a3]/35 text-[10px] leading-none text-[#a9a192]/70 transition-colors hover:border-[#f2dcae]/55 hover:text-[#e8dcc2]"
                       >
                         –
                       </button>
@@ -463,14 +463,14 @@ export function GraphicsPanel({ onClose }: GraphicsPanelProps = {}) {
                             'block h-[24px] w-full border transition-all duration-150',
                             active
                               ? 'border-[#e0c48d] shadow-[0_0_8px_rgba(224,196,141,0.35)]'
-                              : 'border-[#8c8477]/30 group-hover:border-[#d4b483]/55',
+                              : 'border-[#bbb2a3]/30 group-hover:border-[#f2dcae]/55',
                           )}
                           style={{ backgroundImage: preset.swatch }}
                         />
                         <span
                           className={cn(
                             'truncate text-center text-[10px] tracking-[0.06em] transition-colors',
-                            active ? 'text-[#e8dcc2]' : 'text-[#a49a88]/72 group-hover:text-[#d5ccbb]',
+                            active ? 'text-[#e8dcc2]' : 'text-[#cfc7b6]/72 group-hover:text-[#d5ccbb]',
                           )}
                         >
                           {preset.label}
@@ -489,14 +489,14 @@ export function GraphicsPanel({ onClose }: GraphicsPanelProps = {}) {
                 labelled unavailable instead of printing a fabricated total
                 the way the mockup's placeholder does. */}
             <div
-              className="num flex flex-col gap-[1px] pb-[1px] text-[10px] tracking-[0.06em] text-[#a49a88]/78"
+              className="num flex flex-col gap-[1px] pb-[1px] text-[10px] tracking-[0.06em] text-[#cfc7b6]/78"
               title="Live renderer counters. WebGL does not expose GPU memory, so no VRAM figure can be shown."
             >
               <span>
                 FPS {perf.fps || '—'} · CALLS {perf.calls || '—'} · TRIS{' '}
                 {perf.tris ? perf.tris.toLocaleString('en-US') : '—'} · TEX {perf.textures || '—'}
               </span>
-              <span className="text-[#8f8778]/55">VRAM N/A — not exposed by WebGL</span>
+              <span className="text-[#bdb5a6]/55">VRAM N/A — not exposed by WebGL</span>
             </div>
       </div>
     </StudioCard>

@@ -73,8 +73,8 @@ function SceneLoader({ visible }: { visible: boolean }) {
       <ViewportBackdrop />
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-[14px]">
         <span className="relative block h-[26px] w-[26px]">
-          <span className="absolute inset-0 rounded-full border border-[#d4b483]/18" />
-          <span className="absolute inset-0 animate-spin rounded-full border border-transparent border-t-[#d4b483]/85 shadow-[0_0_10px_rgba(212,180,131,0.22)] motion-reduce:animate-none" />
+          <span className="absolute inset-0 rounded-full border border-[#f2dcae]/18" />
+          <span className="absolute inset-0 animate-spin rounded-full border border-transparent border-t-[#f2dcae]/85 shadow-[0_0_10px_rgba(242,220,174,0.22)] motion-reduce:animate-none" />
         </span>
         {/* The stage behind this is a bright pool (#d2d3d8), so muted type on
             bare glass measured ~1.65:1. The label needs its own dark plate to

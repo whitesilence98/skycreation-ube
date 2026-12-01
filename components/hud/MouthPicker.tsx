@@ -135,11 +135,11 @@ export function MouthPicker({ onDirty }: { onDirty?: () => void }) {
   return (
     <div className="flex flex-col gap-2.5">
       {/* ── Top Header ── */}
-      <div className="flex items-center justify-between border-b border-[#d4b483]/14 pb-1">
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#efece6]">
+      <div className="flex items-center justify-between border-b border-[#f2dcae]/14 pb-1">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#fffdfa]">
           MOUTH &amp; LIPS
         </span>
-        <span className="font-mono text-[10px] text-[#a49a88]">
+        <span className="font-mono text-[10px] text-[#cfc7b6]">
           {loading ? 'LOADING…' : section === 'mesh' ? `${renderableMeshes} SHAPE` : `${textures.length} ATLAS`}
         </span>
       </div>
@@ -149,7 +149,7 @@ export function MouthPicker({ onDirty }: { onDirty?: () => void }) {
           <span className="text-[10px] font-mono tracking-[0.14em] uppercase text-[#c4b595]">
             MOUTH PRESETS
           </span>
-          <span className="text-[9.5px] font-mono tracking-tight text-[#8f8778]">
+          <span className="text-[9.5px] font-mono tracking-tight text-[#bdb5a6]">
             {loading ? 'LOADING…' : `${textures.length} ATLAS · ${meshes.length} MESH`}
           </span>
         </div>
@@ -177,13 +177,13 @@ export function MouthPicker({ onDirty }: { onDirty?: () => void }) {
             {Array.from({ length: 4 }, (_, i) => (
               <div
                 key={i}
-                className="aspect-[2.1/1] animate-pulse rounded-[2px] border border-[#d4b483]/15 bg-[#d4b483]/5 motion-reduce:animate-none"
+                className="aspect-[2.1/1] animate-pulse rounded-[2px] border border-[#f2dcae]/15 bg-[#f2dcae]/5 motion-reduce:animate-none"
               />
             ))}
           </div>
         ) : section === 'mesh' ? (
           filteredMeshes.length === 0 ? (
-            <p className="border border-[#d4b483]/20 bg-black/30 px-[10px] py-[16px] text-center text-[10px] leading-relaxed text-[#c5b595]">
+            <p className="border border-[#f2dcae]/20 bg-black/30 px-[10px] py-[16px] text-center text-[10px] leading-relaxed text-[#c5b595]">
               {error ? 'No mouth meshes could be listed.' : 'No matching mouth shapes.'}
             </p>
           ) : (
@@ -209,7 +209,7 @@ export function MouthPicker({ onDirty }: { onDirty?: () => void }) {
                       !renderable
                         ? 'cursor-default border-[#b56a5a]/30 bg-[#16120f]/70 opacity-45'
                         : isSelected
-                          ? 'border-[#b89552] bg-[#4a3d2a]/95 shadow-[0_0_12px_rgba(184,149,82,0.35)] ring-1 ring-[#b89552]/70'
+                          ? 'border-[#b89552] bg-[#4a3d2a]/95 shadow-[0_0_12px_rgba(226,198,142,0.35)] ring-1 ring-[#b89552]/70'
                           : 'border-[#382d22] bg-[#1a1512]/92 hover:border-[#6a553c] hover:bg-[#251e19]',
                     )}
                   >
@@ -251,7 +251,7 @@ export function MouthPicker({ onDirty }: { onDirty?: () => void }) {
             </div>
           )
         ) : filteredTextures.length === 0 ? (
-          <p className="border border-[#d4b483]/20 bg-black/30 px-[10px] py-[16px] text-center text-[10px] leading-relaxed text-[#c5b595]">
+          <p className="border border-[#f2dcae]/20 bg-black/30 px-[10px] py-[16px] text-center text-[10px] leading-relaxed text-[#c5b595]">
             {error ? 'No mouth atlases could be listed.' : 'No matching mouth atlases.'}
           </p>
         ) : (
@@ -270,7 +270,7 @@ export function MouthPicker({ onDirty }: { onDirty?: () => void }) {
                   className={cn(
                     'group relative flex aspect-[2.1/1] min-w-0 flex-col items-center justify-center overflow-hidden rounded-[2px] border p-[3px] transition-all duration-150 select-none',
                     isSelected
-                      ? 'border-[#b89552] bg-[#4a3d2a]/95 shadow-[0_0_12px_rgba(184,149,82,0.35)] ring-1 ring-[#b89552]/70'
+                      ? 'border-[#b89552] bg-[#4a3d2a]/95 shadow-[0_0_12px_rgba(226,198,142,0.35)] ring-1 ring-[#b89552]/70'
                       : 'border-[#382d22] bg-[#1a1512]/92 hover:border-[#6a553c] hover:bg-[#251e19]',
                   )}
                 >

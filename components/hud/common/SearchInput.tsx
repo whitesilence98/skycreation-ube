@@ -22,13 +22,13 @@ export function SearchInput({
     <div
       className={cn(
         'group flex h-[28px] w-full items-center gap-1.5 rounded-xs border border-[#443729] bg-[#110e0c]/90 px-2 py-1 text-[10px] font-mono leading-none transition-all duration-150',
-        'focus-within:border-[#eac87f] focus-within:shadow-[0_0_8px_rgba(234,200,127,0.25)] focus-within:bg-[#16120e]',
+        'focus-within:border-[#fff8ea] focus-within:shadow-[0_0_8px_rgba(255,248,234,0.25)] focus-within:bg-[#16120e]',
         className,
       )}
     >
       {/* Magnifying Glass Icon */}
       <svg
-        className="h-3 w-3 shrink-0 text-[#d4b483]/60 transition-colors group-focus-within:text-[#eac87f]"
+        className="h-3 w-3 shrink-0 text-[#f2dcae]/60 transition-colors group-focus-within:text-[#fff8ea]"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -54,7 +54,7 @@ export function SearchInput({
         placeholder={placeholder}
         autoFocus={autoFocus}
         spellCheck={false}
-        className="w-full min-w-0 bg-transparent text-[10px] font-mono tracking-wider text-[#efece6] outline-none placeholder:text-[#8c8477]/65"
+        className="w-full min-w-0 bg-transparent text-[10px] font-mono tracking-wider text-[#fffdfa] outline-none placeholder:text-[#bbb2a3]/65"
       />
 
       {/* Clear Button when Query Exists */}
@@ -64,7 +64,7 @@ export function SearchInput({
           onClick={() => onChange('')}
           title="Clear search (Esc)"
           aria-label="Clear search"
-          className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-black/60 text-[10px] leading-none text-[#a89e8f] transition-colors hover:bg-[#d4b483]/25 hover:text-[#f2dfbe]"
+          className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-black/60 text-[10px] leading-none text-[#d2cab9] transition-colors hover:bg-[#f2dcae]/25 hover:text-[#fffdf6]"
         >
           ✕
         </button>

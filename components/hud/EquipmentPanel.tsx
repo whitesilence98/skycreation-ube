@@ -94,10 +94,8 @@ export function EquipmentPanel({ manifest }: { manifest: Mo2Manifest | null }) {
       /* `_GND` is the dropped-item world mesh, never a wearable. It used to sit
          behind a settings toggle, which only ever produced an unwearable slot. */
       if (/_gnd\.nif$/i.test(item.file)) return;
-      if (item.weightVariants && item.weightVariants.w0 === item.id && item.weightVariants.w1 !== item.id) return;
-      if (item.weightKey && !item.weightDefault) return;
-      if (/_0\.nif$/i.test(item.file)) return;
-      const pairKey = item.weightVariants?.w1 ?? item.weightKey ?? item.id;
+      if (/_1\.nif$/i.test(item.file)) return;
+      const pairKey = item.file.replace(/_[01]\.nif$/i, '').toLowerCase();
       if (seenWeightKeys.has(pairKey) || seen.has(item.id)) return;
       seenWeightKeys.add(pairKey);
       seen.add(item.id);
@@ -157,7 +155,7 @@ export function EquipmentPanel({ manifest }: { manifest: Mo2Manifest | null }) {
             'group relative flex h-[68px] w-full items-center justify-center rounded-[2px] border bg-[#202126]/90 backdrop-blur-md transition-all',
             equipSlot === 'outfit'
               ? 'border-[#e4cca8] ring-1 ring-[#e4cca8]/60 bg-[#e4cca8]/10'
-              : 'border-white/[0.08] hover:border-[#d4b483]/50 hover:bg-[#282930]'
+              : 'border-white/[0.08] hover:border-[#f2dcae]/50 hover:bg-[#282930]'
           )}
         >
           {equipment.outfit ? (
@@ -227,7 +225,7 @@ export function EquipmentPanel({ manifest }: { manifest: Mo2Manifest | null }) {
           }}
           aria-label="Main Weapon: Sword"
           title="Main Weapon: Sword"
-          className="group relative flex h-[64px] w-full items-center justify-center rounded-[2px] border border-white/[0.08] bg-[#202126]/90 backdrop-blur-md transition-all hover:border-[#d4b483]/50 hover:bg-[#282930] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#eac87f]"
+          className="group relative flex h-[64px] w-full items-center justify-center rounded-[2px] border border-white/[0.08] bg-[#202126]/90 backdrop-blur-md transition-all hover:border-[#f2dcae]/50 hover:bg-[#282930] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#fff8ea]"
         >
           <IconWuxiaSword className="h-9 w-14 text-[#9f9da6] transition-colors group-hover:text-[#e4cca8]" />
         </button>
@@ -240,7 +238,7 @@ export function EquipmentPanel({ manifest }: { manifest: Mo2Manifest | null }) {
           }}
           aria-label="Off-hand Weapon: Fan"
           title="Off-hand Weapon: Fan"
-          className="group relative flex h-[64px] w-full items-center justify-center rounded-[2px] border border-white/[0.08] bg-[#202126]/90 backdrop-blur-md transition-all hover:border-[#d4b483]/50 hover:bg-[#282930] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#eac87f]"
+          className="group relative flex h-[64px] w-full items-center justify-center rounded-[2px] border border-white/[0.08] bg-[#202126]/90 backdrop-blur-md transition-all hover:border-[#f2dcae]/50 hover:bg-[#282930] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#fff8ea]"
         >
           <IconWuxiaFan className="h-9 w-14 text-[#9f9da6] transition-colors group-hover:text-[#e4cca8]" />
         </button>
@@ -272,12 +270,12 @@ function SlotCell({ def, equippedId, item, itemName, isActive, onSelect, onUnequ
         aria-label={`${def.label}: ${itemName ?? 'Empty'}`}
         title={`${def.label}: ${itemName ?? 'Empty'}\nClick to browse; right-click to unequip`}
         className={cn(
-          'group relative flex h-full w-full items-center justify-center overflow-hidden rounded-[1px] border transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#eac87f]',
+          'group relative flex h-full w-full items-center justify-center overflow-hidden rounded-[1px] border transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#fff8ea]',
           isActive
-            ? 'border-[#e4cca8] bg-[#e4cca8]/15 ring-1 ring-[#e4cca8]/60 text-[#f2dfbe]'
+            ? 'border-[#e4cca8] bg-[#e4cca8]/15 ring-1 ring-[#e4cca8]/60 text-[#fffdf6]'
             : equippedId
-              ? 'border-white/[0.12] bg-[#1a1b20]/95 hover:border-[#eac87f]/70'
-              : 'border-white/[0.06] bg-[#202126]/90 hover:border-[#d4b483]/50 hover:bg-[#282930]'
+              ? 'border-white/[0.12] bg-[#1a1b20]/95 hover:border-[#fff8ea]/70'
+              : 'border-white/[0.06] bg-[#202126]/90 hover:border-[#f2dcae]/50 hover:bg-[#282930]'
         )}
       >
         {/* Equipped Graphic or Default Slot Icon */}
@@ -296,7 +294,7 @@ function SlotCell({ def, equippedId, item, itemName, isActive, onSelect, onUnequ
               iconClassName="h-6 w-6 text-[#e0cfab]"
               imgClassName="scale-95"
             />
-            <span aria-hidden="true" className="absolute bottom-1 left-1 h-1.5 w-1.5 rounded-full bg-[#eac87f]" />
+            <span aria-hidden="true" className="absolute bottom-1 left-1 h-1.5 w-1.5 rounded-full bg-[#fff8ea]" />
           </div>
         ) : (
           <RenderSlotIcon type={def.iconType} />

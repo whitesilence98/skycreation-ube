@@ -50,8 +50,8 @@ export function ControlColumn({ section }: { section: FaceSectionId }) {
   return (
     <section className="creator-controls w-full flex flex-col scrollbar-none" aria-label={`${item.label} adjustments`}>
       {/* Feature Title Header */}
-      <div className="flex items-center justify-between border-b border-[#d4b483]/14 pb-1 mb-3">
-        <h2 className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#efece6] m-0">
+      <div className="flex items-center justify-between border-b border-[#f2dcae]/14 pb-1 mb-3">
+        <h2 className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#fffdfa] m-0">
           {item.label.toUpperCase()} ADJUSTMENTS
         </h2>
       </div>

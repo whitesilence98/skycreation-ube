@@ -44,7 +44,7 @@ export function HudSlider({
           <span>{label}</span>
           {suffix && <span className="text-[10px] tracking-[0.03em] text-[#c4bba8]">{suffix}</span>}
         </label>
-        <span className={cn('num text-[10px] tracking-[0.02em] select-none', bracketed ? 'text-[#eac87f]' : 'text-[#d8c9ad]')}>{display}</span>
+        <span className={cn('num text-[10px] tracking-[0.02em] select-none', bracketed ? 'text-[#fff8ea]' : 'text-[#d8c9ad]')}>{display}</span>
       </div>
       <input type="range" min={min} max={max} step={step} value={value}
         disabled={disabled}
@@ -54,7 +54,7 @@ export function HudSlider({
         aria-label={`${label} ${suffix ?? ''}`.trim()}
         aria-valuetext={display}
         className={cn(
-          "hud-range h-[9px] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#eac87f]",
+          "hud-range h-[9px] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#fff8ea]",
           disabled && "cursor-not-allowed opacity-50 pointer-events-none"
         )}
         style={{ ['--pct' as string]: `${pct}%` }} />
@@ -106,7 +106,7 @@ export function RangeRow({
         onChange={(e) => onChange(Number(e.target.value))}
         aria-label={ariaLabel}
         aria-valuetext={format(value)}
-        className="hud-range h-[10px] flex-1 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#eac87f]"
+        className="hud-range h-[10px] flex-1 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#fff8ea]"
         style={{ ['--pct' as string]: `${pct}%` }}
       />
     </label>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useCharacter, BODY_WEIGHT_ENABLED } from '@/lib/store';
+import { useCharacter } from '@/lib/store';
 import { cn } from '@/lib/cn';
 import type { Mo2Manifest } from '@/lib/head/faceTexture';
 
@@ -347,90 +347,24 @@ export function SkinPicker({ manifest = null }: SkinPickerProps) {
     <>
       <div className="flex flex-col gap-2.5">
         {/* ── Top Header: Section title & status (blends natively into panel) ── */}
-        <div className="flex items-center justify-between border-b border-[#d4b483]/14 pb-1">
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#efece6]">
+        <div className="flex items-center justify-between border-b border-[#f2dcae]/14 pb-1">
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#fffdfa]">
             BODY &amp; SKIN
           </span>
-          <span className="font-mono text-[10px] text-[#a49a88]">
+          <span className="font-mono text-[10px] text-[#cfc7b6]">
             UBE / RACEMENU
           </span>
         </div>
 
-        {/* ── 1. BODY WEIGHT & STATURE ───────────────────────────────── */}
-        <div
-          className="flex flex-col gap-1.5 pt-0.5"
-          title={!BODY_WEIGHT_ENABLED ? "Body weight temporarily locked to base _0 mesh for maximum stability" : undefined}
-        >
-          <div className="flex items-center justify-between text-[10px] font-mono tracking-[0.08em]">
-            <span className="text-[#c4b595] uppercase">BODY WEIGHT {!BODY_WEIGHT_ENABLED && '(LOCKED)'}</span>
-            <div className="flex items-center gap-1.5 text-[#8f8778]">
-              <span className="text-[#d8c39c] font-medium">
-                {!BODY_WEIGHT_ENABLED ? '0% [LOCKED TO _0 BODY]' : `[${weightPercent}%]`}
-              </span>
-              <span>({!BODY_WEIGHT_ENABLED ? '0.00' : weight.toFixed(2)})</span>
-            </div>
-          </div>
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.01}
-            value={weight}
-            disabled={!BODY_WEIGHT_ENABLED}
-            onChange={(e) => BODY_WEIGHT_ENABLED && setWeight(parseFloat(e.target.value))}
-            className={cn(
-              "h-1 w-full cursor-pointer appearance-none rounded-full bg-[#201d18] accent-[#d4b483]",
-              !BODY_WEIGHT_ENABLED && "opacity-40 cursor-not-allowed pointer-events-none"
-            )}
-            aria-label="Body weight slider"
-            title={!BODY_WEIGHT_ENABLED ? "Body weight temporarily locked to base _0 mesh for maximum stability" : undefined}
-          />
-          <div className="flex items-center justify-between text-[10px] font-mono text-[#a49a88] px-0.5 leading-tight">
-            <span>Slim (_0)</span>
-            {!BODY_WEIGHT_ENABLED ? (
-              <span className="text-[#eac87f]/90 font-medium">[LOCKED TO _0 BODY]</span>
-            ) : (
-              <span className="text-[#8f8778]">Dynamic Mesh Blend</span>
-            )}
-            <span>Muscular (_1)</span>
-          </div>
-
-          {/* Link Face to Weight Toggle */}
-          <button
-            type="button"
-            onClick={() => setLinkFaceToWeight(!linkFaceToWeight)}
-            title="Link Face to Weight: FaceGen fullness and neck perimeter scale with body weight (Skyrim Creation Engine parity)"
-            className={cn(
-              'mt-0.5 flex w-full items-center justify-between border px-2 py-1 text-[10px] font-mono tracking-[0.08em] leading-tight transition-colors min-h-[26px]',
-              linkFaceToWeight
-                ? 'border-[#d4b483]/70 bg-[#d4b483]/14 text-[#e8c691] font-medium shadow-[0_0_8px_rgba(212,180,131,0.15)]'
-                : 'border-[#8c8477]/30 bg-black/20 text-[#a8a294]/70 hover:border-[#d4b483]/45 hover:text-[#d5cdbd]',
-            )}
-          >
-            <span className="flex items-center gap-1.5">
-              <span
-                className={cn(
-                  'inline-block h-1.5 w-1.5 rounded-full transition-colors',
-                  linkFaceToWeight ? 'bg-[#d4b483] shadow-[0_0_5px_#d4b483]' : 'bg-[#8c8477]/40',
-                )}
-              />
-              LINK FACE TO WEIGHT
-            </span>
-            <span className="text-[10px] font-medium uppercase text-[#c9b184] leading-tight">
-              {linkFaceToWeight ? 'ACTIVE' : 'OFF'}
-            </span>
-          </button>
-        </div>
-
-        {/* ── 2. SKIN TEXTURE ────────────────────────────────────────── */}
-        <div className="flex flex-col items-center gap-1.5 border-t border-[#d4b483]/18 pt-2">
+        {/* ── 1. SKIN TEXTURE ────────────────────────────────────────── */}
+        <div className="flex flex-col items-center gap-1.5 border-t border-[#f2dcae]/18 pt-2">
           <span className="text-[10px] font-mono tracking-[0.14em] uppercase text-[#c4b595]">
             SKIN TEXTURE
           </span>
           <button
             type="button"
             onClick={openTextureModal}
-            className="group relative flex aspect-square w-[64px] items-center justify-center overflow-hidden rounded-xs border border-[#d4b483]/30 bg-black/50 transition-all duration-150 hover:border-[#eac87f] hover:shadow-[0_0_10px_rgba(234,200,127,0.35)]"
+            className="group relative flex aspect-square w-[64px] items-center justify-center overflow-hidden rounded-xs border border-[#f2dcae]/30 bg-black/50 transition-all duration-150 hover:border-[#fff8ea] hover:shadow-[0_0_10px_rgba(255,248,234,0.35)]"
             title="Click to change skin texture"
           >
             <img
@@ -440,13 +374,13 @@ export function SkinPicker({ manifest = null }: SkinPickerProps) {
             />
             <span className="pointer-events-none absolute inset-0 border border-black/30" />
           </button>
-          <span className="text-[10px] font-mono tracking-tight text-[#a49a88] leading-tight">
+          <span className="text-[10px] font-mono tracking-tight text-[#cfc7b6] leading-tight">
             [{activeTexture.name}]
           </span>
         </div>
 
         {/* ── 3. SKIN COLOR & 3x8 PALETTE GRID ───────────────────────── */}
-        <div className="flex flex-col items-center gap-1.5 border-t border-[#d4b483]/18 pt-2">
+        <div className="flex flex-col items-center gap-1.5 border-t border-[#f2dcae]/18 pt-2">
           <span className="text-[10px] font-mono tracking-[0.14em] uppercase text-[#c4b595]">
             SKIN COLOR
           </span>
@@ -457,7 +391,7 @@ export function SkinPicker({ manifest = null }: SkinPickerProps) {
               type="button"
               onClick={openColorModal}
               title="Click to open skin color selector"
-              className="relative aspect-square w-[52px] shrink-0 rounded-xs border border-[#d4b483]/50 shadow-[0_0_8px_rgba(0,0,0,0.6)] transition-all hover:scale-105 hover:border-[#eac87f]"
+              className="relative aspect-square w-[52px] shrink-0 rounded-xs border border-[#f2dcae]/50 shadow-[0_0_8px_rgba(0,0,0,0.6)] transition-all hover:scale-105 hover:border-[#fff8ea]"
               style={{ backgroundColor: skinColor || '#B8997A' }}
             >
               <span className="pointer-events-none absolute inset-0 rounded-xs border border-white/20" />
@@ -480,7 +414,7 @@ export function SkinPicker({ manifest = null }: SkinPickerProps) {
                     title={`${swatch.name} (${swatch.hex})`}
                     className={cn(
                       'flex h-6 w-6 items-center justify-center rounded-[2px] transition-colors duration-100',
-                      isSelected ? 'ring-1 ring-[#eac87f]' : 'hover:ring-1 hover:ring-white/45',
+                      isSelected ? 'ring-1 ring-[#fff8ea]' : 'hover:ring-1 hover:ring-white/45',
                     )}
                   >
                     <span
@@ -493,16 +427,16 @@ export function SkinPicker({ manifest = null }: SkinPickerProps) {
             </div>
           </div>
 
-          <span className="text-[10px] font-mono tracking-tight text-[#a49a88] leading-tight">
+          <span className="text-[10px] font-mono tracking-tight text-[#cfc7b6] leading-tight">
             [{currentColorName}]
           </span>
         </div>
 
         {/* ── 4. GLOSS SLIDER ────────────────────────────────────────── */}
-        <div className="flex flex-col gap-1 border-t border-[#d4b483]/18 pt-2">
+        <div className="flex flex-col gap-1 border-t border-[#f2dcae]/18 pt-2">
           <div className="flex items-center justify-between text-[10px] font-mono tracking-[0.08em]">
             <span className="text-[#c4b595] uppercase">GLOSS</span>
-            <div className="flex items-center gap-1.5 text-[#8f8778]">
+            <div className="flex items-center gap-1.5 text-[#bdb5a6]">
               <span className="text-[#d8c39c]">[{glossPercent}%]</span>
               <span>[{glossLabel}]</span>
             </div>
@@ -514,7 +448,7 @@ export function SkinPicker({ manifest = null }: SkinPickerProps) {
             step={0.01}
             value={skinGloss}
             onChange={(e) => setSkinGloss(parseFloat(e.target.value))}
-            className="h-1 w-full cursor-pointer appearance-none rounded-full bg-[#201d18] accent-[#d4b483]"
+            className="h-1 w-full cursor-pointer appearance-none rounded-full bg-[#201d18] accent-[#f2dcae]"
           />
         </div>
 
@@ -522,7 +456,7 @@ export function SkinPicker({ manifest = null }: SkinPickerProps) {
         <div className="flex flex-col gap-1 pt-1">
           <div className="flex items-center justify-between text-[10px] font-mono tracking-[0.08em]">
             <span className="text-[#c4b595] uppercase">SUBSURFACE</span>
-            <div className="flex items-center gap-1.5 text-[#8f8778]">
+            <div className="flex items-center gap-1.5 text-[#bdb5a6]">
               <span className="text-[#d8c39c]">[{sssPercent}%]</span>
               <span>[{sssLabel}]</span>
             </div>
@@ -534,13 +468,13 @@ export function SkinPicker({ manifest = null }: SkinPickerProps) {
             step={0.01}
             value={skinSss}
             onChange={(e) => setSkinSss(parseFloat(e.target.value))}
-            className="h-1 w-full cursor-pointer appearance-none rounded-full bg-[#201d18] accent-[#d4b483]"
+            className="h-1 w-full cursor-pointer appearance-none rounded-full bg-[#201d18] accent-[#f2dcae]"
           />
         </div>
 
         {/* ── 6. Bottom Decorative Waist Silhouette Accent ───────────── */}
         <div className="flex justify-center pt-2 opacity-30">
-          <svg viewBox="0 0 100 70" className="h-[48px] w-[70px]" fill="none" stroke="#d4b483" strokeWidth="0.9">
+          <svg viewBox="0 0 100 70" className="h-[48px] w-[70px]" fill="none" stroke="#f2dcae" strokeWidth="0.9">
             <path d="M25 10 C38 25 46 35 46 45 C46 55 35 62 20 68" />
             <path d="M75 10 C62 25 54 35 54 45 C54 55 65 62 80 68" />
             <line x1="50" y1="18" x2="50" y2="58" strokeDasharray="3 3" />
@@ -556,10 +490,10 @@ export function SkinPicker({ manifest = null }: SkinPickerProps) {
             onClick={cancelTexture}
           />
           <div
-            className="fixed left-[16px] sm:left-[152px] top-[108px] z-50 w-[290px] select-none rounded-xs border border-[#d4b483]/30 bg-[#0a0907]/96 p-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.7)] backdrop-blur-xl lg:top-[96px]"
+            className="fixed left-[16px] sm:left-[152px] top-[108px] z-50 w-[290px] select-none rounded-xs border border-[#f2dcae]/30 bg-[#0a0907]/96 p-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.7)] backdrop-blur-xl lg:top-[96px]"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="mb-3 text-center text-[11px] font-mono tracking-[0.16em] uppercase text-[#efece6]">
+            <h3 className="mb-3 text-center text-[11px] font-mono tracking-[0.16em] uppercase text-[#fffdfa]">
               SKIN TEXTURE SELECTOR
             </h3>
 
@@ -578,8 +512,8 @@ export function SkinPicker({ manifest = null }: SkinPickerProps) {
                       className={cn(
                         'relative aspect-square w-full overflow-hidden rounded-xs border transition-all duration-150',
                         isSelected
-                          ? 'border-2 border-[#eac87f] shadow-[0_0_10px_rgba(234,200,127,0.45)] ring-1 ring-[#eac87f]/60'
-                          : 'border-[#d4b483]/25 bg-black/50 hover:border-[#d4b483]/60 hover:scale-105',
+                          ? 'border-2 border-[#fff8ea] shadow-[0_0_10px_rgba(255,248,234,0.45)] ring-1 ring-[#fff8ea]/60'
+                          : 'border-[#f2dcae]/25 bg-black/50 hover:border-[#f2dcae]/60 hover:scale-105',
                       )}
                     >
                       <img
@@ -591,7 +525,7 @@ export function SkinPicker({ manifest = null }: SkinPickerProps) {
                     <span
                       className={cn(
                         'text-[10px] font-mono tracking-tight leading-tight transition-colors',
-                        isSelected ? 'font-semibold text-[#f2dfbe]' : 'text-[#a49a88] group-hover:text-[#c4b9a3]',
+                        isSelected ? 'font-semibold text-[#fffdf6]' : 'text-[#cfc7b6] group-hover:text-[#c4b9a3]',
                       )}
                     >
                       [{preset.name}]
@@ -602,8 +536,8 @@ export function SkinPicker({ manifest = null }: SkinPickerProps) {
             </div>
 
             {/* Detail Preview Box */}
-            <div className="my-3 flex items-center gap-3 border-y border-[#d4b483]/20 bg-black/35 p-2">
-              <div className="relative aspect-square w-[52px] shrink-0 overflow-hidden rounded-xs border border-[#d4b483]/40">
+            <div className="my-3 flex items-center gap-3 border-y border-[#f2dcae]/20 bg-black/35 p-2">
+              <div className="relative aspect-square w-[52px] shrink-0 overflow-hidden rounded-xs border border-[#f2dcae]/40">
                 <img
                   src={draftTexture.thumb}
                   alt={draftTexture.name}
@@ -611,7 +545,7 @@ export function SkinPicker({ manifest = null }: SkinPickerProps) {
                 />
               </div>
               <div className="flex flex-col text-left">
-                <span className="text-[10px] font-mono font-bold tracking-[0.1em] uppercase text-[#eac87f]">
+                <span className="text-[10px] font-mono font-bold tracking-[0.1em] uppercase text-[#fff8ea]">
                   {draftTexture.title}
                 </span>
                 <span className="mt-0.5 text-[10px] leading-tight text-[#c4bba8]">
@@ -625,14 +559,14 @@ export function SkinPicker({ manifest = null }: SkinPickerProps) {
               <button
                 type="button"
                 onClick={applyTexture}
-                className="w-[90px] rounded-xs bg-[#8c6b3e] py-1.5 text-center text-[10.5px] font-medium tracking-wider text-white shadow-[0_0_8px_rgba(140,107,62,0.4)] transition-all hover:bg-[#a8824c]"
+                className="w-[90px] rounded-xs bg-[#8c6b3e] py-1.5 text-center text-[10.5px] font-medium tracking-wider text-white shadow-[0_0_8px_rgba(200,170,120,0.4)] transition-all hover:bg-[#a8824c]"
               >
                 APPLY
               </button>
               <button
                 type="button"
                 onClick={cancelTexture}
-                className="w-[90px] rounded-xs border border-[#d4b483]/30 bg-black/30 py-1.5 text-center text-[10.5px] font-medium tracking-wider text-[#d4b483] transition-all hover:bg-white/10"
+                className="w-[90px] rounded-xs border border-[#f2dcae]/30 bg-black/30 py-1.5 text-center text-[10.5px] font-medium tracking-wider text-[#f2dcae] transition-all hover:bg-white/10"
               >
                 CANCEL
               </button>
@@ -748,10 +682,10 @@ function ColorPickerModal({
         onClick={onCancel}
       />
       <div
-        className="fixed left-[16px] sm:left-[152px] top-[108px] z-50 w-[290px] select-none rounded-xs border border-[#d4b483]/30 bg-[#0a0907]/96 p-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.7)] backdrop-blur-xl lg:top-[96px]"
+        className="fixed left-[16px] sm:left-[152px] top-[108px] z-50 w-[290px] select-none rounded-xs border border-[#f2dcae]/30 bg-[#0a0907]/96 p-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.7)] backdrop-blur-xl lg:top-[96px]"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="mb-3 text-center text-[11px] font-mono tracking-[0.16em] uppercase text-[#efece6]">
+        <h3 className="mb-3 text-center text-[11px] font-mono tracking-[0.16em] uppercase text-[#fffdfa]">
           SKIN SELECTOR
         </h3>
 
@@ -763,7 +697,7 @@ function ColorPickerModal({
             onMouseDown={handleMouseDown}
             onTouchStart={(e) => updateSatVal(e)}
             onTouchMove={(e) => updateSatVal(e)}
-            className="relative h-[180px] flex-1 cursor-crosshair overflow-hidden rounded-xs border border-[#d4b483]/30"
+            className="relative h-[180px] flex-1 cursor-crosshair overflow-hidden rounded-xs border border-[#f2dcae]/30"
             style={{ backgroundColor: pureHueHex }}
           >
             {/* White horizontal gradient */}
@@ -802,7 +736,7 @@ function ColorPickerModal({
                 className={cn(
                   'h-[22px] w-full rounded-[1px] border transition-transform hover:scale-105',
                   draftColor.toLowerCase() === hex.toLowerCase()
-                    ? 'border-[#eac87f] ring-1 ring-[#eac87f]'
+                    ? 'border-[#fff8ea] ring-1 ring-[#fff8ea]'
                     : 'border-black/50',
                 )}
                 style={{ backgroundColor: hex }}
@@ -828,58 +762,58 @@ function ColorPickerModal({
         </div>
 
         {/* ── RGB & HEX Numerical Readout + Preview Swatch ──────────── */}
-        <div className="mt-3 flex items-center justify-between border-y border-[#d4b483]/18 bg-black/40 p-2">
+        <div className="mt-3 flex items-center justify-between border-y border-[#f2dcae]/18 bg-black/40 p-2">
           {/* R, G, B Inputs */}
           <div className="flex flex-col gap-1 text-[10px] font-mono leading-tight">
             <div className="flex items-center gap-1.5">
-              <span className="w-3 text-[#d4b483]">R</span>
+              <span className="w-3 text-[#f2dcae]">R</span>
               <input
                 type="number"
                 min={0}
                 max={255}
                 value={currentRgb.r}
                 onChange={(e) => handleRgbChange('r', parseInt(e.target.value, 10))}
-                className="w-10 border border-[#d4b483]/30 bg-black/60 px-1 py-0.5 text-center text-[#efece6] outline-none focus:border-[#eac87f]"
+                className="w-10 border border-[#f2dcae]/30 bg-black/60 px-1 py-0.5 text-center text-[#fffdfa] outline-none focus:border-[#fff8ea]"
               />
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="w-3 text-[#d4b483]">G</span>
+              <span className="w-3 text-[#f2dcae]">G</span>
               <input
                 type="number"
                 min={0}
                 max={255}
                 value={currentRgb.g}
                 onChange={(e) => handleRgbChange('g', parseInt(e.target.value, 10))}
-                className="w-10 border border-[#d4b483]/30 bg-black/60 px-1 py-0.5 text-center text-[#efece6] outline-none focus:border-[#eac87f]"
+                className="w-10 border border-[#f2dcae]/30 bg-black/60 px-1 py-0.5 text-center text-[#fffdfa] outline-none focus:border-[#fff8ea]"
               />
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="w-3 text-[#d4b483]">B</span>
+              <span className="w-3 text-[#f2dcae]">B</span>
               <input
                 type="number"
                 min={0}
                 max={255}
                 value={currentRgb.b}
                 onChange={(e) => handleRgbChange('b', parseInt(e.target.value, 10))}
-                className="w-10 border border-[#d4b483]/30 bg-black/60 px-1 py-0.5 text-center text-[#efece6] outline-none focus:border-[#eac87f]"
+                className="w-10 border border-[#f2dcae]/30 bg-black/60 px-1 py-0.5 text-center text-[#fffdfa] outline-none focus:border-[#fff8ea]"
               />
             </div>
           </div>
 
           {/* HEX Input */}
           <div className="flex flex-col items-center gap-1">
-            <span className="text-[10px] font-mono text-[#a49a88] leading-tight">HEX</span>
+            <span className="text-[10px] font-mono text-[#cfc7b6] leading-tight">HEX</span>
             <input
               type="text"
               value={draftColor}
               onChange={(e) => onChangeHex(e.target.value)}
-              className="w-20 border border-[#d4b483]/30 bg-black/60 px-1.5 py-1 text-center font-mono text-[10px] text-[#efece6] outline-none focus:border-[#eac87f]"
+              className="w-20 border border-[#f2dcae]/30 bg-black/60 px-1.5 py-1 text-center font-mono text-[10px] text-[#fffdfa] outline-none focus:border-[#fff8ea]"
             />
           </div>
 
           {/* Large Color Preview Swatch */}
           <div
-            className="aspect-square w-[46px] rounded-xs border-2 border-[#d4b483]/60 shadow-[0_0_8px_rgba(0,0,0,0.6)]"
+            className="aspect-square w-[46px] rounded-xs border-2 border-[#f2dcae]/60 shadow-[0_0_8px_rgba(0,0,0,0.6)]"
             style={{ backgroundColor: draftColor }}
           />
         </div>
@@ -889,14 +823,14 @@ function ColorPickerModal({
           <button
             type="button"
             onClick={onApply}
-            className="w-[90px] rounded-xs bg-[#8c6b3e] py-1.5 text-center text-[10.5px] font-medium tracking-wider text-white shadow-[0_0_8px_rgba(140,107,62,0.4)] transition-all hover:bg-[#a8824c]"
+            className="w-[90px] rounded-xs bg-[#8c6b3e] py-1.5 text-center text-[10.5px] font-medium tracking-wider text-white shadow-[0_0_8px_rgba(200,170,120,0.4)] transition-all hover:bg-[#a8824c]"
           >
             APPLY
           </button>
           <button
             type="button"
             onClick={onCancel}
-            className="w-[90px] rounded-xs border border-[#d4b483]/30 bg-black/30 py-1.5 text-center text-[10.5px] font-medium tracking-wider text-[#d4b483] transition-all hover:bg-white/10"
+            className="w-[90px] rounded-xs border border-[#f2dcae]/30 bg-black/30 py-1.5 text-center text-[10.5px] font-medium tracking-wider text-[#f2dcae] transition-all hover:bg-white/10"
           >
             CANCEL
           </button>

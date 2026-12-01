@@ -12,8 +12,8 @@ interface BottomBarProps {
 
 function KeyCap({ keys, label }: { keys: string; label: string }) {
   return (
-    <div className="flex items-center gap-1.5 whitespace-nowrap text-[11px] font-mono tracking-wide text-[#d8d2c7]">
-      <span className="rounded-[2px] border border-[#dfba73]/40 bg-[#1a1b22]/90 px-1.5 py-0.5 text-[10px] font-semibold text-[#eac87f]">
+    <div className="flex items-center gap-1.5 whitespace-nowrap text-[11px] font-mono tracking-wide text-[#eae3d6]">
+      <span className="rounded-[2px] border border-[#f7e6c4]/40 bg-[#1a1b22]/90 px-1.5 py-0.5 text-[10px] font-semibold text-[#fff8ea]">
         [{keys}]
       </span>
       <span>{label}</span>

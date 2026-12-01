@@ -148,10 +148,10 @@ if (fs.existsSync(manifestPath)) {
   const bodyRow = (manifest.assets?.bodyMesh ?? [])[0];
   assert(bodyRow, 'manifest must expose bodyMesh[0]');
 
-  const w0Path = bodyRow.weightVariants?.w0;
-  assert(w0Path, 'body row must expose weightVariants.w0');
+  const w0Path = bodyRow.weightVariants?.w0 ?? bodyRow.meshUrl;
+  assert(w0Path, 'body row must expose meshUrl (or weightVariants.w0)');
   const w0File = path.join(__dirname, '..', 'public', w0Path.replace(/^\//, ''));
-  assert(fs.existsSync(w0File), `weightVariants.w0 missing on disk: ${w0Path}`);
+  assert(fs.existsSync(w0File), `body mesh missing on disk: ${w0Path}`);
 
   // Bust forward extent in the 74-86% height band, as a fraction of height.
   const mesh = JSON.parse(fs.readFileSync(w0File, 'utf8'));

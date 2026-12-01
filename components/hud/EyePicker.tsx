@@ -111,11 +111,11 @@ export function EyePicker({ manifest }: { manifest: Mo2Manifest | null }) {
   return (
     <div className="flex flex-col gap-2.5">
       {/* ── Top Header ── */}
-      <div className="flex items-center justify-between border-b border-[#d4b483]/14 pb-1">
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#efece6]">
+      <div className="flex items-center justify-between border-b border-[#f2dcae]/14 pb-1">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#fffdfa]">
           EYES &amp; GAZE
         </span>
-        <span className="font-mono text-[10px] text-[#a49a88]">
+        <span className="font-mono text-[10px] text-[#cfc7b6]">
           {loading ? 'LOADING…' : `${allEyes.length} PRESETS`}
         </span>
       </div>
@@ -125,20 +125,20 @@ export function EyePicker({ manifest }: { manifest: Mo2Manifest | null }) {
             <span className="text-[10px] font-mono tracking-[0.14em] uppercase text-[#c4b595]">
               IRIS PRESETS
             </span>
-            <span className="text-[9.5px] font-mono tracking-tight text-[#8f8778]">
+            <span className="text-[9.5px] font-mono tracking-tight text-[#bdb5a6]">
               {loading ? 'LOADING…' : `${allEyes.length} PRESETS`}
             </span>
           </div>
 
-          <div className="flex items-stretch border border-[#d4b483]/22 bg-black/40 text-[9.5px] tracking-[0.08em]">
+          <div className="flex items-stretch border border-[#f2dcae]/22 bg-black/40 text-[9.5px] tracking-[0.08em]">
             <button
               type="button"
               onClick={() => setFilter('ALL')}
               className={cn(
                 'flex-1 py-[3px] text-center transition-colors',
                 filter === 'ALL'
-                  ? 'bg-[#d4b483]/20 font-medium text-[#f0dfbe]'
-                  : 'text-[#8f8778]/70 hover:text-[#c4b9a3]',
+                  ? 'bg-[#f2dcae]/20 font-medium text-[#f0dfbe]'
+                  : 'text-[#bdb5a6]/70 hover:text-[#c4b9a3]',
               )}
             >
               ALL
@@ -147,10 +147,10 @@ export function EyePicker({ manifest }: { manifest: Mo2Manifest | null }) {
               type="button"
               onClick={() => setFilter('ZHIZHEN')}
               className={cn(
-                'flex-1 border-l border-[#d4b483]/22 py-[3px] text-center transition-colors',
+                'flex-1 border-l border-[#f2dcae]/22 py-[3px] text-center transition-colors',
                 filter === 'ZHIZHEN'
-                  ? 'bg-[#d4b483]/20 font-medium text-[#f0dfbe]'
-                  : 'text-[#8f8778]/70 hover:text-[#c4b9a3]',
+                  ? 'bg-[#f2dcae]/20 font-medium text-[#f0dfbe]'
+                  : 'text-[#bdb5a6]/70 hover:text-[#c4b9a3]',
               )}
             >
               ZHIZHEN ({zhizhenCount})
@@ -159,10 +159,10 @@ export function EyePicker({ manifest }: { manifest: Mo2Manifest | null }) {
               type="button"
               onClick={() => setFilter('UBE')}
               className={cn(
-                'flex-1 border-l border-[#d4b483]/22 py-[3px] text-center transition-colors',
+                'flex-1 border-l border-[#f2dcae]/22 py-[3px] text-center transition-colors',
                 filter === 'UBE'
-                  ? 'bg-[#d4b483]/20 font-medium text-[#f0dfbe]'
-                  : 'text-[#8f8778]/70 hover:text-[#c4b9a3]',
+                  ? 'bg-[#f2dcae]/20 font-medium text-[#f0dfbe]'
+                  : 'text-[#bdb5a6]/70 hover:text-[#c4b9a3]',
               )}
             >
               UBE ({ubeCount})
@@ -177,13 +177,13 @@ export function EyePicker({ manifest }: { manifest: Mo2Manifest | null }) {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search eyes by color or mod…"
               aria-label="Search eyes"
-              className="w-full border border-[#d4b483]/26 bg-black/48 px-[7px] py-[3px] text-[10px] tracking-[0.06em] text-[#e2d8c6] placeholder-[#8f8778]/55 outline-none transition-colors focus:border-[#d4b483]/60"
+              className="w-full border border-[#f2dcae]/26 bg-black/48 px-[7px] py-[3px] text-[10px] tracking-[0.06em] text-[#e2d8c6] placeholder-[#bdb5a6]/55 outline-none transition-colors focus:border-[#f2dcae]/60"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
-                className="absolute right-[6px] top-1/2 -translate-y-1/2 text-[10px] text-[#8f8778] hover:text-[#e2d8c6]"
+                className="absolute right-[6px] top-1/2 -translate-y-1/2 text-[10px] text-[#bdb5a6] hover:text-[#e2d8c6]"
               >
                 ×
               </button>
@@ -220,8 +220,8 @@ export function EyePicker({ manifest }: { manifest: Mo2Manifest | null }) {
                     className={cn(
                       'relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-full border p-[2px] transition-all duration-200',
                       isSelected
-                        ? 'border-[#eac87f] bg-[#eac87f]/16 shadow-[0_0_12px_rgba(234,200,127,0.45)]'
-                        : 'border-[#d4b483]/25 bg-[#0b0a08]/80 group-hover:border-[#d4b483]/60 group-hover:bg-[#16120e]',
+                        ? 'border-[#fff8ea] bg-[#fff8ea]/16 shadow-[0_0_12px_rgba(255,248,234,0.45)]'
+                        : 'border-[#f2dcae]/25 bg-[#0b0a08]/80 group-hover:border-[#f2dcae]/60 group-hover:bg-[#16120e]',
                     )}
                   >
                     <img
@@ -246,14 +246,14 @@ export function EyePicker({ manifest }: { manifest: Mo2Manifest | null }) {
                     </span>
 
                     {isSelected && (
-                      <span className="pointer-events-none absolute -top-[1px] h-[3px] w-[3px] rounded-full bg-[#f2dfbe] shadow-[0_0_5px_rgba(242,223,190,0.9)]" />
+                      <span className="pointer-events-none absolute -top-[1px] h-[3px] w-[3px] rounded-full bg-[#fffdf6] shadow-[0_0_5px_rgba(255,253,248,0.9)]" />
                     )}
                   </span>
 
                   <span
                     className={cn(
                       'mt-[2px] w-full truncate text-center text-[9.5px] tracking-[0.04em] transition-colors',
-                      isSelected ? 'font-medium text-[#f0e2ca]' : 'text-[#a9a192]/70 group-hover:text-[#d5ccbb]',
+                      isSelected ? 'font-medium text-[#fff6e2]' : 'text-[#a9a192]/70 group-hover:text-[#d5ccbb]',
                     )}
                   >
                     {cleanLabel}

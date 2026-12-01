@@ -171,13 +171,11 @@ const pairCatalogue = {
   handsMesh: [asset('handsCatalogue', { mapRole: 'mesh', decodable: true })],
 };
 resolved = resolveManifest(pairedBody, { bodyMesh: 'bodyPair' }, pairCatalogue);
-assert.ok(resolved.parts.body.weightVariants, 'the paired body resolves its own weight URLs');
-assert.ok(resolved.parts.body.weightVariants.w0.includes('kind=bodyMesh'), 'body weight URLs keep the body mesh kind');
-assert.ok(resolved.parts.body.weightVariants.w0.includes('id=bw0'));
+assert.equal(resolved.parts.body.weightVariants, undefined, 'weight-1 pairs are no longer emitted');
+assert.equal(resolved.parts.body.meshUrl, '/body.json', 'paired body resolves single meshUrl');
 
 resolved = resolveManifest(pairedBody, {}, {});
-assert.ok(resolved.parts.hands.weightVariants?.w0.includes('kind=handsMesh'), 'hand weight URLs name the hands mesh kind, not bodyMesh');
-assert.ok(resolved.parts.hands.weightVariants?.w0.includes('id=hw0'));
+assert.equal(resolved.parts.hands.weightVariants, undefined, 'hand weightVariants are no longer emitted');
 
 resolved = resolveManifest(pairedBody, { bodyMesh: 'bodyPair', handsMesh: 'handsCatalogue' }, pairCatalogue);
 assert.ok(resolved.parts.hands.meshUrl.includes('kind=handsMesh'), 'hand geometry uses the handsMesh route kind');
@@ -340,9 +338,7 @@ for (const part of resolved.parts.equipment) {
   assert.ok(part.meshUrl?.includes('kind=clothingMesh'), `${part.slot} garment uses the clothingMesh route`);
 }
 const topPart = resolved.parts.equipment.find((p) => p.slot === 'top');
-assert.deepEqual(Object.keys(topPart.weightVariants ?? {}), ['w0', 'w1'], 'a garment pair resolves its weight URLs');
-assert.ok(topPart.weightVariants.w0.includes('kind=clothingMesh'), 'garment weight URLs keep the clothing mesh kind');
-assert.ok(topPart.weightVariants.w0.includes('id=top0'));
+assert.equal(topPart.weightVariants, undefined, 'equipment resolves single _0 meshUrl without weightVariants');
 
 // A slot only wears its own garment: the wrong-slot id resolves nothing there.
 resolved = resolveManifest(gear, {}, gearCatalogue, { feet: 'top1' });
@@ -352,7 +348,6 @@ resolved = resolveManifest(gear, {}, gearCatalogue, { feet: 'boots1' });
 assert.equal(resolved.parts.equipment.length, 1);
 assert.equal(resolved.parts.equipment[0].slot, 'feet');
 assert.ok(resolved.parts.equipment[0].meshUrl.includes('id=boots1'));
-assert.ok(resolved.parts.equipment[0].weightVariants.w1.includes('id=boots1'));
 
 // A garment the pack cannot draw contributes nothing rather than a broken shape.
 resolved = resolveManifest(pack, {}, {

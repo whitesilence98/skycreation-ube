@@ -115,7 +115,7 @@ export function EquippedGarment({
     };
   }, [part.id, part.meshUrl, part.label, part.file, (part as { weightKey?: string }).weightKey]);
 
-  // Snapshot clean base positions when mesh or weight changes
+  // Snapshot clean base positions when mesh changes
   useEffect(() => {
     if (!mesh?.geometry) {
       basePositionsRef.current = null;
@@ -124,7 +124,7 @@ export function EquippedGarment({
     const posAttr = mesh.geometry.getAttribute('position') as THREE.BufferAttribute | undefined;
     if (!posAttr) return;
     basePositionsRef.current = new Float32Array(posAttr.array);
-  }, [mesh, weight]);
+  }, [mesh]);
 
   const shapeOffsets = useMemo(() => computeMeshShapeOffsets(mesh), [mesh]);
 

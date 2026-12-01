@@ -149,14 +149,14 @@ export function WuxiaFeaturesPanel({ manifest: _manifest }: WuxiaFeaturesPanelPr
                     key={sec.id}
                     type="button"
                     onClick={() => handleSelectSection(sec.id)}
-                    className="group flex h-11 min-h-[44px] shrink-0 w-full items-center justify-between rounded-sm border border-white/5 bg-[#1f2026]/75 px-3.5 text-left transition-all hover:border-[#dfba73]/40 hover:bg-[#272830] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dfba73] cursor-pointer pointer-events-auto"
+                    className="group flex h-11 min-h-[44px] shrink-0 w-full items-center justify-between rounded-sm border border-white/5 bg-[#1f2026]/75 px-3.5 text-left transition-all hover:border-[#f7e6c4]/40 hover:bg-[#272830] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e6c4] cursor-pointer pointer-events-auto"
                     role="menuitem"
                   >
                     <span className="flex items-center gap-2 text-xs tracking-wide text-[#d4d3d9] transition-colors group-hover:text-white">
                       <span>{sec.label}</span>
                       {modified && (
                         <span
-                          className="h-1.5 w-1.5 rounded-full bg-[#eac87f] shadow-[0_0_6px_rgba(234,200,127,0.75)]"
+                          className="h-1.5 w-1.5 rounded-full bg-[#fff8ea] shadow-[0_0_6px_rgba(255,248,234,0.75)]"
                           title="Modified"
                           aria-label="Modified"
                         />
@@ -199,7 +199,7 @@ export function WuxiaFeaturesPanel({ manifest: _manifest }: WuxiaFeaturesPanelPr
                   role="switch"
                   aria-checked={showMesh}
                   onClick={() => state().setShowMesh(!showMesh)}
-                  className={`flex h-7 min-h-[28px] items-center gap-1.5 rounded-sm border px-2.5 text-[10px] font-medium tracking-wider uppercase transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#eac87f] ${
+                  className={`flex h-7 min-h-[28px] items-center gap-1.5 rounded-sm border px-2.5 text-[10px] font-medium tracking-wider uppercase transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea] ${
                     showMesh
                       ? 'border-[#63d9e2]/60 bg-[#63d9e2]/15 text-[#d9feff]'
                       : 'border-white/10 bg-[#1f2026]/80 text-[#c4bcae] hover:border-[#63d9e2]/40 hover:text-white'
@@ -220,7 +220,7 @@ export function WuxiaFeaturesPanel({ manifest: _manifest }: WuxiaFeaturesPanelPr
                     state().resetFaceRegion();
                     state().showToast(`Reset ${currentSection?.label ?? 'region'}`);
                   }}
-                  className="flex h-7 min-h-[28px] items-center gap-1 rounded-sm border border-white/10 bg-[#1f2026]/80 px-2.5 text-[10px] font-medium tracking-wider uppercase text-[#c4bcae] transition-colors hover:border-[#dfba73]/50 hover:text-[#eac87f] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#eac87f]"
+                  className="flex h-7 min-h-[28px] items-center gap-1 rounded-sm border border-white/10 bg-[#1f2026]/80 px-2.5 text-[10px] font-medium tracking-wider uppercase text-[#c4bcae] transition-colors hover:border-[#f7e6c4]/50 hover:text-[#fff8ea] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]"
                   title="Reset current region sliders & sculpt"
                 >
                   <span aria-hidden>↺</span>

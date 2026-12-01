@@ -53,10 +53,10 @@ export function ClockControlsPill() {
   return (
     <div
       aria-label="In-Game Clock and AI Speed"
-      className="flex items-center gap-1 rounded-[2px] border border-white/15 bg-[#1b1c23]/85 p-0.5 font-mono text-[10px] text-[#dcd6cb]"
+      className="flex items-center gap-1 rounded-[2px] border border-white/15 bg-[#1b1c23]/85 p-0.5 font-mono text-[10px] text-[#eee7da]"
     >
       <span
-        className="flex items-center gap-1 px-1.5 text-[#f2dfbe]"
+        className="flex items-center gap-1 px-1.5 text-[#fffdf6]"
         title={`Day ${clock.day} · ${clock.formatted}`}
       >
         <span aria-hidden>{clock.isNight ? '🌙' : '☀'}</span>
@@ -86,9 +86,9 @@ export function ClockControlsPill() {
                   aria-pressed={active}
                   title={opt.value === 0 ? 'Pause simulation clock' : `Set simulation speed to ${opt.label}`}
                   className={cn(
-                    'min-h-[24px] min-w-[24px] rounded-[2px] px-1.5 text-[10px] transition-colors focus-visible:outline focus-visible:outline-[#eac87f]',
+                    'min-h-[24px] min-w-[24px] rounded-[2px] px-1.5 text-[10px] transition-colors focus-visible:outline focus-visible:outline-[#fff8ea]',
                     active
-                      ? 'bg-[#dfba73]/25 text-[#f7eedc] border border-[#dfba73]/70'
+                      ? 'bg-[#f7e6c4]/25 text-[#fffdf6] border border-[#f7e6c4]/70'
                       : 'text-[#a8a39b] hover:bg-white/10 hover:text-white border border-transparent',
                   )}
                 >
@@ -106,9 +106,9 @@ export function ClockControlsPill() {
             aria-pressed={aiEnabled}
             title="Toggle autonomous Room Life AI when building/decorating"
             className={cn(
-              'min-h-[24px] rounded-[2px] px-1.5 text-[10px] uppercase tracking-wider transition-colors focus-visible:outline focus-visible:outline-[#eac87f]',
+              'min-h-[24px] rounded-[2px] px-1.5 text-[10px] uppercase tracking-wider transition-colors focus-visible:outline focus-visible:outline-[#fff8ea]',
               aiEnabled
-                ? 'bg-[#dfba73]/20 text-[#eac87f] border border-[#dfba73]/60'
+                ? 'bg-[#f7e6c4]/20 text-[#fff8ea] border border-[#f7e6c4]/60'
                 : 'text-[#8c8891] hover:text-white border border-transparent',
             )}
           >
@@ -140,7 +140,7 @@ export function RoomLifeNeedsCard() {
     <aside
       aria-label="Character Room Life Status"
       className={cn(
-        'pointer-events-auto absolute right-3 bottom-12 z-20 hidden sm:flex w-[228px] flex-col rounded-[4px] border border-[#d4b483]/35 bg-[#15161c]/94 p-2.5 text-[#f2efe8] shadow-[0_10px_30px_rgba(0,0,0,0.55)] select-none',
+        'pointer-events-auto absolute right-3 bottom-12 z-20 hidden sm:flex w-[228px] flex-col rounded-[4px] border border-[#f2dcae]/35 bg-[#15161c]/94 p-2.5 text-[#fffdfa] shadow-[0_10px_30px_rgba(0,0,0,0.55)] select-none',
         glassBlur && 'backdrop-blur-md',
       )}
     >
@@ -149,7 +149,7 @@ export function RoomLifeNeedsCard() {
         type="button"
         onClick={() => setExpanded((v) => !v)}
         aria-expanded={expanded}
-        className="flex min-h-[28px] w-full items-center justify-between gap-2 text-left focus-visible:outline focus-visible:outline-[#eac87f]"
+        className="flex min-h-[28px] w-full items-center justify-between gap-2 text-left focus-visible:outline focus-visible:outline-[#fff8ea]"
         title="Toggle Room Life Needs & Thought Log"
       >
         <div className="flex min-w-0 items-center gap-1.5">
@@ -157,7 +157,7 @@ export function RoomLifeNeedsCard() {
             {icon}
           </span>
           <div className="min-w-0">
-            <div className="truncate text-[11px] font-medium text-[#f5ecd8]">
+            <div className="truncate text-[11px] font-medium text-[#fffdf6]">
               {activity.label}
             </div>
             <div className="truncate font-mono text-[10px] text-[#9b968e]">
@@ -166,7 +166,7 @@ export function RoomLifeNeedsCard() {
             </div>
           </div>
         </div>
-        <span className="shrink-0 font-mono text-[10px] text-[#dfba73]">
+        <span className="shrink-0 font-mono text-[10px] text-[#f7e6c4]">
           {expanded ? '▾' : '▸'}
         </span>
       </button>
@@ -196,7 +196,7 @@ export function RoomLifeNeedsCard() {
                 <div
                   className={cn(
                     'h-full transition-all duration-300',
-                    low ? 'bg-[#d97757]' : 'bg-[#dfba73]',
+                    low ? 'bg-[#d97757]' : 'bg-[#f7e6c4]',
                   )}
                   style={{ width: `${val}%` }}
                 />

@@ -215,9 +215,9 @@ export function WuxiaColorPicker2D({
                 onChange(hex);
               }}
               className={cn(
-                'h-7 w-9 rounded-xs border transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dfba73]',
+                'h-7 w-9 rounded-xs border transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e6c4]',
                 color?.toUpperCase() === hex.toUpperCase()
-                  ? 'border-[#dfba73] ring-1 ring-[#dfba73]/80'
+                  ? 'border-[#f7e6c4] ring-1 ring-[#f7e6c4]/80'
                   : 'border-white/15 hover:border-white/40'
               )}
               style={{ backgroundColor: hex }}
@@ -240,7 +240,7 @@ export function WuxiaColorPicker2D({
                 setHsv(rgbToHsv(r, g, b));
               }
             }}
-            className="group inline-flex items-center gap-1.5 text-[11px] text-[#9f9da6] hover:text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dfba73]"
+            className="group inline-flex items-center gap-1.5 text-[11px] text-[#9f9da6] hover:text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e6c4]"
             aria-label="Reset hair dye to original authored color"
           >
             <svg

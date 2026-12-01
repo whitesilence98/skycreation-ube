@@ -107,7 +107,7 @@ function LoadedAsset({
           <mesh position={boxCenter}>
             <boxGeometry args={[boxSize.x + 0.03, boxSize.y + 0.03, boxSize.z + 0.03]} />
             <meshBasicMaterial
-              color={dragInvalid ? '#ff3b3b' : '#eac87f'}
+              color={dragInvalid ? '#ff3b3b' : '#fff8ea'}
               wireframe
               transparent
               opacity={dragInvalid ? 0.95 : 0.75}
@@ -131,8 +131,8 @@ function LoadedAsset({
           distanceFactor={6}
           zIndexRange={[30, 0]}
         >
-          <div className="pointer-events-none flex items-center gap-2 whitespace-nowrap rounded-[2px] border border-[#dfba73]/80 bg-[#121318]/92 px-2.5 py-1 text-[11px] font-mono tracking-wider text-[#f5ecd8] shadow-[0_4px_16px_rgba(0,0,0,0.65)] backdrop-blur-md">
-            <span className="flex h-5 w-5 items-center justify-center rounded-[2px] border border-[#dfba73] bg-[#dfba73]/25 font-bold text-[#eac87f]">
+          <div className="pointer-events-none flex items-center gap-2 whitespace-nowrap rounded-[2px] border border-[#f7e6c4]/80 bg-[#121318]/92 px-2.5 py-1 text-[11px] font-mono tracking-wider text-[#fffdf6] shadow-[0_4px_16px_rgba(0,0,0,0.65)] backdrop-blur-md">
+            <span className="flex h-5 w-5 items-center justify-center rounded-[2px] border border-[#f7e6c4] bg-[#f7e6c4]/25 font-bold text-[#fff8ea]">
               E
             </span>
             <span className="uppercase">{interactMeta.label}</span>

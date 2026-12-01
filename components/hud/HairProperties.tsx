@@ -6,6 +6,12 @@ import { BracketSlider } from '@/components/hud/common/BracketSlider';
 import { ColorStudio2D, type ColorSwatchItem } from '@/components/hud/common/ColorStudio2D';
 import { cn } from '@/lib/cn';
 import { HAIR_LIMITS, HAIR_OFFSET_METRES } from '@/lib/hair/settings';
+import {
+  CRANIUM_SHRINK_LIMITS,
+  CRANIUM_BAND_LIMITS,
+  CRANIUM_BAND_LABELS,
+  CRANIUM_BAND_ORDER,
+} from '@/lib/hair/craniumShrink';
 
 export const HAIR_PALETTE_SWATCHES: ColorSwatchItem[] = [
   { name: 'Raven Black', hex: '#110e0c' },
@@ -33,6 +39,11 @@ export function HairProperties() {
   const setLinkBrowToHair = useCharacter((s) => s.setLinkBrowToHair);
   const showScalp = useCharacter((s) => s.showScalp);
   const setShowScalp = useCharacter((s) => s.setShowScalp);
+  const craniumShrinkMm = useCharacter((s) => s.craniumShrinkMm);
+  const setCraniumShrinkMm = useCharacter((s) => s.setCraniumShrinkMm);
+  const craniumBands = useCharacter((s) => s.craniumBands);
+  const setCraniumBand = useCharacter((s) => s.setCraniumBand);
+  const resetCraniumBands = useCharacter((s) => s.resetCraniumBands);
   const showToast = useCharacter((s) => s.showToast);
 
   const hairTone = hair.tone || '#b5834f';
@@ -48,8 +59,8 @@ export function HairProperties() {
   return (
     <div className="flex flex-col gap-3 pt-1">
       {/* ── Subheader with Quick Actions ── */}
-      <div className="flex items-center justify-between border-b border-[#d4b483]/14 pb-1">
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#efece6]">
+      <div className="flex items-center justify-between border-b border-[#f2dcae]/14 pb-1">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#fffdfa]">
           HAIR PROPERTIES
         </span>
         <div className="flex items-center gap-1.5">
@@ -68,14 +79,14 @@ export function HairProperties() {
             className={cn(
               'flex items-center gap-1 border px-1.5 py-0.5 text-[9px] font-mono tracking-wider transition-colors',
               linkBrowToHair
-                ? 'border-[#eac87f] bg-[#d4b483]/15 text-[#eac87f]'
-                : 'border-[#463a2e] text-[#8f8778] hover:border-[#7a6952] hover:text-[#d8c9ad]',
+                ? 'border-[#fff8ea] bg-[#f2dcae]/15 text-[#fff8ea]'
+                : 'border-[#463a2e] text-[#bdb5a6] hover:border-[#7a6952] hover:text-[#d8c9ad]',
             )}
           >
             <span
               className={cn(
                 'h-1.5 w-1.5 rounded-full',
-                linkBrowToHair ? 'bg-[#eac87f] shadow-[0_0_4px_#eac87f]' : 'bg-[#8c8477]/40',
+                linkBrowToHair ? 'bg-[#fff8ea] shadow-[0_0_4px_#fff8ea]' : 'bg-[#bbb2a3]/40',
               )}
             />
             <span>{linkBrowToHair ? 'BROWS LINKED' : 'BROWS UNLINKED'}</span>
@@ -87,8 +98,8 @@ export function HairProperties() {
             className={cn(
               'border px-1.5 py-0.5 text-[9px] font-mono tracking-wider transition-colors',
               hairTone.toLowerCase() === '#ffffff'
-                ? 'border-[#eac87f] bg-[#d4b483]/20 text-[#f0e6d4]'
-                : 'border-[#463a2e] text-[#8f8778] hover:border-[#7a6952] hover:text-[#d8c9ad]',
+                ? 'border-[#fff8ea] bg-[#f2dcae]/20 text-[#f0e6d4]'
+                : 'border-[#463a2e] text-[#bdb5a6] hover:border-[#7a6952] hover:text-[#d8c9ad]',
             )}
           >
             [ORIGINAL]
@@ -141,7 +152,7 @@ export function HairProperties() {
           className={cn(
             'mt-1 flex w-full items-center justify-between border px-2.5 py-1.5 rounded-sm text-[11px] font-mono tracking-wider transition-colors',
             showScalp
-              ? 'border-[#eac87f] bg-[#d4b483]/15 text-[#f2dfbe]'
+              ? 'border-[#fff8ea] bg-[#f2dcae]/15 text-[#fffdf6]'
               : 'border-white/10 bg-black/30 text-[#8a8793] hover:border-white/30 hover:text-white'
           )}
         >
@@ -149,14 +160,51 @@ export function HairProperties() {
             <span
               className={cn(
                 'h-2 w-2 rounded-full transition-colors',
-                showScalp ? 'bg-[#eac87f] shadow-[0_0_5px_#eac87f]' : 'bg-neutral-600'
+                showScalp ? 'bg-[#fff8ea] shadow-[0_0_5px_#fff8ea]' : 'bg-neutral-600'
               )}
             />
             SCALP CAP
           </span>
-          <span className="text-[10px] font-semibold uppercase text-[#dfba73]">
+          <span className="text-[10px] font-semibold uppercase text-[#f7e6c4]">
             {showScalp ? 'VISIBLE' : 'HIDDEN'}
           </span>
+        </button>
+        <BracketSlider
+          label="CRANIUM SHRINK"
+          value={craniumShrinkMm}
+          min={CRANIUM_SHRINK_LIMITS.min}
+          max={CRANIUM_SHRINK_LIMITS.max}
+          step={CRANIUM_SHRINK_LIMITS.step}
+          display={craniumShrinkMm === 0 ? 'OFF' : `-${craniumShrinkMm}mm`}
+          onChange={setCraniumShrinkMm}
+        />
+        {/* Six band edges of the cranium mask, live. Metres in state, mm on the
+            readout so the numbers match how the shrink itself is dialled in. */}
+        {CRANIUM_BAND_ORDER.map((key) => {
+          const [min, max] = CRANIUM_BAND_LIMITS[key];
+          const mm = craniumBands[key] * 1000;
+          return (
+            <BracketSlider
+              key={key}
+              label={CRANIUM_BAND_LABELS[key]}
+              value={craniumBands[key]}
+              min={min}
+              max={max}
+              step={0.001}
+              display={`${mm >= 0 ? '+' : ''}${mm.toFixed(0)}mm`}
+              onChange={(v) => setCraniumBand(key, v)}
+            />
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => {
+            resetCraniumBands();
+            showToast?.('Cranium mask bands reset');
+          }}
+          className="mt-1 flex w-full items-center justify-center border border-white/10 bg-black/30 px-2.5 py-1.5 rounded-sm text-[11px] font-mono tracking-wider text-[#8a8793] transition-colors hover:border-[#fff8ea]/60 hover:text-white min-h-6"
+        >
+          RESET CRANIUM BANDS
         </button>
       </div>
     </div>

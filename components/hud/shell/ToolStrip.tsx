@@ -98,10 +98,10 @@ export function ToolStrip() {
           onMouseEnter={() => setHoveredTool('hdr')}
           onMouseLeave={() => setHoveredTool(null)}
           className={cn(
-            'group flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dfba73]',
+            'group flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e6c4]',
             workspace === 'hdr'
-              ? 'border-[#dfba73] bg-[#dfba73]/25 text-[#dfba73] shadow-[0_0_14px_rgba(223,186,115,0.4)]'
-              : 'border-white/10 bg-[#1e1f26]/85 text-[#cfced4] hover:border-[#dfba73]/50 hover:bg-[#282a34] hover:text-white'
+              ? 'border-[#f7e6c4] bg-[#f7e6c4]/25 text-[#f7e6c4] shadow-[0_0_14px_rgba(247,230,196,0.4)]'
+              : 'border-white/10 bg-[#1e1f26]/85 text-[#cfced4] hover:border-[#f7e6c4]/50 hover:bg-[#282a34] hover:text-white'
           )}
         >
           <svg
@@ -131,10 +131,10 @@ export function ToolStrip() {
           onMouseEnter={() => setHoveredTool('enb')}
           onMouseLeave={() => setHoveredTool(null)}
           className={cn(
-            'group relative flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dfba73]',
+            'group relative flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e6c4]',
             workspace === 'graphics'
-              ? 'border-[#dfba73] bg-[#dfba73]/25 text-[#dfba73] shadow-[0_0_14px_rgba(223,186,115,0.4)]'
-              : 'border-white/10 bg-[#1e1f26]/85 text-[#cfced4] hover:border-[#dfba73]/50 hover:bg-[#282a34] hover:text-white'
+              ? 'border-[#f7e6c4] bg-[#f7e6c4]/25 text-[#f7e6c4] shadow-[0_0_14px_rgba(247,230,196,0.4)]'
+              : 'border-white/10 bg-[#1e1f26]/85 text-[#cfced4] hover:border-[#f7e6c4]/50 hover:bg-[#282a34] hover:text-white'
           )}
         >
           {/* Palette / ENB Aperture Icon */}
@@ -152,7 +152,7 @@ export function ToolStrip() {
           {/* Active ENB Status Dot */}
           {enbEnabled && (
             <span
-              className="absolute top-0.5 right-0.5 h-2 w-2 rounded-full bg-[#dfba73] ring-2 ring-[#1e1f26]"
+              className="absolute top-0.5 right-0.5 h-2 w-2 rounded-full bg-[#f7e6c4] ring-2 ring-[#1e1f26]"
               aria-hidden
             />
           )}
@@ -160,7 +160,7 @@ export function ToolStrip() {
         {hoveredTool === 'enb' && (
           <span className="pointer-events-none absolute right-12 z-50 flex items-center gap-1.5 whitespace-nowrap rounded border border-white/10 bg-[#1e1f26]/95 px-2.5 py-1 text-[11px] text-[#e8dcc2] shadow-xl backdrop-blur-md">
             <span>ENB Preset:</span>
-            <span className="font-semibold text-[#dfba73]">
+            <span className="font-semibold text-[#f7e6c4]">
               {ENB_LABELS[enbPreset]}
             </span>
           </span>
@@ -178,9 +178,9 @@ export function ToolStrip() {
           onMouseEnter={() => setHoveredTool('undo')}
           onMouseLeave={() => setHoveredTool(null)}
           className={cn(
-            'group flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dfba73]',
+            'group flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e6c4]',
             canUndo
-              ? 'border-white/10 bg-[#1e1f26]/85 text-[#cfced4] hover:border-[#dfba73]/50 hover:bg-[#282a34] hover:text-white'
+              ? 'border-white/10 bg-[#1e1f26]/85 text-[#cfced4] hover:border-[#f7e6c4]/50 hover:bg-[#282a34] hover:text-white'
               : 'border-white/5 bg-[#1e1f26]/40 text-[#605e66] cursor-not-allowed opacity-60'
           )}
         >
@@ -215,9 +215,9 @@ export function ToolStrip() {
           onMouseEnter={() => setHoveredTool('redo')}
           onMouseLeave={() => setHoveredTool(null)}
           className={cn(
-            'group flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dfba73]',
+            'group flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e6c4]',
             canRedo
-              ? 'border-white/10 bg-[#1e1f26]/85 text-[#cfced4] hover:border-[#dfba73]/50 hover:bg-[#282a34] hover:text-white'
+              ? 'border-white/10 bg-[#1e1f26]/85 text-[#cfced4] hover:border-[#f7e6c4]/50 hover:bg-[#282a34] hover:text-white'
               : 'border-white/5 bg-[#1e1f26]/40 text-[#605e66] cursor-not-allowed opacity-60'
           )}
         >
@@ -252,10 +252,10 @@ export function ToolStrip() {
           onMouseEnter={() => setHoveredTool('view')}
           onMouseLeave={() => setHoveredTool(null)}
           className={cn(
-            'group flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dfba73]',
+            'group flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e6c4]',
             previewMode
-              ? 'border-[#dfba73] bg-[#dfba73]/25 text-[#dfba73] shadow-[0_0_14px_rgba(223,186,115,0.4)]'
-              : 'border-white/10 bg-[#1e1f26]/85 text-[#cfced4] hover:border-[#dfba73]/50 hover:bg-[#282a34] hover:text-white'
+              ? 'border-[#f7e6c4] bg-[#f7e6c4]/25 text-[#f7e6c4] shadow-[0_0_14px_rgba(247,230,196,0.4)]'
+              : 'border-white/10 bg-[#1e1f26]/85 text-[#cfced4] hover:border-[#f7e6c4]/50 hover:bg-[#282a34] hover:text-white'
           )}
         >
           <svg
@@ -297,10 +297,10 @@ export function ToolStrip() {
           onMouseEnter={() => setHoveredTool('poses')}
           onMouseLeave={() => setHoveredTool(null)}
           className={cn(
-            'group flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dfba73]',
+            'group flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e6c4]',
             workspace === 'poses'
-              ? 'border-[#dfba73] bg-[#dfba73]/25 text-[#dfba73] shadow-[0_0_14px_rgba(223,186,115,0.4)]'
-              : 'border-white/10 bg-[#1e1f26]/85 text-[#cfced4] hover:border-[#dfba73]/50 hover:bg-[#282a34] hover:text-white'
+              ? 'border-[#f7e6c4] bg-[#f7e6c4]/25 text-[#f7e6c4] shadow-[0_0_14px_rgba(247,230,196,0.4)]'
+              : 'border-white/10 bg-[#1e1f26]/85 text-[#cfced4] hover:border-[#f7e6c4]/50 hover:bg-[#282a34] hover:text-white'
           )}
         >
           <svg
@@ -334,10 +334,10 @@ export function ToolStrip() {
           onMouseEnter={() => setHoveredTool('camera')}
           onMouseLeave={() => setHoveredTool(null)}
           className={cn(
-            'group flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dfba73]',
+            'group flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e6c4]',
             workspace === 'camera'
-              ? 'border-[#dfba73] bg-[#dfba73]/25 text-[#dfba73] shadow-[0_0_14px_rgba(223,186,115,0.4)]'
-              : 'border-white/10 bg-[#1e1f26]/85 text-[#cfced4] hover:border-[#dfba73]/50 hover:bg-[#282a34] hover:text-white'
+              ? 'border-[#f7e6c4] bg-[#f7e6c4]/25 text-[#f7e6c4] shadow-[0_0_14px_rgba(247,230,196,0.4)]'
+              : 'border-white/10 bg-[#1e1f26]/85 text-[#cfced4] hover:border-[#f7e6c4]/50 hover:bg-[#282a34] hover:text-white'
           )}
         >
           <svg
@@ -371,10 +371,10 @@ export function ToolStrip() {
           onMouseEnter={() => setHoveredTool('settings')}
           onMouseLeave={() => setHoveredTool(null)}
           className={cn(
-            'group flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dfba73]',
+            'group flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e6c4]',
             workspace === 'settings'
-              ? 'border-[#dfba73] bg-[#dfba73]/25 text-[#dfba73] shadow-[0_0_14px_rgba(223,186,115,0.4)]'
-              : 'border-white/10 bg-[#1e1f26]/85 text-[#cfced4] hover:border-[#dfba73]/50 hover:bg-[#282a34] hover:text-white'
+              ? 'border-[#f7e6c4] bg-[#f7e6c4]/25 text-[#f7e6c4] shadow-[0_0_14px_rgba(247,230,196,0.4)]'
+              : 'border-white/10 bg-[#1e1f26]/85 text-[#cfced4] hover:border-[#f7e6c4]/50 hover:bg-[#282a34] hover:text-white'
           )}
         >
           <svg

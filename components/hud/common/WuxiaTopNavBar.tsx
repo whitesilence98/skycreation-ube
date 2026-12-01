@@ -179,7 +179,7 @@ export function WuxiaTopNavBar({
             onClick={() => cycleTab('prev')}
             aria-label="Previous category"
             className={cn(
-              'flex h-6 w-6 shrink-0 items-center justify-center text-[#93828c] transition-colors hover:text-[#e4cca8] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#eac87f]',
+              'flex h-6 w-6 shrink-0 items-center justify-center text-[#93828c] transition-colors hover:text-[#e4cca8] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]',
               tabs.length <= 1 && 'opacity-30 cursor-default hover:text-[#93828c]'
             )}
           >
@@ -202,7 +202,7 @@ export function WuxiaTopNavBar({
                 onClick={() => selectTab(tab.id)}
                 aria-pressed={isActive}
                 className={cn(
-                  'group relative shrink-0 whitespace-nowrap text-[13px] xl:text-[14px] tracking-wide transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#eac87f]',
+                  'group relative shrink-0 whitespace-nowrap text-[13px] xl:text-[14px] tracking-wide transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]',
                   isActive
                     ? 'font-medium text-[#e4cca8]'
                     : 'text-[#93828c] hover:text-[#d4c8cf]',
@@ -239,7 +239,7 @@ export function WuxiaTopNavBar({
             onClick={() => cycleTab('next')}
             aria-label="Next category"
             className={cn(
-              'flex h-6 w-6 shrink-0 items-center justify-center text-[#93828c] transition-colors hover:text-[#e4cca8] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#eac87f]',
+              'flex h-6 w-6 shrink-0 items-center justify-center text-[#93828c] transition-colors hover:text-[#e4cca8] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]',
               tabs.length <= 1 && 'opacity-30 cursor-default hover:text-[#93828c]'
             )}
           >
@@ -271,7 +271,7 @@ export function WuxiaTopNavBar({
             aria-pressed={isCollapsed}
             aria-label={isCollapsed ? 'Return to editor' : 'Collapse HUD into full preview'}
             title={isCollapsed ? 'Return to editor' : 'Full Preview (Collapse HUD)'}
-            className="flex h-7 w-7 items-center justify-center rounded-[2px] border border-white/10 bg-[#202126]/80 text-[#cfcacf] backdrop-blur-md transition-all hover:border-[#d4b483]/50 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#eac87f]"
+            className="flex h-7 w-7 items-center justify-center rounded-[2px] border border-white/10 bg-[#202126]/80 text-[#cfcacf] backdrop-blur-md transition-all hover:border-[#f2dcae]/50 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#fff8ea]"
           >
             <IconDoubleChevron className="h-4 w-4" />
           </button>

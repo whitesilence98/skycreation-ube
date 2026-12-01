@@ -685,6 +685,68 @@ const scratchBoneMats: THREE.Matrix4[] = [];
 const scratchRotMats: THREE.Matrix3[] = [];
 
 /**
+ * Find coincident vertex pairs (UV-split seams) from rest/base positions once
+ * and cache them on `geometry.userData.__uvSeamPairs` for fast welding.
+ */
+function getUvSeamPairs(geometry: THREE.BufferGeometry, basePositions?: ArrayLike<number>): number[] {
+  const cached = geometry.userData.__uvSeamPairs as number[] | undefined;
+  if (cached) return cached;
+  const posAttr = geometry.getAttribute('position') as THREE.BufferAttribute | undefined;
+  const p = basePositions ?? (posAttr?.array as ArrayLike<number> | undefined);
+  const count = basePositions ? Math.floor(basePositions.length / 3) : (posAttr?.count ?? 0);
+  if (!p || count === 0) return [];
+  const buckets = new Map<string, number[]>();
+  for (let i = 0; i < count; i++) {
+    const key = `${Math.round(p[i * 3] * 10000)},${Math.round(p[i * 3 + 1] * 10000)},${Math.round(p[i * 3 + 2] * 10000)}`;
+    let list = buckets.get(key);
+    if (!list) {
+      list = [i];
+      buckets.set(key, list);
+    } else {
+      list.push(i);
+    }
+  }
+  const pairs: number[] = [];
+  for (const list of buckets.values()) {
+    if (list.length < 2) continue;
+    const root = list[0];
+    for (let k = 1; k < list.length; k++) {
+      pairs.push(root, list[k]);
+    }
+  }
+  geometry.userData.__uvSeamPairs = pairs;
+  return pairs;
+}
+
+/**
+ * Average vertex normals across coincident UV-seam vertices after
+ * `geometry.computeVertexNormals()` so split UV edges (like the spine/nape
+ * centerline) shade smoothly without a hard vertical lighting line.
+ */
+export function weldSeamNormals(geometry: THREE.BufferGeometry): void {
+  const normAttr = geometry.getAttribute('normal') as THREE.BufferAttribute | undefined;
+  if (!normAttr) return;
+  const pairs = getUvSeamPairs(geometry);
+  if (pairs.length === 0) return;
+  const n = normAttr.array as Float32Array;
+  for (let k = 0; k < pairs.length; k += 2) {
+    const a = pairs[k] * 3;
+    const b = pairs[k + 1] * 3;
+    const nx = n[a] + n[b];
+    const ny = n[a + 1] + n[b + 1];
+    const nz = n[a + 2] + n[b + 2];
+    const len = Math.hypot(nx, ny, nz);
+    if (len > 1e-6) {
+      const inv = 1 / len;
+      n[a] = n[b] = nx * inv;
+      n[a + 1] = n[b + 1] = ny * inv;
+      n[a + 2] = n[b + 2] = nz * inv;
+    }
+  }
+  normAttr.needsUpdate = true;
+}
+
+/**
  * Creation Engine BSFaceGenNiNodeSkinned runtime neck delta applier.
  *
  * 1. FaceGen Weight Blending (0.0 .. 1.0):
@@ -708,6 +770,7 @@ export function applyNeckDelta(
   enabled: boolean = true,
   baseWeight: number = 1.0,
   bodyContext?: NeckBodyContext | null,
+  recomputeNormals: boolean = false,
 ): void {
   const posAttr = geometry.getAttribute('position') as THREE.BufferAttribute | undefined;
   if (!posAttr || posAttr.count * 3 !== basePositions.length) return;
@@ -732,7 +795,7 @@ export function applyNeckDelta(
     }
   }
 
-  if (posAttr.count !== 11761) {
+  if (posAttr.count !== 11498 && posAttr.count !== 11761) {
     posAttr.needsUpdate = true;
     if (normAttr && currentNorm) {
       normAttr.needsUpdate = true;
@@ -783,6 +846,32 @@ export function applyNeckDelta(
         current[idx * 3 + 1] = vy;
         current[idx * 3 + 2] = vz;
       }
+      // Keep all coincident UV-seam pairs welded (back centerline + left/right lateral neck)
+      // so asymmetric Laplacian deltas never open vertical/lateral slits.
+      const seamPairs = getUvSeamPairs(geometry, basePositions);
+      for (let k = 0; k < seamPairs.length; k += 2) {
+        const a = seamPairs[k];
+        const b = seamPairs[k + 1];
+        if (a >= posAttr.count || b >= posAttr.count) continue;
+        if (basePositions[a * 3 + 1] > -0.05) continue;
+        const ia = a * 3;
+        const ib = b * 3;
+        const mx = (current[ia] + current[ib]) * 0.5;
+        const my = (current[ia + 1] + current[ib + 1]) * 0.5;
+        const mz = (current[ia + 2] + current[ib + 2]) * 0.5;
+        current[ia] = current[ib] = mx;
+        current[ia + 1] = current[ib + 1] = my;
+        current[ia + 2] = current[ib + 2] = mz;
+      }
+    }
+
+    if (recomputeNormals) {
+      geometry.computeVertexNormals();
+      weldSeamNormals(geometry);
+      const recomputed = geometry.getAttribute('normal') as THREE.BufferAttribute | undefined;
+      if (recomputed) {
+        currentNorm = recomputed.array as Float32Array;
+      }
     }
 
     // 3. Exact 1:1 Boundary Collar Closure (Airtight 0.000 mm gap under any pose)
@@ -792,6 +881,8 @@ export function applyNeckDelta(
       const bSkinIdxAttr = bodyGeometry.getAttribute('skinIndex') as THREE.BufferAttribute | undefined;
       const bSkinWgtAttr = bodyGeometry.getAttribute('skinWeight') as THREE.BufferAttribute | undefined;
       const bNormAttr = bodyGeometry.getAttribute('normal') as THREE.BufferAttribute | undefined;
+      const hCavityAttr = geometry.getAttribute('skinCavity') as THREE.BufferAttribute | undefined;
+      const bCavityAttr = bodyGeometry.getAttribute('skinCavity') as THREE.BufferAttribute | undefined;
 
       if (bPosAttr && bSkinIdxAttr && bSkinWgtAttr) {
         const pBody = bPosAttr.array;
@@ -856,13 +947,43 @@ export function applyNeckDelta(
           current[hv * 3 + 1] = scratchBWorld.y;
           current[hv * 3 + 2] = scratchBWorld.z;
 
-          // Seamless normal continuity across the boundary seam
+          // Seamless normal & cavity continuity across the boundary seam
           if (currentNorm && nBody) {
             scratchBNormWorld.applyMatrix3(scratchInvFollowRot).normalize();
             currentNorm[hv * 3] = scratchBNormWorld.x;
             currentNorm[hv * 3 + 1] = scratchBNormWorld.y;
             currentNorm[hv * 3 + 2] = scratchBNormWorld.z;
           }
+          if (hCavityAttr && bCavityAttr) {
+            hCavityAttr.setX(hv, bCavityAttr.getX(bv));
+          }
+        }
+        // Mirror every snapped collar vertex onto its coincident UV-seam twin(s)
+        // (e.g. 9756->11491, 10706->11496, 11389->11495).
+        const seamPairs = getUvSeamPairs(geometry, basePositions);
+        const snappedSet = new Set<number>(NECK_SEAM_HEAD_INDICES);
+        for (let k = 0; k < seamPairs.length; k += 2) {
+          const a = seamPairs[k];
+          const b = seamPairs[k + 1];
+          const srcIdx = snappedSet.has(a) ? a : snappedSet.has(b) ? b : -1;
+          const dstIdx = srcIdx === a ? b : srcIdx === b ? a : -1;
+          if (srcIdx < 0 || dstIdx < 0 || dstIdx >= posAttr.count) continue;
+          const s = srcIdx * 3;
+          const d = dstIdx * 3;
+          current[d] = current[s];
+          current[d + 1] = current[s + 1];
+          current[d + 2] = current[s + 2];
+          if (currentNorm) {
+            currentNorm[d] = currentNorm[s];
+            currentNorm[d + 1] = currentNorm[s + 1];
+            currentNorm[d + 2] = currentNorm[s + 2];
+          }
+          if (hCavityAttr) {
+            hCavityAttr.setX(dstIdx, hCavityAttr.getX(srcIdx));
+          }
+        }
+        if (hCavityAttr && bCavityAttr) {
+          hCavityAttr.needsUpdate = true;
         }
       }
     }

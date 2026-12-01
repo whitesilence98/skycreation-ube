@@ -98,7 +98,7 @@ export function BuilderPanel() {
     <aside
       aria-label="Room Builder Catalog"
       className={cn(
-        'pointer-events-auto flex max-h-[calc(100dvh-118px)] w-[274px] sm:w-[322px] flex-col rounded-[4px] border border-[#d4b483]/35 bg-[#15161c]/94 p-2.5 sm:p-3 text-[#f2efe8] shadow-[0_14px_40px_rgba(0,0,0,0.65)] select-none',
+        'pointer-events-auto flex max-h-[calc(100dvh-118px)] w-[274px] sm:w-[322px] flex-col rounded-[4px] border border-[#f2dcae]/35 bg-[#15161c]/94 p-2.5 sm:p-3 text-[#fffdfa] shadow-[0_14px_40px_rgba(0,0,0,0.65)] select-none',
         glassBlur && 'backdrop-blur-md',
       )}
     >
@@ -115,17 +115,17 @@ export function BuilderPanel() {
               onClick={() => resizeRoom(roomWidth - 2, roomDepth)}
               disabled={roomWidth <= 6}
               title="Shrink room width by 2m"
-              className="flex min-h-[24px] min-w-[24px] items-center justify-center rounded-[2px] border border-white/15 bg-white/[0.04] text-[#d8d2c7] hover:border-[#dfba73]/60 hover:text-white disabled:opacity-35"
+              className="flex min-h-[24px] min-w-[24px] items-center justify-center rounded-[2px] border border-white/15 bg-white/[0.04] text-[#eae3d6] hover:border-[#f7e6c4]/60 hover:text-white disabled:opacity-35"
             >
               −
             </button>
-            <span className="min-w-[28px] text-center text-[#f2dfbe]">{roomWidth}m</span>
+            <span className="min-w-[28px] text-center text-[#fffdf6]">{roomWidth}m</span>
             <button
               type="button"
               onClick={() => resizeRoom(roomWidth + 2, roomDepth)}
               disabled={roomWidth >= 20}
               title="Expand room width by 2m"
-              className="flex min-h-[24px] min-w-[24px] items-center justify-center rounded-[2px] border border-white/15 bg-white/[0.04] text-[#d8d2c7] hover:border-[#dfba73]/60 hover:text-white disabled:opacity-35"
+              className="flex min-h-[24px] min-w-[24px] items-center justify-center rounded-[2px] border border-white/15 bg-white/[0.04] text-[#eae3d6] hover:border-[#f7e6c4]/60 hover:text-white disabled:opacity-35"
             >
               +
             </button>
@@ -140,17 +140,17 @@ export function BuilderPanel() {
               onClick={() => resizeRoom(roomWidth, roomDepth - 2)}
               disabled={roomDepth <= 6}
               title="Shrink room depth by 2m"
-              className="flex min-h-[24px] min-w-[24px] items-center justify-center rounded-[2px] border border-white/15 bg-white/[0.04] text-[#d8d2c7] hover:border-[#dfba73]/60 hover:text-white disabled:opacity-35"
+              className="flex min-h-[24px] min-w-[24px] items-center justify-center rounded-[2px] border border-white/15 bg-white/[0.04] text-[#eae3d6] hover:border-[#f7e6c4]/60 hover:text-white disabled:opacity-35"
             >
               −
             </button>
-            <span className="min-w-[28px] text-center text-[#f2dfbe]">{roomDepth}m</span>
+            <span className="min-w-[28px] text-center text-[#fffdf6]">{roomDepth}m</span>
             <button
               type="button"
               onClick={() => resizeRoom(roomWidth, roomDepth + 2)}
               disabled={roomDepth >= 20}
               title="Expand room depth by 2m"
-              className="flex min-h-[24px] min-w-[24px] items-center justify-center rounded-[2px] border border-white/15 bg-white/[0.04] text-[#d8d2c7] hover:border-[#dfba73]/60 hover:text-white disabled:opacity-35"
+              className="flex min-h-[24px] min-w-[24px] items-center justify-center rounded-[2px] border border-white/15 bg-white/[0.04] text-[#eae3d6] hover:border-[#f7e6c4]/60 hover:text-white disabled:opacity-35"
             >
               +
             </button>
@@ -173,7 +173,7 @@ export function BuilderPanel() {
                 className={cn(
                   'min-h-[24px] rounded-[2px] border px-1 transition-colors',
                   active
-                    ? 'border-[#dfba73]/70 bg-[#dfba73]/20 text-[#f2dfbe]'
+                    ? 'border-[#f7e6c4]/70 bg-[#f7e6c4]/20 text-[#fffdf6]'
                     : 'border-white/10 bg-white/[0.03] text-[#a8a39b] hover:border-white/25 hover:text-white',
                 )}
               >
@@ -201,9 +201,9 @@ export function BuilderPanel() {
               onClick={() => setCategory(cat.id)}
               title={cat.label}
               className={cn(
-                'flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-[2px] border px-0.5 py-1 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#eac87f]',
+                'flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-[2px] border px-0.5 py-1 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#fff8ea]',
                 isActive
-                  ? 'border-[#dfba73] bg-[#dfba73]/18 text-[#f2dfbe] shadow-[0_0_8px_rgba(223,186,115,0.22)]'
+                  ? 'border-[#f7e6c4] bg-[#f7e6c4]/18 text-[#fffdf6] shadow-[0_0_8px_rgba(247,230,196,0.22)]'
                   : 'border-transparent bg-transparent text-[#8c8a92] hover:border-white/15 hover:bg-white/[0.04] hover:text-white',
               )}
             >
@@ -243,7 +243,7 @@ export function BuilderPanel() {
                 key={sub}
                 type="button"
                 onClick={() => setSubCategory(sub)}
-                className="flex min-h-[26px] items-center gap-1 rounded-sm border border-white/10 bg-[#1f2026]/80 px-2.5 py-1 text-[10px] font-mono tracking-wide text-[#cbc6bd] transition-colors hover:border-[#dfba73]/50 hover:bg-[#272830] hover:text-white focus-visible:outline focus-visible:outline-[#eac87f]"
+                className="flex min-h-[26px] items-center gap-1 rounded-sm border border-white/10 bg-[#1f2026]/80 px-2.5 py-1 text-[10px] font-mono tracking-wide text-[#cbc6bd] transition-colors hover:border-[#f7e6c4]/50 hover:bg-[#272830] hover:text-white focus-visible:outline focus-visible:outline-[#fff8ea]"
               >
                 <span>{sub}</span>
                 <span className="text-[#7e7b84]">›</span>
@@ -308,7 +308,7 @@ export function BuilderPanel() {
           <button
             type="button"
             onClick={resetStarterRoom}
-            className="min-h-[26px] rounded-[2px] border border-white/15 bg-[#202128] px-2 text-[10px] tracking-wider text-[#d4cfc6] hover:border-[#dfba73]/50 hover:text-white"
+            className="min-h-[26px] rounded-[2px] border border-white/15 bg-[#202128] px-2 text-[10px] tracking-wider text-[#d4cfc6] hover:border-[#f7e6c4]/50 hover:text-white"
           >
             Starter
           </button>

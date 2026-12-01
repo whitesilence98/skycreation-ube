@@ -89,17 +89,11 @@ export function WardrobeDrawer({ manifest, onClose }: WardrobeDrawerProps) {
       if (/_gnd\.nif$/i.test(item.file)) {
         return;
       }
-      if (item.weightVariants && item.weightVariants.w0 === item.id && item.weightVariants.w1 !== item.id) {
-        return;
-      }
-      if (item.weightKey && !item.weightDefault) {
-        return;
-      }
-      if (/_0\.nif$/i.test(item.file)) {
+      if (/_1\.nif$/i.test(item.file)) {
         return;
       }
 
-      const pairKey = item.weightVariants?.w1 ?? item.weightKey ?? item.id;
+      const pairKey = item.file.replace(/_[01]\.nif$/i, '').toLowerCase();
       if (seenWeightKeys.has(pairKey) || seen.has(item.id)) {
         return;
       }
@@ -177,7 +171,7 @@ export function WardrobeDrawer({ manifest, onClose }: WardrobeDrawerProps) {
     >
       <div className="flex flex-col gap-2.5 font-mono">
         {/* ── Slot Quick-Switcher Tabs ───────────────────────────────── */}
-      <div className="mb-2.5 flex flex-wrap gap-1 border-b border-[#d4b483]/20 pb-2">
+      <div className="mb-2.5 flex flex-wrap gap-1 border-b border-[#f2dcae]/20 pb-2">
         {EQUIP_SLOTS.map((slot) => {
           const isActive = currentSlot === slot;
           const isFilled = Boolean(equipment[slot]);
@@ -189,14 +183,14 @@ export function WardrobeDrawer({ manifest, onClose }: WardrobeDrawerProps) {
               className={cn(
                 'flex items-center gap-1 rounded-xs border px-2 py-1 text-[9px] font-mono tracking-wider transition-all',
                 isActive
-                  ? 'border-[#eac87f] bg-[#d4b483]/25 font-bold text-[#f2dfbe] shadow-[0_0_8px_rgba(234,200,127,0.35)]'
-                  : 'border-[#d4b483]/25 bg-black/40 text-[#a9a192]/80 hover:border-[#d4b483]/50 hover:text-[#d5ccbb]',
+                  ? 'border-[#fff8ea] bg-[#f2dcae]/25 font-bold text-[#fffdf6] shadow-[0_0_8px_rgba(255,248,234,0.35)]'
+                  : 'border-[#f2dcae]/25 bg-black/40 text-[#a9a192]/80 hover:border-[#f2dcae]/50 hover:text-[#d5ccbb]',
               )}
             >
-              <SlotIcon slot={slot} className={cn('h-3 w-3', isActive ? 'text-[#f2dfbe]' : 'text-[#d4b483]/60')} />
+              <SlotIcon slot={slot} className={cn('h-3 w-3', isActive ? 'text-[#fffdf6]' : 'text-[#f2dcae]/60')} />
               <span>{EQUIP_SLOT_LABEL[slot]}</span>
               {isFilled && (
-                <span className="inline-block h-1 w-1 rounded-full bg-[#eac87f] shadow-[0_0_4px_rgba(234,200,127,0.9)]" />
+                <span className="inline-block h-1 w-1 rounded-full bg-[#fff8ea] shadow-[0_0_4px_rgba(255,248,234,0.9)]" />
               )}
             </button>
           );
@@ -204,9 +198,9 @@ export function WardrobeDrawer({ manifest, onClose }: WardrobeDrawerProps) {
       </div>
 
       {/* ── Active Slot Header Bar ──────────────────────────────────── */}
-      <div className="mb-2 flex items-center justify-between border border-[#d4b483]/22 bg-black/45 p-2">
+      <div className="mb-2 flex items-center justify-between border border-[#f2dcae]/22 bg-black/45 p-2">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="font-semibold text-[#eac87f] uppercase text-[10px]">
+          <span className="font-semibold text-[#fff8ea] uppercase text-[10px]">
             [{EQUIP_SLOT_LABEL[currentSlot]}]
           </span>
           <span className="truncate text-[9.5px] text-[#cdc2ac]">
@@ -232,14 +226,14 @@ export function WardrobeDrawer({ manifest, onClose }: WardrobeDrawerProps) {
             className={cn(
               'flex items-center gap-1 rounded-xs border px-1.5 py-0.5 text-[8.5px] font-mono tracking-wider transition-all',
               unrestrictedSlots
-                ? 'border-[#eac87f] bg-[#d4b483]/25 text-[#f2dfbe] shadow-[0_0_6px_rgba(234,200,127,0.3)]'
-                : 'border-[#d4b483]/25 bg-black/40 text-[#a9a192]/75 hover:border-[#d4b483]/50 hover:text-[#d5ccbb]',
+                ? 'border-[#fff8ea] bg-[#f2dcae]/25 text-[#fffdf6] shadow-[0_0_6px_rgba(255,248,234,0.3)]'
+                : 'border-[#f2dcae]/25 bg-black/40 text-[#a9a192]/75 hover:border-[#f2dcae]/50 hover:text-[#d5ccbb]',
             )}
           >
             <span
               className={cn(
                 'inline-block h-1.5 w-1.5 rounded-full',
-                unrestrictedSlots ? 'bg-[#eac87f] shadow-[0_0_5px_rgba(234,200,127,0.8)]' : 'bg-[#8f8778]/40',
+                unrestrictedSlots ? 'bg-[#fff8ea] shadow-[0_0_5px_rgba(255,248,234,0.8)]' : 'bg-[#bdb5a6]/40',
               )}
             />
             <span>{unrestrictedSlots ? 'ALL ITEMS' : 'SLOT ONLY'}</span>
@@ -259,13 +253,13 @@ export function WardrobeDrawer({ manifest, onClose }: WardrobeDrawerProps) {
       {/* ── Spacious Garments Grid ─────────────────────────────────── */}
       <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto pr-1 thin-scroll">
         {slotGarments.length === 0 ? (
-          <div className="flex h-36 flex-col items-center justify-center border border-[#d4b483]/18 bg-black/30 p-4 text-center text-[10px] leading-relaxed text-[#c5b595]">
+          <div className="flex h-36 flex-col items-center justify-center border border-[#f2dcae]/18 bg-black/30 p-4 text-center text-[10px] leading-relaxed text-[#c5b595]">
             <p>No {unrestrictedSlots ? 'clothing' : EQUIP_SLOT_LABEL[currentSlot].toLowerCase()} items found.</p>
             {!unrestrictedSlots && (
               <button
                 type="button"
                 onClick={toggleUnrestrictedSlots}
-                className="mt-2 inline-flex items-center gap-1 rounded-xs border border-[#eac87f]/50 bg-[#d4b483]/15 px-2.5 py-1 text-[9px] font-mono text-[#eac87f] hover:bg-[#d4b483]/25"
+                className="mt-2 inline-flex items-center gap-1 rounded-xs border border-[#fff8ea]/50 bg-[#f2dcae]/15 px-2.5 py-1 text-[9px] font-mono text-[#fff8ea] hover:bg-[#f2dcae]/25"
               >
                 <span>SWITCH TO [ALL ITEMS] MODE</span>
               </button>
@@ -293,8 +287,8 @@ export function WardrobeDrawer({ manifest, onClose }: WardrobeDrawerProps) {
                   className={cn(
                     'group relative flex min-w-0 flex-col items-center border p-1 text-left transition-all duration-150',
                     isWorn
-                      ? 'border-[#eac87f] bg-[#eac87f]/16 shadow-[0_0_12px_rgba(234,200,127,0.4)] ring-1 ring-[#eac87f]/50'
-                      : 'border-[#d4b483]/22 bg-black/40 hover:border-[#d4b483]/60 hover:bg-[#14120e] hover:scale-[1.02]',
+                      ? 'border-[#fff8ea] bg-[#fff8ea]/16 shadow-[0_0_12px_rgba(255,248,234,0.4)] ring-1 ring-[#fff8ea]/50'
+                      : 'border-[#f2dcae]/22 bg-black/40 hover:border-[#f2dcae]/60 hover:bg-[#14120e] hover:scale-[1.02]',
                   )}
                 >
                   {/* Card 3D Garment Thumbnail Preview */}
@@ -306,21 +300,21 @@ export function WardrobeDrawer({ manifest, onClose }: WardrobeDrawerProps) {
                       slot={unrestrictedSlots ? itemSlot : currentSlot}
                       iconClassName={cn(
                         'h-7 w-7 transition-transform group-hover:scale-110',
-                        isWorn ? 'text-[#f2dfbe]' : 'text-[#d4b483]/60',
+                        isWorn ? 'text-[#fffdf6]' : 'text-[#f2dcae]/60',
                       )}
                       imgClassName="transition-transform duration-200 group-hover:scale-105"
                     />
 
                     {/* Unrestricted Inferred Slot Tag */}
                     {unrestrictedSlots && (
-                      <span className="absolute top-1 right-1 rounded-[1px] border border-[#d4b483]/25 bg-black/80 px-1 py-0.2 text-[7.5px] font-mono text-[#e8c98e] uppercase">
+                      <span className="absolute top-1 right-1 rounded-[1px] border border-[#f2dcae]/25 bg-black/80 px-1 py-0.2 text-[7.5px] font-mono text-[#e8c98e] uppercase">
                         {itemSlot.slice(0, 4)}
                       </span>
                     )}
 
                     {/* Weight pair badge */}
                     {isWeightPaired && (
-                      <span className="absolute top-1 left-1 rounded-[1px] bg-[#d4b483]/25 px-1 py-0.2 font-mono text-[7px] text-[#f2dfbe]">
+                      <span className="absolute top-1 left-1 rounded-[1px] bg-[#f2dcae]/25 px-1 py-0.2 font-mono text-[7px] text-[#fffdf6]">
                         W0/W1
                       </span>
                     )}
@@ -329,7 +323,7 @@ export function WardrobeDrawer({ manifest, onClose }: WardrobeDrawerProps) {
                     {isWorn && (
                       <span
                         className={cn(
-                          'absolute flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#eac87f] text-black shadow-[0_0_6px_rgba(234,200,127,0.8)]',
+                          'absolute flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#fff8ea] text-black shadow-[0_0_6px_rgba(255,248,234,0.8)]',
                           unrestrictedSlots ? 'bottom-1 left-1' : 'top-1 right-1',
                         )}
                       >
@@ -347,7 +341,7 @@ export function WardrobeDrawer({ manifest, onClose }: WardrobeDrawerProps) {
                   <span
                     className={cn(
                       'mt-1 w-full truncate text-center text-[9px] tracking-wide transition-colors',
-                      isWorn ? 'font-bold text-[#f2dfbe]' : 'text-[#a9a192] group-hover:text-[#e0d7c6]',
+                      isWorn ? 'font-bold text-[#fffdf6]' : 'text-[#a9a192] group-hover:text-[#e0d7c6]',
                     )}
                   >
                     {label}

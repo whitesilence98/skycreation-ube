@@ -140,8 +140,8 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
           className={cn(
             'flex items-center gap-1 rounded-xs border px-1.5 py-0.5 text-[8.5px] font-mono tracking-wider transition-all duration-150',
             isRest
-              ? 'border-[#d8be8c]/60 bg-[#d4b483]/20 text-[#f5ecd8]'
-              : 'border-[#d4b483]/20 bg-black/40 text-[#a9a192]/80 hover:border-[#d4b483]/50 hover:text-[#e4dac5]',
+              ? 'border-[#d8be8c]/60 bg-[#f2dcae]/20 text-[#fffdf6]'
+              : 'border-[#f2dcae]/20 bg-black/40 text-[#a9a192]/80 hover:border-[#f2dcae]/50 hover:text-[#e4dac5]',
           )}
         >
           REST
@@ -153,7 +153,7 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
     >
       <div className="flex flex-col gap-3">
 
-      <div className="flex flex-col gap-2 border-b border-[#d4b483]/20 pb-3 text-[10px]">
+      <div className="flex flex-col gap-2 border-b border-[#f2dcae]/20 pb-3 text-[10px]">
         <label className="flex items-center justify-between gap-2">
           ANIMATION
           <select aria-label="Animation" value={animationId}
@@ -167,7 +167,7 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
                  tab's OrbitControls maxDistance and would not travel far enough. */
               setCameraFraming(next === 'idle-clip' || next === 'selfie' ? 'body' : 'auto');
             }}
-            className="border border-[#d4b483]/40 bg-[#14100b] px-2 py-1 focus-visible:outline focus-visible:outline-[#eac87f]">
+            className="border border-[#f2dcae]/40 bg-[#14100b] px-2 py-1 focus-visible:outline focus-visible:outline-[#fff8ea]">
             <option value="idle">Breathing idle</option>
             <option value="idle-clip">Idle (XP32)</option>
             <option value="selfie">Selfie (XP32)</option>
@@ -176,7 +176,7 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
         </label>
         <button type="button" aria-label={animationPlaying ? 'Pause animation' : 'Play animation'}
           onClick={() => setAnimationPlaying(!animationPlaying)}
-          className="border border-[#d4b483]/40 px-2 py-1 hover:bg-[#d4b483]/10 focus-visible:outline focus-visible:outline-[#eac87f]">
+          className="border border-[#f2dcae]/40 px-2 py-1 hover:bg-[#f2dcae]/10 focus-visible:outline focus-visible:outline-[#fff8ea]">
           {animationPlaying ? 'PAUSE' : 'PLAY'}
         </button>
         <div className="flex items-center justify-between gap-2 min-h-[24px]">
@@ -189,7 +189,7 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
               type="button"
               onClick={triggerBlink}
               title="Play one natural blink"
-              className="min-h-[24px] rounded border border-[#d4b483]/35 px-2 text-[10px] tracking-wider text-[#d5ccbb] transition-colors hover:border-[#d4b483]/60 focus-visible:outline focus-visible:outline-[#eac87f]"
+              className="min-h-[24px] rounded border border-[#f2dcae]/35 px-2 text-[10px] tracking-wider text-[#d5ccbb] transition-colors hover:border-[#f2dcae]/60 focus-visible:outline focus-visible:outline-[#fff8ea]"
             >
               BLINK
             </button>
@@ -199,10 +199,10 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
               aria-pressed={blinkPreview !== null}
               title="Freeze eyes closed to inspect eyelid closure and lashes"
               className={cn(
-                'min-h-[24px] rounded border px-2 text-[10px] tracking-wider transition-colors focus-visible:outline focus-visible:outline-[#eac87f]',
+                'min-h-[24px] rounded border px-2 text-[10px] tracking-wider transition-colors focus-visible:outline focus-visible:outline-[#fff8ea]',
                 blinkPreview !== null
-                  ? 'border-[#eac87f] bg-[#eac87f]/20 text-[#f5ecd8]'
-                  : 'border-[#d4b483]/35 text-[#d5ccbb] hover:border-[#d4b483]/60',
+                  ? 'border-[#fff8ea] bg-[#fff8ea]/20 text-[#fffdf6]'
+                  : 'border-[#f2dcae]/35 text-[#d5ccbb] hover:border-[#f2dcae]/60',
               )}
             >
               {blinkPreview !== null ? 'OPEN EYES' : 'HOLD CLOSED'}
@@ -220,18 +220,18 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
               value={blinkPreview}
               onChange={(e) => setBlinkPreview(parseFloat(e.target.value))}
               aria-label="Eye closure preview"
-              className="h-1 flex-1 cursor-pointer accent-[#d4b483] bg-black/60 rounded"
+              className="h-1 flex-1 cursor-pointer accent-[#f2dcae] bg-black/60 rounded"
             />
-            <span className="w-8 text-right font-mono text-[#eac87f]">{Math.round(blinkPreview * 100)}%</span>
+            <span className="w-8 text-right font-mono text-[#fff8ea]">{Math.round(blinkPreview * 100)}%</span>
           </label>
         )}
-        <div className="flex flex-col gap-1.5 rounded border border-[#d4b483]/18 bg-black/35 p-2 text-[10px]">
+        <div className="flex flex-col gap-1.5 rounded border border-[#f2dcae]/18 bg-black/35 p-2 text-[10px]">
           <div className="flex items-center justify-between gap-2">
             <span className="tracking-wider text-[#d5ccbb]">EXPRESSIONS &amp; SPEECH</span>
             <button
               type="button"
               onClick={resetFacialExpressions}
-              className="min-h-[24px] rounded border border-[#d4b483]/30 px-2 text-[10px] tracking-wider text-[#d5ccbb] hover:border-[#d4b483]/60 focus-visible:outline focus-visible:outline-[#eac87f]"
+              className="min-h-[24px] rounded border border-[#f2dcae]/30 px-2 text-[10px] tracking-wider text-[#d5ccbb] hover:border-[#f2dcae]/60 focus-visible:outline focus-visible:outline-[#fff8ea]"
             >
               RESET
             </button>
@@ -253,10 +253,10 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
                   aria-pressed={active}
                   onClick={() => setFacialExpressions(active ? {} : { [id]: 1 })}
                   className={cn(
-                    'min-h-[24px] rounded border px-2 text-[10px] tracking-wide transition-colors focus-visible:outline focus-visible:outline-[#eac87f]',
+                    'min-h-[24px] rounded border px-2 text-[10px] tracking-wide transition-colors focus-visible:outline focus-visible:outline-[#fff8ea]',
                     active
-                      ? 'border-[#eac87f] bg-[#eac87f]/20 text-[#f5ecd8]'
-                      : 'border-white/10 bg-black/40 text-[#b6ad9c] hover:border-[#d4b483]/50 hover:text-[#e2d8c6]',
+                      ? 'border-[#fff8ea] bg-[#fff8ea]/20 text-[#fffdf6]'
+                      : 'border-white/10 bg-black/40 text-[#b6ad9c] hover:border-[#f2dcae]/50 hover:text-[#e2d8c6]',
                   )}
                 >
                   {label}
@@ -278,9 +278,9 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
                 setFacialExpression(key, v);
               }}
               aria-label="Smile intensity"
-              className="h-1 flex-1 cursor-pointer accent-[#d4b483] bg-black/60 rounded"
+              className="h-1 flex-1 cursor-pointer accent-[#f2dcae] bg-black/60 rounded"
             />
-            <span className="w-8 text-right font-mono text-[#eac87f]">
+            <span className="w-8 text-right font-mono text-[#fff8ea]">
               {Math.round((facialExpressions.smile ?? facialExpressions.smallSmile ?? 0) * 100)}%
             </span>
           </label>
@@ -305,10 +305,10 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
                   aria-pressed={active}
                   onClick={() => setFacialExpressions(active ? {} : { [id]: 0.9 })}
                   className={cn(
-                    'min-h-[24px] rounded border px-1.5 text-[10px] tracking-wide transition-colors focus-visible:outline focus-visible:outline-[#eac87f]',
+                    'min-h-[24px] rounded border px-1.5 text-[10px] tracking-wide transition-colors focus-visible:outline focus-visible:outline-[#fff8ea]',
                     active
-                      ? 'border-[#eac87f] bg-[#eac87f]/20 text-[#f5ecd8]'
-                      : 'border-white/10 bg-black/40 text-[#b6ad9c] hover:border-[#d4b483]/50 hover:text-[#e2d8c6]',
+                      ? 'border-[#fff8ea] bg-[#fff8ea]/20 text-[#fffdf6]'
+                      : 'border-white/10 bg-black/40 text-[#b6ad9c] hover:border-[#f2dcae]/50 hover:text-[#e2d8c6]',
                   )}
                 >
                   {label}
@@ -323,15 +323,15 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
         </label>
         <div className="flex gap-2">
           <button type="button" disabled={exportBusy} onClick={() => void exportGlb(true)}
-            className="border border-[#d4b483]/40 px-2 py-1 disabled:opacity-40 focus-visible:outline focus-visible:outline-[#eac87f]">EXPORT ANIMATED GLB</button>
+            className="border border-[#f2dcae]/40 px-2 py-1 disabled:opacity-40 focus-visible:outline focus-visible:outline-[#fff8ea]">EXPORT ANIMATED GLB</button>
           <button type="button" disabled={exportBusy} onClick={() => void exportGlb(false)}
-            className="border border-[#d4b483]/40 px-2 py-1 disabled:opacity-40 focus-visible:outline focus-visible:outline-[#eac87f]">EXPORT STATIC GLB</button>
+            className="border border-[#f2dcae]/40 px-2 py-1 disabled:opacity-40 focus-visible:outline focus-visible:outline-[#fff8ea]">EXPORT STATIC GLB</button>
         </div>
         <span role="status">{exportStatus}</span>
       </div>
 
       {/* ── Category Navigation Tabs ─────────────────────────────────── */}
-      <div className="flex flex-wrap gap-1.5 rounded-md border border-[#d4b483]/18 bg-black/40 p-1">
+      <div className="flex flex-wrap gap-1.5 rounded-md border border-[#f2dcae]/18 bg-black/40 p-1">
         {(['IDLE', 'ACTION', 'EXPRESSIONS', 'FAVORITES'] as const).map((cat) => {
           const active = poseCategory === cat;
           return (
@@ -345,13 +345,13 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
               className={cn(
                 'relative flex flex-1 min-w-[110px] items-center justify-center gap-1.5 rounded px-2.5 py-1.5 text-[10px] font-medium tracking-[0.06em] transition-all duration-150',
                 active
-                  ? 'border border-[#d8be8c]/70 bg-[#d4b483]/20 text-[#f5ecd8] shadow-[0_0_10px_rgba(212,180,131,0.25)]'
+                  ? 'border border-[#d8be8c]/70 bg-[#f2dcae]/20 text-[#fffdf6] shadow-[0_0_10px_rgba(242,220,174,0.25)]'
                   : 'border border-transparent text-[#a9a192]/70 hover:bg-white/[0.04] hover:text-[#d5ccbb]',
               )}
             >
               <span>{cat}</span>
               {cat === 'FAVORITES' ? (
-                <span className={cn('text-[10px]', active ? 'text-[#eac87f]' : 'text-[#a9a192]/60')}>
+                <span className={cn('text-[10px]', active ? 'text-[#fff8ea]' : 'text-[#a9a192]/60')}>
                   ★{categoryCounts[cat]}
                 </span>
               ) : (
@@ -366,8 +366,8 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
       {!showExternalArchive && (
         <div className="min-h-[220px]">
           {categorizedBuiltinPoses.length === 0 ? (
-            <div className="flex h-[200px] flex-col items-center justify-center gap-2 rounded border border-dashed border-[#d4b483]/15 text-center">
-              <span className="text-[20px] text-[#d4b483]/30">★</span>
+            <div className="flex h-[200px] flex-col items-center justify-center gap-2 rounded border border-dashed border-[#f2dcae]/15 text-center">
+              <span className="text-[20px] text-[#f2dcae]/30">★</span>
               <p className="text-[10px] tracking-wide text-[#b6ad9c]/60">
                 {poseCategory === 'FAVORITES'
                   ? 'No favorite poses yet.\nClick the star (☆) on any pose card to save it here.'
@@ -392,7 +392,7 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
                       'h-[86px] w-full',
                       active
                         ? 'border-[#f0d59e] bg-[#f0d59e]/[0.13] shadow-[0_0_12px_rgba(240,213,158,0.28)]'
-                        : 'border-white/10 bg-[#12141a]/85 hover:border-[#d4b483]/45 hover:bg-[#161a22]',
+                        : 'border-white/10 bg-[#12141a]/85 hover:border-[#f2dcae]/45 hover:bg-[#161a22]',
                     )}
                   >
                     {/* Top Row: Favorite Star & Active Pip */}
@@ -427,7 +427,7 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
                   <button type="button" onClick={() => toggleFavoritePose(pose.id)}
                     aria-label={`${isFav ? 'Remove' : 'Add'} ${pose.label} ${isFav ? 'from' : 'to'} favorites`}
                     aria-pressed={isFav}
-                    className="absolute right-1 top-1 p-1 text-[11px] text-[#eac87f] focus-visible:outline focus-visible:outline-[#eac87f]">
+                    className="absolute right-1 top-1 p-1 text-[11px] text-[#fff8ea] focus-visible:outline focus-visible:outline-[#fff8ea]">
                     {isFav ? '★' : '☆'}
                   </button>
                   </div>
@@ -440,7 +440,7 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
 
       {/* ── External Skyrim Havok Archive Drawer ──────────────────────── */}
       {showExternalArchive && (
-        <div className="flex flex-col gap-2 rounded-md border border-[#d4b483]/15 bg-black/50 p-2.5">
+        <div className="flex flex-col gap-2 rounded-md border border-[#f2dcae]/15 bg-black/50 p-2.5">
           {/* Pack Selection & Search */}
           <div className="flex items-center justify-between gap-1.5">
             <div className="flex items-center gap-1">
@@ -450,7 +450,7 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
                 className={cn(
                   'rounded px-2 py-0.5 text-[9px] tracking-wider transition-all',
                   activeExternalPack === 'halos'
-                    ? 'border border-[#d4b483]/60 bg-[#d4b483]/20 text-[#f5ecd8]'
+                    ? 'border border-[#f2dcae]/60 bg-[#f2dcae]/20 text-[#fffdf6]'
                     : 'border border-white/10 text-[#a9a192]/70 hover:text-[#e2d8c6]',
                 )}
               >
@@ -462,7 +462,7 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
                 className={cn(
                   'rounded px-2 py-0.5 text-[9px] tracking-wider transition-all',
                   activeExternalPack === 'gomapero'
-                    ? 'border border-[#d4b483]/60 bg-[#d4b483]/20 text-[#f5ecd8]'
+                    ? 'border border-[#f2dcae]/60 bg-[#f2dcae]/20 text-[#fffdf6]'
                     : 'border border-white/10 text-[#a9a192]/70 hover:text-[#e2d8c6]',
                 )}
               >
@@ -487,7 +487,7 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
               placeholder="Search pose names..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded border border-[#d4b483]/20 bg-black/60 px-2.5 py-1 text-[10px] text-[#e2d8c6] placeholder-[#b6ad9c]/40 outline-none focus:border-[#d8be8c]/60"
+              className="w-full rounded border border-[#f2dcae]/20 bg-black/60 px-2.5 py-1 text-[10px] text-[#e2d8c6] placeholder-[#b6ad9c]/40 outline-none focus:border-[#d8be8c]/60"
             />
             {searchQuery && (
               <button
@@ -541,24 +541,24 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
         <button
           type="button"
           onClick={() => setShowExternalArchive(true)}
-          className="flex items-center justify-between rounded border border-[#d4b483]/15 bg-black/30 px-2.5 py-1.5 text-[9.5px] tracking-wide text-[#b6ad9c]/80 transition-colors hover:border-[#d4b483]/40 hover:text-[#e2d8c6]"
+          className="flex items-center justify-between rounded border border-[#f2dcae]/15 bg-black/30 px-2.5 py-1.5 text-[9.5px] tracking-wide text-[#b6ad9c]/80 transition-colors hover:border-[#f2dcae]/40 hover:text-[#e2d8c6]"
         >
           <span className="flex items-center gap-1.5">
-            <span className="text-[#eac87f]">◈</span>
+            <span className="text-[#fff8ea]">◈</span>
             BROWSE SKYRIM HAVOK ARCHIVE (72)
           </span>
-          <span className="text-[8.5px] text-[#d4b483]">OPEN →</span>
+          <span className="text-[8.5px] text-[#f2dcae]">OPEN →</span>
         </button>
       )}
 
       {/* ── Bottom Sliders: Pose Intensity & Animation Speed ────────── */}
-      <div className="flex flex-col gap-2.5 border-t border-[#d4b483]/15 pt-2.5">
+      <div className="flex flex-col gap-2.5 border-t border-[#f2dcae]/15 pt-2.5">
         <div className="grid grid-cols-2 gap-3">
           {/* Pose Intensity Slider */}
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between text-[9.5px] tracking-wide text-[#b6ad9c]/85">
               <span>Pose Intensity</span>
-              <span className="font-mono text-[#eac87f] font-semibold">
+              <span className="font-mono text-[#fff8ea] font-semibold">
                 {Math.round(poseIntensity * 100)}%
               </span>
             </div>
@@ -570,7 +570,7 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
               value={poseIntensity}
               onChange={(e) => setPoseIntensity(parseFloat(e.target.value))}
               aria-label="Pose Intensity"
-              className="h-1 w-full cursor-pointer accent-[#d4b483] bg-black/60 rounded"
+              className="h-1 w-full cursor-pointer accent-[#f2dcae] bg-black/60 rounded"
             />
           </div>
 
@@ -578,7 +578,7 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between text-[9.5px] tracking-wide text-[#b6ad9c]/85">
               <span>Animation Speed</span>
-              <span className="font-mono text-[#eac87f] font-semibold">
+              <span className="font-mono text-[#fff8ea] font-semibold">
                 {animationSpeed.toFixed(1)}×
               </span>
             </div>
@@ -590,7 +590,7 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
               value={animationSpeed}
               onChange={(e) => setAnimationSpeed(parseFloat(e.target.value))}
               aria-label="Animation Speed"
-              className="h-1 w-full cursor-pointer accent-[#d4b483] bg-black/60 rounded"
+              className="h-1 w-full cursor-pointer accent-[#f2dcae] bg-black/60 rounded"
             />
           </div>
         </div>

@@ -134,17 +134,17 @@ export function PresetPanel({ manifest: _manifest }: PresetPanelProps) {
       <div className="flex flex-col w-[275px] md:w-[285px] max-h-[calc(100vh-160px)] overflow-y-auto scrollbar-none pr-1">
         <div className="flex flex-col gap-2.5">
           {/* Top Header: PRESETS */}
-          <div className="flex items-center justify-between border-b border-[#d4b483]/14 pb-1">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#efece6]">
+          <div className="flex items-center justify-between border-b border-[#f2dcae]/14 pb-1">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#fffdfa]">
               PRESETS
             </span>
-            <span className="font-mono text-[10px] text-[#a49a88]">
+            <span className="font-mono text-[10px] text-[#cfc7b6]">
               {activeTab === 'face' ? `${slots.length} SLOTS` : `${BODY_PRESET_CARDS.length} CANONICAL`}
             </span>
           </div>
 
           {/* ── Sub-navigation: [FACE PRESETS] vs [BODY PRESETS] ── */}
-          <div className="flex items-center gap-1 border-b border-[#d4b483]/20 pb-2">
+          <div className="flex items-center gap-1 border-b border-[#f2dcae]/20 pb-2">
             <button
               type="button"
               onClick={() => setActiveTab('face')}
@@ -153,8 +153,8 @@ export function PresetPanel({ manifest: _manifest }: PresetPanelProps) {
               className={cn(
                 'flex-1 min-h-[26px] rounded-[3px] border px-2 py-1 text-center font-mono text-[10px] tracking-wider uppercase transition-all',
                 activeTab === 'face'
-                  ? 'border-[#eac87f] bg-[#d4b483]/25 font-bold text-[#f2dfbe] shadow-[0_0_8px_rgba(234,200,127,0.25)]'
-                  : 'border-[#d4b483]/20 bg-black/40 text-[#a9a192] hover:border-[#d4b483]/40 hover:text-[#d5ccbb]',
+                  ? 'border-[#fff8ea] bg-[#f2dcae]/25 font-bold text-[#fffdf6] shadow-[0_0_8px_rgba(255,248,234,0.25)]'
+                  : 'border-[#f2dcae]/20 bg-black/40 text-[#a9a192] hover:border-[#f2dcae]/40 hover:text-[#d5ccbb]',
               )}
             >
               [FACE PRESETS]
@@ -167,8 +167,8 @@ export function PresetPanel({ manifest: _manifest }: PresetPanelProps) {
               className={cn(
                 'flex-1 min-h-[26px] rounded-[3px] border px-2 py-1 text-center font-mono text-[10px] tracking-wider uppercase transition-all',
                 activeTab === 'body'
-                  ? 'border-[#eac87f] bg-[#d4b483]/25 font-bold text-[#f2dfbe] shadow-[0_0_8px_rgba(234,200,127,0.25)]'
-                  : 'border-[#d4b483]/20 bg-black/40 text-[#a9a192] hover:border-[#d4b483]/40 hover:text-[#d5ccbb]',
+                  ? 'border-[#fff8ea] bg-[#f2dcae]/25 font-bold text-[#fffdf6] shadow-[0_0_8px_rgba(255,248,234,0.25)]'
+                  : 'border-[#f2dcae]/20 bg-black/40 text-[#a9a192] hover:border-[#f2dcae]/40 hover:text-[#d5ccbb]',
               )}
             >
               [BODY PRESETS]
@@ -253,18 +253,18 @@ export function PresetPanel({ manifest: _manifest }: PresetPanelProps) {
                                 cancelRename();
                               }
                             }}
-                            className="min-w-0 flex-1 rounded-[1px] border border-white/20 bg-black/60 px-1.5 py-0.5 text-[11px] text-white outline-none focus:border-[#dfba73]"
+                            className="min-w-0 flex-1 rounded-[1px] border border-white/20 bg-black/60 px-1.5 py-0.5 text-[11px] text-white outline-none focus:border-[#f7e6c4]"
                           />
                           <button
                             type="submit"
-                            className="rounded-[2px] bg-[#dfba73] px-2 py-0.5 text-[10px] font-semibold text-black hover:bg-[#eac87f]"
+                            className="rounded-[2px] bg-[#f7e6c4] px-2 py-0.5 text-[10px] font-semibold text-black hover:bg-[#fff8ea]"
                           >
                             OK
                           </button>
                           <button
                             type="button"
                             onClick={() => cancelRename()}
-                            className="rounded-[2px] px-1 py-0.5 text-[11px] text-[#a49a88] hover:text-white"
+                            className="rounded-[2px] px-1 py-0.5 text-[11px] text-[#cfc7b6] hover:text-white"
                           >
                             ✕
                           </button>
@@ -276,11 +276,11 @@ export function PresetPanel({ manifest: _manifest }: PresetPanelProps) {
               </div>
 
               {/* Collapsible Storage & Library */}
-              <div className="mt-1 border-t border-[#d4b483]/14 pt-2">
+              <div className="mt-1 border-t border-[#f2dcae]/14 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowAdvancedLibrary(!showAdvancedLibrary)}
-                  className="flex items-center justify-between w-full text-[10px] font-mono tracking-wider text-[#a49a88] hover:text-[#d4b483] py-1 transition-colors"
+                  className="flex items-center justify-between w-full text-[10px] font-mono tracking-wider text-[#cfc7b6] hover:text-[#f2dcae] py-1 transition-colors"
                 >
                   <span>STORAGE & EXPORT OPTIONS</span>
                   <span>{showAdvancedLibrary ? '▲' : '▼'}</span>
@@ -312,16 +312,16 @@ export function PresetPanel({ manifest: _manifest }: PresetPanelProps) {
                       className={cn(
                         'group flex min-h-[52px] w-full items-center gap-2.5 rounded-[3px] border p-2 text-left transition-all duration-150',
                         isSelected
-                          ? 'border-2 border-[#eac87f] bg-[#d4b483]/15 shadow-[0_0_12px_rgba(234,200,127,0.4)] ring-1 ring-[#eac87f]/60'
-                          : 'border-[#d4b483]/25 bg-black/45 hover:border-[#d4b483]/60 hover:bg-[#d4b483]/10 hover:scale-[1.01]',
+                          ? 'border-2 border-[#fff8ea] bg-[#f2dcae]/15 shadow-[0_0_12px_rgba(255,248,234,0.4)] ring-1 ring-[#fff8ea]/60'
+                          : 'border-[#f2dcae]/25 bg-black/45 hover:border-[#f2dcae]/60 hover:bg-[#f2dcae]/10 hover:scale-[1.01]',
                       )}
                     >
                       <div
                         className={cn(
                           'flex h-9 w-9 shrink-0 items-center justify-center rounded-[2px] border transition-colors',
                           isSelected
-                            ? 'border-[#eac87f] bg-[#d4b483]/25 text-[#f2dfbe]'
-                            : 'border-[#d4b483]/20 bg-black/60 text-[#a49a88] group-hover:border-[#d4b483]/50 group-hover:text-[#e8dcce]',
+                            ? 'border-[#fff8ea] bg-[#f2dcae]/25 text-[#fffdf6]'
+                            : 'border-[#f2dcae]/20 bg-black/60 text-[#cfc7b6] group-hover:border-[#f2dcae]/50 group-hover:text-[#e8dcce]',
                         )}
                       >
                         <IconBodySilhouette className="h-5 w-5" />
@@ -333,8 +333,8 @@ export function PresetPanel({ manifest: _manifest }: PresetPanelProps) {
                             className={cn(
                               'truncate font-mono text-[10.5px] font-semibold tracking-wider transition-colors',
                               isSelected
-                                ? 'text-[#f2dfbe] drop-shadow-[0_0_6px_rgba(234,200,127,0.5)]'
-                                : 'text-[#efece6] group-hover:text-[#fff0d4]',
+                                ? 'text-[#fffdf6] drop-shadow-[0_0_6px_rgba(255,248,234,0.5)]'
+                                : 'text-[#fffdfa] group-hover:text-[#fff0d4]',
                             )}
                           >
                             {card.label}
@@ -343,14 +343,14 @@ export function PresetPanel({ manifest: _manifest }: PresetPanelProps) {
                             className={cn(
                               'shrink-0 rounded-[2px] border px-1.5 py-0.5 font-mono text-[10px] tracking-wider uppercase',
                               isSelected
-                                ? 'border-[#eac87f]/60 bg-[#d4b483]/25 font-bold text-[#f2dfbe]'
-                                : 'border-[#d4b483]/20 bg-black/40 text-[#c4b595]',
+                                ? 'border-[#fff8ea]/60 bg-[#f2dcae]/25 font-bold text-[#fffdf6]'
+                                : 'border-[#f2dcae]/20 bg-black/40 text-[#c4b595]',
                             )}
                           >
                             {card.subtitle}
                           </span>
                         </div>
-                        <span className="truncate text-[10px] text-[#a49a88] group-hover:text-[#c4b9a3]">
+                        <span className="truncate text-[10px] text-[#cfc7b6] group-hover:text-[#c4b9a3]">
                           {card.description}
                         </span>
                       </div>
@@ -358,7 +358,7 @@ export function PresetPanel({ manifest: _manifest }: PresetPanelProps) {
                       {isSelected && (
                         <span
                           aria-hidden="true"
-                          className="shrink-0 font-bold text-[13px] text-[#eac87f] drop-shadow-[0_0_4px_rgba(234,200,127,0.8)]"
+                          className="shrink-0 font-bold text-[13px] text-[#fff8ea] drop-shadow-[0_0_4px_rgba(255,248,234,0.8)]"
                         >
                           ✓
                         </span>
@@ -368,8 +368,8 @@ export function PresetPanel({ manifest: _manifest }: PresetPanelProps) {
                 })}
               </div>
 
-              <div className="mt-1 flex items-start gap-1.5 rounded-[2px] border border-[#d4b483]/15 bg-black/30 p-2">
-                <span className="text-[10px] font-mono leading-relaxed text-[#8f8778]">
+              <div className="mt-1 flex items-start gap-1.5 rounded-[2px] border border-[#f2dcae]/15 bg-black/30 p-2">
+                <span className="text-[10px] font-mono leading-relaxed text-[#bdb5a6]">
                   Presets configure Necoco vertex morph deltas across Body, Hands, and Feet geometry in real time.
                 </span>
               </div>

@@ -127,11 +127,8 @@ export function parseBodySlidePresetXml(xml: string): BodySlidePreset[] {
 
       // A BodySlide preset stores the weight-0 value in `size="small"` and the
       // weight-100 value in `size="big"`. `sliders` is the effective map the
-      // renderer applies, and the app is weight-locked to 0 (see
-      // BODY_WEIGHT_ENABLED in lib/store.ts), so `small` wins. `big` remains
-      // only as a fallback for sliders that never got a small row.
-      // ponytail: single weight track. Add per-weight lerp when
-      // BODY_WEIGHT_ENABLED turns on.
+      // renderer applies on `_0`, so `small` wins and `big` remains as fallback
+      // for sliders that never got a `small` row.
       if (size === 'small') {
         smallSliders[sName] = sValue;
         sliderDetails[sName].small = sValue;
@@ -155,30 +152,6 @@ export function parseBodySlidePresetXml(xml: string): BodySlidePreset[] {
   }
 
   return presets;
-}
-
-/**
- * Reads a preset's slider map at an arbitrary body weight.
- *
- * BodySlide stores the weight-0 value in `size="small"` and the weight-100
- * value in `size="big"` over the *same* mesh, and the game lerps the two. So
- * weight is slider selection, not a second mesh: the body pair's `_0` and `_1`
- * differ only by these rows. `weight = 0` reproduces `_0`, `1` reproduces `_1`.
- */
-export function slidersAtWeight(
-  preset: Pick<BodySlidePreset, 'sliderDetails' | 'sliders'>,
-  weight: number,
-): Record<string, number> {
-  const w = Math.min(1, Math.max(0, weight));
-  const out: Record<string, number> = { ...preset.sliders };
-  if (w === 0) return out;
-  for (const [name, d] of Object.entries(preset.sliderDetails ?? {})) {
-    const small = d.small ?? d.big;
-    const big = d.big ?? d.small;
-    if (small === undefined || big === undefined) continue;
-    out[name] = small + (big - small) * w;
-  }
-  return out;
 }
 
 /**

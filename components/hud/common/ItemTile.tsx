@@ -66,7 +66,7 @@ export function ItemTile({
         title={subtitle ? `${title}\n${subtitle}` : title}
         className={cn(
           'group relative flex h-full w-full items-center justify-center overflow-hidden rounded-[2px] border transition-all duration-150',
-          'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#eac87f]',
+          'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#fff8ea]',
           isSelected
             ? 'border-2 border-white ring-1 ring-white/60 bg-[#282930] shadow-[0_0_10px_rgba(255,255,255,0.2)]'
             : 'border-white/10 bg-[#202126]/90 hover:border-white/30 hover:bg-[#26272e]',

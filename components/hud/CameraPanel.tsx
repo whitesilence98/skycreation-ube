@@ -36,7 +36,7 @@ function SectionTitle({ children, sub }: { children: React.ReactNode; sub?: stri
   return (
     <div className="mb-[4px] flex items-baseline justify-between">
       <h3 className="text-[10px] font-normal tracking-[0.13em] text-[#e6dcc8]/92">{children}</h3>
-      {sub && <span className="text-[10px] tracking-[0.12em] text-[#a49a88]/62">{sub}</span>}
+      {sub && <span className="text-[10px] tracking-[0.12em] text-[#cfc7b6]/62">{sub}</span>}
     </div>
   );
 }
@@ -52,7 +52,7 @@ function ViewReadout() {
   const distance = useViewState((s) => s.distance);
   return (
     <p
-      className="num flex items-center justify-between text-[10px] tracking-[0.08em] text-[#a49a88]/78"
+      className="num flex items-center justify-between text-[10px] tracking-[0.08em] text-[#cfc7b6]/78"
       aria-label="Live camera angle and distance"
     >
       <span>
@@ -140,8 +140,8 @@ export function CameraPanel({ onClose }: CameraPanelProps = {}) {
             className={cn(
               'flex h-[24px] min-h-[24px] items-center gap-1 border px-2 text-[10px] font-mono tracking-[0.06em] transition-colors',
               cameraLockMode === 'locked'
-                ? 'border-[#d8be8c] bg-[#d4b483]/20 text-[#f5ecd8]'
-                : 'border-[#8c8477]/35 bg-black/30 text-[#a49a88] hover:text-[#f0e3c6]',
+                ? 'border-[#d8be8c] bg-[#f2dcae]/20 text-[#fffdf6]'
+                : 'border-[#bbb2a3]/35 bg-black/30 text-[#cfc7b6] hover:text-[#f0e3c6]',
             )}
           >
             <span aria-hidden>{cameraLockMode === 'locked' ? '🔒' : '🔓'}</span>
@@ -151,7 +151,7 @@ export function CameraPanel({ onClose }: CameraPanelProps = {}) {
             type="button"
             onClick={resetCameraView}
             title="Reset to default front face view"
-            className="flex h-[24px] min-h-[24px] items-center gap-[3px] text-[10px] font-mono tracking-[0.08em] text-[#a49a88]/75 transition-colors hover:text-[#f0e3c6]"
+            className="flex h-[24px] min-h-[24px] items-center gap-[3px] text-[10px] font-mono tracking-[0.08em] text-[#cfc7b6]/75 transition-colors hover:text-[#f0e3c6]"
           >
             <IconRevert className="h-[9px] w-[9px]" />
             <span>RESET</span>
@@ -177,10 +177,10 @@ export function CameraPanel({ onClose }: CameraPanelProps = {}) {
                   aria-pressed={active}
                   title={`${opt.label} framing (${opt.desc})`}
                   className={cn(
-                    'flex h-[20px] flex-col items-center justify-center border transition-all duration-150 focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#eac87f]/80',
+                    'flex h-[20px] flex-col items-center justify-center border transition-all duration-150 focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]/80',
                     active
-                      ? 'border-[#d8be8c] bg-[#d4b483]/16 text-[#f2e5cb] shadow-[0_0_8px_rgba(216,190,140,0.2)]'
-                      : 'border-[#8c8477]/28 bg-black/30 text-[#a9a192]/76 hover:border-[#d4b483]/45 hover:text-[#ded5c3]',
+                      ? 'border-[#d8be8c] bg-[#f2dcae]/16 text-[#f2e5cb] shadow-[0_0_8px_rgba(216,190,140,0.2)]'
+                      : 'border-[#bbb2a3]/28 bg-black/30 text-[#a9a192]/76 hover:border-[#f2dcae]/45 hover:text-[#ded5c3]',
                   )}
                 >
                   <span className="text-[10px] font-medium tracking-[0.1em]">{opt.label}</span>
@@ -205,7 +205,7 @@ export function CameraPanel({ onClose }: CameraPanelProps = {}) {
             ariaLabel="Camera drag rotate speed"
             format={(v) => v.toFixed(2)}
           />
-          <p className="text-[10px] tracking-[0.08em] text-[#8f8778]/65">
+          <p className="text-[10px] tracking-[0.08em] text-[#bdb5a6]/65">
             Drag LMB/RMB to orbit · Scroll to zoom
           </p>
         </div>
@@ -222,7 +222,7 @@ export function CameraPanel({ onClose }: CameraPanelProps = {}) {
                 type="button"
                 onClick={() => triggerCameraPose({ yaw: preset.yaw })}
                 title={`Rotate camera to ${preset.label}`}
-                className="flex h-[18px] items-center justify-center border border-[#8c8477]/30 bg-black/32 px-[3px] text-[10px] tracking-[0.08em] text-[#c7bea9]/85 transition-all duration-150 hover:border-[#d4b483]/55 hover:bg-[#d4b483]/[0.08] hover:text-[#f2e7cf] active:scale-[0.98] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#eac87f]/80"
+                className="flex h-[18px] items-center justify-center border border-[#bbb2a3]/30 bg-black/32 px-[3px] text-[10px] tracking-[0.08em] text-[#c7bea9]/85 transition-all duration-150 hover:border-[#f2dcae]/55 hover:bg-[#f2dcae]/[0.08] hover:text-[#f2e7cf] active:scale-[0.98] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]/80"
               >
                 <span>{preset.label}</span>
               </button>
@@ -242,7 +242,7 @@ export function CameraPanel({ onClose }: CameraPanelProps = {}) {
                 type="button"
                 onClick={() => triggerCameraPose({ pitch: preset.pitch })}
                 title={`Set camera pitch to ${preset.label}`}
-                className="flex h-[18px] items-center justify-center border border-[#8c8477]/30 bg-black/32 px-[3px] text-[10px] tracking-[0.08em] text-[#c7bea9]/85 transition-all duration-150 hover:border-[#d4b483]/55 hover:bg-[#d4b483]/[0.08] hover:text-[#f2e7cf] active:scale-[0.98] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#eac87f]/80"
+                className="flex h-[18px] items-center justify-center border border-[#bbb2a3]/30 bg-black/32 px-[3px] text-[10px] tracking-[0.08em] text-[#c7bea9]/85 transition-all duration-150 hover:border-[#f2dcae]/55 hover:bg-[#f2dcae]/[0.08] hover:text-[#f2e7cf] active:scale-[0.98] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]/80"
               >
                 <span>{preset.label}</span>
               </button>
@@ -259,7 +259,7 @@ export function CameraPanel({ onClose }: CameraPanelProps = {}) {
               FIELD OF VIEW
             </span>
             <div className="flex items-center gap-[4px] text-[10px] tracking-[0.08em]">
-              <span className="font-mono text-[#eac87f]">{cameraFov}°</span>
+              <span className="font-mono text-[#fff8ea]">{cameraFov}°</span>
               <span className="text-[#8e8574]">
                 [Skyrim: <span className="text-[#c9b184]">fov {skyrimHov}</span>]
               </span>
@@ -275,7 +275,7 @@ export function CameraPanel({ onClose }: CameraPanelProps = {}) {
               value={cameraFov}
               onChange={(e) => setCameraFov(Number(e.target.value))}
               aria-label="Camera field of view"
-              className="hud-range h-[10px] flex-1 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#eac87f]"
+              className="hud-range h-[10px] flex-1 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#fff8ea]"
               style={{ ['--pct' as string]: `${fovPct}%` }}
             />
             {cameraFov !== CAMERA_FOV_DEFAULT && (
@@ -283,7 +283,7 @@ export function CameraPanel({ onClose }: CameraPanelProps = {}) {
                 type="button"
                 onClick={() => setCameraFov(CAMERA_FOV_DEFAULT)}
                 title="Reset FOV to 27°"
-                className="text-[10px] tracking-[0.08em] text-[#a49a88]/70 hover:text-[#e8dcc2] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#eac87f]/80"
+                className="text-[10px] tracking-[0.08em] text-[#cfc7b6]/70 hover:text-[#e8dcc2] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]/80"
               >
                 [27°]
               </button>
@@ -302,10 +302,10 @@ export function CameraPanel({ onClose }: CameraPanelProps = {}) {
                   aria-pressed={active}
                   title={`Set FOV to ${qp.fov}° (Skyrim: fov ${qp.skyrim})`}
                   className={cn(
-                    'flex h-[16px] items-center justify-center border text-[10px] tracking-[0.06em] transition-all focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#eac87f]/80',
+                    'flex h-[16px] items-center justify-center border text-[10px] tracking-[0.06em] transition-all focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]/80',
                     active
-                      ? 'border-[#d8be8c] bg-[#d4b483]/18 text-[#f2e7cf]'
-                      : 'border-[#8c8477]/22 bg-black/25 text-[#9e9584]/75 hover:border-[#d4b483]/40 hover:text-[#d8cebc]',
+                      ? 'border-[#d8be8c] bg-[#f2dcae]/18 text-[#f2e7cf]'
+                      : 'border-[#bbb2a3]/22 bg-black/25 text-[#9e9584]/75 hover:border-[#f2dcae]/40 hover:text-[#d8cebc]',
                   )}
                 >
                   <span>{qp.label}</span>
@@ -325,7 +325,7 @@ export function CameraPanel({ onClose }: CameraPanelProps = {}) {
               type="button"
               onClick={() => setLighting(LIGHTING_DEFAULTS)}
               title="Restore the default studio lighting rig"
-              className="flex items-center gap-[3px] text-[10px] tracking-[0.1em] text-[#a49a88]/75 transition-colors hover:text-[#f0e3c6] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#eac87f]/80"
+              className="flex items-center gap-[3px] text-[10px] tracking-[0.1em] text-[#cfc7b6]/75 transition-colors hover:text-[#f0e3c6] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]/80"
             >
               <IconRevert className="h-[7px] w-[7px]" />
               <span>RESET LIGHTS</span>
@@ -343,10 +343,10 @@ export function CameraPanel({ onClose }: CameraPanelProps = {}) {
                   aria-pressed={active}
                   title={`Apply the ${rig.label.toLowerCase()} lighting rig`}
                   className={cn(
-                    'flex h-[16px] items-center justify-center border text-[10px] tracking-[0.06em] transition-all focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#eac87f]/80',
+                    'flex h-[16px] items-center justify-center border text-[10px] tracking-[0.06em] transition-all focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]/80',
                     active
-                      ? 'border-[#d8be8c] bg-[#d4b483]/18 text-[#f2e7cf]'
-                      : 'border-[#8c8477]/22 bg-black/25 text-[#9e9584]/75 hover:border-[#d4b483]/40 hover:text-[#d8cebc]',
+                      ? 'border-[#d8be8c] bg-[#f2dcae]/18 text-[#f2e7cf]'
+                      : 'border-[#bbb2a3]/22 bg-black/25 text-[#9e9584]/75 hover:border-[#f2dcae]/40 hover:text-[#d8cebc]',
                   )}
                 >
                   <span>{rig.label}</span>
@@ -426,9 +426,9 @@ export function CameraPanel({ onClose }: CameraPanelProps = {}) {
                 onChange={(e) => setLighting({ keyColor: e.target.value })}
                 title="Key light colour"
                 aria-label="Key light colour"
-                className="h-[11px] w-[24px] cursor-pointer border border-[#8c8477]/40 bg-transparent p-0 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#eac87f]"
+                className="h-[11px] w-[24px] cursor-pointer border border-[#bbb2a3]/40 bg-transparent p-0 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#fff8ea]"
               />
-              <span className="flex-1 text-right text-[10px] tracking-[0.06em] text-[#a49a88]/70">
+              <span className="flex-1 text-right text-[10px] tracking-[0.06em] text-[#cfc7b6]/70">
                 {lighting.keyColor.toUpperCase()}
               </span>
             </div>
@@ -452,10 +452,10 @@ export function CameraPanel({ onClose }: CameraPanelProps = {}) {
                   aria-pressed={active}
                   title={`Environment: ${ENV_LABELS[mode].toLowerCase()}`}
                   className={cn(
-                    'flex h-[16px] items-center justify-center border text-[10px] tracking-[0.06em] transition-all focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#eac87f]/80',
+                    'flex h-[16px] items-center justify-center border text-[10px] tracking-[0.06em] transition-all focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]/80',
                     active
-                      ? 'border-[#d8be8c] bg-[#d4b483]/18 text-[#f2e7cf]'
-                      : 'border-[#8c8477]/22 bg-black/25 text-[#9e9584]/75 hover:border-[#d4b483]/40 hover:text-[#d8cebc]',
+                      ? 'border-[#d8be8c] bg-[#f2dcae]/18 text-[#f2e7cf]'
+                      : 'border-[#bbb2a3]/22 bg-black/25 text-[#9e9584]/75 hover:border-[#f2dcae]/40 hover:text-[#d8cebc]',
                   )}
                 >
                   <span>{ENV_LABELS[mode]}</span>

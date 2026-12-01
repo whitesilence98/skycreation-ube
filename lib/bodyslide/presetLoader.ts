@@ -55,10 +55,6 @@ export const BUILTIN_PRESETS: readonly PresetMeta[] = [
     filePath: '/assets/bodyslide/presets/UBE Necoco V2.xml',
     description: 'Necoco Body v2 with the Bom39 boob addon',
   },
-  /* ponytail: morphs only the bundled Necoco SliderSet, so this preset's shape
-     is approximate (6.3 cm rms vs BodySlide at weight 1). Exact parity needs
-     `UBE SE 2.0 Release Body.osp` + 11 MB `.osd`, which are not in public/.
-     Add them and select the set by `activePreset.set` in HeadModel. */
   {
     id: 'ube-slim-curvy2',
     name: 'UBE Slim Curvy2',

@@ -39,10 +39,10 @@ export function RegionStrip({
               type="button"
               className={cn(
                 'group relative flex h-11 w-full items-center justify-between rounded-sm px-3.5 text-left transition-all',
-                'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dfba73]',
+                'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e6c4]',
                 isSelected
-                  ? 'border border-[#d4b483] bg-[#1a1b20]/90 shadow-[inset_0_0_12px_rgba(212,180,131,0.12)]'
-                  : 'border border-white/5 bg-[#1f2026]/75 hover:border-[#dfba73]/40 hover:bg-[#272830]'
+                  ? 'border border-[#f2dcae] bg-[#1a1b20]/90 shadow-[inset_0_0_12px_rgba(242,220,174,0.12)]'
+                  : 'border border-white/5 bg-[#1f2026]/75 hover:border-[#f7e6c4]/40 hover:bg-[#272830]'
               )}
               aria-pressed={isSelected}
               aria-label={section.label}
@@ -57,7 +57,7 @@ export function RegionStrip({
               {/* Golden accent notch on the top border when active (Image 2 Match) */}
               {isSelected && (
                 <span
-                  className="absolute -top-[1.5px] left-1/2 -translate-x-1/2 h-[2px] w-4 rounded-full bg-[#eac87f]"
+                  className="absolute -top-[1.5px] left-1/2 -translate-x-1/2 h-[2px] w-4 rounded-full bg-[#fff8ea]"
                   aria-hidden
                 />
               )}
@@ -76,7 +76,7 @@ export function RegionStrip({
                 </span>
                 {isCurrentRegion && (
                   <span
-                    className="h-1.5 w-1.5 rounded-full bg-[#d4b483] shadow-[0_0_4px_rgba(212,180,131,0.8)]"
+                    className="h-1.5 w-1.5 rounded-full bg-[#f2dcae] shadow-[0_0_4px_rgba(242,220,174,0.8)]"
                     title="Active 3D Region"
                     aria-hidden
                   />
@@ -88,7 +88,7 @@ export function RegionStrip({
                 className={cn(
                   'text-sm transition-colors',
                   isSelected
-                    ? 'text-[#eac87f] font-normal'
+                    ? 'text-[#fff8ea] font-normal'
                     : 'text-[#75737d] font-light group-hover:text-white'
                 )}
                 aria-hidden
@@ -113,7 +113,7 @@ export function ControlsDisclosure({ children }: { children: React.ReactNode }) 
       open={open}
       onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}
     >
-      <summary className="cursor-pointer select-none py-1 text-xs font-medium text-[#d4b483] hover:text-[#eac87f] flex items-center justify-between">
+      <summary className="cursor-pointer select-none py-1 text-xs font-medium text-[#f2dcae] hover:text-[#fff8ea] flex items-center justify-between">
         <span>Adjust Parameters</span>
         <span className="font-mono text-[10px] text-white/50">{open ? '▾' : '▸'}</span>
       </summary>

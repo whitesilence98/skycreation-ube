@@ -30,7 +30,7 @@ function MinimapPlayerMarker({
         y1={charY}
         x2={lookX}
         y2={lookY}
-        stroke="#eac87f"
+        stroke="#fff8ea"
         strokeWidth="1.5"
         strokeLinecap="round"
       />
@@ -39,7 +39,7 @@ function MinimapPlayerMarker({
         cy={charY}
         r={3.5}
         fill="#ffffff"
-        stroke="#dfba73"
+        stroke="#f7e6c4"
         strokeWidth="1.3"
       />
     </g>
@@ -131,7 +131,7 @@ export function BlueprintMinimap() {
 
   return (
     <div className="flex flex-col items-center border-b border-white/10 pb-2">
-      <div className="relative flex w-full items-center justify-center overflow-hidden rounded-[2px] border border-[#dfba73]/25 bg-[#101319] p-1.5">
+      <div className="relative flex w-full items-center justify-center overflow-hidden rounded-[2px] border border-[#f7e6c4]/25 bg-[#101319] p-1.5">
         <svg
           viewBox={`0 0 ${size} ${size}`}
           className="h-[118px] w-full max-w-[220px]"
@@ -167,8 +167,8 @@ export function BlueprintMinimap() {
               y={fl.y}
               width={fl.w}
               height={fl.h}
-              fill="rgba(212, 180, 131, 0.10)"
-              stroke="rgba(212, 180, 131, 0.22)"
+              fill="rgba(242,220,174, 0.10)"
+              stroke="rgba(242,220,174, 0.22)"
               strokeWidth="0.6"
             />
           ))}
@@ -181,8 +181,8 @@ export function BlueprintMinimap() {
               width={7}
               height={7}
               rx={1}
-              fill={pr.selected ? 'rgba(234, 200, 127, 0.65)' : pr.interactive ? 'rgba(58, 208, 255, 0.35)' : 'rgba(180, 188, 200, 0.32)'}
-              stroke={pr.selected ? '#eac87f' : pr.interactive ? '#67e8f9' : 'rgba(255,255,255,0.28)'}
+              fill={pr.selected ? 'rgba(255,248,234, 0.65)' : pr.interactive ? 'rgba(58, 208, 255, 0.35)' : 'rgba(180, 188, 200, 0.32)'}
+              stroke={pr.selected ? '#fff8ea' : pr.interactive ? '#67e8f9' : 'rgba(255,255,255,0.28)'}
               strokeWidth={pr.selected ? 1.2 : 0.6}
             />
           ))}
@@ -194,7 +194,7 @@ export function BlueprintMinimap() {
               y1={wl.y1}
               x2={wl.x2}
               y2={wl.y2}
-              stroke={wl.selected ? '#eac87f' : '#e4e8ef'}
+              stroke={wl.selected ? '#fff8ea' : '#e4e8ef'}
               strokeWidth={wl.selected ? 3.2 : 2.3}
               strokeDasharray={wl.isDoor ? '4 3' : undefined}
               strokeLinecap="square"

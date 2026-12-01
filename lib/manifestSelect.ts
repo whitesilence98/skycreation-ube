@@ -147,12 +147,10 @@ function defaultRowFor(kind: string, list: Array<PartOption>): PartOption | unde
  * only wrapped when it is still an id.
  */
 export function weightVariantsFor(
-  meshKind: string,
-  row: { weightKey?: string; weightVariants?: { w0: string; w1: string } } | undefined,
+  _meshKind: string,
+  _row: { weightKey?: string; weightVariants?: { w0: string; w1: string } } | undefined,
 ): { w0: string; w1: string } | undefined {
-  if (!row?.weightKey || !row.weightVariants) return undefined;
-  const url = (v: string) => (v.startsWith('/') ? v : convertUrl({ kind: meshKind, id: v, mode: 'mesh' }));
-  return { w0: url(row.weightVariants.w0), w1: url(row.weightVariants.w1) };
+  return undefined;
 }
 
 export function findClothingOption(
@@ -422,7 +420,7 @@ export function resolveManifest(
     ) as PartOption[]),
   ];
   const hairGroups = buildHairGroups(allHairMeshes);
-  const activeHairId = selection.hairMesh ?? (parts.hair?.id && !parts.hair.id.startsWith('hairMesh-') ? parts.hair.id : undefined) ?? 'dint_hair_12';
+  const activeHairId = selection.hairMesh ?? (parts.hair?.id && !parts.hair.id.startsWith('hairMesh-') ? parts.hair.id : undefined) ?? 'reiko_hair';
   const activeHairGroup = findHairGroupForPartId(hairGroups, activeHairId);
 
   const resolvedHairParts: Mo2PartOption[] = [];
@@ -452,7 +450,7 @@ export function resolveManifest(
         resolvedHairParts.push({
           id: p.id,
           label: p.label,
-          mod: (p.raw as any)?.mod || 'Dint999',
+          mod: (p.raw as any)?.mod || 'Custom',
           file: (p.raw as any)?.file || 'hair_03.glb',
           rel: (p.raw as any)?.rel || p.id,
           meshUrl: glbUrl,
