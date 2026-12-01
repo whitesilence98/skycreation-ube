@@ -1,6 +1,6 @@
 # CC-Kit React — Character Creator Studio Architecture
 
-Web-based 3D Skyrim Character Creator & Asset Studio managed with Claude Code Game Studios subagents.
+Web-based 3D Skyrim Character Creator & Asset Studio.
 
 ## Technology Stack
 
@@ -24,7 +24,6 @@ Web-based 3D Skyrim Character Creator & Asset Studio managed with Claude Code Ga
 - `public/assets/`: 3D meshes, textures, catalogues, manifests:
   - `public/assets/mo2/catalogue/`: JSON asset catalogues (hair, body, eyes, skin, makeup, etc.).
 - `scripts/`: Asset sync, python converters, contract verification.
-- `.claude/`: Claude Code Game Studios framework (agents, rules, skills, engines).
 
 ## Key Specialist Agents
 

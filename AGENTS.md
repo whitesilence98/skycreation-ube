@@ -13,10 +13,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 This project is a Web 3D Skyrim Character Creator & Asset Studio powered by Next.js 16, React 19, Three.js, and Claude Code Game Studios presets.
 
 - See [CLAUDE.md](./CLAUDE.md) for full project stack and guidelines.
-- See [.claude/](./.claude/) for Claude Code Game Studios agents, rules, and skills.
-- See [.agents/skills/rigging-expert/](./.agents/skills/rigging-expert/) and [.claude/agents/rigging-engineer.md](./.claude/agents/rigging-engineer.md) for 3D rigging and skeletal architecture.
-- See [.agents/skills/skyrim-mod-expert/](./.agents/skills/skyrim-mod-expert/) and [.claude/agents/skyrim-mod-expert.md](./.claude/agents/skyrim-mod-expert.md) for Skyrim engine internals, NIF, DDS, and MO2 pipelines.
-- See [.agents/skills/bodyslide-expert/](./.agents/skills/bodyslide-expert/) and [.claude/agents/bodyslide-morph-engineer.md](./.claude/agents/bodyslide-morph-engineer.md) for BodySlide, 0NecocoSliders, and OSD binary morph pipelines.
+- See [.agents/skills/rigging-expert/](./.agents/skills/rigging-expert/) for 3D rigging and skeletal architecture.
+- See [.agents/skills/skyrim-mod-expert/](./.agents/skills/skyrim-mod-expert/) for Skyrim engine internals, NIF, DDS, and MO2 pipelines.
+- See [.agents/skills/bodyslide-expert/](./.agents/skills/bodyslide-expert/) for BodySlide, 0NecocoSliders, and OSD binary morph pipelines.
 
 ---
 
@@ -81,7 +80,7 @@ Whenever interacting with or developing in this repository, all agents must stri
   - `npm run check:selection` (Asset & pack selection)
 
 ### 9. BodySlide & 0NecocoSliders Architecture
-- See [.agents/rules/bodyslide-rules.md](./.agents/rules/bodyslide-rules.md) and [.claude/rules/bodyslide-rules.md](./.claude/rules/bodyslide-rules.md).
+- See [.agents/rules/bodyslide-rules.md](./.agents/rules/bodyslide-rules.md).
 - Staged assets in `public/assets/bodyslide/` (`0NecocoSliders.xml`, `UBE SE 2.0 - Necoco Body.osp`, `.osd`, and presets) form the canonical BodySlide foundation.
 - The Body Panel must maintain a clear top toggle between `[BODYSLIDE (0NECOCO)]` high-poly vertex morphs and `[SKELETON SCALE]` RaceMenu bone transforms.
 - Real-time morph vertex delta accumulation in Three.js must execute in $< 1.0\text{ms}$ (60 FPS) and non-destructively recompute vertex normals.

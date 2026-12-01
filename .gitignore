@@ -30,9 +30,6 @@ playwright-report/
 test-results/
 
 # local agent settings
-.claude/settings.local.json
-.claude/agent-memory/
-.claude/worktrees/
 CLAUDE.local.md
 project.local.yaml
 production/session-state/
