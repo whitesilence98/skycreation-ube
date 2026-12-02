@@ -25,13 +25,18 @@ export interface CraniumMaskBands {
 }
 
 /** Authored defaults, measured against the UBE head build. */
+/* `lateralEnd` sits just inside the ear line (the ear starts ~0.09 m out) and
+   `lateralStart` past the temple width (`WIDTH.temple = 0.0775`), so the sides
+   of the skull shrink where a hairstyle's inner cap sits closest. `crownStart`
+   sits well below the hairline (`+0.0894`) and `crownEnd` above the crown, so
+   the hairline band is ~95% masked instead of half. */
 export const DEFAULT_CRANIUM_BANDS: CraniumMaskBands = {
-  crownStart: 0.055,
-  crownEnd: 0.105,
+  crownStart: 0.038,
+  crownEnd: 0.1,
   backStart: 0.02,
   backEnd: -0.04,
-  lateralStart: 0.062,
-  lateralEnd: 0.085,
+  lateralStart: 0.072,
+  lateralEnd: 0.095,
 };
 
 /** Slider ranges. Metres, because every other head-space number is metres. */

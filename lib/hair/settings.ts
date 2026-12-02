@@ -133,6 +133,32 @@ export const HAIR_LIMITS = {
 } as const;
 /** Metres per hair-height slider unit; -10..10 maps to -15..15 mm. */
 export const HAIR_OFFSET_METRES = 0.0015;
+
+/**
+ * Per-hairstyle overrides for the head-fitting pass, keyed by GLB id.
+ *
+ * Empty by default: one global cranium shrink covers every style, and a style
+ * only earns an entry once it is measured to need one. `hairStyleTuning`
+ * matches an id or a mesh URL, so it works from either side of the selection.
+ */
+export interface HairStyleTuning {
+  /** Replaces the global cranium shrink for this style, in millimetres. */
+  craniumShrinkMm?: number;
+  /** Hide the scalp mesh the GLB ships. Default true: `HairlineUnderlay` is
+   *  the only scalp we draw, so two never stack. */
+  hideEmbeddedScalp?: boolean;
+}
+
+export const HAIR_STYLE_TUNING: Record<string, HairStyleTuning> = {};
+
+/** Tuning for a style id or mesh URL; `undefined` when the style has none. */
+export function hairStyleTuning(key: string | null | undefined): HairStyleTuning | undefined {
+  if (!key) return undefined;
+  for (const id of Object.keys(HAIR_STYLE_TUNING)) {
+    if (key.includes(id)) return HAIR_STYLE_TUNING[id];
+  }
+  return undefined;
+}
 /** Slider units → metres for the worn hairstyle's vertical placement. */
 export function hairOffsetMetres(offset: number): number {
   return offset * HAIR_OFFSET_METRES;

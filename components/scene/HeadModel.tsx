@@ -37,6 +37,7 @@ import { EquippedHairPart } from '@/components/scene/EquippedHairPart';
 import { GlbHairPart } from '@/components/scene/GlbHairPart';
 import { HairlineUnderlay } from '@/components/scene/HairlineUnderlay';
 import { applyCraniumShrink, ensureScratch } from '@/lib/hair/craniumShrink';
+import { hairStyleTuning } from '@/lib/hair/settings';
 import { SkeletonRegistry, applySkeletonWeight } from '@/lib/character/skeleton';
 import { useBodySlideStore } from '@/lib/bodyslide/store';
 import {
@@ -1063,7 +1064,14 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
          mutated, so the sculpt brush, `.tri` morphs and body weight keep their
          authored bases and 0 mm restores the head exactly. */
       let composedBase = basePos;
-      const shrinkMm = hairParts.length > 0 && craniumShrinkOn ? craniumShrinkMm : 0;
+      /* A style measured to sit badly on this skull can override the global
+         slider; with no entry this is exactly the slider value. */
+      const styleShrink =
+        hairStyleTuning(hairParts[0]?.id)?.craniumShrinkMm ??
+        hairStyleTuning(hairParts[0]?.meshUrl)?.craniumShrinkMm;
+      const shrinkMm = hairParts.length > 0 && craniumShrinkOn
+        ? (styleShrink ?? craniumShrinkMm)
+        : 0;
       if (shrinkMm > 0) {
         shrunkBaseRef.current = ensureScratch(shrunkBaseRef.current, basePos.length);
         composedBase = applyCraniumShrink(
@@ -1096,7 +1104,8 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
       onDirty();
     },
     [headBuild, bodyCollarWeight, bodyMesh, skeletonRegistry, onDirty, importedHead,
-      hairParts.length, craniumShrinkOn, craniumShrinkMm, craniumBands],
+      hairParts.length, hairParts[0]?.id, hairParts[0]?.meshUrl,
+      craniumShrinkOn, craniumShrinkMm, craniumBands],
   );
 
   // Re-compose head geometry cleanly whenever .tri morphs, sculpt brush strokes, or body morphs update

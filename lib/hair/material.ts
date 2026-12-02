@@ -61,6 +61,18 @@ export function hairMaterialState(
 }
 
 /**
+ * Whether a GLB material's authored `alphaMode: BLEND` should be honoured.
+ *
+ * Exporters routinely write BLEND for a whole hairstyle (Reiko ships one
+ * blended material). Honouring it on a hair card drops `alphaTest` to 0, so
+ * every card blurs against the head and the skull shows through. Only a
+ * scalp/cap mesh has a reason to blend; cards always cut out.
+ */
+export function hairAuthoredBlend(authoredBlend: boolean, isScalpLike: boolean): boolean {
+  return authoredBlend && isScalpLike;
+}
+
+/**
  * Gloss slider → roughness. The old GLB map hit 0.1 at gloss 1 (a mirror under
  * the env map); the floor keeps a highlight, not a chrome sheet.
  */

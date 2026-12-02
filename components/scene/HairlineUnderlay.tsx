@@ -32,14 +32,16 @@ export function HairlineUnderlay({
       new THREE.MeshStandardMaterial({
         /* Opaque: blending the cap into the transparent pass made it show the
            crown through itself. The scalp is a filler, so it keeps a near-zero
-           cutout — dropping its faint texels would open bald patches. */
+           cutout — dropping its faint texels would open bald patches.
+           Front faces only: the interior of a cutout cap would otherwise write
+           depth and occlude the hair cards that sit behind it. */
         transparent: false,
         alphaTest: DEFAULT_HAIR.scalpCutoff,
         depthWrite: true,
         polygonOffset: true,
         polygonOffsetFactor: DEFAULT_HAIR.scalpPolyFactor,
         polygonOffsetUnits: DEFAULT_HAIR.scalpPolyUnits,
-        side: THREE.DoubleSide,
+        side: THREE.FrontSide,
         color: new THREE.Color(hair?.tone ?? '#1a1412'),
         roughness: DEFAULT_HAIR.scalpRoughness,
         metalness: DEFAULT_HAIR.scalpMetalness,

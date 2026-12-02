@@ -4,8 +4,8 @@ import { useEffect, useMemo } from 'react';
 import { useFrame, createPortal } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
-import { DEFAULT_HAIR, hairOffsetMetres, type HairSettings } from '@/lib/hair/settings';
-import { hairMaterialState, hairRoughness } from '@/lib/hair/material';
+import { DEFAULT_HAIR, hairOffsetMetres, hairStyleTuning, type HairSettings } from '@/lib/hair/settings';
+import { hairMaterialState, hairRoughness, hairAuthoredBlend } from '@/lib/hair/material';
 import { useCharacter } from '@/lib/store';
 
 export interface GlbHairPartProps {
@@ -59,6 +59,9 @@ export function GlbHairPart({
   renderOrder = 6,
 }: GlbHairPartProps) {
   const { scene } = useGLTF(url);
+
+  /* Per-style overrides keyed by the GLB path; empty for every shipped style. */
+  const tuning = useMemo(() => hairStyleTuning(url), [url]);
 
   // Clone scene so multiple mounts or instances don't collide
   const cloned = useMemo(() => scene.clone(true), [scene]);
@@ -135,8 +138,12 @@ ${shader.vertexShader}`;
             child.material?.name?.toLowerCase().includes('scalp'));
 
       if (isCapOrScalp) {
-        child.visible = showScalp;
-        if (!showScalp) return;
+        /* One scalp, not two. The GLB's own cap competes with `HairlineUnderlay`
+           at the same depth; the underlay is the one we can tone and offset, so
+           it wins unless a style is explicitly tuned to keep its embedded cap. */
+        const hideEmbedded = tuning?.hideEmbeddedScalp ?? true;
+        child.visible = showScalp && !hideEmbedded;
+        if (!child.visible) return;
       }
 
       child.frustumCulled = false;
@@ -159,13 +166,12 @@ ${shader.vertexShader}`;
           mat.needsUpdate = true;
         }
 
-        if (toneColor && mat.name !== 'Mat_Hl') {
-          // Tint non-hairline hair meshes with user's chosen hair tone
-          mat.color.copy(toneColor);
-        }
+        if (toneColor) mat.color.copy(toneColor);
         if (hair?.gloss !== undefined) mat.roughness = hairRoughness(hair.gloss, hair);
 
-        const state = hairMaterialState(alpha, hair, authored);
+        /* A hair card always wants a cutout; only a scalp/cap mesh has a reason
+           to blend. See `hairAuthoredBlend` for the exporter bug this covers. */
+        const state = hairMaterialState(alpha, hair, hairAuthoredBlend(authored, isCapOrScalp));
         mat.opacity = state.opacity;
         mat.alphaTest = state.alphaTest;
         mat.depthWrite = state.depthWrite;
@@ -173,11 +179,13 @@ ${shader.vertexShader}`;
 
         /* GLB cards ship with normal maps but no TANGENT attribute, so the
            shader derives tangents per-fragment. Harmless, but the highlight
-           frame is noisy across a card; flatten the normal contribution as the
-           gloss rises instead of letting it sparkle like foil. */
+           frame is noisy across a card; flatten the normal contribution when
+           the mesh has no tangents as well as when the hair is faded. */
         if (mat.normalScale) {
           mat.normalScale.setScalar(
-            state.transparent ? (hair?.matNormalFade ?? DEFAULT_HAIR.matNormalFade) : 1,
+            state.transparent || !child.geometry.attributes.tangent
+              ? (hair?.matNormalFade ?? DEFAULT_HAIR.matNormalFade)
+              : 1,
           );
         }
 
@@ -187,7 +195,7 @@ ${shader.vertexShader}`;
         }
       }
     });
-  }, [cloned, applySway, hair, showScalp, renderOrder]);
+  }, [cloned, applySway, hair, showScalp, renderOrder, tuning]);
 
   const physics = useCharacter((s) => s.hairPhysicsEnabled);
   const stiffness = useCharacter((s) => s.secondaryStiffness);

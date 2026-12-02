@@ -26,10 +26,19 @@ assert.equal(craniumMask(0, 0.115, 0.09).toFixed(4), '0.0000', 'forehead plane i
 assert.equal(craniumMask(0.095, 0.115, -0.05).toFixed(4), '0.0000', 'ears clear the mask');
 assert.ok(craniumMask(0, 0.09, 0) > 0 && craniumMask(0, 0.09, 0) < 1, 'hairline is a smooth band');
 
+/* The reported bug: the skull pokes through at the sides, because the mask
+   died at |x| = 0.085 while the temple is 0.0775 and the cheek 0.083. */
+assert.ok(craniumMask(0.0775, 0.09, -0.02) > 0.5,
+  'temple is mostly masked; a hairstyle cap seats there');
+assert.ok(craniumMask(0.083, 0.09, -0.02) > 0.3,
+  'cheek-width skull is still partly masked');
+assert.ok(craniumMask(0, 0.0894, -0.03) > 0.85,
+  'the hairline itself is nearly fully masked, not half');
+
 /* ---------- 2. zero millimetre pass is identity ---------- */
 const N = 6;
 const base = new Float32Array([0, 0.115, -0.05, 0, -0.05, 0.09, 0.07, 0.06, 0.03,
-  0, 0.12, -0.03, 0.09, 0.0, 0.0, 0, 0.1, -0.06]);
+  0, 0.12, -0.03, 0.09, 0.0, 0.0, 0, 0.07, -0.06]);
 const normals = new Float32Array(N * 3).fill(0);
 for (let i = 0; i < N * 3; i += 3) normals[i + 1] = 1;  // all normals point +Y
 const out0 = new Float32Array(base.length);
