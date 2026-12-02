@@ -168,7 +168,10 @@ export function GameSceneViewport(props: GameSceneViewportProps) {
       camera={{
         fov: CAMERA_PRESETS.medium.fov,
         near: 0.1,
-        far: 45,
+        // 500, not 45: the `club` cell owns a 403 m sky sphere and four 182 m
+        // painted backdrops. At 45 they are clipped away and the cell reads as a
+        // void. near 0.1 / far 500 still gives ~2 mm depth precision at 3 m.
+        far: 500,
         position: [
           props.scene.spawn.position[0],
           0.3,

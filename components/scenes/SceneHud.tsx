@@ -398,7 +398,7 @@ export function SceneHud({
 
             <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
               <span className="font-mono text-[10px] text-[#9e978b]">
-                Add more scenes in lib/scenes/registry.ts
+                {SCENE_LIST.length > 1 ? `${SCENE_LIST.length} scenes` : 'Add more scenes in lib/scenes/registry.ts'}
               </span>
               <button
                 type="button"

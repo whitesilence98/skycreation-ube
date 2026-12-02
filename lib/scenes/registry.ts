@@ -1,4 +1,7 @@
 import { GEISHA_SCENE } from '@/lib/scenes/geisha';
+import { GEISHA_COMPOUND_SCENE } from '@/lib/scenes/geishaCompound';
+import { CYBER_SCENE } from '@/lib/scenes/cyber';
+import { CLUB_STREET_SCENE } from '@/lib/scenes/clubStreet';
 import type { SceneDefinition } from '@/lib/scenes/types';
 
 export const DEFAULT_SCENE_ID = 'geisha';
@@ -9,6 +12,9 @@ export const DEFAULT_SCENE_ID = 'geisha';
  */
 export const SCENE_REGISTRY: Readonly<Record<string, SceneDefinition>> = {
   geisha: GEISHA_SCENE,
+  geisha_compound: GEISHA_COMPOUND_SCENE,
+  cyber: CYBER_SCENE,
+  club: CLUB_STREET_SCENE,
 };
 
 export const SCENE_LIST: readonly SceneDefinition[] = Object.values(SCENE_REGISTRY);
