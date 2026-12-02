@@ -115,8 +115,6 @@ export type EnbPreset = 'all' | 'enb' | 'pure';
  *  visible, so switching never drops filters, scroll position or local state. */
 export type Workspace = 'edit' | 'assets' | 'camera' | 'graphics' | 'poses' | 'physics' | 'sculpt' | 'hdr' | 'settings' | 'wardrobe';
 
-export type PoseCategory = 'IDLE' | 'ACTION' | 'EXPRESSIONS' | 'FAVORITES';
-
 /** Colour grade presets. Implemented in `GradeEffect`, not a LUT texture. */
 export type FilterPreset = 'vanilla' | 'dramatic' | 'cinematic' | 'fantasy';
 
@@ -338,12 +336,6 @@ export interface CharacterState extends AnatomySnapshot {
   resetFacialExpressions: () => void;
   autoRigUnskinned: boolean;
   setAutoRigUnskinned: (v: boolean) => void;
-  /** Active category tab in the Poses panel. */
-  poseCategory: PoseCategory;
-  setPoseCategory: (cat: PoseCategory) => void;
-  /** IDs of favorited poses. */
-  favoritePoses: string[];
-  toggleFavoritePose: (id: string) => void;
   /**
    * Body weight, 0–1, live.
    *
@@ -1189,15 +1181,6 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   resetFacialExpressions: () => set({ facialExpressions: {} }),
   autoRigUnskinned: true,
   setAutoRigUnskinned: (autoRigUnskinned) => set({ autoRigUnskinned }),
-  poseCategory: 'IDLE',
-  setPoseCategory: (poseCategory) => set({ poseCategory }),
-  favoritePoses: ['rest', 'relaxed', 'hands-on-hips', 'greeting-wave', 'victory'],
-  toggleFavoritePose: (id) =>
-    set((s) => ({
-      favoritePoses: s.favoritePoses.includes(id)
-        ? s.favoritePoses.filter((p) => p !== id)
-        : [...s.favoritePoses, id],
-    })),
   /* Default weight is 0 (slim _0 mesh) matching Skyrim Creation Engine base. */
   weight: 0,
   setWeight: (_weight) => {

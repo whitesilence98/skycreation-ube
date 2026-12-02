@@ -1,7 +1,6 @@
 'use client';
 
 import { useCharacter } from '@/lib/store';
-import { BODY_POSES } from '@/lib/character/poses';
 import { StudioCard } from '@/components/hud/common/StudioCard';
 import { BracketSlider } from '@/components/hud/common/BracketSlider';
 import { cn } from '@/lib/cn';
@@ -35,10 +34,7 @@ export function BodyProperties({ manifest = null, onClose }: BodyPropertiesProps
   const secondaryWindIntensity = useCharacter((s) => s.secondaryWindIntensity);
   const setSecondaryWindIntensity = useCharacter((s) => s.setSecondaryWindIntensity);
   const triggerSecondaryImpulse = useCharacter((s) => s.triggerSecondaryImpulse);
-  const bodyPoseId = useCharacter((s) => s.bodyPoseId);
-  const setBodyPose = useCharacter((s) => s.setBodyPose);
   const toggleUtil = useCharacter((s) => s.toggleUtil);
-  const setWorkspace = useCharacter((s) => s.setWorkspace);
 
   const content = (
     <div className="flex flex-col gap-3">
@@ -231,7 +227,7 @@ export function BodyProperties({ manifest = null, onClose }: BodyPropertiesProps
                 onClick={() => setHairPhysicsEnabled(!hairPhysicsEnabled)}
                 aria-pressed={hairPhysicsEnabled}
                 className={cn(
-                  'flex items-center justify-between border px-[6px] py-[5px] text-[9px] tracking-wider transition-colors',
+                  'flex items-center justify-between border px-[6px] py-[5px] text-[10px] tracking-wider transition-colors',
                   hairPhysicsEnabled
                     ? 'border-[#f2dcae]/60 bg-[#f2dcae]/12 text-[#e8c691]'
                     : 'border-[#bbb2a3]/30 bg-black/20 text-[#bbb2a3]/60 hover:text-white',
@@ -246,7 +242,7 @@ export function BodyProperties({ manifest = null, onClose }: BodyPropertiesProps
                 onClick={() => setClothPhysicsEnabled(!clothPhysicsEnabled)}
                 aria-pressed={clothPhysicsEnabled}
                 className={cn(
-                  'flex items-center justify-between border px-[6px] py-[5px] text-[9px] tracking-wider transition-colors',
+                  'flex items-center justify-between border px-[6px] py-[5px] text-[10px] tracking-wider transition-colors',
                   clothPhysicsEnabled
                     ? 'border-[#f2dcae]/60 bg-[#f2dcae]/12 text-[#e8c691]'
                     : 'border-[#bbb2a3]/30 bg-black/20 text-[#bbb2a3]/60 hover:text-white',
@@ -289,43 +285,6 @@ export function BodyProperties({ manifest = null, onClose }: BodyPropertiesProps
         )}
       </section>
 
-      {/* ── Quick Pose Presets ──────────────────────────────────── */}
-      <section className="border-t border-[#f2dcae]/15 pt-[12px]">
-        <div className="mb-[6px] flex items-baseline justify-between">
-          <h4 className="text-[10px] font-medium tracking-[0.12em] text-[#d8c9ad]">STANCE &amp; POSE</h4>
-          <button
-            type="button"
-            onClick={() => {
-              setWorkspace('poses');
-            }}
-            className="text-[10px] tracking-[0.08em] text-[#c9b184]/85 underline-offset-2 hover:underline hover:text-[#f0e6d4] leading-tight"
-          >
-            MORE POSES →
-          </button>
-        </div>
-        <div className="grid grid-cols-2 gap-[4px]">
-          {BODY_POSES.slice(0, 4).map((pose) => {
-            const active = bodyPoseId === pose.id;
-            return (
-              <button
-                key={pose.id}
-                type="button"
-                onClick={() => setBodyPose(pose.id)}
-                aria-pressed={active}
-                title={pose.note}
-                className={cn(
-                  'flex items-center justify-center border px-[4px] py-[6px] text-[10px] tracking-[0.1em] transition-colors',
-                  active
-                    ? 'border-[#f2dcae] bg-[#f2dcae]/16 text-[#f0e6d4] font-medium shadow-[0_0_8px_rgba(242,220,174,0.18)]'
-                    : 'border-[#f2dcae]/25 bg-black/20 text-[#a8a294]/75 hover:border-[#f2dcae]/50 hover:text-[#d5cdbd]',
-                )}
-              >
-                {pose.label}
-              </button>
-            );
-          })}
-        </div>
-      </section>
     </div>
   );
 

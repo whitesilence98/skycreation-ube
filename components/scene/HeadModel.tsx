@@ -84,7 +84,7 @@ import {
 import { BodyPhysics } from '@/components/scene/BodyPhysics';
 import { SecondaryPhysics } from '@/components/scene/SecondaryPhysics';
 import { AnimationDirector } from '@/components/scene/AnimationDirector';
-import { applyBodyPose, bodyPose, applyPoseTrack, fetchPoseTrack, BODY_POSES } from '@/lib/character/poses';
+import { applyBodyPose, applyPoseTrack, fetchPoseTrack, BODY_POSES } from '@/lib/character/poses';
 import { buildPoseClip, setAuthoredPose } from '@/lib/character/animation';
 import {
   useMaterialTexture,
