@@ -431,7 +431,7 @@ export function SceneHud({
         <KeyCap keys="V" label="Cam" />
         <KeyCap keys="C" label="Shoulder" />
         <KeyCap keys="B" label="Look Back" />
-        <KeyCap keys="L" label="Ptr Lock" />
+        <KeyCap keys="P" label="Ptr Lock" />
         <KeyCap keys="E" label="Interact" />
         <KeyCap keys="H" label="HUD" />
       </footer>

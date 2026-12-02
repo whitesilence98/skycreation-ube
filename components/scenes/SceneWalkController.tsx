@@ -138,6 +138,7 @@ export function SceneWalkController({
   const focusModeRef = useRef<boolean>(false);
   const lookBehindRef = useRef<boolean>(false);
   const pointerLockedRef = useRef<boolean>(false);
+  const wantLockRef = useRef<boolean>(true); // scenes lock pointer by default
   const draggingRef = useRef<boolean>(false);
   const lastPointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const lastLookInputMsRef = useRef<number>(0);
@@ -201,7 +202,10 @@ export function SceneWalkController({
     const dom = gl.domElement;
 
     const onLockChange = () => {
-      pointerLockedRef.current = document.pointerLockElement === dom;
+      const locked = document.pointerLockElement === dom;
+      pointerLockedRef.current = locked;
+      // User released the pointer (Esc / P): stop auto-locking until they ask again.
+      if (!locked && !paused) wantLockRef.current = false;
       emitHudState();
     };
 
@@ -212,6 +216,9 @@ export function SceneWalkController({
       }
       const k = e.key.toLowerCase();
       keysRef.current[k] = true;
+      if (wantLockRef.current && !paused && document.pointerLockElement !== dom) {
+        dom.requestPointerLock?.();
+      }
 
       if (k === 'e' && !e.repeat && !paused && nearbyRef.current) {
         e.preventDefault();
@@ -238,10 +245,12 @@ export function SceneWalkController({
           wheelOffsetTargetRef.current = 0;
           lastLookInputMsRef.current = performance.now();
         }
-      } else if (k === 'l') {
+      } else if (k === 'l' || k === 'p') {
         if (document.pointerLockElement === dom) {
+          wantLockRef.current = false;
           document.exitPointerLock();
         } else {
+          wantLockRef.current = true;
           dom.requestPointerLock?.();
         }
       }
@@ -264,6 +273,10 @@ export function SceneWalkController({
         e.preventDefault();
         lookBehindRef.current = true;
         lastLookInputMsRef.current = performance.now();
+        return;
+      }
+      if (wantLockRef.current && !paused && document.pointerLockElement !== dom) {
+        dom.requestPointerLock?.();
         return;
       }
       if (document.pointerLockElement !== dom) {
