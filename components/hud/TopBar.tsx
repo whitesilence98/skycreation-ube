@@ -18,7 +18,7 @@ function TopBarRightActions({ manifest }: { manifest: Mo2Manifest | null }) {
     state.applyFaceBaseline();
     state.setAppMode('scene');
     state.setAnimationId('mt_idle');
-    router.push('/scene/geisha');
+    router.push('/scene');
   };
 
   return (

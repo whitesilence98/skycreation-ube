@@ -30,6 +30,8 @@ import { isGradeNeutral } from '@/lib/graphics';
 import { SHADOW_QUALITY_SPEC, useGraphicsSettings } from '@/lib/graphicsSettings';
 import type { Mo2Manifest } from '@/lib/head/faceTexture';
 import { rigDirections } from '@/lib/lighting';
+import type { SceneCameraHudState } from '@/lib/scenes/camera';
+import { CAMERA_PRESETS } from '@/lib/scenes/camera';
 import type { SceneDefinition, SceneHotspot } from '@/lib/scenes/types';
 import { useCharacter, type ToneMappingId } from '@/lib/store';
 
@@ -46,8 +48,10 @@ interface GameSceneViewportProps {
   paused: boolean;
   nearbyHotspot: SceneHotspot | null;
   inspectTarget: SceneInspectTarget | null;
+  cyclePresetNonce?: number;
   onNearbyChange: (hotspot: SceneHotspot | null) => void;
   onInteract: (hotspot: SceneHotspot) => void;
+  onCameraStateChange?: (state: SceneCameraHudState) => void;
   onAssetsReady?: (ready: boolean) => void;
   onIssue?: (issue: string | null) => void;
 }
@@ -58,8 +62,10 @@ function SceneWorld({
   paused,
   nearbyHotspot,
   inspectTarget,
+  cyclePresetNonce,
   onNearbyChange,
   onInteract,
+  onCameraStateChange,
   onAssetsReady,
   onIssue,
 }: GameSceneViewportProps) {
@@ -107,7 +113,7 @@ function SceneWorld({
         color="#f0dfbe"
       />
 
-      <SceneStage scene={scene} nearbyHotspotId={nearbyHotspot?.id ?? null} />
+      <SceneStage key={scene.id} scene={scene} nearbyHotspotId={nearbyHotspot?.id ?? null} />
 
       <SceneCharacter
         manifest={manifest}
@@ -123,8 +129,10 @@ function SceneWorld({
         playerGroupRef={playerGroupRef}
         paused={paused}
         inspectTarget={inspectTarget}
+        cyclePresetNonce={cyclePresetNonce}
         onNearbyChange={onNearbyChange}
         onInteract={onInteract}
+        onCameraStateChange={onCameraStateChange}
       />
 
       <GlbExportBridge />
@@ -158,15 +166,16 @@ export function GameSceneViewport(props: GameSceneViewportProps) {
       dpr={[1, 1.5]}
       shadows
       camera={{
-        fov: 42,
+        fov: CAMERA_PRESETS.medium.fov,
         near: 0.1,
         far: 45,
         position: [
           props.scene.spawn.position[0],
-          0.35,
-          props.scene.spawn.position[2] + 2.45,
+          0.3,
+          props.scene.spawn.position[2] + CAMERA_PRESETS.medium.dist,
         ],
       }}
+      onContextMenu={(e) => e.preventDefault()}
       onCreated={({ gl }) => {
         gl.outputColorSpace = THREE.SRGBColorSpace;
         gl.setClearColor('#121216', 1);

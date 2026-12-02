@@ -11,6 +11,7 @@ import { cn } from '@/lib/cn';
 import { navigateCategory } from '@/lib/editorNav';
 import { useRenderStats } from '@/lib/perf';
 import { SCENE_LIST } from '@/lib/scenes/registry';
+import { CAMERA_PRESETS, type SceneCameraHudState } from '@/lib/scenes/camera';
 import type { SceneDefinition, SceneHotspot } from '@/lib/scenes/types';
 import { useCharacter } from '@/lib/store';
 
@@ -21,9 +22,12 @@ interface SceneHudProps {
   nearbyHotspot: SceneHotspot | null;
   inspectHotspot: SceneHotspot | null;
   sceneSwitcherOpen: boolean;
+  cameraState?: SceneCameraHudState;
+  onCycleCameraPreset?: () => void;
   onInteract: (hotspot: SceneHotspot) => void;
   onCloseInspect: () => void;
   onSetSceneSwitcherOpen: (open: boolean) => void;
+  onSelectScene: (id: string) => void;
   onPauseChange?: (paused: boolean) => void;
 }
 
@@ -43,9 +47,12 @@ export function SceneHud({
   nearbyHotspot,
   inspectHotspot,
   sceneSwitcherOpen,
+  cameraState,
+  onCycleCameraPreset,
   onInteract,
   onCloseInspect,
   onSetSceneSwitcherOpen,
+  onSelectScene,
   onPauseChange,
 }: SceneHudProps) {
   const router = useRouter();
@@ -159,6 +166,25 @@ export function SceneHud({
             <span aria-hidden>◈</span>
             <span>Scenes ({SCENE_LIST.length})</span>
           </button>
+
+          {cameraState && (
+            <button
+              type="button"
+              onClick={onCycleCameraPreset}
+              title="Cycle Camera Distance (Shortcut: V)"
+              className={cn(
+                'hidden sm:flex min-h-[28px] items-center gap-1.5 rounded-[2px] border px-2.5 font-mono text-[10px] tracking-wider uppercase transition-colors',
+                cameraState.focused
+                  ? 'border-[#fff8ea] bg-[#f7e6c4]/25 text-[#fffdf6]'
+                  : 'border-white/15 bg-[#1b1c23]/85 text-[#eee7da] hover:border-[#f7e6c4]/60',
+              )}
+            >
+              <span>Cam: {cameraState.focused ? 'OTS Focus' : CAMERA_PRESETS[cameraState.preset].label}</span>
+              {cameraState.pointerLocked && (
+                <span className="text-[#f7e6c4]">· Locked</span>
+              )}
+            </button>
+          )}
         </div>
 
         {/* Right: FPS + Poses / HDR / ENB / Settings / Export / Hide HUD */}
@@ -342,7 +368,7 @@ export function SceneHud({
                     type="button"
                     onClick={() => {
                       onSetSceneSwitcherOpen(false);
-                      if (!isCurrent) router.push(`/scene/${item.id}`);
+                      if (!isCurrent) onSelectScene(item.id);
                     }}
                     className={cn(
                       'flex items-center justify-between rounded-[2px] border px-3.5 py-3 text-left transition-all',
@@ -398,13 +424,16 @@ export function SceneHud({
       )}
 
       {/* Bottom Controls Hint Bar */}
-      <footer className="pointer-events-auto absolute inset-x-0 bottom-0 z-20 flex h-[40px] items-center justify-center gap-4 sm:gap-6 bg-gradient-to-t from-[#0d0e13]/90 to-transparent px-4">
+      <footer className="pointer-events-auto absolute inset-x-0 bottom-0 z-20 flex h-[40px] flex-wrap items-center justify-center gap-3 sm:gap-5 bg-gradient-to-t from-[#0d0e13]/90 to-transparent px-4">
         <KeyCap keys="WASD" label="Move" />
         <KeyCap keys="Shift" label="Run" />
-        <KeyCap keys="Drag" label="Orbit" />
-        <KeyCap keys="Scroll" label="Zoom" />
+        <KeyCap keys="RMB" label="Focus" />
+        <KeyCap keys="V" label="Cam" />
+        <KeyCap keys="C" label="Shoulder" />
+        <KeyCap keys="B" label="Look Back" />
+        <KeyCap keys="L" label="Ptr Lock" />
         <KeyCap keys="E" label="Interact" />
-        <KeyCap keys="H" label="Hide HUD" />
+        <KeyCap keys="H" label="HUD" />
       </footer>
     </div>
   );

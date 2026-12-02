@@ -17,6 +17,12 @@ export const GEISHA_SCENE: SceneDefinition = {
     minZ: -2.45,
     maxZ: 2.55,
   },
+  cameraWallBounds: {
+    minX: -3.02,
+    maxX: 3.02,
+    minZ: -3.02,
+    maxZ: 3.02,
+  },
   colliders: [
     // Vanity Table & Chair
     { id: 'vanity_table', minX: -0.15, maxX: 0.92, minZ: -1.25, maxZ: -0.45 },

@@ -11,7 +11,8 @@ import type { Mo2Manifest } from '@/lib/head/faceTexture';
 import { resolveManifest } from '@/lib/manifestSelect';
 import { resetAssetCatalogues } from '@/lib/mo2/client';
 import { useAssetCatalogues } from '@/lib/mo2/useAssetCatalogues';
-import { getSceneDefinition } from '@/lib/scenes/registry';
+import { DEFAULT_SCENE_ID, getSceneDefinition } from '@/lib/scenes/registry';
+import type { SceneCameraHudState } from '@/lib/scenes/camera';
 import type { SceneHotspot } from '@/lib/scenes/types';
 import { restoreSession, useCharacter } from '@/lib/store';
 import { preloadDynamicMeshes } from '@/lib/head/dynamicSculpt';
@@ -21,7 +22,13 @@ const GameSceneViewport = dynamic(
   { ssr: false },
 );
 
-export function GameSceneShell({ sceneId }: { sceneId: string }) {
+export function GameSceneShell({
+  sceneId,
+  onSelectScene,
+}: {
+  sceneId: string;
+  onSelectScene: (id: string) => void;
+}) {
   const router = useRouter();
   const scene = useMemo(() => getSceneDefinition(sceneId), [sceneId]);
 
@@ -32,6 +39,14 @@ export function GameSceneShell({ sceneId }: { sceneId: string }) {
   const [inspectHotspot, setInspectHotspot] = useState<SceneHotspot | null>(null);
   const [sceneSwitcherOpen, setSceneSwitcherOpen] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [fading, setFading] = useState(false);
+  const [cyclePresetNonce, setCyclePresetNonce] = useState(0);
+  const [cameraHud, setCameraHud] = useState<SceneCameraHudState>({
+    preset: 'medium',
+    focused: false,
+    pointerLocked: false,
+    shoulder: 'right',
+  });
 
   const assetSelection = useCharacter((s) => s.assetSelection);
   const equipment = useCharacter((s) => s.equipment);
@@ -86,6 +101,19 @@ export function GameSceneShell({ sceneId }: { sceneId: string }) {
     [manifest, assetSelection, catalogues, equipment, unrestrictedSlots],
   );
 
+  const selectScene = useCallback(
+    (next: string) => {
+      if (next === scene?.id) return;
+      setSceneSwitcherOpen(false);
+      setFading(true);
+      window.setTimeout(() => {
+        onSelectScene(next);
+        setFading(false);
+      }, 180);
+    },
+    [scene?.id, onSelectScene],
+  );
+
   const handleInteract = useCallback(
     (hotspot: SceneHotspot) => {
       const action = hotspot.action;
@@ -129,7 +157,7 @@ export function GameSceneShell({ sceneId }: { sceneId: string }) {
         </div>
         <button
           type="button"
-          onClick={() => router.push('/scene/geisha')}
+          onClick={() => selectScene(DEFAULT_SCENE_ID)}
           className="rounded-[2px] border border-[#f7e6c4]/50 bg-[#f7e6c4]/15 px-4 py-2 font-mono text-xs uppercase hover:bg-[#f7e6c4]/25"
         >
           Enter Geisha Room
@@ -151,8 +179,10 @@ export function GameSceneShell({ sceneId }: { sceneId: string }) {
               paused={paused}
               nearbyHotspot={nearbyHotspot}
               inspectTarget={inspectTarget}
+              cyclePresetNonce={cyclePresetNonce}
               onNearbyChange={setNearbyHotspot}
               onInteract={handleInteract}
+              onCameraStateChange={setCameraHud}
               onAssetsReady={setAssetsReady}
             />
           </WebGLErrorBoundary>
@@ -174,12 +204,20 @@ export function GameSceneShell({ sceneId }: { sceneId: string }) {
           nearbyHotspot={nearbyHotspot}
           inspectHotspot={inspectHotspot}
           sceneSwitcherOpen={sceneSwitcherOpen}
+          cameraState={cameraHud}
+          onCycleCameraPreset={() => setCyclePresetNonce((n) => n + 1)}
           onInteract={handleInteract}
           onCloseInspect={() => setInspectHotspot(null)}
           onSetSceneSwitcherOpen={setSceneSwitcherOpen}
+          onSelectScene={selectScene}
           onPauseChange={setPaused}
         />
       )}
+
+      <div
+        aria-hidden
+        className={`pointer-events-none absolute inset-0 z-30 bg-[#121216] transition-opacity duration-200 ${fading ? 'opacity-100' : 'opacity-0'}`}
+      />
     </main>
   );
 }

@@ -32,6 +32,7 @@ export interface AnimationDirectorProps {
 }
 
 const POSE_FADE_SECONDS = 0.35;
+const LOCOMOTION_FADE_SECONDS = 0.18;
 
 /** Blender-authored XP32 clips, retargeted at load via `glbClipRetarget`. */
 const GLB_ANIMATIONS_URL = '/assets/animations/animations.glb';
@@ -75,7 +76,7 @@ export function AnimationDirector({
   /** Current + outgoing pose clips, retained so a fade is never uncached. */
   const poseClipsRef = useRef<THREE.AnimationClip[]>([]);
   const locomotionActionRef = useRef<THREE.AnimationAction | null>(null);
-  const locomotionClipRef = useRef<THREE.AnimationClip | null>(null);
+  const locomotionClipsRef = useRef<THREE.AnimationClip[]>([]);
   const lastPoseIdRef = useRef<string | null>(null);
   /** Blender-authored GLB clips, retargeted onto this registry. */
   const [glbClips, setGlbClips] = useState<Map<string, THREE.AnimationClip>>(new Map());
@@ -162,12 +163,7 @@ export function AnimationDirector({
   }, [registry]);
 
   useEffect(() => {
-    locomotionActionRef.current?.stop();
-    locomotionActionRef.current = null;
-    if (locomotionClipRef.current) {
-      mixer.uncacheClip(locomotionClipRef.current);
-      locomotionClipRef.current = null;
-    }
+    const previous = locomotionActionRef.current;
 
     if (isFullBodyAnimation(animationId)) {
       const clip = glbClips.get(animationId);
@@ -176,14 +172,37 @@ export function AnimationDirector({
         const action = mixer.clipAction(clip);
         action.setLoop(THREE.LoopRepeat, Infinity);
         action.enabled = true;
-        action.setEffectiveWeight(1);
+        action.reset();
         action.play();
+
+        if (previous && previous !== action) {
+          if (playingRef.current) {
+            action.setEffectiveWeight(1);
+            previous.crossFadeTo(action, LOCOMOTION_FADE_SECONDS, false);
+          } else {
+            previous.stop();
+            action.setEffectiveWeight(1);
+          }
+        } else {
+          action.setEffectiveWeight(1);
+        }
+
+        const retained = [clip, ...locomotionClipsRef.current.filter((c) => c !== clip)].slice(0, 2);
+        for (const stale of locomotionClipsRef.current) {
+          if (!retained.includes(stale)) mixer.uncacheClip(stale);
+        }
+        locomotionClipsRef.current = retained;
         locomotionActionRef.current = action;
-        locomotionClipRef.current = clip;
         return;
       }
     }
 
+    previous?.stop();
+    locomotionActionRef.current = null;
+    for (const stale of locomotionClipsRef.current) {
+      mixer.uncacheClip(stale);
+    }
+    locomotionClipsRef.current = [];
     poseActionRef.current?.setEffectiveWeight(1);
   }, [mixer, registry, animationId, registryVersion, glbClips]);
 

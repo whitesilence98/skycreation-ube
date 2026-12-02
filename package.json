@@ -46,6 +46,7 @@
     "check:animation:glb": "node scripts/check_glb_selfie.cjs",
     "check:animation:switch": "node scripts/check_animation_switch.cjs",
     "check:editor": "node scripts/check_editor_shell.cjs",
+    "check:camera": "node scripts/check_camera.cjs",
     "check:editor:screens": "node scripts/check_editor_browser.cjs",
     "check:deform": "node scripts/check_anatomy_deformation.cjs",
     "check:anatomy": "node scripts/check_anatomy_params.cjs",

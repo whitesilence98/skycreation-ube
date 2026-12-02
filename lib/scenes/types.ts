@@ -71,6 +71,8 @@ export interface SceneDefinition {
     yaw: number;
   };
   walkBounds: SceneBounds;
+  /** Physical interior wall bounds for camera spring-arm collision (defaults to walkBounds). */
+  cameraWallBounds?: SceneBounds;
   colliders: readonly SceneColliderBox[];
   hotspots: readonly SceneHotspot[];
   accentLights?: readonly SceneAccentLight[];
