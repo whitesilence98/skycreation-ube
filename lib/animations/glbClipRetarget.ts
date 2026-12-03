@@ -44,6 +44,14 @@ import { GLB_ANIMATION_CLIPS } from '@/lib/animations/authoredAnimation';
 
 const SAMPLE_FPS = 30;
 
+/**
+ * Bones the soft-body sim writes after the mixer. A retargeted rotation track on
+ * one of these is overwritten in the same frame, so it is dropped at source.
+ * Not `Breast00` - it carries no skin, so animating it is still meaningful.
+ */
+const PHYSICS_OWNED =
+  /^(?:[LR] Breast0[1-3]|NPC [LR] Breast|NPC [LR] Pectoral|NPC [LR] Butt|Butt|HDT Belly|NPC Belly\d*|Belly)$/;
+
 /** Depth below the root, so parents are retargeted before their children. */
 function boneDepth(bone: THREE.Bone): number {
   let depth = 0;
@@ -119,6 +127,10 @@ export function retargetGlbClipToRegistry(
 
   const targets: { name: string; bone: THREE.Bone; node: THREE.Object3D; depth: number }[] = [];
   for (const [name, bone] of registry.byName) {
+    /* Physics owns these bones outright: it writes them post-mixer, so a
+       retargeted rotation track would be overwritten the same frame anyway.
+       Measured 1,674 channels across the 18 shipped clips. */
+    if (PHYSICS_OWNED.test(name)) continue;
     /* GLTFLoader runs node names through `PropertyBinding.sanitizeNodeName`
        (`NPC L Hand [LHnd]` -> `NPC_L_Hand__LHnd_`), so check both forms. */
     const node = nodes.get(name) ?? nodes.get(THREE.PropertyBinding.sanitizeNodeName(name));

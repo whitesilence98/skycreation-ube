@@ -795,7 +795,13 @@ export function applyNeckDelta(
     }
   }
 
-  if (posAttr.count !== 11498 && posAttr.count !== 11761) {
+  /* `NECK_DELTA_INDICES` and `NECK_SEAM_HEAD_INDICES` were regenerated against
+     the 11761-vertex UBE base (commit 25b9688). The 11498 RaceMenu-export heads
+     still ship, but their vertex order is the *old* topology: every one of these
+     index lists would name a different vertex, moving 458 unrelated points and
+     tearing the jaw. Both tables are 11761-only, so a foreign topology leaves
+     the neck exactly as authored — a visible wide collar, never a mangled one. */
+  if (posAttr.count !== 11761) {
     posAttr.needsUpdate = true;
     if (normAttr && currentNorm) {
       normAttr.needsUpdate = true;

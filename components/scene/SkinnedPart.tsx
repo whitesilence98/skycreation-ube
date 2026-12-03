@@ -184,6 +184,7 @@ function buildPart(
      mesh's own world transform into the result. */
   object.bind(registered.skeleton, new THREE.Matrix4());
   object.updateMatrixWorld(true);
+  registry.registerSkinnedMesh(object);
   return object;
 }
 

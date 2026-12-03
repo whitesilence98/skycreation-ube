@@ -518,6 +518,14 @@ export interface CharacterState extends AnatomySnapshot {
   setPanelMode: (mode: 'mesh' | 'texture') => void;
   setAssets: (patch: Partial<Record<AssetKind, string | null>>) => void;
   setAssetCatalogue: (kind: AssetKind, entries: CatalogueEntry[]) => void;
+  /**
+   * A/B head comparator slots. The *live* head stays `assetSelection.headMesh`;
+   * these only remember which two heads the flip button toggles between.
+   * Scratch comparison state, deliberately not persisted to the session.
+   */
+  headCompareA: string | null;
+  headCompareB: string | null;
+  setHeadCompare: (side: 'a' | 'b', id: string | null) => void;
   /** Which category the asset panel lists. Set by the HUD's sub-tabs. */
   activeCategory: ActiveCategory;
   /** Makeup / tattoo layers, in draw order. */
@@ -1376,6 +1384,11 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   },
   assetSelection: {},
   assetCatalogues: {},
+  headCompareA: null,
+  headCompareB: null,
+  setHeadCompare: (side, id) => set(s =>
+    side === 'a' ? { headCompareA: id } : { headCompareB: id },
+  ),
   equipment: {},
   equipSlot: 'top',
   setEquipSlot: (equipSlot) => set({ equipSlot }),

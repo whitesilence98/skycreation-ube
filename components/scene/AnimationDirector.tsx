@@ -230,13 +230,17 @@ export function AnimationDirector({
 
   useFrame((_, delta) => {
     if (!poseActionRef.current) return;
-    stepMixer(mixer, delta, animationPlaying, animationSpeed);
+    /* One clamp for the whole rig: BodyPhysics and SecondaryPhysics both read
+       this frame's world matrices, so a backgrounded-tab delta must not reach
+       the mixer and desynchronise them from the springs. */
+    const dt = Math.min(delta, 0.033);
+    stepMixer(mixer, dt, animationPlaying, animationSpeed);
     resolveArmCollisions(registry, 0);
     const { left, right } =
       blinkPreview !== null
         ? { left: blinkPreview, right: blinkPreview }
         : blinkController.step(
-            delta * (animationPlaying ? animationSpeed : 1),
+            dt * (animationPlaying ? animationSpeed : 1),
             autoBlink && animationPlaying,
           );
     if (

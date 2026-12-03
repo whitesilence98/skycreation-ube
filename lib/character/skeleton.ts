@@ -184,12 +184,28 @@ export class SkeletonRegistry {
   /** Scene node holding the bone roots. Identity transform; bones are already
    *  in render space, so nothing below should re-scale them. */
   readonly group = new THREE.Group();
+  /** Every mesh bound against this registry, for the weight-based soft-body scan. */
+  readonly skinnedMeshes = new Set<THREE.SkinnedMesh>();
   private readonly frame: string;
   private readonly listeners = new Set<() => void>();
 
   constructor(frame = 'head') {
     this.frame = frame;
     this.group.name = 'SkeletonRoot';
+  }
+
+  /**
+   * Record a bound mesh so discovery can read its skin weights.
+   *
+   * ponytail: entries are never evicted. A swapped outfit's mesh leaves the
+   * scene graph, so `discoverSoftBones` skips it by `parent === null`.
+   */
+  registerSkinnedMesh(mesh: THREE.SkinnedMesh): void {
+    if (this.skinnedMeshes.has(mesh)) return;
+    this.skinnedMeshes.add(mesh);
+    /* Soft-body discovery re-runs here: a mesh that arrives after the bones
+       (everything async-loads) is the one that supplies the weight data. */
+    for (const listener of this.listeners) listener();
   }
 
   /** Subscribe to asynchronous bone-table additions/re-parenting. */
