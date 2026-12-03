@@ -61,6 +61,7 @@ import {
 import type { AssetSelection, AssetKind, AssetCatalogues, UiCategory } from '@/lib/manifestSelect';
 import type { EquipSelection, EquipSlot } from '@/lib/equipment';
 import { DEFAULT_HAIR, coerceHair, applyHairStyle as hairStyle, type HairSettings, type HairTab } from '@/lib/hair/settings';
+import { DEFAULT_EYE, coerceEye, type EyeSettings } from '@/lib/eye/settings';
 /** Active studio workspace page controlled via the top switch bar. */
 export type StudioPage = 'default' | 'expressions' | 'ube_morphs' | 'sculpt' | 'head_base' | 'body_paint' | 'smart';
 import type { CatalogueEntry } from '@/lib/mo2/types';
@@ -261,6 +262,9 @@ export interface CharacterState extends AnatomySnapshot {
   setHair: (patch: Partial<HairSettings>) => void;
   applyHairStyle: (id: string) => void;
   setHairTab: (tab: HairTab) => void;
+  eye: EyeSettings;
+  setEye: (patch: Partial<EyeSettings>) => void;
+  resetEye: () => void;
   bodyTab: BodyTab;
   setBodyTab: (tab: BodyTab) => void;
   name: string;
@@ -1038,6 +1042,9 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   hair: PRESETS[0].hair ? coerceHair({ ...DEFAULT_HAIR, ...PRESETS[0].hair }) : { ...DEFAULT_HAIR },
   hairTab: 'STYLE',
   setHairTab: (hairTab) => set({ hairTab }),
+  eye: { ...DEFAULT_EYE },
+  setEye: (patch) => set((s) => ({ eye: coerceEye({ ...s.eye, ...patch }) })),
+  resetEye: () => set({ eye: { ...DEFAULT_EYE } }),
   studioPage: 'default',
   setStudioPage: (studioPage) => set({ studioPage }),
   setHair: (patch) => set((s) => {
@@ -1784,6 +1791,7 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
         browGloss: payload.browGloss ?? s.browGloss,
         browGlossy: payload.browGlossy ?? s.browGlossy,
         hair: payload.hair ? coerceHair({ ...s.hair, ...payload.hair }) : s.hair,
+        eye: payload.eye ? coerceEye({ ...s.eye, ...payload.eye }) : s.eye,
         overlayLayers: payload.overlays ?? s.overlayLayers,
         /* A replacement stack invalidates the panel's `kind:id` selection; a
            file that carries no overlays keeps both. */
@@ -1813,6 +1821,7 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
       equipment: s.equipment,
       weight: s.weight,
       hair: { ...s.hair },
+      eye: { ...s.eye },
       browColor: s.browColor,
       browOpacity: s.browOpacity,
       browGloss: s.browGloss,

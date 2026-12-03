@@ -33,6 +33,7 @@ import {
   sanitizeOverlayLayers,
 } from '@/lib/presetIO';
 import { coerceBodyPaintMap, createDefaultBodyPaintMap, type BodyPaintMap } from '@/lib/head/bodyPaintTypes';
+import { coerceEye, type EyeSettings } from '@/lib/eye/settings';
 import { CATEGORY_MAP, type AssetSelection, type UiCategory } from '@/lib/manifestSelect';
 import { isEquipSelection, isEquipSlot, type EquipSelection, type EquipSlot } from '@/lib/equipment';
 import { HAIR_TABS, coerceHair, type HairSettings, type HairTab } from '@/lib/hair/settings';
@@ -150,6 +151,7 @@ export interface PersistedSession extends AnatomySnapshot {
   panelMode: 'mesh' | 'texture';
   activeCategory: ActiveCategory;
   overlayLayers: OverlayLayer[];
+  eye?: EyeSettings;
   cameraFov?: number;
   cameraLockMode?: 'locked' | 'free';
 }
@@ -264,6 +266,7 @@ export function coerceSession(raw: unknown, defaults: PersistedSession): Persist
     anatomyColors: coerceAnatomyColors(o.anatomyColors),
     anatomyMode: o.anatomyMode === 'advanced' ? 'advanced' : 'legacy',
     hair: coerceHair(o.hair),
+    eye: coerceEye(o.eye),
     hairTab: isOneOf(HAIR_TABS, o.hairTab) ? o.hairTab : defaults.hairTab,
     name: typeof o.name === 'string' && o.name.trim() ? o.name.slice(0, 14) : NAME_DEFAULT,
     activeRegion: isRegionId(o.activeRegion) ? o.activeRegion : defaults.activeRegion,
@@ -354,6 +357,7 @@ export function pickSession(s: PersistedSession): PersistedSession {
     anatomyColors: { ...s.anatomyColors },
     anatomyMode: s.anatomyMode,
     hair: { ...s.hair },
+    eye: s.eye ? { ...s.eye } : coerceEye(undefined),
     hairTab: s.hairTab,
     name: s.name,
     activeRegion: s.activeRegion,

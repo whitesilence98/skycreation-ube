@@ -9,6 +9,7 @@ import {
   type TransformMode,
 } from '@/lib/regions';
 import { coerceHair, type HairSettings } from '@/lib/hair/settings';
+import { coerceEye, type EyeSettings } from '@/lib/eye/settings';
 import { coerceBodyPaintMap, type BodyPaintMap } from '@/lib/head/bodyPaintTypes';
 import type { GizmoPose, OverlayLayer } from '@/lib/store';
 import { ASSET_KINDS, type AssetSelection } from '@/lib/manifestSelect';
@@ -64,6 +65,7 @@ export interface PresetFile extends Partial<AnatomySnapshot> {
   weight?: number;
   /** The makeup / tattoo stack, in draw order. */
   hair?: HairSettings;
+  eye?: EyeSettings;
   browColor?: string;
   browOpacity?: number;
   browGloss?: number;
@@ -308,6 +310,7 @@ export interface PresetPayload extends Partial<AnatomySnapshot> {
   weight?: number;
   /** Makeup / tattoo layers, when the file records them. */
   hair?: HairSettings;
+  eye?: EyeSettings;
   browColor?: string;
   browOpacity?: number;
   browGloss?: number;
@@ -499,6 +502,7 @@ export function buildPresetFile(args: {
   equipment?: EquipSelection;
   weight?: number;
   hair?: HairSettings;
+  eye?: EyeSettings;
   browColor?: string;
   browOpacity?: number;
   browGloss?: number;
@@ -528,6 +532,7 @@ export function buildPresetFile(args: {
     equipment: args.equipment,
     weight: args.weight,
     hair: args.hair,
+    eye: args.eye,
     browColor: args.browColor,
     browOpacity: args.browOpacity,
     browGloss: args.browGloss,
@@ -751,6 +756,7 @@ export function parsePreset(text: string, fileName?: string): PresetPayload {
       equipment: isEquipSelection(obj.equipment) ? obj.equipment : undefined,
       weight: coerceWeight(obj.weight),
       hair: obj.hair && typeof obj.hair === 'object' && !Array.isArray(obj.hair) ? coerceHair(obj.hair) : undefined,
+      eye: obj.eye && typeof obj.eye === 'object' && !Array.isArray(obj.eye) ? coerceEye(obj.eye) : undefined,
       browColor: typeof obj.browColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(obj.browColor) ? obj.browColor : undefined,
       browOpacity: typeof obj.browOpacity === 'number' && Number.isFinite(obj.browOpacity) ? Math.min(1, Math.max(0.05, obj.browOpacity)) : undefined,
       browGloss: typeof obj.browGloss === 'number' && Number.isFinite(obj.browGloss) ? Math.min(1, Math.max(0, obj.browGloss)) : undefined,

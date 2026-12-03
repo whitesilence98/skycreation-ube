@@ -18,6 +18,7 @@ import { TATTOO_INK_SWATCHES, tattooLabel } from '@/components/hud/TattooPicker'
 import { LASH_INK_SWATCHES } from '@/components/hud/LashesProperties';
 import { MouthPicker } from '@/components/hud/MouthPicker';
 import { toOverlayDataUrl } from '@/lib/head/imageUpload';
+import { EYE_LIMITS, EYE_PATTERNS, EYE_SWATCHES } from '@/lib/eye/settings';
 import { cn } from '@/lib/cn';
 
 export type MakeupSectionId =
@@ -284,6 +285,7 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
   const setActiveSection = useCharacter((s) => s.setMakeupSection);
   const [eyeFilter, setEyeFilter] = useState<'ALL' | 'ZHIZHEN' | 'UBE'>('ALL');
   const [eyeMakeupFilter, setEyeMakeupFilter] = useState<'ALL' | 'EYELINER' | 'EYESHADOW'>('ALL');
+  const [irisTarget, setIrisTarget] = useState<'LINKED' | 'L' | 'R'>('LINKED');
   const [searchQuery, setSearchQuery] = useState('');
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -326,11 +328,14 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
   const setLinkBrowToHair = useCharacter((s) => s.setLinkBrowToHair);
   const hairTone = useCharacter((s) => s.hair.tone);
 
-  // ── 3. Eyelashes State ─────────────────────────────────────────────
+  // ── 3. Eyelashes & AAA Eye State ───────────────────────────────────
   const lashesColor = useCharacter((s) => s.lashesColor);
   const setLashesColor = useCharacter((s) => s.setLashesColor);
   const lashesOpacity = useCharacter((s) => s.lashesOpacity);
   const setLashesOpacity = useCharacter((s) => s.setLashesOpacity);
+  const eye = useCharacter((s) => s.eye);
+  const setEye = useCharacter((s) => s.setEye);
+  const resetEye = useCharacter((s) => s.resetEye);
 
   // ── 4. Overlay Layer Stack State (single-select replacement per slot) ──
   const overlayLayers = useCharacter((s) => s.overlayLayers);
@@ -789,7 +794,8 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
   };
 
   const eyeMeshes = catalogues.eyeMesh ?? [];
-  const showItemGrid = currentSection !== null && currentSection.id !== 'mouth';
+  const isGlbPupils = currentSection?.id === 'pupils' && eye.useGlbEye;
+  const showItemGrid = currentSection !== null && currentSection.id !== 'mouth' && !isGlbPupils;
   const showSearchInput = showItemGrid && currentSection.id !== 'skin_texture' && categoryItems.length > 8;
 
   return (
@@ -879,11 +885,69 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
                 >
                   {linkBrowToHair ? '✦ LINKED TO HAIR' : 'CUSTOM COLOR'}
                 </button>
+              ) : currentSection?.id === 'pupils' && eye.useGlbEye ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetEye();
+                    setIrisTarget('LINKED');
+                    showToast?.('Reset AAA GLB eye settings');
+                  }}
+                  title="Reset eye color, gaze, and shader tuning"
+                  className="min-h-[24px] rounded-xs border border-white/10 bg-black/40 px-2 py-0.5 font-mono text-[10px] tracking-wider text-[#cfc7b6] hover:border-[#f7e6c4] hover:text-[#fff6e2] transition-colors"
+                >
+                  ↺ RESET EYES
+                </button>
               ) : null}
             </div>
 
-            {/* Single compact Sub-Filter Strip */}
+            {/* Pupils Mode Toggle: REIKO G8F vs DAVLET vs CLASSIC UBE */}
             {currentSection?.id === 'pupils' && (
+              <div className="mt-2 grid grid-cols-3 gap-1 rounded-[2px] border border-white/10 bg-black/40 p-0.5 font-mono text-[10px]">
+                <button
+                  type="button"
+                  onClick={() => setEye({ useGlbEye: true, eyeModel: 'reiko' })}
+                  aria-pressed={eye.useGlbEye && eye.eyeModel === 'reiko'}
+                  className={cn(
+                    'min-h-[26px] rounded-[2px] px-1.5 py-1 tracking-wider transition-colors',
+                    eye.useGlbEye && eye.eyeModel === 'reiko'
+                      ? 'bg-[#f7e6c4] text-black font-semibold shadow-sm'
+                      : 'text-[#9f9da6] hover:text-white',
+                  )}
+                >
+                  REIKO G8F
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEye({ useGlbEye: true, eyeModel: 'davlet' })}
+                  aria-pressed={eye.useGlbEye && eye.eyeModel === 'davlet'}
+                  className={cn(
+                    'min-h-[26px] rounded-[2px] px-1.5 py-1 tracking-wider transition-colors',
+                    eye.useGlbEye && eye.eyeModel === 'davlet'
+                      ? 'bg-[#f7e6c4] text-black font-semibold shadow-sm'
+                      : 'text-[#9f9da6] hover:text-white',
+                  )}
+                >
+                  DAVLET
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEye({ useGlbEye: false })}
+                  aria-pressed={!eye.useGlbEye}
+                  className={cn(
+                    'min-h-[26px] rounded-[2px] px-1.5 py-1 tracking-wider transition-colors',
+                    !eye.useGlbEye
+                      ? 'bg-[#f7e6c4] text-black font-semibold shadow-sm'
+                      : 'text-[#9f9da6] hover:text-white',
+                  )}
+                >
+                  CLASSIC
+                </button>
+              </div>
+            )}
+
+            {/* Single compact Sub-Filter Strip */}
+            {currentSection?.id === 'pupils' && !eye.useGlbEye && (
               <div className="mt-2 flex flex-wrap items-center gap-1 border-b border-white/10 pb-1.5 font-mono text-[10px]">
                 {(['ALL', 'ZHIZHEN', 'UBE'] as const).map((tab) => (
                   <button
@@ -1149,7 +1213,160 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
                 </div>
               )}
 
-              {currentSection?.id === 'pupils' && eyeMeshes.length > 0 && (
+              {currentSection?.id === 'pupils' && eye.useGlbEye && (
+                <div className="flex flex-col gap-3">
+                  {/* Iris Pattern ItemTile Grid (Davlet textures) */}
+                  {eye.eyeModel === 'davlet' && (
+                    <div className="grid grid-cols-3 gap-2 max-h-[195px] overflow-y-auto scrollbar-none pr-0.5">
+                      {EYE_PATTERNS.map((pat) => (
+                        <ItemTile
+                          key={pat.id}
+                          id={`eye-pattern-${pat.id}`}
+                          title={pat.label}
+                          isSelected={eye.patternId === pat.id}
+                          onClick={() => {
+                            if (pat.precolored) {
+                              setEye({ patternId: pat.id, irisColorL: '#ffffff', irisColorR: '#ffffff', heterochromia: false });
+                              setIrisTarget('LINKED');
+                            } else {
+                              setEye({ patternId: pat.id });
+                            }
+                            showToast?.(`Iris pattern: ${pat.label}`);
+                          }}
+                          thumbnail={
+                            <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[2px] bg-[#1a1b20]">
+                              <img
+                                src={pat.url}
+                                alt={pat.label}
+                                className="h-full w-full object-cover"
+                              />
+                              <span className="absolute bottom-0.5 inset-x-0.5 truncate text-center font-mono text-[10px] text-white/90 pointer-events-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+                                {pat.label}
+                              </span>
+                            </div>
+                          }
+                        />
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Heterochromia Target Selector */}
+                  <div className="flex items-center justify-between gap-1 font-mono text-[10px]">
+                    <span className="text-[#9f9da6] uppercase tracking-wider">IRIS TARGET</span>
+                    <div className="flex items-center gap-1">
+                      {(['LINKED', 'L', 'R'] as const).map((side) => {
+                        const active = irisTarget === side;
+                        return (
+                          <button
+                            key={side}
+                            type="button"
+                            onClick={() => {
+                              setIrisTarget(side);
+                              if (side === 'LINKED') {
+                                setEye({ heterochromia: false, irisColorR: eye.irisColorL });
+                              } else {
+                                setEye({ heterochromia: true });
+                              }
+                            }}
+                            aria-pressed={active}
+                            className={cn(
+                              'min-h-[24px] rounded-[2px] border px-2 py-0.5 tracking-wider transition-colors',
+                              active
+                                ? 'border-[#fff8ea] bg-[#f2dcae]/20 text-[#fffdf6] font-semibold'
+                                : 'border-white/10 bg-black/40 text-[#9f9da6] hover:text-white',
+                            )}
+                          >
+                            {side === 'LINKED' ? 'LINKED' : side === 'L' ? 'LEFT' : 'RIGHT'}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Iris Color Studio */}
+                  <WuxiaColorSection
+                    label={
+                      irisTarget === 'LINKED'
+                        ? 'Iris Color (Both)'
+                        : irisTarget === 'L'
+                          ? 'Left Iris Color'
+                          : 'Right Iris Color'
+                    }
+                    color={irisTarget === 'R' ? eye.irisColorR : eye.irisColorL}
+                    onChange={(hex) => {
+                      if (irisTarget === 'LINKED') {
+                        setEye({ heterochromia: false, irisColorL: hex, irisColorR: hex });
+                      } else if (irisTarget === 'L') {
+                        setEye({ heterochromia: true, irisColorL: hex });
+                      } else {
+                        setEye({ heterochromia: true, irisColorR: hex });
+                      }
+                    }}
+                    swatches={EYE_SWATCHES}
+                    cols={8}
+                  />
+
+                  {/* Precision Eye & Gaze Sliders */}
+                  <div className="flex flex-col gap-2 pt-1 border-t border-white/5">
+                    <BracketSlider
+                      label="IRIS SIZE"
+                      value={eye.irisSize}
+                      min={EYE_LIMITS.irisSize[0]}
+                      max={EYE_LIMITS.irisSize[1]}
+                      step={0.01}
+                      display={`${Math.round(eye.irisSize * 100)}%`}
+                      onChange={(irisSize) => setEye({ irisSize })}
+                    />
+                    <BracketSlider
+                      label="PUPIL SIZE"
+                      value={eye.pupilSize}
+                      min={EYE_LIMITS.pupilSize[0]}
+                      max={EYE_LIMITS.pupilSize[1]}
+                      step={0.01}
+                      display={`${Math.round(eye.pupilSize * 100)}%`}
+                      onChange={(pupilSize) => setEye({ pupilSize })}
+                    />
+                    <BracketSlider
+                      label="GAZE UP / DOWN"
+                      value={eye.gazePitch}
+                      min={EYE_LIMITS.gazePitch[0]}
+                      max={EYE_LIMITS.gazePitch[1]}
+                      step={0.5}
+                      display={`${eye.gazePitch > 0 ? '+' : ''}${eye.gazePitch.toFixed(1)}°`}
+                      onChange={(gazePitch) => setEye({ gazePitch })}
+                    />
+                    <BracketSlider
+                      label="GAZE LEFT / RIGHT"
+                      value={eye.gazeYaw}
+                      min={EYE_LIMITS.gazeYaw[0]}
+                      max={EYE_LIMITS.gazeYaw[1]}
+                      step={0.5}
+                      display={`${eye.gazeYaw > 0 ? '+' : ''}${eye.gazeYaw.toFixed(1)}°`}
+                      onChange={(gazeYaw) => setEye({ gazeYaw })}
+                    />
+                    <BracketSlider
+                      label="CORNEA GLOSS"
+                      value={eye.corneaGloss}
+                      min={EYE_LIMITS.corneaGloss[0]}
+                      max={EYE_LIMITS.corneaGloss[1]}
+                      step={0.01}
+                      display={`${Math.round(eye.corneaGloss * 100)}%`}
+                      onChange={(corneaGloss) => setEye({ corneaGloss })}
+                    />
+                    <BracketSlider
+                      label="IRIS GLOW"
+                      value={eye.irisGlow}
+                      min={EYE_LIMITS.irisGlow[0]}
+                      max={EYE_LIMITS.irisGlow[1]}
+                      step={0.02}
+                      display={`${Math.round(eye.irisGlow * 100)}%`}
+                      onChange={(irisGlow) => setEye({ irisGlow })}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {currentSection?.id === 'pupils' && !eye.useGlbEye && eyeMeshes.length > 0 && (
                 <div className="flex items-center gap-2 font-mono text-[10px]">
                   <span className="shrink-0 text-[#9f9da6]">EYE MESH</span>
                   <select

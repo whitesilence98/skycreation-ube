@@ -220,7 +220,7 @@ export function WuxiaBodyPaintPanel() {
               {paintEntries.slice(0, 48).map((entry) => {
                 const kind = (entry.kind === 'makeup' ? 'makeup' : 'tattoo') as 'makeup' | 'tattoo';
                 const thumb = entry.urls?.thumb ?? convertUrl({ kind, id: entry.id, mode: 'thumb' });
-                const atlas = entry.urls?.atlas ?? convertUrl({ kind, id: entry.id, mode: 'atlas' });
+                const alphaMask = entry.urls?.alpha ?? convertUrl({ kind, id: entry.id, mode: 'alpha' });
                 const label = tattooLabel(entry);
                 return (
                   <ItemTile
@@ -228,7 +228,7 @@ export function WuxiaBodyPaintPanel() {
                     id={entry.id}
                     isSelected={activeLayer?.textureId === entry.id}
                     onClick={() =>
-                      setBodyPaint(activeSlot, { textureId: entry.id, textureUrl: atlas })
+                      setBodyPaint(activeSlot, { textureId: entry.id, textureUrl: alphaMask })
                     }
                     title={label}
                     thumbnail={

@@ -66,3 +66,7 @@ Thumbs.db
 .cdp-*
 .probe-*
 scratch_*
+
+# Blender source files (often >1GB; keep local, ship the exported .glb instead)
+*.blend
+*.blend1

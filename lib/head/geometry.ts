@@ -865,7 +865,7 @@ export function applyNeckDelta(
       }
     }
 
-    if (recomputeNormals) {
+    if (recomputeNormals || hasWeightDelta) {
       geometry.computeVertexNormals();
       weldSeamNormals(geometry);
       const recomputed = geometry.getAttribute('normal') as THREE.BufferAttribute | undefined;

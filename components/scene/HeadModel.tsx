@@ -101,15 +101,9 @@ import {
   updateSkinDetail,
   updateSkinGloss,
 } from '@/components/scene/SkinShader';
-
-const EYE_CUBEMAP_URLS: [string, string, string, string, string, string] = [
-  '/assets/eyes/cubemap/px.webp',
-  '/assets/eyes/cubemap/nx.webp',
-  '/assets/eyes/cubemap/py.webp',
-  '/assets/eyes/cubemap/ny.webp',
-  '/assets/eyes/cubemap/pz.webp',
-  '/assets/eyes/cubemap/nz.webp',
-];
+import { GlbEyePart, type EyeSocketTransform } from '@/components/scene/GlbEyePart';
+import { loadSharedEyeCubemap } from '@/lib/eye/cubemap';
+import { Suspense } from 'react';
 
 export interface SceneHandles {
   rig: Rig;
@@ -262,6 +256,9 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
      with applyNeckDelta / pose follow. */
   const faceSliders = useFaceMorphStore((s) => s.faceSliders);
   const ubeMorphs = useCharacter((s) => s.ubeMorphs);
+  const eyeSettings = useCharacter((s) => s.eye);
+  const [glbCorneaGeo, setGlbCorneaGeo] = useState<THREE.BufferGeometry | null>(null);
+  const [eyeMorphTick, setEyeMorphTick] = useState(0);
   const sculptBrushVersion = useCharacter((s) => s.sculptBrushVersion);
   const [ubeLoadTick, setUbeLoadTick] = useState(0);
   const [faceTriBundle, setFaceTriBundle] = useState<FaceTriBundle | null>(null);
@@ -422,6 +419,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     applyCompanion(lashesGeo, lashesBasePositionsRef.current, faceTriBundle?.lashes ?? null, 'lashes');
     applyCompanion(mouthGeo, mouthBasePositionsRef.current, faceTriBundle?.mouth ?? null, 'mouth');
 
+    setEyeMorphTick((t) => t + 1);
     onDirty();
   }, [faceTriBundle, faceSliders, ubeMorphs, ubeLoadTick, sculptBrushVersion, headBuild, importedHead, browsGeo, eyeGeo, lashesGeo, mouthGeo, onDirty]);
 
@@ -436,6 +434,41 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
      the current slider value. `useWeightedMeshResource` also holds a pair
      invisible until both halves arrive, and skips the redundant single fetch
      when a pair exists (`_1` is the part). */
+
+  // Exact live per-side socket sphere centre + scale measured directly from the active (and morphed)
+  // eyeGeo + eyeAlignOffset using `centerZ = maxZ - radius`, so sculpted preset heads, MO2 eye meshes,
+  // FaceGen sliders, and UBE morphs all align to the millimetre without back-truncation Z drift.
+  const eyeSockets = useMemo<{ left: EyeSocketTransform; right: EyeSocketTransform }>(() => {
+    const fallback: EyeSocketTransform = { center: null, scale: 1 };
+    const pos = eyeGeo?.getAttribute('position') as THREE.BufferAttribute | undefined;
+    if (!pos || pos.count === 0) {
+      return { left: fallback, right: fallback };
+    }
+    const BASE_GLB_RADIUS = 0.01538;
+    const measureSide = (isLeft: boolean): EyeSocketTransform => {
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, maxZ = -Infinity;
+      let count = 0;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        if (isLeft ? x <= 0.002 : x >= -0.002) continue;
+        const y = pos.getY(i);
+        const z = pos.getZ(i);
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+        if (z > maxZ) maxZ = z;
+        count++;
+      }
+      if (count === 0) return fallback;
+      const radius = ((maxX - minX) + (maxY - minY)) * 0.25;
+      const cx = (minX + maxX) * 0.5 + eyeAlignOffset[0];
+      const cy = (minY + maxY) * 0.5 + eyeAlignOffset[1];
+      const cz = maxZ - radius + eyeAlignOffset[2];
+      const scale = Math.min(1.45, Math.max(0.6, radius / BASE_GLB_RADIUS));
+      return { center: [cx, cy, cz], scale };
+    };
+    return { left: measureSide(true), right: measureSide(false) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- eyeMorphTick signals in-place eyeGeo mutation
+  }, [eyeGeo, eyeAlignOffset, eyeMorphTick]);
 
   const bodyResource = useWeightedMeshResource(
     parts?.body?.weightVariants,
@@ -890,7 +923,8 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
      onto Head, Lashes, and Mouth geometries, syncing dictionaries & shaders. */
   useEffect(() => {
     if (importedHead) return;
-    const blinkAttached = attachBlinkMorphTargets(headBuild.geometry, lashesGeo, eyeGeo, {
+    const clearanceEyeGeo = eyeSettings.useGlbEye && glbCorneaGeo ? glbCorneaGeo : eyeGeo;
+    const blinkAttached = attachBlinkMorphTargets(headBuild.geometry, lashesGeo, clearanceEyeGeo, {
       force: true,
       ubeData: ubeBlinkData,
     });
@@ -928,6 +962,8 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     headBuild.geometry,
     lashesGeo,
     eyeGeo,
+    glbCorneaGeo,
+    eyeSettings.useGlbEye,
     mouthGeo,
     browsGeo,
     faceTriBundle,
@@ -1049,10 +1085,13 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     return { relTransform: null, followHead: null };
   }, [skeletonRegistry, rig]);
 
-  const bodyCollarWeight = useMemo(
-    () => (bodyMesh ? detectBodyCollarWeight(bodyMesh.positions) : 1.0),
-    [bodyMesh],
-  );
+  const bodyCollarWeight = useMemo(() => {
+    if (!bodyMesh) return 1.0;
+    const posAttr = bodyMesh.geometry?.getAttribute('position') as THREE.BufferAttribute | undefined;
+    const positions = (posAttr?.array as Float32Array | undefined) ?? bodyMesh.positions;
+    return detectBodyCollarWeight(positions);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- bodyMorphTick signals in-place bodyMesh.geometry mutation
+  }, [bodyMesh, bodyMorphTick]);
 
   const applyFollow = useCallback(
     (relTransform: THREE.Matrix4 | null, followHead: THREE.Matrix4 | null) => {
@@ -1616,34 +1655,17 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     [],
   );
 
-  // Apply standalone static eye cubemap onto eyeMaterial.envMap (overrides scene.environment for eyes only).
+  // Apply shared static eye cubemap onto eyeMaterial.envMap (overrides scene.environment for eyes only).
   useEffect(() => {
     let cancelled = false;
-    const loader = new THREE.CubeTextureLoader();
-    const cubeTex = loader.load(
-      EYE_CUBEMAP_URLS,
-      (tex) => {
-        if (cancelled) {
-          tex.dispose();
-          return;
-        }
-        tex.colorSpace = THREE.SRGBColorSpace;
-        eyeMaterial.envMap = tex;
-        eyeMaterial.needsUpdate = true;
-        onDirty();
-      },
-      undefined,
-      (err) => {
-        console.warn('[HeadModel] Could not load static eye cubemap:', err);
-      },
-    );
+    void loadSharedEyeCubemap().then((tex) => {
+      if (cancelled || !tex) return;
+      eyeMaterial.envMap = tex;
+      eyeMaterial.needsUpdate = true;
+      onDirty();
+    });
     return () => {
       cancelled = true;
-      if (eyeMaterial.envMap === cubeTex) {
-        eyeMaterial.envMap = null;
-        eyeMaterial.needsUpdate = true;
-      }
-      cubeTex.dispose();
     };
   }, [eyeMaterial, onDirty]);
 
@@ -2160,7 +2182,19 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
         {!importedHead && mouthGeo && (
           <mesh name="Mouth" geometry={mouthGeo} material={partMaterial(mouthTexState, mouthMaterial)} renderOrder={1} />
         )}
-        {!importedHead && eyeGeo && (
+        {!importedHead && eyeSettings.useGlbEye && (
+          <Suspense fallback={null}>
+            <GlbEyePart
+              rigRoot={rig.root}
+              eye={eyeSettings}
+              socketL={eyeSockets.left}
+              socketR={eyeSockets.right}
+              onCorneaGeometry={setGlbCorneaGeo}
+              onDirty={onDirty}
+            />
+          </Suspense>
+        )}
+        {!importedHead && !eyeSettings.useGlbEye && eyeGeo && (
           <mesh
             name="Eyes"
             geometry={eyeGeo}
@@ -2170,7 +2204,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
           />
         )}
         {!importedHead && lashesGeo && (
-          <mesh name="Lashes" geometry={lashesGeo} material={partMaterial(lashesTexState, lashesMaterial)} renderOrder={3} />
+          <mesh name="Lashes" geometry={lashesGeo} material={partMaterial(lashesTexState, lashesMaterial)} renderOrder={4} />
         )}
         {!importedHead && browsMesh && (
           <primitive object={browsMesh} material={partMaterial(browsTexState, browsMaterial)} dispose={null} />
@@ -2270,6 +2304,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
             defaultRole="clothing"
             fallbackByRole={clothingFallback}
             fallbackNormalByRole={clothingNormalFallback}
+            skinOverride={bodySkinOverride}
             hiddenRoles={clothingHiddenRoles}
             skinColor={skinColor}
             skinDetailMap={skinDetailTex}
