@@ -198,12 +198,14 @@ ${shader.fragmentShader}`;
               map: m.map,
               normalMap: m.normalMap,
               normalScale: new THREE.Vector2(1, 1),
-              roughness: 0.08,
+              roughness: 1,
               metalness: 0.0,
               ior: 1.45,
-              clearcoat: 1.0,
-              clearcoatRoughness: 0.03,
-              envMapIntensity: 0.6,
+              // ponytail: no clearcoat/env sheen — the cornea dome owns the wet highlight.
+              // A second specular layer over the baked albedo washed the deep-brown iris
+              // to grey. Upgrade path: bake a limbal ring into the albedo.
+              clearcoat: 0.0,
+              envMapIntensity: 0.18,
             });
             scleraMats.push(eMat);
             if (isLeft) irisMatL = eMat;
@@ -405,8 +407,8 @@ ${shader.fragmentShader}`;
           m.normalScale.set(1, 1);
           m.roughnessMap = rough;
           m.roughness = 1;
-          m.specularColorMap = spec;
-          m.specularIntensity = 1;
+          // cornea dome already supplies the wet sheen; a 2nd spec layer washed it out
+          m.specularIntensity = 0.15;
           m.aoMap = light;
           m.aoMapIntensity = 0.35;
           m.vertexColors = false;
