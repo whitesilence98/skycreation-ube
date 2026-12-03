@@ -1,12 +1,17 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
-import type { SceneDefinition } from '@/lib/scenes/types';
+import type { SceneDefinition, SceneExtraStage } from '@/lib/scenes/types';
+import { useCharacter } from '@/lib/store';
 
-/** Character foot level: Skyrim female feet rest at y ≈ -1.476 m. */
+/** Character foot level: Skyrim female feet rest at y \u2248 -1.476 m. */
 export const SCENE_FLOOR_Y = -1.476;
+
+/* Draco decoder is vendored into `public/draco`, so a scene never depends on
+   gstatic.com being reachable. */
+const DRACO_PATH = '/draco/';
 
 interface SceneStageProps {
   scene: SceneDefinition;
@@ -15,19 +20,38 @@ interface SceneStageProps {
 }
 
 /**
+ * One extra GLB stage (ceilings, interactables). Each instance calls `useGLTF`
+ * exactly once, which is why this is a component instead of a `.map` in the
+ * parent: hook order has to stay fixed regardless of how many stages a scene has.
+ */
+function ExtraStage({ stage }: { stage: SceneExtraStage }) {
+  const { scene } = useGLTF(stage.url, DRACO_PATH);
+  const hidden = useCharacter((s) => s.hiddenStageGroups.includes(stage.group));
+  const room = useMemo(() => scene.clone(true), [scene]);
+
+  return (
+    <group name={stage.group} visible={!hidden}>
+      <group position={[0, SCENE_FLOOR_Y - (stage.floorY ?? 0), 0]}>
+        <primitive object={room} />
+      </group>
+    </group>
+  );
+}
+
+/**
  * Generic GLB stage loader for any `SceneDefinition`.
  * Aligns the authored room floor to `SCENE_FLOOR_Y`, hides occlusion nodes,
- * and renders subtle floor hotspot markers and scene accent lights.
+ * mounts extra stages, and renders subtle floor hotspot markers and accent lights.
  */
 export function SceneStage({
   scene: def,
   nearbyHotspotId = null,
   renderOrder = -100,
 }: SceneStageProps) {
-  const { scene } = useGLTF(def.glbUrl);
+  const { scene } = useGLTF(def.glbUrl, DRACO_PATH);
   const room = useMemo(() => scene.clone(true), [scene]);
 
-  useEffect(() => {
+  useMemo(() => {
     room.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
       if (
@@ -49,6 +73,10 @@ export function SceneStage({
       <group position={[0, SCENE_FLOOR_Y - def.roomFloorY, 0]}>
         <primitive object={room} />
       </group>
+
+      {def.extraStages?.map((stage) => (
+        <ExtraStage key={stage.group} stage={stage} />
+      ))}
 
       {def.accentLights?.map((light, idx) => (
         <pointLight

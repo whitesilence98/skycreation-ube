@@ -541,6 +541,9 @@ export interface CharacterState extends AnatomySnapshot {
   unrestrictedSlots: boolean;
   setUnrestrictedSlots: (val: boolean) => void;
   toggleUnrestrictedSlots: () => void;
+  /** Scene stage groups hidden by the ceiling toggle. Transient; never persisted. */
+  hiddenStageGroups: string[];
+  toggleStageGroup: (group: string) => void;
 
   setActiveRegion: (id: RegionId) => void;
   setFeaturesSection: (section: FaceSectionId | null) => void;
@@ -1345,6 +1348,13 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   unrestrictedSlots: false,
   setUnrestrictedSlots: (unrestrictedSlots) => set({ unrestrictedSlots }),
   toggleUnrestrictedSlots: () => set((s) => ({ unrestrictedSlots: !s.unrestrictedSlots })),
+  hiddenStageGroups: [],
+  toggleStageGroup: (group) =>
+    set((s) => ({
+      hiddenStageGroups: s.hiddenStageGroups.includes(group)
+        ? s.hiddenStageGroups.filter((g) => g !== group)
+        : [...s.hiddenStageGroups, group],
+    })),
 
   sliders: presetSliderBank(PRESETS[0]),
   poses: buildPoseBank(),

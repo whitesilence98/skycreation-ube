@@ -32,6 +32,21 @@ export function GameSceneShell({
   const router = useRouter();
   const scene = useMemo(() => getSceneDefinition(sceneId), [sceneId]);
 
+  /* One roll per scene entry, so re-entering reshuffles but walking does not. */
+  const [spawnRoll, setSpawnRoll] = useState(() => Math.random());
+  useEffect(() => {
+    setSpawnRoll(Math.random());
+  }, [sceneId]);
+
+  const activeScene = useMemo(() => {
+    const extra = scene?.extraSpawns;
+    if (!scene || !extra || extra.length === 0) return scene;
+    const all = [scene.spawn, ...extra];
+    const pick = all[Math.min(all.length - 1, Math.floor(spawnRoll * all.length))];
+    return { ...scene, spawn: { position: pick.position, yaw: pick.yaw } };
+  }, [scene, spawnRoll]);
+
+
   const [manifest, setManifest] = useState<Mo2Manifest | null>(null);
   const [manifestSettled, setManifestSettled] = useState(false);
   const [assetsReady, setAssetsReady] = useState(false);
@@ -137,6 +152,9 @@ export function GameSceneShell({
       if (action.kind === 'scene-switch') {
         setSceneSwitcherOpen(true);
       }
+      if (action.kind === 'interact') {
+        useCharacter.getState().showToast(`${action.label} \u00b7 ${action.interactType}`);
+      }
     },
     [router],
   );
@@ -174,7 +192,7 @@ export function GameSceneShell({
         <div className="absolute inset-0">
           <WebGLErrorBoundary>
             <GameSceneViewport
-              scene={scene}
+              scene={activeScene ?? scene}
               manifest={resolved}
               paused={paused}
               nearbyHotspot={nearbyHotspot}

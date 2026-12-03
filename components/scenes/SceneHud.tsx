@@ -60,6 +60,9 @@ export function SceneHud({
   const [hudHidden, setHudHidden] = useState(false);
   const toast = useCharacter((s) => s.toast);
   const enbEnabled = useCharacter((s) => s.enbEnabled);
+  const hiddenStageGroups = useCharacter((s) => s.hiddenStageGroups);
+  const toggleStageGroup = useCharacter((s) => s.toggleStageGroup);
+  const ceilingsHidden = Boolean(scene.toggleGroup && hiddenStageGroups.includes(scene.toggleGroup));
   const fps = useRenderStats((s) => s.fps);
 
   const modalOpen = Boolean(inspectHotspot) || sceneSwitcherOpen || openTool !== null;
@@ -183,6 +186,24 @@ export function SceneHud({
               {cameraState.pointerLocked && (
                 <span className="text-[#f7e6c4]">· Locked</span>
               )}
+            </button>
+          )}
+
+          {scene.toggleGroup && (
+            <button
+              type="button"
+              onClick={() => toggleStageGroup(scene.toggleGroup!)}
+              aria-pressed={ceilingsHidden}
+              title="Toggle Ceilings (Shortcut: T)"
+              className={cn(
+                'hidden sm:flex min-h-[28px] items-center gap-1.5 rounded-[2px] border px-2.5 font-mono text-[10px] tracking-wider uppercase transition-colors',
+                ceilingsHidden
+                  ? 'border-[#fff8ea] bg-[#f7e6c4]/25 text-[#fffdf6]'
+                  : 'border-white/15 bg-[#1b1c23]/85 text-[#eee7da] hover:border-[#f7e6c4]/60',
+              )}
+            >
+              <span aria-hidden>{'\u25a4'}</span>
+              <span>Ceiling: {ceilingsHidden ? 'Off' : 'On'}</span>
             </button>
           )}
         </div>

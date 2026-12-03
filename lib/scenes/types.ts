@@ -38,6 +38,12 @@ export type SceneHotspotAction =
   | {
       kind: 'scene-switch';
       label: string;
+    }
+  | {
+      kind: 'interact';
+      /** Mirrors the GLB `interactType` custom property (sit, lie, workout, pickup, screen_toggle). */
+      interactType: string;
+      label: string;
     };
 
 export interface SceneHotspot {
@@ -58,6 +64,20 @@ export interface SceneAccentLight {
   distance: number;
 }
 
+export interface SceneSpawnPoint {
+  position: [number, number, number];
+  yaw: number;
+}
+
+/** An extra GLB mounted alongside `glbUrl` (ceilings, interactables). */
+export interface SceneExtraStage {
+  url: string;
+  /** Identifier used by `toggleGroup` to hide/show this stage. */
+  group: string;
+  /** Authored floor height inside this GLB, same meaning as `roomFloorY`. */
+  floorY?: number;
+}
+
 export interface SceneDefinition {
   id: string;
   title: string;
@@ -70,6 +90,12 @@ export interface SceneDefinition {
     position: [number, number, number];
     yaw: number;
   };
+  /** Additional spawn points; one is picked per scene entry when present. */
+  extraSpawns?: readonly SceneSpawnPoint[];
+  /** Extra GLBs mounted alongside `glbUrl`. */
+  extraStages?: readonly SceneExtraStage[];
+  /** `group` id in `extraStages` that the ceiling toggle hides. */
+  toggleGroup?: string;
   walkBounds: SceneBounds;
   /** Physical interior wall bounds for camera spring-arm collision (defaults to walkBounds). */
   cameraWallBounds?: SceneBounds;

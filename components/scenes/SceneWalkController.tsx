@@ -227,7 +227,9 @@ export function SceneWalkController({
       }
       if (paused || e.repeat) return;
 
-      if (k === 'v') {
+      if (k === 't' && scene.toggleGroup) {
+        useCharacter.getState().toggleStageGroup(scene.toggleGroup);
+      } else if (k === 'v') {
         presetIndexRef.current = (presetIndexRef.current + 1) % CAMERA_PRESET_ORDER.length;
         wheelOffsetTargetRef.current = 0;
         emitHudState();
@@ -356,7 +358,7 @@ export function SceneWalkController({
       window.removeEventListener('pointerup', onPointerUp);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gl, paused, onInteract, playerGroupRef]);
+  }, [gl, paused, onInteract, playerGroupRef, scene.toggleGroup]);
 
   useFrame((_, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05);

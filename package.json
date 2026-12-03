@@ -45,6 +45,7 @@
     "check:hdr": "node scripts/check_hdr.cjs",
     "check:animation:glb": "node scripts/check_glb_selfie.cjs",
     "check:animation:switch": "node scripts/check_animation_switch.cjs",
+    "check:house": "node scripts/check_house_scene.cjs",
     "check:editor": "node scripts/check_editor_shell.cjs",
     "check:camera": "node scripts/check_camera.cjs",
     "check:scalp": "node scripts/check_scalp.cjs",
