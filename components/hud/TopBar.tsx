@@ -42,7 +42,7 @@ function TopBarRightActions({ manifest }: { manifest: Mo2Manifest | null }) {
       <button
         type="button"
         onClick={handleCreateCharacter}
-        title="Finish character creation and enter Geisha Room"
+        title="Finish character creation and enter the House"
         className="pointer-events-auto h-7 min-h-[28px] px-2.5 sm:px-3 rounded-[2px] text-[10px] font-mono font-semibold tracking-widest text-black bg-[#f7e6c4] hover:bg-[#fff8ea] border border-[#fff8ea] transition-all flex items-center gap-1.5 uppercase focus-visible:outline focus-visible:outline-[#fff8ea] shadow-[0_0_12px_rgba(247,230,196,0.35)]"
       >
         <span>Create Character</span>

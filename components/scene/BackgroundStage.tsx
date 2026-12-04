@@ -4,7 +4,6 @@ import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
 import type { BackgroundMode } from '@/lib/backgrounds';
-import { GeishaRoomStage } from '@/components/scene/GeishaRoomStage';
 
 /** Character foot level: Skyrim female feet rest at y ≈ -1.476m. */
 const FLOOR_Y = -1.476;
@@ -92,8 +91,6 @@ export function BackgroundStage({ mode }: BackgroundStageProps) {
       scene.background = null;
     };
   }, [scene]);
-
-  if (mode === 'geisha') return <GeishaRoomStage />;
 
   return <StudioPool />;
 }

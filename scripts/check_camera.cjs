@@ -42,7 +42,7 @@ function load(name) {
 }
 
 const { raySlabHit, probeSpringArmOcclusion, sampleCameraWhiskerNudge } = load('lib/scenes/cameraOcclusion');
-const { GEISHA_SCENE } = load('lib/scenes/geisha');
+const { HOUSE_SCENE } = load('lib/scenes/house');
 const { GLB_ANIMATION_CLIPS } = load('lib/animations/authoredAnimation');
 
 // 1. raySlabHit unit checks
@@ -56,16 +56,16 @@ assert.equal(parallelMiss, 1, 'parallel miss should return 1');
 const insideOrigin = raySlabHit(2, 0, 0, 0.5, 0, 0, unitBox);
 assert.equal(insideOrigin, 1, 'origin inside box without exit should return 1');
 
-// 2. Geisha room spring-arm occlusion checks
-const wallBounds = GEISHA_SCENE.cameraWallBounds || GEISHA_SCENE.walkBounds;
-const clearArm = probeSpringArmOcclusion(0, -0.28, 0, 0, -0.1, 1.8, wallBounds, GEISHA_SCENE.colliders);
-assert.equal(clearArm, 1, `expected clear arm=1 in center of room, got ${clearArm}`);
+// 2. House spring-arm occlusion checks (clear center of Living Room, near a known wall/collider)
+const wallBounds = HOUSE_SCENE.cameraWallBounds || HOUSE_SCENE.walkBounds;
+const clearArm = probeSpringArmOcclusion(-3.6, -0.28, 1, -3.6, -0.1, 2.8, wallBounds, HOUSE_SCENE.colliders);
+assert.equal(clearArm, 1, `expected clear arm=1 near spawn, got ${clearArm}`);
 
-const wallHitArm = probeSpringArmOcclusion(0, -0.28, 0, 4.5, -0.1, 0, wallBounds, GEISHA_SCENE.colliders);
-assert.ok(wallHitArm < 0.72 && wallHitArm > 0.5, `expected wall clamp around 3.02/4.5, got ${wallHitArm}`);
+const wallHitArm = probeSpringArmOcclusion(-3.6, -0.28, 1, 10, -0.1, 1, wallBounds, HOUSE_SCENE.colliders);
+assert.ok(wallHitArm < 1, `expected east wall clamp before x=10, got ${wallHitArm}`);
 
-const ceilingHitArm = probeSpringArmOcclusion(0, -0.28, 0, 0, 2.5, 0.2, wallBounds, GEISHA_SCENE.colliders);
-assert.ok(ceilingHitArm < 0.6, `expected ceiling clamp < 0.6, got ${ceilingHitArm}`);
+const ceilingHitArm = probeSpringArmOcclusion(-3.6, -0.28, 1, -3.6, 5.2, 1, wallBounds, HOUSE_SCENE.colliders);
+assert.ok(ceilingHitArm < 1, `expected ceiling/roof clamp, got ${ceilingHitArm}`);
 
 // Whisker nudge should be non-zero near +X wall when angled slightly right
 const whisker = sampleCameraWhiskerNudge(2.3, 0, Math.PI * 0.5, 1.8, wallBounds);

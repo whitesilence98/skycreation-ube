@@ -178,7 +178,7 @@ export function GameSceneShell({
           onClick={() => selectScene(DEFAULT_SCENE_ID)}
           className="rounded-[2px] border border-[#f7e6c4]/50 bg-[#f7e6c4]/15 px-4 py-2 font-mono text-xs uppercase hover:bg-[#f7e6c4]/25"
         >
-          Enter Geisha Room
+          Enter House
         </button>
       </main>
     );
