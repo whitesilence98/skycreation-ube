@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { SceneHud } from '@/components/scenes/SceneHud';
+import { MinimalCustomizeHud } from '@/components/scenes/MinimalCustomizeHud';
 import type { SceneInspectTarget } from '@/components/scenes/SceneWalkController';
 import { WebGLErrorBoundary } from '@/components/scene/WebGLErrorBoundary';
 import { navigateCategory } from '@/lib/editorNav';
@@ -13,7 +14,7 @@ import { resetAssetCatalogues } from '@/lib/mo2/client';
 import { useAssetCatalogues } from '@/lib/mo2/useAssetCatalogues';
 import { DEFAULT_SCENE_ID, getSceneDefinition } from '@/lib/scenes/registry';
 import type { SceneCameraHudState } from '@/lib/scenes/camera';
-import type { SceneHotspot } from '@/lib/scenes/types';
+import type { SceneHotspot, SceneHotspotAction } from '@/lib/scenes/types';
 import { restoreSession, useCharacter } from '@/lib/store';
 import { preloadDynamicMeshes } from '@/lib/head/dynamicSculpt';
 
@@ -52,6 +53,9 @@ export function GameSceneShell({
   const [assetsReady, setAssetsReady] = useState(false);
   const [nearbyHotspot, setNearbyHotspot] = useState<SceneHotspot | null>(null);
   const [inspectHotspot, setInspectHotspot] = useState<SceneHotspot | null>(null);
+  const [customizeTarget, setCustomizeTarget] = useState<Extract<SceneHotspotAction, { kind: 'customize' }> | null>(
+    null,
+  );
   const [sceneSwitcherOpen, setSceneSwitcherOpen] = useState(false);
   const [paused, setPaused] = useState(false);
   const [fading, setFading] = useState(false);
@@ -149,6 +153,10 @@ export function GameSceneShell({
         setInspectHotspot(hotspot);
         return;
       }
+      if (action.kind === 'customize') {
+        setCustomizeTarget(action);
+        return;
+      }
       if (action.kind === 'scene-switch') {
         setSceneSwitcherOpen(true);
       }
@@ -160,12 +168,15 @@ export function GameSceneShell({
   );
 
   const inspectTarget: SceneInspectTarget | null = useMemo(() => {
+    if (customizeTarget) {
+      return { cameraOffset: customizeTarget.cameraOffset, lookAt: customizeTarget.lookAt };
+    }
     if (!inspectHotspot || inspectHotspot.action.kind !== 'inspect') return null;
     return {
       cameraOffset: inspectHotspot.action.cameraOffset,
       lookAt: inspectHotspot.action.lookAt,
     };
-  }, [inspectHotspot]);
+  }, [inspectHotspot, customizeTarget]);
 
   if (!scene) {
     return (
@@ -194,7 +205,7 @@ export function GameSceneShell({
             <GameSceneViewport
               scene={activeScene ?? scene}
               manifest={resolved}
-              paused={paused}
+              paused={paused || Boolean(customizeTarget)}
               nearbyHotspot={nearbyHotspot}
               inspectTarget={inspectTarget}
               cyclePresetNonce={cyclePresetNonce}
@@ -216,7 +227,17 @@ export function GameSceneShell({
         </div>
       )}
 
-      {sceneReady && (
+      {sceneReady && customizeTarget && (
+        <MinimalCustomizeHud
+          category={customizeTarget.category}
+          label={customizeTarget.label}
+          manifest={manifest}
+          catalogues={catalogues}
+          onClose={() => setCustomizeTarget(null)}
+        />
+      )}
+
+      {sceneReady && !customizeTarget && (
         <SceneHud
           scene={scene}
           nearbyHotspot={nearbyHotspot}

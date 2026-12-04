@@ -44,6 +44,13 @@ export type SceneHotspotAction =
       /** Mirrors the GLB `interactType` custom property (sit, lie, workout, pickup, screen_toggle). */
       interactType: string;
       label: string;
+    }
+  | {
+      kind: 'customize';
+      category: 'hair' | 'outfit';
+      label: string;
+      cameraOffset: [number, number, number];
+      lookAt: [number, number, number];
     };
 
 export interface SceneHotspot {
