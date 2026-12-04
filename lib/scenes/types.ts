@@ -111,4 +111,9 @@ export interface SceneDefinition {
   accentLights?: readonly SceneAccentLight[];
   defaultEnvMode?: EnvMode;
   thumbnailSwatch: string;
+  /** Background NPC: idle in place, turns to face + greets the player on approach. */
+  npcSpawn?: {
+    position: [number, number, number];
+    yaw: number;
+  };
 }

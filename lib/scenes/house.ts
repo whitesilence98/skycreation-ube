@@ -327,4 +327,10 @@ export const HOUSE_SCENE: SceneDefinition = {
 
   defaultEnvMode: 'studio',
   thumbnailSwatch: 'linear-gradient(135deg, #d9c9a8 0%, #2b2620 100%)',
+
+  /** Standing near the sofa, facing into the Living Room. Idle-only for now. */
+  npcSpawn: {
+    position: [-2.9, 0, 2.8],
+    yaw: 2.4,
+  },
 };

@@ -20,6 +20,7 @@ import { GradeEffect } from '@/components/scene/GradeEffect';
 import { GraphicsRuntimeBridge } from '@/components/scene/GraphicsRuntimeBridge';
 import { StatsProbe } from '@/components/scene/StatsProbe';
 import { SceneCharacter } from '@/components/scenes/SceneCharacter';
+import { NpcActor } from '@/components/scenes/NpcActor';
 import { SceneStage } from '@/components/scenes/SceneStage';
 import {
   SceneWalkController,
@@ -134,6 +135,14 @@ function SceneWorld({
         onInteract={onInteract}
         onCameraStateChange={onCameraStateChange}
       />
+
+      {scene.npcSpawn && (
+        <NpcActor
+          playerGroupRef={playerGroupRef}
+          position={scene.npcSpawn.position}
+          yaw={scene.npcSpawn.yaw}
+        />
+      )}
 
       <GlbExportBridge />
 
