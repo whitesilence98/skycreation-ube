@@ -210,3 +210,29 @@ The mapping lives in `lib/presetIO.ts` (`REGION_MORPHS`). It lists the
 RaceMenu Extended names (`AA_Brows_Angle`, `AG_LIP_UpperLipSize`, â€¦) and the
 older unprefixed set (`Brow_BrowSlope`, `Nose_NoseBridgeHeight`, â€¦) as aliases,
 because the presets in this archive use both.
+
+
+## Unity migration
+
+The Unity port lives **outside** this repo; nothing in `lib/`, `components/`, or
+`app/` changes because of it. Three documents cover it, in reading order:
+
+| Doc | What it is |
+|---|---|
+| [docs/UNITY_MIGRATION_PLAN.md](docs/UNITY_MIGRATION_PLAN.md) | The roadmap: 7 pre-flight blockers, 9 phases, 24–36 week estimate, what deletes itself |
+| [docs/UNITY_SETUP_GUIDE.md](docs/UNITY_SETUP_GUIDE.md) | The bootstrap: empty folder to skinned body + rigged head + first working morph |
+| [docs/UNITY_DECISIONS.md](docs/UNITY_DECISIONS.md) | Phase 0 record — the ten decisions that are expensive to reverse. Blocking until filled in |
+
+Two facts from that work that bite if unknown:
+
+- **`exportGlb.ts` writes no morph targets.** Zero occurrences of `morphTarget`
+  or `blendShape` across the whole file — "export GLB and import into Unity"
+  silently drops all 236 BodySlide sliders and all 27 `.tri` morphs.
+- **The head mesh JSON is unskinned.** `headMesh-*.json` ships positions,
+  normals, uvs and indices only; no `bones`, no `skinIndex`, no `skinWeight`.
+  The body JSON is the opposite — 333 bones and exactly 4 influences per vertex,
+  a one-to-one match for Unity's `BoneWeight`. So the body is an import and the
+  head is a port of `lib/head/rig.ts`.
+
+Unity needs **~394 MB** of `public/assets`, not the full 6,770 MB —
+`preset-pack/cache` alone is 3,673 MB of derived data the engine never reads.
