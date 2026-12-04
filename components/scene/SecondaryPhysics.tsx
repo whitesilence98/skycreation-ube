@@ -80,6 +80,13 @@ export function SecondaryPhysics({ registry }: SecondaryPhysicsProps) {
     accessoryCount: 0,
   });
 
+  /* Collider world positions, refreshed once per frame instead of once per
+     particle. 6 colliders x N particles x 2 substeps of `byName.get` +
+     `getWorldPosition` was the dominant per-frame cost on a dressed character. */
+  const colliderCache = useRef(
+    SECONDARY_COLLIDERS.map((c) => ({ spec: c, bone: null as THREE.Bone | null, pos: new THREE.Vector3() })),
+  ).current;
+
   const lastNonceRef = useRef(impulseNonce);
   const lastCamPosRef = useRef(new THREE.Vector3());
   const camInitializedRef = useRef(false);
@@ -189,6 +196,18 @@ export function SecondaryPhysics({ registry }: SecondaryPhysicsProps) {
     const baseDamping = THREE.MathUtils.lerp(9, 26, damping);
     const gravityY = -1.8;
 
+    /* Collider bones (Head/Neck/Spine2/Pelvis/Thighs) are kinematic - untouched
+       by the physics loop below - so their world position is constant for the
+       whole frame. Resolve it once here instead of once per particle per
+       substep (was up to 6 x particles x 2 `byName.get` + `getWorldPosition`
+       calls every frame). */
+    for (const c of colliderCache) {
+      c.bone = registry.byName.get(c.spec.boneName) ?? null;
+      if (!c.bone) continue;
+      c.bone.getWorldPosition(c.pos);
+      if (c.spec.offset.lengthSq() > 0) c.pos.add(c.spec.offset);
+    }
+
     // ── 4. Sub-stepped Spring-Particle Integration ───────────────────
     for (let step = 0; step < subSteps; step++) {
       for (const p of particles) {
@@ -254,18 +273,12 @@ export function SecondaryPhysics({ registry }: SecondaryPhysicsProps) {
         }
 
         // ── 6. Analytical Sphere Collisions ──────────────────────────
-        for (const col of SECONDARY_COLLIDERS) {
-          const colBone = registry.byName.get(col.boneName);
-          if (!colBone) continue;
+        for (const c of colliderCache) {
+          if (!c.bone) continue;
 
-          colBone.getWorldPosition(scratch.colPos);
-          if (col.offset.lengthSq() > 0) {
-            scratch.colPos.add(col.offset);
-          }
-
-          scratch.colDiff.copy(p.simPos).sub(scratch.colPos);
+          scratch.colDiff.copy(p.simPos).sub(c.pos);
           const dist = scratch.colDiff.length();
-          const minDist = col.radius + p.radius;
+          const minDist = c.spec.radius + p.radius;
 
           if (dist < minDist && dist > 1e-4) {
             scratch.colNormal.copy(scratch.colDiff).divideScalar(dist);
@@ -316,7 +329,18 @@ export function SecondaryPhysics({ registry }: SecondaryPhysicsProps) {
 
             p.targetBone.quaternion.copy(scratch.rotDelta).multiply(p.targetRestQuat);
             p.targetBone.updateMatrix();
-            p.targetBone.updateMatrixWorld(true);
+            /* Only this bone's own matrixWorld needs to be current - the next
+               particle down the chain reads it via getWorldPosition/getWorldQuaternion
+               this same step. `updateMatrixWorld(true)` would also re-walk every
+               descendant subtree (redundant: the renderer does one full, correct
+               `scene.updateMatrixWorld()` pass before draw regardless), so compose
+               directly off the parent instead - O(1) instead of O(subtree). */
+            const targetParent = p.targetBone.parent;
+            if (targetParent) {
+              p.targetBone.matrixWorld.multiplyMatrices(targetParent.matrixWorld, p.targetBone.matrix);
+            } else {
+              p.targetBone.matrixWorld.copy(p.targetBone.matrix);
+            }
           }
         }
       }
