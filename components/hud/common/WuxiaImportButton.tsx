@@ -39,17 +39,18 @@ export function WuxiaImportButton({ manifest }: { manifest: Mo2Manifest | null }
         disabled={importing}
         title="Import character preset (.json, .jslot) or MO2 head (.nif)"
         className={cn(
-          'group flex h-7 items-center gap-1.5 rounded-[2px] border px-2.5 text-[10px] font-mono tracking-widest uppercase transition-all duration-150',
-          'border-[#f7e6c4]/35 bg-[#1b1916]/80 text-[#f7e6c4] hover:border-[#f7e6c4]/70 hover:bg-[#f7e6c4]/15 hover:text-white',
+          'group flex items-center gap-1.5 text-xs text-[#cfcacf] transition-colors hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]',
           importing && 'opacity-60 cursor-wait',
         )}
       >
-        {importing ? (
-          <span className="h-2.5 w-2.5 animate-spin rounded-full border border-t-transparent border-[#f7e6c4]" />
-        ) : (
-          <IconImport className="h-3 w-3 text-[#f7e6c4] transition-transform duration-150 group-hover:translate-y-[1px] group-hover:text-white" />
-        )}
-        <span>{importing ? 'IMPORTING...' : 'IMPORT'}</span>
+        <span className="flex h-[18px] items-center justify-center rounded-[2px] border border-white/20 bg-[#5f5a5e]/70 px-1 text-[#eae5dc]" aria-hidden>
+          {importing ? (
+            <span className="h-2.5 w-2.5 animate-spin rounded-full border border-t-transparent border-[#f7e6c4]" />
+          ) : (
+            <IconImport className="h-3 w-3" />
+          )}
+        </span>
+        <span>{importing ? 'Importing…' : 'Import'}</span>
       </button>
     </div>
   );

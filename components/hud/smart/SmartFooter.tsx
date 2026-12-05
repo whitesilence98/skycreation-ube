@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect } from 'react';
 import { useCharacter } from '@/lib/store';
+import { BottomBarUtilityActions } from '@/components/hud/common/BottomBarUtilityActions';
+import type { Mo2Manifest } from '@/lib/head/faceTexture';
 import {
   applyPreview,
   discardPreview,
@@ -36,7 +38,7 @@ function Key({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function SmartFooter() {
+export function SmartFooter({ manifest }: { manifest: Mo2Manifest | null }) {
   const status = useSmartSession(s => s.status);
   const downloaded = useSmartSession(s => s.downloaded);
 
@@ -84,6 +86,9 @@ export function SmartFooter() {
             </span>
             <span>Return</span>
           </button>
+
+          {/* Cam Lock | Import | Export (moved from top bar) */}
+          <BottomBarUtilityActions manifest={manifest} />
 
           <button
             type="button"

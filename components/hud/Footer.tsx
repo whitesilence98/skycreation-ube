@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { PresetIO } from '@/components/hud/PresetIO';
 import { useGlbExport } from '@/components/hud/useGlbExport';
+import { BottomBarUtilityActions } from '@/components/hud/common/BottomBarUtilityActions';
 import { EQUIP_SLOTS, type EquipSlot } from '@/lib/equipment';
 import { listOutfitRecords, saveOutfitRecord } from '@/lib/outfits/library';
 import {
@@ -63,13 +64,13 @@ export function Footer({
   const preview = useCharacter(s => s.previewMode);
   const state = useCharacter.getState;
 
-  if (isOutfit) return <OutfitFooter />;
-  if ((isHair || isMakeup) && smart) return <SmartFooter />;
-  if (isHair) return <HairFooter onToggleImport={onToggleCustomizationDrawer} />;
-  if (isMakeup) return <MakeupFooter onToggleImport={onToggleCustomizationDrawer} />;
-  if (isFace) return <FeaturesFooter onToggleImport={onToggleCustomizationDrawer} />;
-  if (isBody) return <PhysiqueFooter onToggleImport={onToggleCustomizationDrawer} />;
-  if (isPreset) return <PresetFooter />;
+  if (isOutfit) return <OutfitFooter manifest={manifest} />;
+  if ((isHair || isMakeup) && smart) return <SmartFooter manifest={manifest} />;
+  if (isHair) return <HairFooter manifest={manifest} onToggleImport={onToggleCustomizationDrawer} />;
+  if (isMakeup) return <MakeupFooter manifest={manifest} onToggleImport={onToggleCustomizationDrawer} />;
+  if (isFace) return <FeaturesFooter manifest={manifest} onToggleImport={onToggleCustomizationDrawer} />;
+  if (isBody) return <PhysiqueFooter manifest={manifest} onToggleImport={onToggleCustomizationDrawer} />;
+  if (isPreset) return <PresetFooter manifest={manifest} />;
 
   return (
     <footer className="creator-footer">
@@ -78,6 +79,7 @@ export function Footer({
           <Key>Esc</Key>
           <span>Return</span>
         </button>
+        <BottomBarUtilityActions manifest={manifest} />
         {isFace && (
           <>
             <button type="button" disabled={!past || comparing} onClick={() => state().undoFace()}>
@@ -141,7 +143,7 @@ export function Footer({
   );
 }
 
-function OutfitFooter() {
+function OutfitFooter({ manifest }: { manifest: Mo2Manifest | null }) {
   const hydrated = useCharacter(s => s.hydrated);
   const unrestricted = useCharacter(s => s.unrestrictedSlots);
   const garmentsVisible = useCharacter(s => s.garmentVisible);
@@ -271,6 +273,9 @@ function OutfitFooter() {
             </span>
             <span>Return</span>
           </button>
+
+          {/* Cam Lock | Import | Export (moved from top bar) */}
+          <BottomBarUtilityActions manifest={manifest} />
 
           {/* CALLOUT 5: [T] Import Outfit */}
           <input
@@ -420,7 +425,7 @@ function OutfitFooter() {
   );
 }
 
-function HairFooter({ onToggleImport }: { onToggleImport?: () => void }) {
+function HairFooter({ manifest, onToggleImport }: { manifest: Mo2Manifest | null; onToggleImport?: () => void }) {
   const state = useCharacter.getState;
   const setPreviewMode = useCharacter(s => s.setPreviewMode);
   const preview = useCharacter(s => s.previewMode);
@@ -479,6 +484,9 @@ function HairFooter({ onToggleImport }: { onToggleImport?: () => void }) {
             </span>
             <span>Return</span>
           </button>
+
+          {/* Cam Lock | Import | Export (moved from top bar) */}
+          <BottomBarUtilityActions manifest={manifest} />
 
           {/* [V] Import Customization Data */}
           <button
@@ -539,7 +547,7 @@ function HairFooter({ onToggleImport }: { onToggleImport?: () => void }) {
   );
 }
 
-function PhysiqueFooter({ onToggleImport }: { onToggleImport?: () => void }) {
+function PhysiqueFooter({ manifest, onToggleImport }: { manifest: Mo2Manifest | null; onToggleImport?: () => void }) {
   const state = useCharacter.getState;
   const setPreviewMode = useCharacter(s => s.setPreviewMode);
   const preview = useCharacter(s => s.previewMode);
@@ -668,6 +676,9 @@ function PhysiqueFooter({ onToggleImport }: { onToggleImport?: () => void }) {
               <Key>V</Key>
               <span>Import</span>
             </button>
+
+            {/* Cam Lock | Import | Export (moved from top bar) */}
+            <BottomBarUtilityActions manifest={manifest} />
           </div>
 
           {/* Watermark */}
@@ -737,7 +748,7 @@ function PhysiqueFooter({ onToggleImport }: { onToggleImport?: () => void }) {
   );
 }
 
-function FeaturesFooter({ onToggleImport }: { onToggleImport?: () => void }) {
+function FeaturesFooter({ manifest, onToggleImport }: { manifest: Mo2Manifest | null; onToggleImport?: () => void }) {
   const state = useCharacter.getState;
   const setPreviewMode = useCharacter(s => s.setPreviewMode);
   const preview = useCharacter(s => s.previewMode);
@@ -793,6 +804,9 @@ function FeaturesFooter({ onToggleImport }: { onToggleImport?: () => void }) {
             </span>
             <span>Return</span>
           </button>
+
+          {/* Cam Lock | Import | Export (moved from top bar) */}
+          <BottomBarUtilityActions manifest={manifest} />
 
           {/* [V] Import Customization Data */}
           <button
@@ -872,7 +886,7 @@ function FeaturesFooter({ onToggleImport }: { onToggleImport?: () => void }) {
   );
 }
 
-function MakeupFooter({ onToggleImport }: { onToggleImport?: () => void }) {
+function MakeupFooter({ manifest, onToggleImport }: { manifest: Mo2Manifest | null; onToggleImport?: () => void }) {
   const state = useCharacter.getState;
   const setPreviewMode = useCharacter(s => s.setPreviewMode);
   const preview = useCharacter(s => s.previewMode);
@@ -931,6 +945,9 @@ function MakeupFooter({ onToggleImport }: { onToggleImport?: () => void }) {
             </span>
             <span>Return</span>
           </button>
+
+          {/* Cam Lock | Import | Export (moved from top bar) */}
+          <BottomBarUtilityActions manifest={manifest} />
 
           {/* [V] Import Customization Data */}
           <button
@@ -1003,7 +1020,7 @@ function IconHelper({ className }: { className?: string }) {
   );
 }
 
-export function PresetFooter() {
+export function PresetFooter({ manifest }: { manifest: Mo2Manifest | null }) {
   const state = useCharacter.getState;
   const deleteSelectedSlot = usePresetUiStore((s) => s.deleteSelectedSlot);
   const startRename = usePresetUiStore((s) => s.startRename);
@@ -1061,6 +1078,9 @@ export function PresetFooter() {
             <IconHelper className="h-4 w-4 text-[#f7e6c4]" />
             <span>Helper</span>
           </button>
+
+          {/* Cam Lock | Import | Export (moved from top bar) */}
+          <BottomBarUtilityActions manifest={manifest} />
 
           {/* Return */}
           <button

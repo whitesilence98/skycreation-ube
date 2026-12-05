@@ -131,6 +131,8 @@ export async function fetchPoseTrack(id: string, file?: string): Promise<PoseTra
   }
 }
 
+const FINGER_BONE_RE = /^NPC [LR] Finger/;
+
 /**
  * Applies a Havok keyframe track directly onto registered bones.
  * Bones agree on local coordinate frames with NIF/Havok; quaternions
@@ -142,6 +144,7 @@ export function applyPoseTrack(registry: SkeletonRegistry, track: PoseTrack, int
   const targetQuat = new THREE.Quaternion();
 
   for (const [boneName, transform] of Object.entries(track.bones)) {
+    if (FINGER_BONE_RE.test(boneName)) continue;
     const bone = registry.byName.get(boneName);
     if (!bone) continue;
 

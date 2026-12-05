@@ -111,26 +111,34 @@ export function WuxiaExportDropdown() {
           aria-expanded={open}
           title="Export character preset (.json) or 3D model (.glb)"
           className={cn(
-            'group flex h-7 items-center gap-1.5 rounded-[2px] border px-2.5 text-[10px] font-mono tracking-widest uppercase transition-all duration-150',
-            open
-              ? 'border-[#f7e6c4] bg-[#f7e6c4]/20 text-[#fffdf6] shadow-[0_0_10px_rgba(247,230,196,0.35)]'
-              : 'border-[#f7e6c4]/35 bg-[#1b1916]/80 text-[#f7e6c4] hover:border-[#f7e6c4]/70 hover:bg-[#f7e6c4]/15 hover:text-white',
+            'group flex items-center gap-1.5 text-xs transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]',
+            open ? 'text-[#f7e6c4]' : 'text-[#cfcacf] hover:text-white',
             exportingGlb && 'opacity-60 cursor-wait',
           )}
         >
-          {exportingGlb ? (
-            <span className="h-2.5 w-2.5 animate-spin rounded-full border border-t-transparent border-[#f7e6c4]" />
-          ) : (
-            <span className="text-[11px] leading-none text-[#f7e6c4]">📦</span>
-          )}
-          <span>{exportingGlb ? 'EXPORTING...' : 'EXPORT'}</span>
+          <span
+            className={cn(
+              'flex h-[18px] items-center justify-center rounded-[2px] border px-1 font-mono text-[10px] font-medium',
+              open
+                ? 'border-[#f7e6c4]/50 bg-[#f7e6c4]/15 text-[#f7e6c4]'
+                : 'border-white/20 bg-[#5f5a5e]/70 text-[#eae5dc]',
+            )}
+            aria-hidden
+          >
+            {exportingGlb ? (
+              <span className="h-2.5 w-2.5 animate-spin rounded-full border border-t-transparent border-[#f7e6c4]" />
+            ) : (
+              <IconCube className="h-3 w-3" />
+            )}
+          </span>
+          <span>{exportingGlb ? 'Exporting…' : 'Export'}</span>
           <span
             className={cn(
               'text-[8px] opacity-70 transition-transform duration-200',
               open ? 'rotate-180 text-[#f7e6c4]' : '',
             )}
           >
-            ▼
+            ▲
           </span>
         </button>
 
@@ -138,7 +146,7 @@ export function WuxiaExportDropdown() {
           <div
             role="menu"
             aria-label="Export Formats"
-            className="absolute top-[calc(100%+8px)] right-0 z-50 flex w-[280px] flex-col rounded-[2px] border border-[#f7e6c4]/40 bg-[#161413]/98 p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.92)] backdrop-blur-md animate-in fade-in zoom-in-95 duration-150 select-none"
+            className="absolute bottom-[calc(100%+8px)] left-0 z-50 flex w-[280px] flex-col rounded-[2px] border border-[#f7e6c4]/40 bg-[#161413]/98 p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.92)] backdrop-blur-md animate-in fade-in zoom-in-95 duration-150 select-none"
           >
             {/* Antique brass corner brackets */}
             <div className="pointer-events-none absolute -left-[1px] -top-[1px] h-1.5 w-1.5 border-l border-t border-[#f7e6c4]/80" />
