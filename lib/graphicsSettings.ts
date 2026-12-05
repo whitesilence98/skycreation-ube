@@ -44,6 +44,7 @@ export interface GraphicsSettingsValues {
   roomPostFx: RoomPostFxOption;
   maxFps: MaxFpsOption;
   glassBlur: boolean;
+  bakedLighting: boolean;
 }
 
 export const GRAPHICS_PRESETS: Record<Exclude<GraphicsPreset, 'custom'>, GraphicsSettingsValues> = {
@@ -54,6 +55,7 @@ export const GRAPHICS_PRESETS: Record<Exclude<GraphicsPreset, 'custom'>, Graphic
     roomPostFx: 'off',
     maxFps: 30,
     glassBlur: false,
+    bakedLighting: false,
   },
   medium: {
     renderScale: 1.25,
@@ -62,6 +64,7 @@ export const GRAPHICS_PRESETS: Record<Exclude<GraphicsPreset, 'custom'>, Graphic
     roomPostFx: 'station',
     maxFps: 60,
     glassBlur: false,
+    bakedLighting: true,
   },
   high: {
     renderScale: 1.5,
@@ -70,6 +73,7 @@ export const GRAPHICS_PRESETS: Record<Exclude<GraphicsPreset, 'custom'>, Graphic
     roomPostFx: 'always',
     maxFps: 60,
     glassBlur: true,
+    bakedLighting: true,
   },
 };
 

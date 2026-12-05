@@ -1,0 +1,37 @@
+{
+  "rig": "XP32 / XPMSE",
+  "armature": "XP32_Skeleton",
+  "up_axis": "Z",
+  "front_axis": "-Y",
+  "groups": {
+    "feet": ["NPC ? Foot*"],
+    "toes": ["NPC ? Toe0*"],
+    "upper": ["NPC Spine*", "NPC ? Clavicle*", "NPC ? UpperArm*", "NPC ? Forearm*"],
+    "head": ["NPC Neck*", "NPC Head*"],
+    "hands": ["NPC ? Hand *", "NPC ? Finger*"],
+    "lower_base": ["NPC COM*", "NPC Pelvis*", "NPC ? Thigh*", "NPC ? Calf*", "NPC ? Foot*", "NPC ? Toe0*"]
+  },
+  "breathing": {
+    "chest": "NPC Spine2 [Spn2]",
+    "spine": "NPC Spine1 [Spn1]"
+  },
+  "overlap_chains": {
+    "spine": ["NPC Spine [Spn0]", "NPC Spine1 [Spn1]", "NPC Spine2 [Spn2]", "NPC Neck [Neck]", "NPC Head [Head]"],
+    "left_arm": ["NPC L Clavicle [LClv]", "NPC L UpperArm [LUar]", "NPC L Forearm [LLar]", "NPC L Hand [LHnd]"],
+    "right_arm": ["NPC R Clavicle [RClv]", "NPC R UpperArm [RUar]", "NPC R Forearm [RLar]", "NPC R Hand [RHnd]"]
+  },
+  "ignore": [
+    "CME *",
+    "x_NPC*",
+    "NPC Root*",
+    "*Breast*",
+    "*Butt*",
+    "*Belly*",
+    "HDT*",
+    "Clitoral*",
+    "NPC Anus*",
+    "NPC Genitals*",
+    "*PreFrontThigh*",
+    "*Rear*"
+  ]
+}

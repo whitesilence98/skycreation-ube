@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-25T13:32:14.020424+00:00",
+  "generatedAt": "2026-12-04T17:06:08.743146+00:00",
   "schemaVersion": "1.1.0",
   "root": "/assets",
   "domains": {
@@ -44,7 +44,7 @@
           ]
         },
         "presets": {
-          "count": 7,
+          "count": 8,
           "samples": [
             "0NecocoSliders.xml",
             "1ube.xml",
@@ -82,7 +82,7 @@
           ]
         }
       },
-      "itemCount": 79
+      "itemCount": 80
     },
     "wardrobe": {
       "available": true,
@@ -146,7 +146,7 @@
           "samples": []
         },
         "skin": {
-          "count": 48,
+          "count": 54,
           "samples": [
             "diamond/body.webp",
             "diamond/body_d.webp",
@@ -160,7 +160,7 @@
           "samples": []
         }
       },
-      "itemCount": 48
+      "itemCount": 54
     },
     "characters": {
       "available": true,

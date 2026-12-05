@@ -30,7 +30,7 @@ function measureCollarWeight(positions: ArrayLike<number>, indices: ArrayLike<nu
 }
 
 function isSupportedUbeHeadVertCount(vertCount: number): boolean {
-  return vertCount === 11498 || vertCount === 11761;
+  return vertCount === 11761;
 }
 
 /**

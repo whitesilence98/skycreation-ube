@@ -1,12 +1,11 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useCharacter } from '@/lib/store';
 import { WuxiaBreadcrumbs } from '@/components/hud/common/WuxiaBreadcrumbs';
 import { WuxiaRibbonPill } from '@/components/hud/common/WuxiaRibbonPill';
 import { MouthPicker } from '@/components/hud/MouthPicker';
 import { HairProperties } from '@/components/hud/HairProperties';
-import { HeadCompareBar, type HeadChoice } from '@/components/hud/facemenu/HeadCompareBar';
 import { fetchCatalogue, matchesQuery } from '@/lib/mo2/client';
 import type { Mo2Manifest } from '@/lib/head/faceTexture';
 import type { CatalogueEntry } from '@/lib/mo2/types';
@@ -56,30 +55,9 @@ export function WuxiaHeadBasePanel({ manifest }: { manifest: Mo2Manifest | null 
     }
   }, [section, catalogues.headMesh, setCatalogue]);
 
-  /* Two lists, deliberately.
-
-     `headEntries` is what the picker below shows and honours the search box.
-     `headChoices` is the comparator's menu: every head the pack can draw, in
-     one place, unfiltered. It has to be unfiltered — a search term that hides
-     one side of an A/B pair is not a comparison — and it has to be merged:
-     the catalogue carries only the FRTRI meshes, while the RaceMenu exports
-     (`preset-<id>-face`, the 11,498 topology) live in `manifest.assets`, so
-     reading either list alone makes the *other* topology unpickable. Manifest
-     rows go first so the A/B defaults land on the two topologies. */
-  const headChoices = useMemo<HeadChoice[]>(() => {
-    const fromManifest = (manifest?.assets?.headMesh ?? []) as HeadChoice[];
-    const fromCatalogue = (catalogues.headMesh ?? []) as HeadChoice[];
-    const seen = new Set(fromManifest.map((e) => e.id));
-    return [...fromManifest, ...fromCatalogue.filter((e) => !seen.has(e.id))];
-  }, [manifest, catalogues.headMesh]);
-
-  const headEntries = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return headChoices;
-    return headChoices.filter((e) =>
-      [e.label, e.file, e.mod].some((v) => v?.toLowerCase().includes(q)),
-    );
-  }, [headChoices, query]);
+  const headEntries = ((catalogues.headMesh ?? manifest?.assets?.headMesh ?? []) as CatalogueEntry[]).filter(
+    (e) => !e.id.startsWith('preset-') && (!query.trim() ? true : matchesQuery(e, query)),
+  );
 
   const meta = section ? HEAD_BASE_SECTIONS.find((s) => s.id === section) ?? null : null;
 
@@ -148,7 +126,6 @@ export function WuxiaHeadBasePanel({ manifest }: { manifest: Mo2Manifest | null 
 
             {section === 'head_mesh' && (
               <div className="flex flex-col gap-2.5">
-                <HeadCompareBar entries={headChoices} />
                 <SearchInput
                   value={query}
                   onChange={setQuery}

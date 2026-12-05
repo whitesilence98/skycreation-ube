@@ -1,8 +1,9 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
+import { useGraphicsSettings } from '@/lib/graphicsSettings';
 import type { SceneDefinition, SceneExtraStage } from '@/lib/scenes/types';
 import { useCharacter } from '@/lib/store';
 
@@ -24,10 +25,43 @@ interface SceneStageProps {
  * exactly once, which is why this is a component instead of a `.map` in the
  * parent: hook order has to stay fixed regardless of how many stages a scene has.
  */
-function ExtraStage({ stage }: { stage: SceneExtraStage }) {
+function applyBakedLightingMode(root: THREE.Object3D, enabled: boolean) {
+  root.traverse((obj) => {
+    if (!(obj instanceof THREE.Mesh)) return;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    for (const mat of mats) {
+      if (!(mat instanceof THREE.MeshStandardMaterial || mat instanceof THREE.MeshPhysicalMaterial)) continue;
+      if (mat.aoMap) {
+        if (mat.userData.__authoredAoIntensity === undefined) {
+          mat.userData.__authoredAoIntensity = mat.aoMapIntensity;
+        }
+        mat.aoMapIntensity = enabled ? mat.userData.__authoredAoIntensity : 0;
+      }
+      if (mat.lightMap) {
+        if (mat.userData.__authoredLightMapIntensity === undefined) {
+          mat.userData.__authoredLightMapIntensity = mat.lightMapIntensity;
+        }
+        mat.lightMapIntensity = enabled ? mat.userData.__authoredLightMapIntensity : 0;
+      }
+      if (mat.userData.__authoredEnvIntensity === undefined) {
+        mat.userData.__authoredEnvIntensity = mat.envMapIntensity;
+      }
+      mat.envMapIntensity = enabled
+        ? mat.userData.__authoredEnvIntensity * 0.7
+        : mat.userData.__authoredEnvIntensity;
+      mat.needsUpdate = true;
+    }
+  });
+}
+
+function ExtraStage({ stage, bakedLighting }: { stage: SceneExtraStage; bakedLighting: boolean }) {
   const { scene } = useGLTF(stage.url, DRACO_PATH);
   const hidden = useCharacter((s) => s.hiddenStageGroups.includes(stage.group));
   const room = useMemo(() => scene.clone(true), [scene]);
+
+  useEffect(() => {
+    applyBakedLightingMode(room, bakedLighting);
+  }, [room, bakedLighting]);
 
   return (
     <group name={stage.group} visible={!hidden}>
@@ -49,7 +83,12 @@ export function SceneStage({
   renderOrder = -100,
 }: SceneStageProps) {
   const { scene } = useGLTF(def.glbUrl, DRACO_PATH);
+  const bakedLighting = useGraphicsSettings((s) => s.bakedLighting);
   const room = useMemo(() => scene.clone(true), [scene]);
+
+  useEffect(() => {
+    applyBakedLightingMode(room, bakedLighting);
+  }, [room, bakedLighting]);
 
   useMemo(() => {
     room.traverse((object) => {
@@ -75,7 +114,7 @@ export function SceneStage({
       </group>
 
       {def.extraStages?.map((stage) => (
-        <ExtraStage key={stage.group} stage={stage} />
+        <ExtraStage key={stage.group} stage={stage} bakedLighting={bakedLighting} />
       ))}
 
       {def.accentLights?.map((light, idx) => (

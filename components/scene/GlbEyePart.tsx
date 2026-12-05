@@ -1,11 +1,19 @@
 'use client';
 
 import { useEffect, useMemo, useRef } from 'react';
-import { createPortal } from '@react-three/fiber';
+import { createPortal, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
-import { eyePatternUrl, type EyeSettings } from '@/lib/eye/settings';
+import { EYE_LIMITS, eyePatternUrl, type EyeSettings } from '@/lib/eye/settings';
 import { loadSharedEyeCubemap } from '@/lib/eye/cubemap';
+
+const _invRigMat = new THREE.Matrix4();
+const _localCam = new THREE.Vector3();
+const MAX_PITCH_RAD = THREE.MathUtils.degToRad(EYE_LIMITS.gazePitch[1]);
+const MAX_YAW_RAD = THREE.MathUtils.degToRad(EYE_LIMITS.gazeYaw[1]);
+const BREAKAWAY_START_RAD = THREE.MathUtils.degToRad(45);
+const BREAKAWAY_END_RAD = THREE.MathUtils.degToRad(60);
+const MAX_VERGENCE_RAD = THREE.MathUtils.degToRad(1.5);
 
 export const GLB_EYE_URLS = {
   reiko: '/assets/eyes/eyes_reiko.glb',
@@ -514,12 +522,16 @@ ${shader.fragmentShader}`;
 
     const pitchRad = -THREE.MathUtils.degToRad(eye.gazePitch);
     const yawRad = THREE.MathUtils.degToRad(eye.gazeYaw);
+    /* Recess Reiko eyeballs slightly (-1.2 mm on Z) so the head mesh's inner
+       tear-duct fold sits cleanly in front of the sclera without clipping. */
+    const zOffset = isReiko ? -0.0012 : 0;
 
     if (rig.eyeL) {
       if (socketL.center) {
-        rig.eyeL.position.set(socketL.center[0], socketL.center[1], socketL.center[2]);
+        rig.eyeL.position.set(socketL.center[0], socketL.center[1], socketL.center[2] + zOffset);
       } else {
         rig.eyeL.position.copy(rig.restPosL);
+        rig.eyeL.position.z += zOffset;
       }
       rig.eyeL.scale.setScalar(socketL.scale);
       rig.eyeL.rotation.order = 'YXZ';
@@ -527,9 +539,10 @@ ${shader.fragmentShader}`;
     }
     if (rig.eyeR) {
       if (socketR.center) {
-        rig.eyeR.position.set(socketR.center[0], socketR.center[1], socketR.center[2]);
+        rig.eyeR.position.set(socketR.center[0], socketR.center[1], socketR.center[2] + zOffset);
       } else {
         rig.eyeR.position.copy(rig.restPosR);
+        rig.eyeR.position.z += zOffset;
       }
       rig.eyeR.scale.setScalar(socketR.scale);
       rig.eyeR.rotation.order = 'YXZ';
@@ -538,6 +551,102 @@ ${shader.fragmentShader}`;
 
     onDirty?.();
   }, [eye, isReiko, socketL, socketR, rig, irisUniformsL, irisUniformsR, onDirty]);
+
+  /* Live NPC gaze state: ballistic micro-saccades + smoothed look-at-camera
+     with breakaway angle and close-up vergence. */
+  const gazeStateRef = useRef({
+    saccadeYaw: 0,
+    saccadePitch: 0,
+    targetSaccadeYaw: 0,
+    targetSaccadePitch: 0,
+    holdTimer: 1.8,
+    camYaw: 0,
+    camPitch: 0,
+    vergence: 0,
+  });
+
+  useFrame((state, delta) => {
+    if (!rig.eyeL && !rig.eyeR) return;
+    const dt = Math.min(delta, 0.05);
+    const gs = gazeStateRef.current;
+
+    // 1. Ballistic micro-saccades (~50 ms snap, 1.5..4.0 s hold)
+    if (eye.microSaccades) {
+      gs.holdTimer -= dt;
+      if (gs.holdTimer <= 0) {
+        gs.holdTimer = 1.5 + Math.random() * 2.5;
+        gs.targetSaccadeYaw = THREE.MathUtils.degToRad((Math.random() * 2 - 1) * 2.5);
+        gs.targetSaccadePitch = THREE.MathUtils.degToRad((Math.random() * 2 - 1) * 1.5);
+      }
+      const snap = 1 - Math.exp(-dt / 0.05);
+      gs.saccadeYaw += (gs.targetSaccadeYaw - gs.saccadeYaw) * snap;
+      gs.saccadePitch += (gs.targetSaccadePitch - gs.saccadePitch) * snap;
+    } else {
+      gs.saccadeYaw = 0;
+      gs.saccadePitch = 0;
+    }
+
+    // 2. Look-at-Camera with 45..60 deg breakaway & close-up vergence
+    let targetCamYaw = 0;
+    let targetCamPitch = 0;
+    let targetVergence = 0;
+    if (eye.lookAtCamera) {
+      _invRigMat.copy(rigRoot.matrixWorld).invert();
+      _localCam.copy(state.camera.position).applyMatrix4(_invRigMat);
+      const eyeMidY = rig.eyeL ? rig.eyeL.position.y : 0.033;
+      const eyeMidZ = rig.eyeL ? rig.eyeL.position.z : 0.061;
+      const dx = _localCam.x;
+      const dy = _localCam.y - eyeMidY;
+      const dz = _localCam.z - eyeMidZ;
+      const dist = Math.hypot(dx, dy, dz);
+      if (dist > 0.05) {
+        const horiz = Math.hypot(dx, dz);
+        const angleOffForward = Math.acos(THREE.MathUtils.clamp(dz / dist, -1, 1));
+        const weight =
+          1 -
+          THREE.MathUtils.smoothstep(
+            angleOffForward,
+            BREAKAWAY_START_RAD,
+            BREAKAWAY_END_RAD,
+          );
+        if (weight > 0.001) {
+          const rawYaw = Math.atan2(dx, dz);
+          const rawPitch = Math.atan2(dy, horiz);
+          targetCamYaw = THREE.MathUtils.clamp(rawYaw, -MAX_YAW_RAD, MAX_YAW_RAD) * weight;
+          targetCamPitch = THREE.MathUtils.clamp(rawPitch, -MAX_PITCH_RAD, MAX_PITCH_RAD) * weight;
+          if (dist < 0.6) {
+            targetVergence = MAX_VERGENCE_RAD * (1 - dist / 0.6) * weight;
+          }
+        }
+      }
+    }
+    const trackEase = 1 - Math.exp(-dt / 0.08);
+    gs.camYaw += (targetCamYaw - gs.camYaw) * trackEase;
+    gs.camPitch += (targetCamPitch - gs.camPitch) * trackEase;
+    gs.vergence += (targetVergence - gs.vergence) * trackEase;
+
+    const basePitch = -THREE.MathUtils.degToRad(eye.gazePitch);
+    const baseYaw = THREE.MathUtils.degToRad(eye.gazeYaw);
+    const finalPitch = THREE.MathUtils.clamp(
+      basePitch - gs.camPitch - gs.saccadePitch,
+      -MAX_PITCH_RAD,
+      MAX_PITCH_RAD,
+    );
+    const finalYaw = THREE.MathUtils.clamp(
+      baseYaw + gs.camYaw + gs.saccadeYaw,
+      -MAX_YAW_RAD,
+      MAX_YAW_RAD,
+    );
+
+    if (rig.eyeL) {
+      rig.eyeL.rotation.order = 'YXZ';
+      rig.eyeL.rotation.set(finalPitch, finalYaw - gs.vergence, 0);
+    }
+    if (rig.eyeR) {
+      rig.eyeR.rotation.order = 'YXZ';
+      rig.eyeR.rotation.set(finalPitch, finalYaw + gs.vergence, 0);
+    }
+  });
 
   // Build combined head-space cornea BufferGeometry for eyelid blink clearance
   useEffect(() => {

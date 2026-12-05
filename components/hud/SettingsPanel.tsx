@@ -162,6 +162,7 @@ export function SettingsPanel({ onClose }: SettingsPanelProps = {}) {
   const roomPostFx = useGraphicsSettings((s) => s.roomPostFx);
   const maxFps = useGraphicsSettings((s) => s.maxFps);
   const glassBlur = useGraphicsSettings((s) => s.glassBlur);
+  const bakedLighting = useGraphicsSettings((s) => s.bakedLighting);
   const applyPreset = useGraphicsSettings((s) => s.applyPreset);
   const updateGraphics = useGraphicsSettings((s) => s.updateGraphics);
   const perf = useRenderStats();
@@ -276,6 +277,22 @@ export function SettingsPanel({ onClose }: SettingsPanelProps = {}) {
               checked={glassBlur}
               onChange={(val) => updateGraphics({ glassBlur: val })}
               label="Toggle UI glass blur"
+            />
+          </div>
+
+          <div className="flex items-center justify-between border-t border-[#f2dcae]/14 pt-2">
+            <div className="flex flex-col">
+              <span className="text-[10px] font-medium tracking-wide text-[#d8c39c]">
+                BAKED LIGHTING (RENDERED)
+              </span>
+              <span className="text-[10px] tracking-wide text-[#bdb5a6]">
+                Cycles lightmap &amp; AO in 3D scenes
+              </span>
+            </div>
+            <ToggleSwitch
+              checked={bakedLighting}
+              onChange={(val) => updateGraphics({ bakedLighting: val })}
+              label="Toggle baked Cycles lighting"
             />
           </div>
         </div>

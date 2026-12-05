@@ -746,6 +746,208 @@ export function weldSeamNormals(geometry: THREE.BufferGeometry): void {
   normAttr.needsUpdate = true;
 }
 
+interface DynamicNeckMap {
+  collarHeadIndices: Uint32Array;
+  collarBodyIndices: Uint32Array;
+  blendIndices: Uint32Array;
+  blendWeights: Float32Array;
+  /** For rings 1..6: raw vertex index, nearest collar slot index, and smooth falloff weight. */
+  propIndices: Uint32Array;
+  propCollarSlot: Uint32Array;
+  propWeights: Float32Array;
+  /** Reusable scratch buffer (collarHeadIndices.length * 3) for residual collar deltas. */
+  collarDeltaScratch: Float32Array;
+}
+
+const dynamicNeckMapCache = new WeakMap<THREE.BufferGeometry, DynamicNeckMap>();
+
+/**
+ * Topology-independent neck collar & 6-ring posing blend map for non-11761 head
+ * meshes (e.g. 11,498-vertex RaceMenu preset exports). Matches open boundary
+ * vertices near the body collar to `NECK_SEAM_BODY_INDICES` and propagates a
+ * smooth cosine falloff 6 rings up the neck via welded mesh adjacency.
+ */
+function getDynamicNeckMap(
+  geometry: THREE.BufferGeometry,
+  basePositions: Float32Array,
+  pBody: ArrayLike<number>,
+): DynamicNeckMap {
+  const cached = dynamicNeckMapCache.get(geometry);
+  if (cached) return cached;
+
+  const vertCount = basePositions.length / 3;
+  // 1. Spatial weld so UV-seam splits are treated as interior edges
+  const weldMap = new Map<string, number>();
+  const weldId = new Int32Array(vertCount);
+  let nextWeld = 0;
+  for (let v = 0; v < vertCount; v++) {
+    const o = v * 3;
+    const key = `${Math.round(basePositions[o] * 1e4)},${Math.round(basePositions[o + 1] * 1e4)},${Math.round(basePositions[o + 2] * 1e4)}`;
+    let wid = weldMap.get(key);
+    if (wid === undefined) {
+      wid = nextWeld++;
+      weldMap.set(key, wid);
+    }
+    weldId[v] = wid;
+  }
+
+  // 2. Count undirected welded edges & build welded adjacency
+  const edgeCounts = new Map<number, number>();
+  const adj: number[][] = Array.from({ length: nextWeld }, () => []);
+  const idxAttr = geometry.getIndex();
+  const triCount = idxAttr ? Math.floor(idxAttr.count / 3) : Math.floor(vertCount / 3);
+
+  const addEdge = (wa: number, wb: number) => {
+    if (wa === wb) return;
+    const lo = wa < wb ? wa : wb;
+    const hi = wa < wb ? wb : wa;
+    const key = lo * nextWeld + hi;
+    const c = edgeCounts.get(key);
+    if (c === undefined) {
+      edgeCounts.set(key, 1);
+      adj[lo].push(hi);
+      adj[hi].push(lo);
+    } else {
+      edgeCounts.set(key, c + 1);
+    }
+  };
+
+  for (let t = 0; t < triCount; t++) {
+    const a = idxAttr ? idxAttr.getX(t * 3) : t * 3;
+    const b = idxAttr ? idxAttr.getX(t * 3 + 1) : t * 3 + 1;
+    const c = idxAttr ? idxAttr.getX(t * 3 + 2) : t * 3 + 2;
+    const wa = weldId[a];
+    const wb = weldId[b];
+    const wc = weldId[c];
+    addEdge(wa, wb);
+    addEdge(wb, wc);
+    addEdge(wc, wa);
+  }
+
+  const isBoundaryWeld = new Uint8Array(nextWeld);
+  for (const [key, count] of edgeCounts) {
+    if (count === 1) {
+      const lo = Math.floor(key / nextWeld);
+      const hi = key - lo * nextWeld;
+      isBoundaryWeld[lo] = 1;
+      isBoundaryWeld[hi] = 1;
+    }
+  }
+
+  // 3. Collect valid body collar rest positions & bounding box
+  const bodyCollarVerts: number[] = [];
+  let minX = Infinity, minY = Infinity, minZ = Infinity;
+  let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  for (let i = 0; i < NECK_SEAM_BODY_INDICES.length; i++) {
+    const bv = NECK_SEAM_BODY_INDICES[i];
+    if (bv * 3 + 2 >= pBody.length) continue;
+    bodyCollarVerts.push(bv);
+    const bx = pBody[bv * 3];
+    const by = pBody[bv * 3 + 1];
+    const bz = pBody[bv * 3 + 2];
+    if (bx < minX) minX = bx; if (bx > maxX) maxX = bx;
+    if (by < minY) minY = by; if (by > maxY) maxY = by;
+    if (bz < minZ) minZ = bz; if (bz > maxZ) maxZ = bz;
+  }
+
+  const MAX_DIST = 0.025;
+  const MAX_DIST_SQ = MAX_DIST * MAX_DIST;
+  const collarHead: number[] = [];
+  const collarBody: number[] = [];
+  const ring = new Int8Array(nextWeld).fill(-1);
+  const nearestSlot = new Int32Array(nextWeld).fill(-1);
+  const queue: number[] = [];
+
+  for (let v = 0; v < vertCount; v++) {
+    const wid = weldId[v];
+    if (!isBoundaryWeld[wid]) continue;
+    const o = v * 3;
+    const vx = basePositions[o];
+    const vy = basePositions[o + 1];
+    const vz = basePositions[o + 2];
+    if (
+      vx < minX - MAX_DIST || vx > maxX + MAX_DIST ||
+      vy < minY - MAX_DIST || vy > maxY + MAX_DIST ||
+      vz < minZ - MAX_DIST || vz > maxZ + MAX_DIST
+    ) {
+      continue;
+    }
+    let bestBv = -1;
+    let bestD2 = MAX_DIST_SQ;
+    for (let i = 0; i < bodyCollarVerts.length; i++) {
+      const bv = bodyCollarVerts[i];
+      const dx = vx - pBody[bv * 3];
+      const dy = vy - pBody[bv * 3 + 1];
+      const dz = vz - pBody[bv * 3 + 2];
+      const d2 = dx * dx + dy * dy + dz * dz;
+      if (d2 < bestD2) {
+        bestD2 = d2;
+        bestBv = bv;
+      }
+    }
+    if (bestBv >= 0) {
+      const slot = collarHead.length;
+      collarHead.push(v);
+      collarBody.push(bestBv);
+      if (ring[wid] !== 0) {
+        ring[wid] = 0;
+        nearestSlot[wid] = slot;
+        queue.push(wid);
+      }
+    }
+  }
+
+  // 4. BFS 6 rings up the neck from the collar boundary
+  const MAX_RING = 6;
+  for (let qi = 0; qi < queue.length; qi++) {
+    const w = queue[qi];
+    const r = ring[w];
+    if (r >= MAX_RING) continue;
+    const neighbors = adj[w];
+    for (let j = 0; j < neighbors.length; j++) {
+      const nb = neighbors[j];
+      if (ring[nb] === -1) {
+        ring[nb] = r + 1;
+        nearestSlot[nb] = nearestSlot[w];
+        queue.push(nb);
+      }
+    }
+  }
+
+  const blendIdx: number[] = [];
+  const blendWgt: number[] = [];
+  const propIdx: number[] = [];
+  const propSlot: number[] = [];
+  const propWgt: number[] = [];
+  for (let v = 0; v < vertCount; v++) {
+    const wid = weldId[v];
+    const r = ring[wid];
+    if (r >= 0 && r <= MAX_RING) {
+      const falloff = 0.5 * (1 + Math.cos((Math.PI * r) / (MAX_RING + 1)));
+      blendIdx.push(v);
+      blendWgt.push(0.85 * falloff);
+      if (r >= 1 && nearestSlot[wid] >= 0) {
+        propIdx.push(v);
+        propSlot.push(nearestSlot[wid]);
+        propWgt.push(falloff);
+      }
+    }
+  }
+
+  const result: DynamicNeckMap = {
+    collarHeadIndices: new Uint32Array(collarHead),
+    collarBodyIndices: new Uint32Array(collarBody),
+    blendIndices: new Uint32Array(blendIdx),
+    blendWeights: new Float32Array(blendWgt),
+    propIndices: new Uint32Array(propIdx),
+    propCollarSlot: new Uint32Array(propSlot),
+    propWeights: new Float32Array(propWgt),
+    collarDeltaScratch: new Float32Array(collarHead.length * 3),
+  };
+  dynamicNeckMapCache.set(geometry, result);
+  return result;
+}
+
 /**
  * Creation Engine BSFaceGenNiNodeSkinned runtime neck delta applier.
  *
@@ -795,13 +997,16 @@ export function applyNeckDelta(
     }
   }
 
-  /* `NECK_DELTA_INDICES` and `NECK_SEAM_HEAD_INDICES` were regenerated against
-     the 11761-vertex UBE base (commit 25b9688). The 11498 RaceMenu-export heads
-     still ship, but their vertex order is the *old* topology: every one of these
-     index lists would name a different vertex, moving 458 unrelated points and
-     tearing the jaw. Both tables are 11761-only, so a foreign topology leaves
-     the neck exactly as authored — a visible wide collar, never a mangled one. */
-  if (posAttr.count !== 11761) {
+  const isCanonical11761 = posAttr.count === 11761;
+  const bPosForDyn =
+    !isCanonical11761 && enabled && bodyContext && bodyContext.bones.length > 0
+      ? (bodyContext.bodyGeometry.getAttribute('position') as THREE.BufferAttribute | undefined)
+      : undefined;
+  const dynNeck = bPosForDyn
+    ? getDynamicNeckMap(geometry, basePositions, bPosForDyn.array)
+    : null;
+
+  if (!isCanonical11761 && !dynNeck) {
     posAttr.needsUpdate = true;
     if (normAttr && currentNorm) {
       normAttr.needsUpdate = true;
@@ -813,17 +1018,19 @@ export function applyNeckDelta(
   if (enabled) {
     const targetWeight = Math.max(0, Math.min(1, weight));
     const factor = baseWeight - targetWeight;
-    const hasWeightDelta = Math.abs(factor) > 0.0001;
+    const hasWeightDelta = isCanonical11761 && Math.abs(factor) > 0.0001;
     const hasPosingBlend = Boolean(relativeTransform);
 
     if (hasWeightDelta || hasPosingBlend) {
-      for (let i = 0; i < NECK_DELTA_INDICES.length; i++) {
-        const idx = NECK_DELTA_INDICES[i];
+      const deltaIndices = isCanonical11761 ? NECK_DELTA_INDICES : dynNeck!.blendIndices;
+      const spine2Weights = isCanonical11761 ? NECK_SPINE2_WEIGHTS : dynNeck!.blendWeights;
+      for (let i = 0; i < deltaIndices.length; i++) {
+        const idx = deltaIndices[i];
         let vx = current[idx * 3];
         let vy = current[idx * 3 + 1];
         let vz = current[idx * 3 + 2];
 
-        // 1. Weight delta (FaceGen)
+        // 1. Weight delta (FaceGen — 11761 canonical UBE head only)
         if (hasWeightDelta) {
           vx += factor * NECK_DELTA_POSITIONS[i * 3];
           vy += factor * NECK_DELTA_POSITIONS[i * 3 + 1];
@@ -838,7 +1045,7 @@ export function applyNeckDelta(
 
         // 2. Posing dual-bone blend (BSFaceGenNiNodeSkinned)
         if (hasPosingBlend && relativeTransform) {
-          const alpha = NECK_SPINE2_WEIGHTS[i];
+          const alpha = spine2Weights[i];
           if (alpha > 0.001) {
             scratchV.set(vx, vy, vz);
             scratchVSpine.copy(scratchV).applyMatrix4(relativeTransform);
@@ -928,9 +1135,12 @@ export function applyNeckDelta(
         scratchInvFollowHead.copy(followHead).invert();
         scratchInvFollowRot.setFromMatrix4(scratchInvFollowHead);
 
-        for (let i = 0; i < NECK_SEAM_HEAD_INDICES.length; i++) {
-          const hv = NECK_SEAM_HEAD_INDICES[i];
-          const bv = NECK_SEAM_BODY_INDICES[i];
+        const seamHeadIndices = isCanonical11761 ? NECK_SEAM_HEAD_INDICES : dynNeck!.collarHeadIndices;
+        const seamBodyIndices = isCanonical11761 ? NECK_SEAM_BODY_INDICES : dynNeck!.collarBodyIndices;
+
+        for (let i = 0; i < seamHeadIndices.length; i++) {
+          const hv = seamHeadIndices[i];
+          const bv = seamBodyIndices[i];
 
           scratchBLocal.set(pBody[bv * 3], pBody[bv * 3 + 1], pBody[bv * 3 + 2]);
           scratchBWorld.set(0, 0, 0);
@@ -956,6 +1166,11 @@ export function applyNeckDelta(
 
           // Transform exact world collar position back into head mesh local space
           scratchBWorld.applyMatrix4(scratchInvFollowHead);
+          if (dynNeck) {
+            dynNeck.collarDeltaScratch[i * 3] = scratchBWorld.x - current[hv * 3];
+            dynNeck.collarDeltaScratch[i * 3 + 1] = scratchBWorld.y - current[hv * 3 + 1];
+            dynNeck.collarDeltaScratch[i * 3 + 2] = scratchBWorld.z - current[hv * 3 + 2];
+          }
           current[hv * 3] = scratchBWorld.x;
           current[hv * 3 + 1] = scratchBWorld.y;
           current[hv * 3 + 2] = scratchBWorld.z;
@@ -971,10 +1186,23 @@ export function applyNeckDelta(
             hCavityAttr.setX(hv, bCavityAttr.getX(bv));
           }
         }
+        // Smoothly propagate ring-0 collar displacement across rings 1..6 on non-11761 heads
+        // so width/weight differences taper smoothly instead of pinching at the collar rim.
+        if (dynNeck) {
+          const { propIndices, propCollarSlot, propWeights, collarDeltaScratch } = dynNeck;
+          for (let i = 0; i < propIndices.length; i++) {
+            const v = propIndices[i];
+            const s = propCollarSlot[i] * 3;
+            const w = propWeights[i];
+            current[v * 3] += collarDeltaScratch[s] * w;
+            current[v * 3 + 1] += collarDeltaScratch[s + 1] * w;
+            current[v * 3 + 2] += collarDeltaScratch[s + 2] * w;
+          }
+        }
         // Mirror every snapped collar vertex onto its coincident UV-seam twin(s)
         // (e.g. 9756->11491, 10706->11496, 11389->11495).
         const seamPairs = getUvSeamPairs(geometry, basePositions);
-        const snappedSet = new Set<number>(NECK_SEAM_HEAD_INDICES);
+        const snappedSet = new Set<number>(seamHeadIndices);
         for (let k = 0; k < seamPairs.length; k += 2) {
           const a = seamPairs[k];
           const b = seamPairs[k + 1];

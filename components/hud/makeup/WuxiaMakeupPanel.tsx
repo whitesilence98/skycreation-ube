@@ -901,72 +901,6 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
               ) : null}
             </div>
 
-            {/* Pupils Mode Toggle: REIKO G8F vs DAVLET vs CLASSIC UBE */}
-            {currentSection?.id === 'pupils' && (
-              <div className="mt-2 grid grid-cols-3 gap-1 rounded-[2px] border border-white/10 bg-black/40 p-0.5 font-mono text-[10px]">
-                <button
-                  type="button"
-                  onClick={() => setEye({ useGlbEye: true, eyeModel: 'reiko' })}
-                  aria-pressed={eye.useGlbEye && eye.eyeModel === 'reiko'}
-                  className={cn(
-                    'min-h-[26px] rounded-[2px] px-1.5 py-1 tracking-wider transition-colors',
-                    eye.useGlbEye && eye.eyeModel === 'reiko'
-                      ? 'bg-[#f7e6c4] text-black font-semibold shadow-sm'
-                      : 'text-[#9f9da6] hover:text-white',
-                  )}
-                >
-                  REIKO G8F
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEye({ useGlbEye: true, eyeModel: 'davlet' })}
-                  aria-pressed={eye.useGlbEye && eye.eyeModel === 'davlet'}
-                  className={cn(
-                    'min-h-[26px] rounded-[2px] px-1.5 py-1 tracking-wider transition-colors',
-                    eye.useGlbEye && eye.eyeModel === 'davlet'
-                      ? 'bg-[#f7e6c4] text-black font-semibold shadow-sm'
-                      : 'text-[#9f9da6] hover:text-white',
-                  )}
-                >
-                  DAVLET
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEye({ useGlbEye: false })}
-                  aria-pressed={!eye.useGlbEye}
-                  className={cn(
-                    'min-h-[26px] rounded-[2px] px-1.5 py-1 tracking-wider transition-colors',
-                    !eye.useGlbEye
-                      ? 'bg-[#f7e6c4] text-black font-semibold shadow-sm'
-                      : 'text-[#9f9da6] hover:text-white',
-                  )}
-                >
-                  CLASSIC
-                </button>
-              </div>
-            )}
-
-            {/* Single compact Sub-Filter Strip */}
-            {currentSection?.id === 'pupils' && !eye.useGlbEye && (
-              <div className="mt-2 flex flex-wrap items-center gap-1 border-b border-white/10 pb-1.5 font-mono text-[10px]">
-                {(['ALL', 'ZHIZHEN', 'UBE'] as const).map((tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    onClick={() => setEyeFilter(tab)}
-                    className={cn(
-                      'min-h-[24px] px-2 py-0.5 rounded-[2px] transition-colors',
-                      eyeFilter === tab
-                        ? 'bg-[#f7e6c4]/25 text-[#fffdf6] font-bold'
-                        : 'text-[#8e8c95] hover:text-white',
-                    )}
-                  >
-                    {tab}
-                  </button>
-                ))}
-              </div>
-            )}
-
             {currentSection?.id === 'eye_makeup' && (
               <div className="mt-2 flex items-center gap-1 border-b border-white/10 pb-1.5 font-mono text-[10px]">
                 {(['ALL', 'EYELINER', 'EYESHADOW'] as const).map((tab) => (
@@ -1213,43 +1147,8 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
                 </div>
               )}
 
-              {currentSection?.id === 'pupils' && eye.useGlbEye && (
+              {currentSection?.id === 'pupils' && (
                 <div className="flex flex-col gap-3">
-                  {/* Iris Pattern ItemTile Grid (Davlet textures) */}
-                  {eye.eyeModel === 'davlet' && (
-                    <div className="grid grid-cols-3 gap-2 max-h-[195px] overflow-y-auto scrollbar-none pr-0.5">
-                      {EYE_PATTERNS.map((pat) => (
-                        <ItemTile
-                          key={pat.id}
-                          id={`eye-pattern-${pat.id}`}
-                          title={pat.label}
-                          isSelected={eye.patternId === pat.id}
-                          onClick={() => {
-                            if (pat.precolored) {
-                              setEye({ patternId: pat.id, irisColorL: '#ffffff', irisColorR: '#ffffff', heterochromia: false });
-                              setIrisTarget('LINKED');
-                            } else {
-                              setEye({ patternId: pat.id });
-                            }
-                            showToast?.(`Iris pattern: ${pat.label}`);
-                          }}
-                          thumbnail={
-                            <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[2px] bg-[#1a1b20]">
-                              <img
-                                src={pat.url}
-                                alt={pat.label}
-                                className="h-full w-full object-cover"
-                              />
-                              <span className="absolute bottom-0.5 inset-x-0.5 truncate text-center font-mono text-[10px] text-white/90 pointer-events-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
-                                {pat.label}
-                              </span>
-                            </div>
-                          }
-                        />
-                      ))}
-                    </div>
-                  )}
-
                   {/* Heterochromia Target Selector */}
                   <div className="flex items-center justify-between gap-1 font-mono text-[10px]">
                     <span className="text-[#9f9da6] uppercase tracking-wider">IRIS TARGET</span>
@@ -1326,6 +1225,34 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
                       display={`${Math.round(eye.pupilSize * 100)}%`}
                       onChange={(pupilSize) => setEye({ pupilSize })}
                     />
+                    <div className="grid grid-cols-2 gap-1.5 pt-0.5 font-mono text-[10px]">
+                      <button
+                        type="button"
+                        onClick={() => setEye({ lookAtCamera: !eye.lookAtCamera })}
+                        aria-pressed={eye.lookAtCamera}
+                        className={cn(
+                          'min-h-[26px] rounded-[2px] border px-2 py-1 tracking-wider transition-colors',
+                          eye.lookAtCamera
+                            ? 'border-[#eac87f] bg-[#f7e6c4]/20 text-[#fffdf6] font-semibold'
+                            : 'border-white/10 bg-black/35 text-[#8e8c95] hover:text-white',
+                        )}
+                      >
+                        LOOK AT CAM
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEye({ microSaccades: !eye.microSaccades })}
+                        aria-pressed={eye.microSaccades}
+                        className={cn(
+                          'min-h-[26px] rounded-[2px] border px-2 py-1 tracking-wider transition-colors',
+                          eye.microSaccades
+                            ? 'border-[#eac87f] bg-[#f7e6c4]/20 text-[#fffdf6] font-semibold'
+                            : 'border-white/10 bg-black/35 text-[#8e8c95] hover:text-white',
+                        )}
+                      >
+                        EYE SACCADES
+                      </button>
+                    </div>
                     <BracketSlider
                       label="GAZE UP / DOWN"
                       value={eye.gazePitch}

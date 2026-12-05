@@ -100,6 +100,16 @@ SKIN_MOD_SPECS = [
         "body_d": r"textures\!UBE\Body\femalebody_1_d.dds",
         "body_n": r"textures\!UBE\Body\femalebody_1_n.dds",
     },
+    {
+        "id": "skin-liska-ube",
+        "slug": "liska",
+        "label": "Liska's Skin (UBE 2.0)",
+        "mod": "Liska's Skin for UBE 2.0",
+        "head_d": r"textures\!UBE\Head\femaleHead_d.dds",
+        "head_n": r"textures\!UBE\Head\femalehead_n.dds",
+        "body_d": r"textures\!UBE\Body\femalebody_1_d.dds",
+        "body_n": r"textures\!UBE\Body\femalebody_1_n.dds",
+    },
 ]
 
 

@@ -29,6 +29,10 @@ export interface EyeSettings {
   scleraTint: string;
   /** Emissive iris boost (0 = natural, up to 2 = luminous fantasy). */
   irisGlow: number;
+  /** Track the active camera with a natural breakaway angle. */
+  lookAtCamera: boolean;
+  /** Subtle ballistic micro-saccades so idle eyes feel alive. */
+  microSaccades: boolean;
 }
 
 export const EYE_LIMITS = {
@@ -85,6 +89,8 @@ export const DEFAULT_EYE: EyeSettings = {
   corneaGloss: 0.9,
   scleraTint: '#ffffff',
   irisGlow: 0,
+  lookAtCamera: true,
+  microSaccades: true,
 };
 
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
@@ -115,12 +121,9 @@ export function coerceEye(raw: unknown): EyeSettings {
     ? validHex(o.irisColorR, irisColorL)
     : irisColorL;
 
-  const eyeModel: GlbEyeModelId =
-    o.eyeModel === 'reiko' || o.eyeModel === 'davlet' ? o.eyeModel : DEFAULT_EYE.eyeModel;
-
   return {
-    useGlbEye: typeof o.useGlbEye === 'boolean' ? o.useGlbEye : DEFAULT_EYE.useGlbEye,
-    eyeModel,
+    useGlbEye: true,
+    eyeModel: 'reiko',
     patternId,
     irisColorL,
     irisColorR,
@@ -132,5 +135,7 @@ export function coerceEye(raw: unknown): EyeSettings {
     corneaGloss: clampRange(o.corneaGloss, EYE_LIMITS.corneaGloss, DEFAULT_EYE.corneaGloss),
     scleraTint: validHex(o.scleraTint, DEFAULT_EYE.scleraTint),
     irisGlow: clampRange(o.irisGlow, EYE_LIMITS.irisGlow, DEFAULT_EYE.irisGlow),
+    lookAtCamera: typeof o.lookAtCamera === 'boolean' ? o.lookAtCamera : DEFAULT_EYE.lookAtCamera,
+    microSaccades: typeof o.microSaccades === 'boolean' ? o.microSaccades : DEFAULT_EYE.microSaccades,
   };
 }

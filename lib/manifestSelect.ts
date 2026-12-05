@@ -245,7 +245,10 @@ export function resolveManifest(
   const hair = pick('hair');
   const preset = pick('preset');
   const explicitHead = selection.headMesh ? pick('headMesh') : undefined;
-  const head = explicitHead ?? sculptHeadFor(manifest, preset?.file) ?? pick('headMesh');
+  const head =
+    explicitHead && !explicitHead.id.startsWith('preset-')
+      ? explicitHead
+      : pick('headMesh');
   const skel = pick('skeleton');
   const eyeMesh = pick('eyeMesh');
   const body = pick('body');
