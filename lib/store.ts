@@ -64,6 +64,7 @@ import { DEFAULT_HAIR, coerceHair, applyHairStyle as hairStyle, type HairSetting
 import { DEFAULT_EYE, coerceEye, type EyeSettings } from '@/lib/eye/settings';
 /** Active studio workspace page controlled via the top switch bar. */
 export type StudioPage = 'default' | 'expressions' | 'ube_morphs' | 'sculpt' | 'head_base' | 'body_paint' | 'smart';
+export type StudioStep = 'preset' | 'customize' | 'export';
 import type { CatalogueEntry } from '@/lib/mo2/types';
 import { type EnvMode } from '@/lib/envModes';
 import { type BackgroundMode } from '@/lib/backgrounds';
@@ -259,6 +260,10 @@ export interface CharacterState extends AnatomySnapshot {
    *  it would surprise someone who left the app on a hairstyle list. */
   studioPage: StudioPage;
   setStudioPage: (page: StudioPage) => void;
+  studioStep: StudioStep;
+  setStudioStep: (step: StudioStep) => void;
+  appearanceRootOpen: boolean;
+  setAppearanceRootOpen: (open: boolean) => void;
   setHair: (patch: Partial<HairSettings>) => void;
   applyHairStyle: (id: string) => void;
   setHairTab: (tab: HairTab) => void;
@@ -1047,6 +1052,10 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   resetEye: () => set({ eye: { ...DEFAULT_EYE } }),
   studioPage: 'default',
   setStudioPage: (studioPage) => set({ studioPage }),
+  studioStep: 'preset',
+  setStudioStep: (studioStep) => set({ studioStep }),
+  appearanceRootOpen: true,
+  setAppearanceRootOpen: (appearanceRootOpen) => set({ appearanceRootOpen }),
   setHair: (patch) => set((s) => {
     const shapeKeys = ['lengthCm', 'bangs', 'side', 'back', 'volume', 'curl', 'wave', 'wispiness', 'asymmetry'];
     const nextHair = coerceHair({ ...s.hair, ...patch,

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React from 'react';
 import { cn } from '@/lib/cn';
 
 export interface BracketSliderProps {
@@ -32,108 +32,40 @@ export function BracketSlider({
   onChangeStart,
   onChangeEnd,
 }: BracketSliderProps) {
-  const pct = Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100));
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [dragging, setDragging] = useState(false);
-
-  const handlePointer = useCallback(
-    (e: React.PointerEvent<HTMLDivElement> | PointerEvent) => {
-      if (disabled || !trackRef.current) return;
-      const rect = trackRef.current.getBoundingClientRect();
-      const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
-      const ratio = x / rect.width;
-      const raw = min + ratio * (max - min);
-      const stepped = Math.round(raw / step) * step;
-      onChange(Math.max(min, Math.min(max, Number(stepped.toFixed(4)))));
-    },
-    [min, max, step, disabled, onChange],
-  );
-
-  useEffect(() => {
-    if (!dragging) return;
-    const onMove = (e: PointerEvent) => handlePointer(e);
-    const onUp = () => {
-      setDragging(false);
-      onChangeEnd?.();
-    };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', onUp);
-    return () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onUp);
-    };
-  }, [dragging, handlePointer, onChangeEnd]);
-
+  const span = max - min || 1;
+  const pct = Math.max(0, Math.min(100, ((value - min) / span) * 100));
   const readout = display ?? `${Math.round(value * (max <= 1 ? 100 : 1))}${unit}`;
 
   return (
-    <div className={cn('flex flex-col gap-0.5', disabled && 'opacity-40 cursor-not-allowed')} title={title}>
-      <div className="flex items-center justify-between text-[10px] font-mono tracking-wider mb-1">
-        <span className="text-[#d2cab9] uppercase">{label}</span>
-        <span className="text-[#fff8ea] font-medium tabular-nums">{readout}</span>
+    <label
+      className={cn('block w-full space-y-1.5 select-none', disabled && 'opacity-40 cursor-not-allowed')}
+      title={title}
+    >
+      <div className="flex items-center justify-between">
+        <span className="font-body text-[12px] text-on-surface-variant">{label}</span>
+        <span className="font-mono text-[11px] text-on-surface tabular-nums">{readout}</span>
       </div>
-      <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#cfc7b6]">
-        <span className="select-none text-[#cfc7b6] font-light" aria-hidden="true">[</span>
-        <div
-          ref={trackRef}
-          role="slider"
-          tabIndex={disabled ? -1 : 0}
-          aria-label={label}
-          aria-orientation="horizontal"
-          aria-valuemin={min}
-          aria-valuemax={max}
-          aria-valuenow={value}
-          aria-valuetext={readout}
-          aria-disabled={disabled || undefined}
-          onKeyDown={(e) => {
-            if (disabled) return;
-            const largeStep = step * 10;
-            const next = e.key === 'Home' ? min
-              : e.key === 'End' ? max
-              : e.key === 'PageUp' ? Math.min(max, value + largeStep)
-              : e.key === 'PageDown' ? Math.max(min, value - largeStep)
-              : ['ArrowRight', 'ArrowUp'].includes(e.key) ? value + step
-              : ['ArrowLeft', 'ArrowDown'].includes(e.key) ? value - step : null;
-            if (next === null) return;
-            e.preventDefault();
-            if (!e.repeat) onChangeStart?.();
-            onChange(Math.max(min, Math.min(max, Number(next.toFixed(4)))));
-          }}
-          onKeyUp={(e) => {
-            if (['Home', 'End', 'PageUp', 'PageDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowDown'].includes(e.key)) {
-              onChangeEnd?.();
-            }
-          }}
-          onPointerDown={(e) => {
-            if (!disabled) {
-              onChangeStart?.();
-              setDragging(true);
-              handlePointer(e);
-            }
-          }}
-          className={cn(
-            'relative h-[24px] min-h-[24px] flex-1 flex items-center',
-            disabled ? 'cursor-not-allowed' : 'cursor-pointer',
-            'focus-visible:outline-2 focus-visible:outline-[#fff8ea] focus-visible:outline-offset-2',
-          )}
-        >
-          {/* Hairline Track line */}
-          <div className="h-[1px] w-full bg-[#a89a80]/80">
-            <div
-              className="h-[1px] bg-[#f2dcae]"
-              style={{ width: `${pct}%` }}
-            />
-          </div>
-          {/* Vertical Bar Indicator Thumb */}
-          <div
-            className="pointer-events-none absolute top-1/2 h-[10px] w-[2px] -translate-x-1/2 -translate-y-1/2 bg-[#fff6e2] shadow-[0_0_4px_rgba(0,0,0,0.9)]"
-            style={{ left: `${pct}%` }}
-          />
-        </div>
-        <span className="select-none text-[#cfc7b6] font-light" aria-hidden="true">]</span>
-      </div>
-    </div>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        disabled={disabled}
+        aria-label={label}
+        aria-valuetext={readout}
+        onPointerDown={() => {
+          if (!disabled) onChangeStart?.();
+        }}
+        onPointerUp={() => {
+          if (!disabled) onChangeEnd?.();
+        }}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="studio-range w-full cursor-pointer disabled:cursor-not-allowed"
+        style={{
+          background: `linear-gradient(to right, #D6B884 0%, #D6B884 ${pct}%, rgba(255,255,255,0.12) ${pct}%, rgba(255,255,255,0.12) 100%)`,
+        }}
+      />
+    </label>
   );
 }

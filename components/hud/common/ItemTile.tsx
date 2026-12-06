@@ -65,11 +65,11 @@ export function ItemTile({
         aria-label={ariaLabel ?? (subtitle ? `${title} — ${subtitle}` : title)}
         title={subtitle ? `${title}\n${subtitle}` : title}
         className={cn(
-          'group relative flex h-full w-full items-center justify-center overflow-hidden rounded-[2px] border transition-all duration-150',
-          'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#fff8ea]',
+          'group relative flex h-full w-full items-center justify-center overflow-hidden rounded border transition-all duration-150 active:scale-[0.98]',
+          'focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
           isSelected
-            ? 'border-2 border-white ring-1 ring-white/60 bg-[#282930] shadow-[0_0_10px_rgba(255,255,255,0.2)]'
-            : 'border-white/10 bg-[#202126]/90 hover:border-white/30 hover:bg-[#26272e]',
+            ? 'border-2 border-primary bg-surface-container-high'
+            : 'border-outline-variant bg-surface-container hover:bg-surface-container-high',
           disabled && 'cursor-not-allowed opacity-40'
         )}
       >

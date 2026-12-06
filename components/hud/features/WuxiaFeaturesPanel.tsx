@@ -121,15 +121,7 @@ export function WuxiaFeaturesPanel({ manifest: _manifest }: WuxiaFeaturesPanelPr
   );
 
   return (
-    <div className="flex items-start gap-3 sm:gap-4 md:gap-5 select-none text-white pointer-events-auto">
-      {/* 1. Left Sub-Category Rail (72px) */}
-      <WuxiaSubCategoryRail
-        activeTab="features"
-        onSelectTab={() => setFeaturesSection(null)}
-      />
-
-      {/* 2. Main Panel Area: Root Menu (View 1) OR Drill-Down (View 2) */}
-      <div className="flex flex-col w-[calc(100vw-108px)] sm:w-[310px] md:w-[330px] max-w-[330px] shrink-0">
+    <div className="flex flex-col w-full select-none text-on-surface pointer-events-auto">
         {activeSection === null ? (
           /* ─── VIEW 1: FEATURES ROOT MENU ─── */
           <div className="flex flex-col">
@@ -396,7 +388,6 @@ export function WuxiaFeaturesPanel({ manifest: _manifest }: WuxiaFeaturesPanelPr
             </div>
           </div>
         )}
-      </div>
     </div>
   );
 }

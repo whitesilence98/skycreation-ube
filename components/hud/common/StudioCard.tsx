@@ -42,7 +42,7 @@ export function StudioCard({
   return (
     <div
       className={cn(
-        'relative flex w-full flex-col text-[#e6e1d8] transition-all duration-200',
+        'relative flex w-full flex-col text-on-surface transition-all duration-200',
         className,
       )}
     >

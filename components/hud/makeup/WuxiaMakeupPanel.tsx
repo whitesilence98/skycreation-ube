@@ -281,7 +281,7 @@ function WuxiaOverlayLayerControls({
 }
 
 export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null }) {
-  const activeSection = useCharacter((s) => s.makeupSection) as MakeupSectionId | null;
+  const activeSection = (useCharacter((s) => s.makeupSection) as MakeupSectionId | null) ?? 'pupils';
   const setActiveSection = useCharacter((s) => s.setMakeupSection);
   const [eyeFilter, setEyeFilter] = useState<'ALL' | 'ZHIZHEN' | 'UBE'>('ALL');
   const [eyeMakeupFilter, setEyeMakeupFilter] = useState<'ALL' | 'EYELINER' | 'EYESHADOW'>('ALL');
@@ -799,62 +799,47 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
   const showSearchInput = showItemGrid && currentSection.id !== 'skin_texture' && categoryItems.length > 8;
 
   return (
-    <div className="flex items-start gap-3 sm:gap-5 select-none text-white">
-      <WuxiaSubCategoryRail activeTab="makeup" onSelectTab={() => setActiveSection(null)} />
+    <div className="flex flex-col w-full space-y-3 select-none text-on-surface">
+      {/* Segmented Tabs: Eyes, Brows, Lashes, Lips, Blush, Tattoos (matches Stitch 02e) */}
+      <div className="grid grid-cols-3 gap-1 p-1 rounded bg-surface border border-outline-variant">
+        {(
+          [
+            { id: 'pupils', label: 'Eyes' },
+            { id: 'brows', label: 'Brows' },
+            { id: 'lashes', label: 'Lashes' },
+            { id: 'lip_makeup', label: 'Lips' },
+            { id: 'blush', label: 'Blush' },
+            { id: 'accessory', label: 'Tattoos' },
+            { id: 'skin_texture', label: 'Skin' },
+            { id: 'eye_makeup', label: 'Liner' },
+            { id: 'mouth', label: 'Mouth' },
+          ] as const
+        ).map((tab) => {
+          const active = activeSection === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => handleSectionSelect(tab.id)}
+              className={cn(
+                'min-h-7 rounded-sm font-mono text-[10px] transition-colors',
+                active
+                  ? 'bg-surface-container-high text-primary border border-outline-variant'
+                  : 'text-on-surface-variant hover:text-on-surface',
+              )}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
 
-      <div className="flex flex-col w-[260px] sm:w-[300px] md:w-[330px]">
-        {activeSection === null ? (
-          /* ── VIEW 1: MAKEUP ROOT MENU ─────────────────────────────── */
-          <div className="flex flex-col">
-            <h1 className="text-base font-normal tracking-wide text-white mb-3">Makeup</h1>
-
-            <div className="flex flex-col gap-1.5" role="menu" aria-label="Makeup Categories">
-              {MAKEUP_SECTIONS.map((sec) => (
-                <button
-                  key={sec.id}
-                  type="button"
-                  onClick={() => handleSectionSelect(sec.id)}
-                  className="group flex h-11 w-full items-center justify-between rounded-sm border border-white/5 bg-[#1f2026]/75 px-3.5 text-left transition-all hover:border-[#f7e6c4]/40 hover:bg-[#272830] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e6c4] cursor-pointer min-h-[44px]"
-                  role="menuitem"
-                >
-                  <div className="flex flex-col">
-                    <span className="text-xs tracking-wide text-[#d4d3d9] transition-colors group-hover:text-white">
-                      {sec.label}
-                    </span>
-                    {sec.badge && (
-                      <span className="font-mono text-[10px] text-[#75737d] group-hover:text-[#f7e6c4]/80">
-                        {sec.badge}
-                      </span>
-                    )}
-                  </div>
-                  <span
-                    className="text-sm font-light text-[#75737d] transition-colors group-hover:text-white"
-                    aria-hidden
-                  >
-                    ›
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : (
-          /* ── VIEW 2: MAKEUP DRILL-DOWN SUB-SCREEN ─────────────────── */
-          <div className="flex flex-col">
-            <WuxiaBreadcrumbs
-              category="Makeup"
-              subCategory={currentSection?.label}
-              onBack={() => setActiveSection(null)}
-            />
-
-            <div className="mt-2.5 flex items-center justify-between gap-2">
-              <WuxiaRibbonPill
-                label={currentSection?.label ?? ''}
-                icon={
-                  <svg viewBox="0 0 24 10" className="h-2.5 w-6 fill-current text-neutral-800" aria-hidden>
-                    <path d="M1 8 C6 2 16 1 23 4 C18 5 9 6 1 8 Z" />
-                  </svg>
-                }
-              />
+      {/* Sub-Screen Content */}
+      <div className="flex flex-col">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <span className="font-label text-[12px] text-on-surface-variant">
+            {currentSection?.label ?? ''}
+          </span>
 
               {currentSection?.id === 'skin_texture' ? (
                 <button
@@ -1499,13 +1484,11 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
               )}
 
               {currentSection?.id === 'mouth' && (
-                <div className="rounded-sm border border-white/8 bg-[#181920]/85 p-2.5">
+                <div className="rounded border border-outline-variant bg-surface-container p-2.5">
                   <MouthPicker />
                 </div>
               )}
-            </div>
-          </div>
-        )}
+        </div>
       </div>
     </div>
   );

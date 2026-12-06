@@ -1,20 +1,77 @@
 @import 'tailwindcss';
 
-/* Character editor — measured from the reference comp.
-   Palette sampled from the 1920x1080 reference: centre pool #d2d3d8, mid
-   #8f9199, corners #121216, primary button #a08a5f, tiles translucent grey.
-   The stage is dark at the edges with a bright centre, so chrome uses white
-   type with low-opacity dark glass rather than a light theme. */
+@theme {
+  --color-primary: #D6B884;
+  --color-on-primary: #111318;
+  --color-accent: #D6B884;
+  --color-on-accent: #111318;
+  --color-secondary: #949BA8;
+  --color-on-secondary: #111318;
+  --color-surface: #111318;
+  --color-surface-container-low: #14161C;
+  --color-surface-container: #1D2028;
+  --color-surface-container-high: #262A34;
+  --color-on-surface: #F2F4F8;
+  --color-on-surface-variant: #949BA8;
+  --color-outline: #5C6370;
+  --color-outline-variant: #262A34;
+  --color-error: #E06C75;
+  --color-on-error: #111318;
+
+  --font-headline: var(--font-geist), sans-serif;
+  --font-title: var(--font-geist), sans-serif;
+  --font-body: var(--font-geist), sans-serif;
+  --font-label: var(--font-geist), sans-serif;
+  --font-mono: var(--font-jetbrains-mono), monospace;
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.studio-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  border-radius: 9999px;
+  outline: none;
+}
+.studio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #F2F4F8;
+  border: 1.5px solid #111318;
+  cursor: pointer;
+}
+.studio-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #F2F4F8;
+  border: 1.5px solid #111318;
+  cursor: pointer;
+}
+
+/* Character editor — Stitch Modern AAA Studio Cockpit */
 .creator-shell {
   --creator-canvas-offset: 0px;
-  --creator-glass: rgba(28, 30, 34, .46);
-  --creator-glass-strong: rgba(24, 26, 30, .72);
-  --creator-text: #f2f3f5;
-  --creator-muted: rgba(238, 240, 244, .72);
-  --creator-line: rgba(255, 255, 255, .18);
-  --creator-line-soft: rgba(255, 255, 255, .10);
-  --creator-accent: #f2dcae;
-  --creator-accent-bright: #fff8ea;
+  --creator-glass: rgba(20, 22, 28, 0.80);
+  --creator-glass-strong: rgba(20, 22, 28, 0.90);
+  --creator-text: #F2F4F8;
+  --creator-muted: #949BA8;
+  --creator-line: #262A34;
+  --creator-line-soft: rgba(255, 255, 255, 0.08);
+  --creator-accent: #D6B884;
+  --creator-accent-bright: #F2F4F8;
+  --font-ui: var(--font-geist), sans-serif;
+  --font-display: var(--font-geist), sans-serif;
 }
 .creator-shell button, .creator-shell input, .creator-shell select, .creator-shell summary, .creator-shell a { pointer-events: auto; }
 /* The element is a 24px-tall hit target so it clears WCAG 2.2's 24px minimum;
@@ -42,7 +99,7 @@
 .creator-category-label { font-size: 11px; letter-spacing: .01em; color: var(--creator-muted); }
 .creator-category[aria-pressed="true"] .creator-category-label { color: #fff; }
 .creator-editor-toggle { position: absolute; left: 146px; top: 80px; font-size: 11px; padding: 4px 0; color: var(--creator-muted); pointer-events: auto; }
-.creator-editor { position: absolute; top: 130px; bottom: 118px; left: 146px; width: 296px; max-width: calc(100vw - 210px); padding: 12px; overflow-y: auto; overflow-x: hidden; pointer-events: auto; color: var(--creator-text); background: linear-gradient(to right, rgba(24,26,30,.60), rgba(24,26,30,.26)); border: 1px solid var(--creator-line-soft); border-left: 0; border-radius: 0 3px 3px 0; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); scrollbar-width: none; -ms-overflow-style: none; }
+.creator-editor { position: fixed; top: 68px; bottom: 68px; left: 12px; width: 310px; max-width: calc(100vw - 24px); padding: 0; overflow-y: auto; overflow-x: hidden; pointer-events: auto; color: var(--creator-text); background: rgba(20, 22, 28, 0.80); border: 1px solid #262A34; border-radius: 8px; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); scrollbar-width: none; -ms-overflow-style: none; z-index: 20; }
 /* One panel geometry for every category. The face used to add a second
    navigation column, which made the most slider-heavy category the narrowest
    track on screen (240px of controls inside a 378px panel) and taught two
@@ -165,27 +222,11 @@
   .creator-toast { bottom: 250px; }
 }
 /* Outfit is a dedicated wardrobe screen, not the editor sidebar. */
-.creator-stage-wardrobe { left: clamp(340px, 32vw, 460px); }
-.creator-shell[data-outfit="true"] { --creator-canvas-offset: clamp(340px, 32vw, 460px); }
+.creator-stage-wardrobe { left: 0; }
+.creator-shell[data-outfit="true"] { --creator-canvas-offset: 0px; }
 .creator-shell[data-outfit="true"] .creator-categories,
 .creator-shell[data-outfit="true"] .creator-editor-toggle,
 .creator-shell[data-outfit="true"] .creator-tools { display: none; }
-.creator-shell[data-outfit="true"] .creator-editor-outfit {
-  left: 36px; top: 68px; bottom: 80px; width: 380px; max-width: 100vw;
-  padding: 0; border: 0; border-radius: 0;
-  background: transparent; backdrop-filter: none;
-  overflow: visible;
-}
-.creator-shell[data-hair="true"] .creator-editor,
-.creator-shell[data-makeup="true"] .creator-editor,
-.creator-shell[data-face="true"] .creator-editor,
-.creator-shell[data-body="true"] .creator-editor,
-.creator-shell[data-preset="true"] .creator-editor {
-  left: 36px; top: 68px; bottom: 80px; width: 420px; max-width: calc(100vw - 72px);
-  padding: 0; border: 0; border-radius: 0;
-  background: transparent; backdrop-filter: none;
-  overflow: visible;
-}
 .creator-shell[data-hair="true"] .creator-categories,
 .creator-shell[data-hair="true"] .creator-editor-toggle,
 .creator-shell[data-makeup="true"] .creator-categories,
@@ -202,15 +243,8 @@
 .creator-shell[data-body="true"] .creator-header-collapse,
 .creator-shell[data-preset="true"] .creator-header-collapse { display: none; }
 @media (max-width: 768px) {
-  .creator-shell[data-outfit="true"] .creator-editor-outfit {
-    left: 12px; top: 56px; bottom: 70px; width: calc(100vw - 24px); max-width: 300px;
-  }
-  .creator-shell[data-hair="true"] .creator-editor,
-  .creator-shell[data-makeup="true"] .creator-editor,
-  .creator-shell[data-face="true"] .creator-editor,
-  .creator-shell[data-body="true"] .creator-editor,
-  .creator-shell[data-preset="true"] .creator-editor {
-    left: 8px; top: 56px; bottom: 70px; width: calc(100vw - 16px); max-width: 420px;
+  .creator-editor {
+    left: 12px; top: 60px; bottom: 68px; width: calc(100vw - 24px); max-width: 310px;
   }
 }
 .creator-editor-outfit .creator-library { padding-right: 0; }

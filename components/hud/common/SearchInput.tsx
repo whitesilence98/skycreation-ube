@@ -21,18 +21,18 @@ export function SearchInput({
   return (
     <div
       className={cn(
-        'group flex h-[28px] w-full items-center gap-1.5 rounded-xs border border-[#443729] bg-[#110e0c]/90 px-2 py-1 text-[10px] font-mono leading-none transition-all duration-150',
-        'focus-within:border-[#fff8ea] focus-within:shadow-[0_0_8px_rgba(255,248,234,0.25)] focus-within:bg-[#16120e]',
+        'group flex min-h-8 w-full items-center gap-2 rounded border border-outline-variant bg-surface px-2.5 py-1 text-[12px] font-body leading-none transition-colors duration-150',
+        'focus-within:border-primary',
         className,
       )}
     >
       {/* Magnifying Glass Icon */}
       <svg
-        className="h-3 w-3 shrink-0 text-[#f2dcae]/60 transition-colors group-focus-within:text-[#fff8ea]"
+        className="h-3.5 w-3.5 shrink-0 text-on-surface-variant transition-colors group-focus-within:text-primary"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       >
@@ -54,7 +54,7 @@ export function SearchInput({
         placeholder={placeholder}
         autoFocus={autoFocus}
         spellCheck={false}
-        className="w-full min-w-0 bg-transparent text-[10px] font-mono tracking-wider text-[#fffdfa] outline-none placeholder:text-[#bbb2a3]/65"
+        className="w-full min-w-0 bg-transparent text-[12px] font-body text-on-surface outline-none placeholder:text-on-surface-variant"
       />
 
       {/* Clear Button when Query Exists */}

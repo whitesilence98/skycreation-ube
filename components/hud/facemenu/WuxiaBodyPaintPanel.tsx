@@ -64,7 +64,7 @@ export function WuxiaBodyPaintPanel() {
   const activeLayer = activeSlot ? bodyOverlays[activeSlot] : null;
 
   return (
-    <div className="flex flex-col w-[calc(100vw-108px)] sm:w-[310px] md:w-[330px] max-w-[330px] shrink-0 select-none text-white pointer-events-auto">
+    <div className="flex flex-col w-full select-none text-on-surface pointer-events-auto">
       {activeSlot === null ? (
         <div className="flex flex-col">
           <div className="flex items-center justify-between mb-3">

@@ -1,29 +1,29 @@
 import type { Metadata, Viewport } from 'next';
-import { Cinzel, Inter } from 'next/font/google';
+import { Geist, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 
-const cinzel = Cinzel({
+const geist = Geist({
   subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-cinzel',
+  weight: ['400', '500', '600'],
+  variable: '--font-geist',
   display: 'swap',
 });
 
-const inter = Inter({
+const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
-  weight: ['200', '300', '400', '500'],
-  variable: '--font-inter',
+  weight: ['400', '500'],
+  variable: '--font-jetbrains-mono',
   display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: 'Character Creation — Lyra',
+  title: 'SimGirl Character Studio',
   description:
-    'Dark-fantasy character creation HUD driven by Skyrim SE RaceMenu / XPMSSE assets.',
+    'Precision 3D character creation cockpit driven by Skyrim SE RaceMenu / XPMSSE & BodySlide 0Necoco assets.',
 };
 
 export const viewport: Viewport = {
-  themeColor: '#07070a',
+  themeColor: '#111318',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -31,8 +31,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${cinzel.variable} ${inter.variable}`}>
-      <body>{children}</body>
+    <html lang="en" className={`${geist.variable} ${jetbrainsMono.variable} dark`}>
+      <body className="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+        {children}
+      </body>
     </html>
   );
 }

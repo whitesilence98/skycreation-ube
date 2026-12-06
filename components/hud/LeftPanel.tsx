@@ -51,8 +51,7 @@ export function LeftPanel({ manifest, category }: { manifest: Mo2Manifest | null
       </div>
     </>}
     {category === 'outfit' && (
-      <div className="flex items-start gap-4 md:gap-5 select-none text-white pointer-events-auto">
-        <WuxiaSubCategoryRail activeTab="outfit" />
+      <div className="flex items-start gap-4 select-none text-on-surface pointer-events-auto">
         <EquipmentPanel manifest={manifest} />
       </div>
     )}

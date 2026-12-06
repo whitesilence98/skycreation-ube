@@ -22,29 +22,32 @@ export function WuxiaBreadcrumbs({
 }: WuxiaBreadcrumbsProps) {
   return (
     <nav
-      className={cn('flex items-center gap-1.5 text-xs font-mono select-none', className)}
+      className={cn('flex items-center justify-between gap-1.5 text-[12px] font-label select-none', className)}
       aria-label="Breadcrumb navigation"
     >
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex min-h-[24px] items-center py-1 px-1.5 -ml-1.5 rounded text-[#9f9da6] transition-colors hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#f7e6c4]"
+        className="inline-flex min-h-[24px] items-center gap-1 py-1 px-1.5 -ml-1.5 rounded text-on-surface-variant transition-colors hover:text-on-surface focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary"
         title={`Return to ${category}`}
         aria-label={`Return to ${category}`}
       >
-        {category}
+        <span className="text-[13px]">‹</span>
+        <span>{category}</span>
+        {subCategory && (
+          <>
+            <span className="text-on-surface-variant" aria-hidden>
+              ›
+            </span>
+            <span className="text-on-surface font-medium truncate" aria-current="page">
+              {subCategory}
+            </span>
+          </>
+        )}
       </button>
-
-      {subCategory && (
-        <>
-          <span className="text-[#65636d]" aria-hidden>
-            ›
-          </span>
-          <span className="text-white font-medium truncate" aria-current="page">
-            {subCategory}
-          </span>
-        </>
-      )}
+      <kbd className="font-mono text-[10px] text-on-surface-variant px-1.5 py-0.5 rounded-sm bg-surface border border-outline-variant shrink-0">
+        Esc
+      </kbd>
     </nav>
   );
 }

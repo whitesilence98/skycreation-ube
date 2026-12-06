@@ -162,11 +162,17 @@ export const XP32_CANONICAL_PARENTS: Readonly<Record<string, string>> = {
   'NPC L Calf [LClf]': 'NPC L Thigh [LThg]',
   'NPC L Foot [Lft ]': 'NPC L Calf [LClf]',
   'NPC L Toe0 [LToe]': 'NPC L Foot [Lft ]',
+  'NPC L FrontThigh': 'NPC L Thigh [LThg]',
+  'NPC L RearThigh': 'NPC L Thigh [LThg]',
+  'NPC L RearCalf [LrClf]': 'NPC L Calf [LClf]',
 
   'NPC R Thigh [RThg]': 'NPC Pelvis [Pelv]',
   'NPC R Calf [RClf]': 'NPC R Thigh [RThg]',
   'NPC R Foot [Rft ]': 'NPC R Calf [RClf]',
   'NPC R Toe0 [RToe]': 'NPC R Foot [Rft ]',
+  'NPC R FrontThigh': 'NPC R Thigh [RThg]',
+  'NPC R RearThigh': 'NPC R Thigh [RThg]',
+  'NPC R RearCalf [RrClf]': 'NPC R Calf [RClf]',
 
   // Soft Body & Physics (CBPC / SMP / UBE)
   'Butt': 'NPC Pelvis [Pelv]',
@@ -177,6 +183,18 @@ export const XP32_CANONICAL_PARENTS: Readonly<Record<string, string>> = {
   'HDT Belly': 'NPC Spine1 [Spn1]',
   'Breast': 'NPC Spine2 [Spn2]',
   'CME Spine2 [Spn2]': 'NPC Spine2 [Spn2]',
+
+  // UBE Pelvic / Genital & Anus Chains
+  'Clitoral1': 'Clitoral',
+  'VaginaB1': 'VaginaB',
+  'VaginaDeep1': 'VaginaDeep',
+  'NPC L Pussy02': 'PussyA',
+  'NPC R Pussy02': 'PussyA',
+  'NPC Anus Deep2': 'Anal',
+  'NPC LT Anus2': 'Anal',
+  'NPC RT Anus2': 'Anal',
+  'NPC LB Anus2': 'Anal',
+  'NPC RB Anus2': 'Anal',
 };
 
 export class SkeletonRegistry {

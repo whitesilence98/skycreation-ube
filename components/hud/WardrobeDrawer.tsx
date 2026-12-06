@@ -3,20 +3,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCharacter } from '@/lib/store';
 import {
-  EQUIP_SLOTS,
   EQUIP_SLOT_LABEL,
   equipSlotOf,
   type EquipSlot,
 } from '@/lib/equipment';
 import { assetOptions } from '@/lib/manifestSelect';
 import { matchesQuery, convertUrl } from '@/lib/mo2/client';
-import { StudioCard } from '@/components/hud/common/StudioCard';
-import { SearchInput } from '@/components/hud/common/SearchInput';
 import { cn } from '@/lib/cn';
 import type { Mo2Manifest } from '@/lib/head/faceTexture';
-import { IconCheck, IconHanger, IconSparkle } from '@/components/hud/Icons';
 import type { CatalogueEntry } from '@/lib/mo2/types';
-import { SlotIcon } from '@/components/hud/SlotIcon';
 import { GarmentThumbnail } from '@/components/hud/GarmentThumbnail';
 
 interface ClothingItem {
@@ -49,10 +44,9 @@ interface WardrobeDrawerProps {
   onClose?: () => void;
 }
 
-export function WardrobeDrawer({ manifest, onClose }: WardrobeDrawerProps) {
+export function WardrobeDrawer({ manifest, onClose: _onClose }: WardrobeDrawerProps) {
   const equipment = useCharacter((s) => s.equipment);
   const equipSlot = useCharacter((s) => s.equipSlot);
-  const setEquipSlot = useCharacter((s) => s.setEquipSlot);
   const setEquip = useCharacter((s) => s.setEquip);
   const setAssets = useCharacter((s) => s.setAssets);
   const catalogues = useCharacter((s) => s.assetCatalogues);
@@ -85,18 +79,10 @@ export function WardrobeDrawer({ manifest, onClose }: WardrobeDrawerProps) {
     const list: ClothingItem[] = [];
 
     const add = (item: ClothingItem) => {
-      /* `_GND` is a dropped-item world mesh, not a wearable. */
-      if (/_gnd\.nif$/i.test(item.file)) {
-        return;
-      }
-      if (/_1\.nif$/i.test(item.file)) {
-        return;
-      }
-
+      if (/_gnd\.nif$/i.test(item.file)) return;
+      if (/_1\.nif$/i.test(item.file)) return;
       const pairKey = item.file.replace(/_[01]\.nif$/i, '').toLowerCase();
-      if (seenWeightKeys.has(pairKey) || seen.has(item.id)) {
-        return;
-      }
+      if (seenWeightKeys.has(pairKey) || seen.has(item.id)) return;
       seenWeightKeys.add(pairKey);
       seen.add(item.id);
       list.push(item);
@@ -109,20 +95,12 @@ export function WardrobeDrawer({ manifest, onClose }: WardrobeDrawerProps) {
   }, [curated, archive]);
 
   const activeWornId = equipment[currentSlot];
-  const activeWornItem = allClothing.find((r) => {
-    if (r.id === activeWornId) return true;
-    if (r.weightVariants && (r.weightVariants.w0 === activeWornId || r.weightVariants.w1 === activeWornId)) return true;
-    return false;
-  });
-  const activeWornName = activeWornItem ? cleanGarmentName(activeWornItem.label || activeWornItem.file) : undefined;
 
   const slotGarments = useMemo(() => {
     return allClothing.filter((item) => {
       if (!unrestrictedSlots) {
         const itemSlot = equipSlotOf(item);
-        if (itemSlot !== currentSlot) {
-          return false;
-        }
+        if (itemSlot !== currentSlot) return false;
       }
       if (!query.trim()) return true;
       return matchesQuery(item as CatalogueEntry, query);
@@ -145,214 +123,138 @@ export function WardrobeDrawer({ manifest, onClose }: WardrobeDrawerProps) {
     if (isWorn) {
       setEquip({ [currentSlot]: null });
       if (currentSlot === 'outfit') setAssets({ clothingMesh: null });
-      showToast(`UNEQUIPPED: ${itemName}`);
+      showToast(`Unequipped ${itemName}`);
     } else {
       const targetId = item.weightVariants?.w0 ?? item.id;
       setEquip({ [currentSlot]: targetId });
       if (currentSlot === 'outfit') setAssets({ clothingMesh: targetId });
-      showToast(`EQUIPPED [${EQUIP_SLOT_LABEL[currentSlot]}]: ${itemName}`);
+      showToast(`Equipped ${itemName}`);
     }
   };
 
   const unequipCurrent = () => {
     setEquip({ [currentSlot]: null });
     if (currentSlot === 'outfit') setAssets({ clothingMesh: null });
-    showToast(`UNEQUIPPED: ${EQUIP_SLOT_LABEL[currentSlot]}`);
+    showToast(`Cleared ${EQUIP_SLOT_LABEL[currentSlot]}`);
   };
 
   return (
-    <StudioCard
-      title="WARDROBE & GEAR"
-      badge={EQUIP_SLOT_LABEL[currentSlot]}
-      onClose={onClose ?? (() => useCharacter.getState().setWorkspace('edit'))}
-      footerLeading={<span>+ 9 SLOTS AUTO-FIT</span>}
-      footerTrailing={<span>{slotGarments.length} OPTIONS</span>}
-      showSparkle
-    >
-      <div className="flex flex-col gap-2.5 font-mono">
-        {/* ── Slot Quick-Switcher Tabs ───────────────────────────────── */}
-      <div className="mb-2.5 flex flex-wrap gap-1 border-b border-[#f2dcae]/20 pb-2">
-        {EQUIP_SLOTS.map((slot) => {
-          const isActive = currentSlot === slot;
-          const isFilled = Boolean(equipment[slot]);
-          return (
-            <button
-              key={slot}
-              type="button"
-              onClick={() => setEquipSlot(slot)}
-              className={cn(
-                'flex items-center gap-1 rounded-xs border px-2 py-1 text-[9px] font-mono tracking-wider transition-all',
-                isActive
-                  ? 'border-[#fff8ea] bg-[#f2dcae]/25 font-bold text-[#fffdf6] shadow-[0_0_8px_rgba(255,248,234,0.35)]'
-                  : 'border-[#f2dcae]/25 bg-black/40 text-[#a9a192]/80 hover:border-[#f2dcae]/50 hover:text-[#d5ccbb]',
-              )}
-            >
-              <SlotIcon slot={slot} className={cn('h-3 w-3', isActive ? 'text-[#fffdf6]' : 'text-[#f2dcae]/60')} />
-              <span>{EQUIP_SLOT_LABEL[slot]}</span>
-              {isFilled && (
-                <span className="inline-block h-1 w-1 rounded-full bg-[#fff8ea] shadow-[0_0_4px_rgba(255,248,234,0.9)]" />
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* ── Active Slot Header Bar ──────────────────────────────────── */}
-      <div className="mb-2 flex items-center justify-between border border-[#f2dcae]/22 bg-black/45 p-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="font-semibold text-[#fff8ea] uppercase text-[10px]">
-            [{EQUIP_SLOT_LABEL[currentSlot]}]
-          </span>
-          <span className="truncate text-[9.5px] text-[#cdc2ac]">
-            {activeWornName ? `Worn: ${activeWornName}` : 'Slot is empty'}
-          </span>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-1.5">
-          {activeWornId && (
-            <button
-              type="button"
-              onClick={unequipCurrent}
-              className="rounded-xs border border-[#d09e88]/40 bg-[#d09e88]/10 px-1.5 py-0.5 text-[8.5px] font-mono tracking-wider text-[#e0a898] hover:border-[#d09e88]/80 hover:text-[#f0b8a8]"
-            >
-              UNEQUIP
-            </button>
-          )}
-
+    <div className="flex h-full flex-col select-none text-on-surface">
+      {/* Header (matches Stitch 02d) */}
+      <div className="px-3 py-2.5 border-b border-outline-variant flex items-center justify-between shrink-0">
+        <h2 className="font-title text-[14px] font-medium text-on-surface">
+          Wardrobe · {EQUIP_SLOT_LABEL[currentSlot]}
+        </h2>
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={toggleUnrestrictedSlots}
-            title={unrestrictedSlots ? 'Showing all garments. Click to filter by current slot only.' : 'Strict slots. Click to ignore naming and show all items.'}
             className={cn(
-              'flex items-center gap-1 rounded-xs border px-1.5 py-0.5 text-[8.5px] font-mono tracking-wider transition-all',
+              'font-mono text-[10px] px-1.5 py-0.5 rounded-sm border transition-colors',
               unrestrictedSlots
-                ? 'border-[#fff8ea] bg-[#f2dcae]/25 text-[#fffdf6] shadow-[0_0_6px_rgba(255,248,234,0.3)]'
-                : 'border-[#f2dcae]/25 bg-black/40 text-[#a9a192]/75 hover:border-[#f2dcae]/50 hover:text-[#d5ccbb]',
+                ? 'border-primary text-primary bg-surface-container-high'
+                : 'border-outline-variant text-on-surface-variant hover:text-on-surface',
             )}
+            title="Toggle between current slot only or all wardrobe items"
           >
-            <span
-              className={cn(
-                'inline-block h-1.5 w-1.5 rounded-full',
-                unrestrictedSlots ? 'bg-[#fff8ea] shadow-[0_0_5px_rgba(255,248,234,0.8)]' : 'bg-[#bdb5a6]/40',
-              )}
-            />
-            <span>{unrestrictedSlots ? 'ALL ITEMS' : 'SLOT ONLY'}</span>
+            {unrestrictedSlots ? 'ALL' : 'SLOT'}
           </button>
+          <span className="font-mono text-[10px] text-on-surface-variant">
+            {slotGarments.length} ITEMS
+          </span>
         </div>
       </div>
 
-      {/* ── Search Input ────────────────────────────────────────────── */}
-      <div className="mb-2">
-        <SearchInput
-          value={query}
-          onChange={setQuery}
-          placeholder={unrestrictedSlots ? 'Search all clothing & accessories…' : `Search ${EQUIP_SLOT_LABEL[currentSlot].toLowerCase()} pieces…`}
-        />
-      </div>
+      {/* Scrollable Content */}
+      <div ref={listRef} className="p-3 space-y-3 flex-1 overflow-y-auto scrollbar-none">
+        {/* Search Input */}
+        <label className="flex items-center gap-2 px-2.5 min-h-8 rounded bg-surface border border-outline-variant focus-within:border-primary">
+          <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-on-surface-variant shrink-0 fill-none stroke-current stroke-[1.5]" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={`Search ${EQUIP_SLOT_LABEL[currentSlot].toLowerCase()}...`}
+            aria-label="Search wardrobe"
+            className="w-full bg-transparent border-0 p-0 font-body text-[12px] text-on-surface placeholder:text-on-surface-variant focus:outline-none"
+          />
+        </label>
 
-      {/* ── Spacious Garments Grid ─────────────────────────────────── */}
-      <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto pr-1 thin-scroll">
-        {slotGarments.length === 0 ? (
-          <div className="flex h-36 flex-col items-center justify-center border border-[#f2dcae]/18 bg-black/30 p-4 text-center text-[10px] leading-relaxed text-[#c5b595]">
-            <p>No {unrestrictedSlots ? 'clothing' : EQUIP_SLOT_LABEL[currentSlot].toLowerCase()} items found.</p>
-            {!unrestrictedSlots && (
-              <button
-                type="button"
-                onClick={toggleUnrestrictedSlots}
-                className="mt-2 inline-flex items-center gap-1 rounded-xs border border-[#fff8ea]/50 bg-[#f2dcae]/15 px-2.5 py-1 text-[9px] font-mono text-[#fff8ea] hover:bg-[#f2dcae]/25"
-              >
-                <span>SWITCH TO [ALL ITEMS] MODE</span>
-              </button>
+        {/* 3x3 Garment Thumbnail Grid */}
+        <div className="grid grid-cols-3 gap-2">
+          {/* Tile #1: None ⊘ */}
+          <button
+            type="button"
+            aria-label="None"
+            onClick={unequipCurrent}
+            className={cn(
+              'aspect-square rounded bg-surface-container flex flex-col items-center justify-center gap-1 transition-colors',
+              !activeWornId
+                ? 'border-2 border-primary text-on-surface'
+                : 'border border-outline-variant text-on-surface-variant hover:bg-surface-container-high',
             )}
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-2 pb-2">
-            {slotGarments.map((item, i) => {
-              const isWorn = isEquipped(item);
-              const label = cleanGarmentName(item.label || item.file);
-              const isWeightPaired = Boolean(item.weightVariants);
-              const itemSlot = equipSlotOf(item);
+          >
+            <svg viewBox="0 0 24 24" className="w-5 h-5 fill-none stroke-current stroke-[1.5]" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="m4.9 4.9 14.2 14.2" />
+            </svg>
+            <span className="font-mono text-[10px]">None</span>
+          </button>
 
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => toggleGarment(item)}
-                  onContextMenu={(e) => {
-                    e.preventDefault();
-                    if (isWorn) toggleGarment(item);
-                  }}
-                  aria-pressed={isWorn}
-                  title={`${label}\nTarget: ${EQUIP_SLOT_LABEL[currentSlot]} (Inferred: ${EQUIP_SLOT_LABEL[itemSlot]})\n${isWeightPaired ? 'Weight Paired (_0 + _1 blended)' : 'Single Weight'}\nFile: ${item.file}`}
-                  className={cn(
-                    'group relative flex min-w-0 flex-col items-center border p-1 text-left transition-all duration-150',
-                    isWorn
-                      ? 'border-[#fff8ea] bg-[#fff8ea]/16 shadow-[0_0_12px_rgba(255,248,234,0.4)] ring-1 ring-[#fff8ea]/50'
-                      : 'border-[#f2dcae]/22 bg-black/40 hover:border-[#f2dcae]/60 hover:bg-[#14120e] hover:scale-[1.02]',
-                  )}
-                >
-                  {/* Card 3D Garment Thumbnail Preview */}
-                  <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xs bg-black/60 p-1">
-                    <GarmentThumbnail
-                      id={item.weightVariants?.w0 ?? item.id}
-                      meshUrl={item.weightVariants ? convertUrl({ kind: 'clothingMesh', id: item.weightVariants.w0, mode: 'mesh' }) : undefined}
-                      label={label}
-                      slot={unrestrictedSlots ? itemSlot : currentSlot}
-                      iconClassName={cn(
-                        'h-7 w-7 transition-transform group-hover:scale-110',
-                        isWorn ? 'text-[#fffdf6]' : 'text-[#f2dcae]/60',
-                      )}
-                      imgClassName="transition-transform duration-200 group-hover:scale-105"
-                    />
+          {slotGarments.map((item) => {
+            const isWorn = isEquipped(item);
+            const label = cleanGarmentName(item.label || item.file);
+            const itemSlot = equipSlotOf(item);
 
-                    {/* Unrestricted Inferred Slot Tag */}
-                    {unrestrictedSlots && (
-                      <span className="absolute top-1 right-1 rounded-[1px] border border-[#f2dcae]/25 bg-black/80 px-1 py-0.2 text-[7.5px] font-mono text-[#e8c98e] uppercase">
-                        {itemSlot.slice(0, 4)}
-                      </span>
-                    )}
-
-                    {/* Weight pair badge */}
-                    {isWeightPaired && (
-                      <span className="absolute top-1 left-1 rounded-[1px] bg-[#f2dcae]/25 px-1 py-0.2 font-mono text-[7px] text-[#fffdf6]">
-                        W0/W1
-                      </span>
-                    )}
-
-                    {/* Equipped Checkmark */}
-                    {isWorn && (
-                      <span
-                        className={cn(
-                          'absolute flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#fff8ea] text-black shadow-[0_0_6px_rgba(255,248,234,0.8)]',
-                          unrestrictedSlots ? 'bottom-1 left-1' : 'top-1 right-1',
-                        )}
-                      >
-                        <IconCheck className="h-2 w-2" />
-                      </span>
-                    )}
-
-                    {/* Numerical Index */}
-                    <span className="pointer-events-none absolute bottom-0.5 right-1 font-mono text-[8px] text-[#eadcc0]/45">
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                  </div>
-
-                  {/* Garment Title */}
-                  <span
-                    className={cn(
-                      'mt-1 w-full truncate text-center text-[9px] tracking-wide transition-colors',
-                      isWorn ? 'font-bold text-[#fffdf6]' : 'text-[#a9a192] group-hover:text-[#e0d7c6]',
-                    )}
-                  >
-                    {label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-label={label}
+                aria-pressed={isWorn}
+                title={label}
+                onClick={() => toggleGarment(item)}
+                className={cn(
+                  'aspect-square rounded bg-surface-container overflow-hidden flex flex-col items-center justify-center transition-colors',
+                  isWorn
+                    ? 'border-2 border-primary'
+                    : 'border border-outline-variant hover:bg-surface-container-high',
+                )}
+              >
+                <GarmentThumbnail
+                  id={item.weightVariants?.w0 ?? item.id}
+                  meshUrl={
+                    item.weightVariants
+                      ? convertUrl({ kind: 'clothingMesh', id: item.weightVariants.w0, mode: 'mesh' })
+                      : undefined
+                  }
+                  label={label}
+                  slot={unrestrictedSlots ? itemSlot : currentSlot}
+                  iconClassName={cn('w-5 h-5', isWorn ? 'text-primary' : 'text-on-surface-variant')}
+                />
+              </button>
+            );
+          })}
+        </div>
       </div>
+
+      {/* Footer: Save Outfit Set */}
+      <div className="p-3 border-t border-outline-variant shrink-0">
+        <button
+          type="button"
+          onClick={() => showToast('Outfit set saved')}
+          className="w-full inline-flex items-center justify-center gap-2 min-h-10 px-3 rounded bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high transition-colors"
+        >
+          <svg viewBox="0 0 24 24" className="w-4 h-4 text-primary fill-none stroke-current stroke-[1.5]" aria-hidden="true">
+            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M12 7v6M9 10h6" strokeLinecap="round" />
+          </svg>
+          <span className="font-label text-[12px] font-medium">Save Outfit Set</span>
+        </button>
       </div>
-    </StudioCard>
+    </div>
   );
 }

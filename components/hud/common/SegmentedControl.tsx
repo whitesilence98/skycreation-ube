@@ -31,20 +31,19 @@ export function SegmentedControl<T extends string>({
     <div
       role="group"
       aria-label={ariaLabel}
-      className={cn('flex items-stretch border border-[#f2dcae]/22 bg-black/40', className)}
+      className={cn('flex items-stretch gap-1 p-1 rounded bg-surface border border-outline-variant', className)}
     >
-      {segments.map((segment, index) => (
+      {segments.map((segment) => (
         <button
           key={segment.id}
           type="button"
           onClick={() => onChange(segment.id)}
           aria-pressed={value === segment.id}
           className={cn(
-            'flex-1 px-[4px] py-[3px] text-[10px] tracking-[0.12em] transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#fff8ea]',
-            index > 0 && 'border-l border-[#f2dcae]/22',
+            'flex-1 min-h-[28px] px-2 rounded-sm font-mono text-[10px] uppercase transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary',
             value === segment.id
-              ? 'bg-[#f2dcae]/[0.1] text-[#f2e4c8]'
-              : 'text-[#9b9284]/70 hover:text-[#e8ddc8]',
+              ? 'bg-surface-container-high text-on-surface border border-outline-variant'
+              : 'text-on-surface-variant hover:text-on-surface',
           )}
         >
           {segment.label}

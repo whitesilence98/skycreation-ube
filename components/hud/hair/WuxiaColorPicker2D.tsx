@@ -8,26 +8,32 @@ export interface WuxiaColorPicker2DProps {
   color: string;
   onChange: (hex: string) => void;
   onReset?: () => void;
+  /** Optional inline action rendered next to the reset button (e.g. Link Brow Color pill). */
+  extraAction?: React.ReactNode;
+  /** Optional header title (defaults to "Color Studio"). Pass null to hide header. */
+  title?: string | null;
   className?: string;
 }
 
-const DEFAULT_RECENT_COLORS = ['#8C382C', '#1C1512', '#B5834F', '#2B1D16', '#633722'];
+const DEFAULT_RECENT_COLORS = ['#F2F4F8', '#D6B884', '#949CA9', '#252932'];
 
 /**
- * WuxiaColorPicker2D matches the Advanced Hair Dye reference design:
- * - Left: Vertical rainbow Hue spectrum slider (12px width) with circular white ring thumb.
- * - Right: 2D Saturation / Value canvas (240px x 250px) with circular reticle cursor.
- * - Bottom: "Recently Used" swatches history + Reset button (↺ Reset).
+ * Compact 2D Color Studio matching Stitch 02c_customize_hairstyle_color_studio:
+ * - Header: "Color Studio" + live #HEX monospace readout
+ * - Left: 12px x 200px vertical rainbow Hue bar with 14px circular ring thumb
+ * - Right: 200px tall 2D Saturation / Value canvas with 16px target reticle
+ * - Bottom: 4 circular recently-used swatches + optional extraAction + 28x28 Reset icon button
  */
 export function WuxiaColorPicker2D({
   color,
   onChange,
   onReset,
+  extraAction,
+  title = 'Color Studio',
   className,
 }: WuxiaColorPicker2DProps) {
-  // Local HSV state synced with active color
   const [hsv, setHsv] = useState<[number, number, number]>(() => {
-    const [r, g, b] = hexToRgb(color || '#8C382C');
+    const [r, g, b] = hexToRgb(color || '#B8BDC7');
     return rgbToHsv(r, g, b);
   });
 
@@ -54,7 +60,7 @@ export function WuxiaColorPicker2D({
     setRecentColors((prev) => {
       const upper = hex.toUpperCase();
       const filtered = prev.filter((c) => c !== upper);
-      return [upper, ...filtered].slice(0, 5);
+      return [upper, ...filtered].slice(0, 4);
     });
   }, []);
 
@@ -122,113 +128,110 @@ export function WuxiaColorPicker2D({
     };
   }, [draggingSv, handleSvPointer, hsv, commitRecentColor]);
 
-  // Pure Hue RGB/HEX for 2D Canvas Background
   const pureHueRgb = hsvToRgb(hsv[0], 1, 1);
   const pureHueHex = rgbToHex(pureHueRgb[0], pureHueRgb[1], pureHueRgb[2]);
+  const displayHex = (color || '#FFFFFF').toUpperCase();
 
   return (
-    <div className={cn('flex flex-col gap-4 select-none', className)}>
-      {/* ── 2D Color Studio Area (Hue on Left, SV Box on Right) ─────── */}
+    <div className={cn('space-y-3 select-none', className)}>
+      {title !== null && (
+        <div className="flex items-center justify-between">
+          <span className="font-label text-label-lg text-on-surface">{title}</span>
+          <span className="font-mono text-mono-xs text-on-surface-variant tabular-nums">
+            {displayHex}
+          </span>
+        </div>
+      )}
+
+      {/* 12px Vertical Rainbow Hue Bar + 200px Saturation/Value Canvas */}
       <div className="flex items-center gap-3">
-        {/* 1. Vertical Rainbow Hue Bar (12px Width x 250px Height) */}
         <div
           ref={vHueRef}
           onPointerDown={(e) => {
             setDraggingHue(true);
             handleHuePointer(e);
           }}
-          className="relative h-[250px] w-3 shrink-0 cursor-pointer rounded-full border border-white/20 shadow-inner"
+          className="relative h-[200px] w-3 shrink-0 cursor-pointer rounded-full border border-outline-variant"
           style={{
             background:
-              'linear-gradient(to bottom, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%)',
+              'linear-gradient(to bottom, #ff4d4d 0%, #ffd24d 17%, #4dff6b 33%, #4dffff 50%, #4d79ff 67%, #d24dff 83%, #ff4d4d 100%)',
           }}
           role="slider"
-          aria-label="Hair Hue Spectrum"
+          aria-label="Hair hue"
           aria-valuenow={Math.round(hsv[0])}
           aria-valuemin={0}
           aria-valuemax={360}
           tabIndex={0}
         >
-          {/* Circular Ring Thumb */}
-          <div
-            className="pointer-events-none absolute -left-1 h-5 w-5 -translate-y-1/2 rounded-full border-2 border-white bg-transparent shadow-[0_0_6px_rgba(0,0,0,0.85)] ring-1 ring-black/40"
+          <span
+            className="pointer-events-none absolute left-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-on-surface bg-surface"
             style={{ top: `${(hsv[0] / 360) * 100}%` }}
           />
         </div>
 
-        {/* 2. Main 2D SV Box (240px Width x 250px Height) */}
         <div
           ref={svBoxRef}
           onPointerDown={(e) => {
             setDraggingSv(true);
             handleSvPointer(e);
           }}
-          className="relative h-[250px] w-[240px] md:w-[250px] shrink-0 cursor-crosshair overflow-hidden rounded-xs border border-white/20 shadow-2xl"
+          className="relative h-[200px] flex-1 cursor-crosshair overflow-hidden rounded border border-outline-variant"
           style={{ backgroundColor: pureHueHex }}
           role="region"
-          aria-label="Saturation and Brightness Picker"
+          aria-label="Saturation and value picker"
         >
-          {/* Horizontal White gradient (Saturation: Left white -> Right pure hue) */}
           <div
             className="absolute inset-0"
             style={{
-              background: 'linear-gradient(to right, #ffffff, transparent)',
+              background: 'linear-gradient(to right, #F2F4F8, transparent)',
             }}
           />
-
-          {/* Vertical Black gradient (Brightness: Top transparent -> Bottom black) */}
           <div
             className="absolute inset-0"
             style={{
-              background: 'linear-gradient(to bottom, transparent, #000000)',
+              background: 'linear-gradient(to bottom, transparent, #111318)',
             }}
           />
-
-          {/* Target Reticle Circular Cursor */}
-          <div
-            className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2"
+          <span
+            className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-on-surface shadow-[0_0_4px_rgba(0,0,0,0.75)]"
             style={{
               left: `${hsv[1] * 100}%`,
               top: `${(1 - hsv[2]) * 100}%`,
             }}
-          >
-            {/* Outer white ring with shadow */}
-            <div className="h-full w-full rounded-full border-2 border-white shadow-[0_0_5px_rgba(0,0,0,0.9)]" />
-          </div>
+          />
         </div>
       </div>
 
-      {/* ── Recently Used Colors & Reset Row ────────────────────────── */}
-      <div className="flex flex-col gap-2 pt-1">
-        <span className="text-[11px] font-medium tracking-wider text-[#9f9da6] uppercase">
-          Recently Used
-        </span>
-
-        <div className="flex items-center gap-2">
-          {recentColors.map((hex, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => {
-                const [r, g, b] = hexToRgb(hex);
-                setHsv(rgbToHsv(r, g, b));
-                onChange(hex);
-              }}
-              className={cn(
-                'h-7 w-9 rounded-xs border transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e6c4]',
-                color?.toUpperCase() === hex.toUpperCase()
-                  ? 'border-[#f7e6c4] ring-1 ring-[#f7e6c4]/80'
-                  : 'border-white/15 hover:border-white/40'
-              )}
-              style={{ backgroundColor: hex }}
-              title={`Apply ${hex}`}
-              aria-label={`Recent color ${hex}`}
-            />
-          ))}
+      {/* Recently Used Swatches + Extra Action (e.g. Link Brow Color) + Reset */}
+      <div className="flex items-center justify-between pt-1">
+        <div className="flex items-center gap-1.5">
+          {recentColors.slice(0, 4).map((hex, idx) => {
+            const isSelected = displayHex === hex.toUpperCase();
+            return (
+              <button
+                key={`${hex}-${idx}`}
+                type="button"
+                onClick={() => {
+                  const [r, g, b] = hexToRgb(hex);
+                  setHsv(rgbToHsv(r, g, b));
+                  onChange(hex);
+                }}
+                className={cn(
+                  'h-5 w-5 rounded-full transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary',
+                  isSelected
+                    ? 'border-2 border-primary'
+                    : 'border border-outline-variant hover:border-on-surface-variant',
+                )}
+                style={{ backgroundColor: hex }}
+                title={`Apply ${hex}`}
+                aria-label={`Recent color ${hex}`}
+              />
+            );
+          })}
         </div>
 
-        {/* ↺ Reset Button */}
-        <div className="pt-1">
+        <div className="flex items-center gap-2">
+          {extraAction}
           <button
             type="button"
             onClick={() => {
@@ -240,18 +243,21 @@ export function WuxiaColorPicker2D({
                 setHsv(rgbToHsv(r, g, b));
               }
             }}
-            className="group inline-flex items-center gap-1.5 text-[11px] text-[#9f9da6] hover:text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7e6c4]"
-            aria-label="Reset hair dye to original authored color"
+            className="inline-flex h-7 w-7 items-center justify-center rounded border border-outline-variant bg-surface-container text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+            aria-label="Reset hair color"
+            title="Reset hair color"
           >
             <svg
               viewBox="0 0 24 24"
-              className="h-3.5 w-3.5 fill-none stroke-current stroke-[2] transition-transform group-hover:-rotate-90"
-              aria-hidden
+              className="h-3.5 w-3.5 fill-none stroke-current"
+              strokeWidth={1.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
             >
               <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
               <path d="M3 3v5h5" />
             </svg>
-            <span className="font-medium">Reset</span>
           </button>
         </div>
       </div>

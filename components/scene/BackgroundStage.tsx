@@ -36,9 +36,9 @@ function StudioPool() {
             vec2 center = vec2(0.54, 0.56);
             vec2 d = (vUv - center) * vec2(1.15, 1.38);
             float t = clamp(length(d), 0.0, 1.2);
-            vec3 core = vec3(0.84, 0.85, 0.87);
-            vec3 mid = vec3(0.42, 0.43, 0.47);
-            vec3 edge = vec3(0.08, 0.085, 0.10);
+            vec3 core = vec3(0.145, 0.165, 0.205);
+            vec3 mid = vec3(0.092, 0.104, 0.132);
+            vec3 edge = vec3(0.067, 0.075, 0.094);
             vec3 col = mix(core, mid, smoothstep(0.05, 0.55, t));
             col = mix(col, edge, smoothstep(0.5, 1.05, t));
             gl_FragColor = vec4(col, 1.0);
@@ -52,7 +52,7 @@ function StudioPool() {
   const shadowMat = useMemo(
     () =>
       new THREE.ShadowMaterial({
-        opacity: 0.28,
+        opacity: 0.36,
         transparent: true,
       }),
     [],

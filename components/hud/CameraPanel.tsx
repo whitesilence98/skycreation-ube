@@ -2,68 +2,33 @@
 
 import { useCharacter } from '@/lib/store';
 import {
-  CAMERA_FOV_DEFAULT,
   CAMERA_FOV_MIN,
   CAMERA_FOV_MAX,
   PITCH_PRESETS,
   CAMERA_ROTATE_SPEED_MIN,
   CAMERA_ROTATE_SPEED_MAX,
   YAW_PRESETS,
-  verticalFovToSkyrimHov,
   type CameraFraming,
 } from '@/lib/camera';
-import { ENV_MODES, type EnvMode } from '@/lib/envModes';
 import { LIGHTING_DEFAULTS, LIGHT_RIGS } from '@/lib/lighting';
 import { useViewState } from '@/lib/viewState';
-import { StudioCard } from '@/components/hud/common/StudioCard';
+import { HudSlider } from '@/components/hud/HudSlider';
 import { cn } from '@/lib/cn';
-import { IconRevert } from '@/components/hud/Icons';
-import { RangeRow } from '@/components/hud/HudSlider';
-
-/** Local labels only: importing `ENV_CONFIG` would pull Three into the HUD bundle. */
-const ENV_LABELS: Record<EnvMode, string> = {
-  off: 'Baseline',
-  studio: 'Studio',
-  sunset: 'Sunset',
-  forest: 'Forest',
-  tavern: 'Hearth',
-  dawn: 'Dawn',
-};
 
 const signedDeg = (n: number) => `${n > 0 ? '+' : ''}${n}°`;
 
-function SectionTitle({ children, sub }: { children: React.ReactNode; sub?: string }) {
-  return (
-    <div className="mb-[4px] flex items-baseline justify-between">
-      <h3 className="text-[10px] font-normal tracking-[0.13em] text-[#e6dcc8]/92">{children}</h3>
-      {sub && <span className="text-[10px] tracking-[0.12em] text-[#cfc7b6]/62">{sub}</span>}
-    </div>
-  );
-}
-
-/**
- * Live camera telemetry. Subscribes on its own so the panel body can stay
- * unsubscribed, and it is only mounted while the panel is open — a closed
- * panel therefore holds no camera subscription.
- */
 function ViewReadout() {
   const yawDeg = useViewState((s) => s.yawDeg);
   const pitchDeg = useViewState((s) => s.pitchDeg);
   const distance = useViewState((s) => s.distance);
   return (
     <p
-      className="num flex items-center justify-between text-[10px] tracking-[0.08em] text-[#cfc7b6]/78"
+      className="flex items-center justify-between font-mono text-[10px] text-on-surface-variant tabular-nums"
       aria-label="Live camera angle and distance"
     >
-      <span>
-        YAW <span className="text-[#d8c9ad]/88">{signedDeg(Math.round(yawDeg))}</span>
-      </span>
-      <span>
-        PITCH <span className="text-[#d8c9ad]/88">{signedDeg(Math.round(pitchDeg))}</span>
-      </span>
-      <span>
-        DIST <span className="text-[#d8c9ad]/88">{distance > 0 ? `${distance.toFixed(2)} m` : '—'}</span>
-      </span>
+      <span>YAW <span className="text-on-surface">{signedDeg(Math.round(yawDeg))}</span></span>
+      <span>PITCH <span className="text-on-surface">{signedDeg(Math.round(pitchDeg))}</span></span>
+      <span>DIST <span className="text-on-surface">{distance > 0 ? `${distance.toFixed(2)}m` : '—'}</span></span>
     </p>
   );
 }
@@ -72,8 +37,7 @@ export interface CameraPanelProps {
   onClose?: () => void;
 }
 
-export function CameraPanel({ onClose }: CameraPanelProps = {}) {
-
+export function CameraPanel({ onClose: _onClose }: CameraPanelProps = {}) {
   const cameraFov = useCharacter((s) => s.cameraFov);
   const setCameraFov = useCharacter((s) => s.setCameraFov);
   const cameraFraming = useCharacter((s) => s.cameraFraming);
@@ -87,34 +51,18 @@ export function CameraPanel({ onClose }: CameraPanelProps = {}) {
 
   const lighting = useCharacter((s) => s.lighting);
   const setLighting = useCharacter((s) => s.setLighting);
-  const envMode = useCharacter((s) => s.envMode);
-  const setEnvMode = useCharacter((s) => s.setEnvMode);
-  const envRotation = useCharacter((s) => s.envRotation);
-  const setEnvRotation = useCharacter((s) => s.setEnvRotation);
-  const envIntensity = useCharacter((s) => s.envIntensity);
-  const setEnvIntensity = useCharacter((s) => s.setEnvIntensity);
-  const grade = useCharacter((s) => s.grade);
-  const setGrade = useCharacter((s) => s.setGrade);
 
-
-  const skyrimHov = verticalFovToSkyrimHov(cameraFov);
-  const fovPct = ((cameraFov - CAMERA_FOV_MIN) / (CAMERA_FOV_MAX - CAMERA_FOV_MIN)) * 100;
-
-  const FRAMING_OPTIONS: Array<{ id: CameraFraming; label: string; desc: string }> = [
-    { id: 'auto', label: 'AUTO', desc: 'Tab-driven' },
-    { id: 'macro', label: 'MACRO', desc: '0.52 m' },
-    { id: 'face', label: 'FACE', desc: '0.72 m' },
-    { id: 'hair', label: 'HAIR', desc: '1.05 m' },
-    { id: 'bust', label: 'BUST', desc: '1.25 m' },
-    { id: 'mid', label: 'MID', desc: '2.10 m' },
-    { id: 'body', label: 'BODY', desc: '3.50 m' },
+  const PRIMARY_FRAMING: Array<{ id: CameraFraming; label: string }> = [
+    { id: 'body', label: 'Full' },
+    { id: 'bust', label: 'Upper' },
+    { id: 'face', label: 'Face' },
+    { id: 'mid', label: '3/4' },
   ];
 
-  const FOV_QUICK_PRESETS = [
-    { fov: 17, label: '17° Tele', skyrim: 30 },
-    { fov: 22, label: '22° Portrait', skyrim: 38 },
-    { fov: 26, label: '26° Bust', skyrim: 45 },
-    { fov: 36, label: '36° World', skyrim: 60 },
+  const EXTRA_FRAMING: Array<{ id: CameraFraming; label: string }> = [
+    { id: 'auto', label: 'AUTO' },
+    { id: 'macro', label: 'MACRO' },
+    { id: 'hair', label: 'HAIR' },
   ];
 
   const isRigActive = (preset: (typeof LIGHT_RIGS)[number]['preset']) =>
@@ -126,367 +74,181 @@ export function CameraPanel({ onClose }: CameraPanelProps = {}) {
     preset.keyColor === lighting.keyColor;
 
   return (
-    <StudioCard
-      title="CAMERA & FRAMING"
-      badge="CINEMATIC"
-      onClose={onClose ?? (() => useCharacter.getState().setWorkspace('edit'))}
-      headerTrailing={
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setCameraLockMode(cameraLockMode === 'locked' ? 'free' : 'locked')}
-            aria-pressed={cameraLockMode === 'locked'}
-            title="Toggle automatic tab framing & orbit bounds"
+    <div className="space-y-3 select-none">
+      {/* 4-Column Framing Preset Grid (matches Stitch 02g) */}
+      <div className="grid grid-cols-4 gap-1">
+        {PRIMARY_FRAMING.map((opt) => {
+          const active = cameraFraming === opt.id;
+          return (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => setCameraFraming(opt.id)}
+              className={cn(
+                'min-h-8 rounded bg-surface-container font-mono text-[10px] transition-colors',
+                active
+                  ? 'border-2 border-primary text-on-surface'
+                  : 'border border-outline-variant text-on-surface-variant hover:text-on-surface',
+              )}
+            >
+              {opt.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 2 Sliders: Field of View & Orbit Speed */}
+      <div className="space-y-2.5">
+        <HudSlider
+          label="Field of View"
+          min={CAMERA_FOV_MIN}
+          max={CAMERA_FOV_MAX}
+          step={1}
+          value={cameraFov}
+          display={`${Math.round(cameraFov)}°`}
+          onChange={setCameraFov}
+        />
+        <HudSlider
+          label="Orbit Speed"
+          min={CAMERA_ROTATE_SPEED_MIN}
+          max={CAMERA_ROTATE_SPEED_MAX}
+          step={0.05}
+          value={cameraRotateSpeed}
+          display={`${cameraRotateSpeed.toFixed(1)}×`}
+          onChange={setCameraRotateSpeed}
+        />
+      </div>
+
+      {/* Cam Lock Switch Row */}
+      <div className="flex items-center justify-between pt-2 border-t border-outline-variant">
+        <span className="font-body text-[12px] text-on-surface">Cam Lock</span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={cameraLockMode === 'locked'}
+          aria-label="Cam Lock"
+          onClick={() => setCameraLockMode(cameraLockMode === 'locked' ? 'free' : 'locked')}
+          className={cn(
+            'w-9 h-5 rounded-full p-0.5 flex items-center transition-colors',
+            cameraLockMode === 'locked'
+              ? 'bg-primary justify-end'
+              : 'bg-surface-container-high justify-start border border-outline-variant',
+          )}
+        >
+          <span
             className={cn(
-              'flex h-[24px] min-h-[24px] items-center gap-1 border px-2 text-[10px] font-mono tracking-[0.06em] transition-colors',
-              cameraLockMode === 'locked'
-                ? 'border-[#d8be8c] bg-[#f2dcae]/20 text-[#fffdf6]'
-                : 'border-[#bbb2a3]/35 bg-black/30 text-[#cfc7b6] hover:text-[#f0e3c6]',
+              'w-4 h-4 rounded-full',
+              cameraLockMode === 'locked' ? 'bg-on-primary' : 'bg-on-surface-variant',
             )}
-          >
-            <span aria-hidden>{cameraLockMode === 'locked' ? '🔒' : '🔓'}</span>
-            <span>{cameraLockMode === 'locked' ? 'LOCKED' : 'FREE'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={resetCameraView}
-            title="Reset to default front face view"
-            className="flex h-[24px] min-h-[24px] items-center gap-[3px] text-[10px] font-mono tracking-[0.08em] text-[#cfc7b6]/75 transition-colors hover:text-[#f0e3c6]"
-          >
-            <IconRevert className="h-[9px] w-[9px]" />
-            <span>RESET</span>
-          </button>
-        </div>
-      }
-      footerLeading={<span>+ 4K CINEMATIC PIVOT</span>}
-      footerTrailing={<span>FOV {Math.round(cameraFov)}°</span>}
-      showSparkle
-    >
-      <div className="flex flex-col gap-[7px]">
-        {/* ── framing presets ── */}
-        <div>
-          <SectionTitle sub="DISTANCE &amp; TARGET">FRAMING</SectionTitle>
-          <div className="grid grid-cols-4 gap-[4px]">
-            {FRAMING_OPTIONS.map((opt) => {
-              const active = cameraFraming === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setCameraFraming(opt.id)}
-                  aria-pressed={active}
-                  title={`${opt.label} framing (${opt.desc})`}
-                  className={cn(
-                    'flex h-[20px] flex-col items-center justify-center border transition-all duration-150 focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]/80',
-                    active
-                      ? 'border-[#d8be8c] bg-[#f2dcae]/16 text-[#f2e5cb] shadow-[0_0_8px_rgba(216,190,140,0.2)]'
-                      : 'border-[#bbb2a3]/28 bg-black/30 text-[#a9a192]/76 hover:border-[#f2dcae]/45 hover:text-[#ded5c3]',
-                  )}
-                >
-                  <span className="text-[10px] font-medium tracking-[0.1em]">{opt.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="hud-divider" />
-
-        {/* ── live orbit telemetry + drag speed ── */}
-        <div className="flex flex-col gap-[4px]">
-          <ViewReadout />
-          <RangeRow
-            label="DRAG SPEED"
-            value={cameraRotateSpeed}
-            min={CAMERA_ROTATE_SPEED_MIN}
-            max={CAMERA_ROTATE_SPEED_MAX}
-            step={0.01}
-            onChange={setCameraRotateSpeed}
-            ariaLabel="Camera drag rotate speed"
-            format={(v) => v.toFixed(2)}
           />
-          <p className="text-[10px] tracking-[0.08em] text-[#bdb5a6]/65">
-            Drag LMB/RMB to orbit · Scroll to zoom
-          </p>
-        </div>
+        </button>
+      </div>
 
-        <div className="hud-divider" />
+      {/* Reset View Button */}
+      <button
+        type="button"
+        onClick={resetCameraView}
+        className="w-full min-h-9 rounded bg-surface-container border border-outline-variant text-on-surface hover:bg-surface-container-high font-label text-[12px] transition-colors"
+      >
+        Reset View
+      </button>
 
-        {/* ── yaw angle presets ── */}
-        <div>
-          <SectionTitle sub="HORIZONTAL YAW">VIEW ANGLE</SectionTitle>
-          <div className="grid grid-cols-3 gap-[4px]">
-            {YAW_PRESETS.map((preset) => (
+      {/* Collapsible Telemetry, Angles & 3-Point Light Rigs */}
+      <details className="group border-t border-outline-variant pt-2">
+        <summary className="flex cursor-pointer list-none items-center justify-between font-mono text-[10px] uppercase text-on-surface-variant hover:text-on-surface">
+          <span>Angles &amp; Light Rigs</span>
+          <span className="transition-transform group-open:rotate-90">›</span>
+        </summary>
+        <div className="mt-2.5 space-y-3">
+          <ViewReadout />
+
+          <div className="grid grid-cols-3 gap-1">
+            {EXTRA_FRAMING.map((opt) => (
               <button
-                key={preset.id}
+                key={opt.id}
                 type="button"
-                onClick={() => triggerCameraPose({ yaw: preset.yaw })}
-                title={`Rotate camera to ${preset.label}`}
-                className="flex h-[18px] items-center justify-center border border-[#bbb2a3]/30 bg-black/32 px-[3px] text-[10px] tracking-[0.08em] text-[#c7bea9]/85 transition-all duration-150 hover:border-[#f2dcae]/55 hover:bg-[#f2dcae]/[0.08] hover:text-[#f2e7cf] active:scale-[0.98] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]/80"
+                onClick={() => setCameraFraming(opt.id)}
+                className={cn(
+                  'min-h-7 rounded-sm border font-mono text-[10px]',
+                  cameraFraming === opt.id
+                    ? 'border-primary bg-surface-container-high text-on-surface'
+                    : 'border-outline-variant bg-surface-container text-on-surface-variant',
+                )}
               >
-                <span>{preset.label}</span>
+                {opt.label}
               </button>
             ))}
           </div>
-        </div>
 
-        <div className="hud-divider" />
-
-        {/* ── pitch angle presets ── */}
-        <div>
-          <SectionTitle sub="ELEVATION">PITCH</SectionTitle>
-          <div className="grid grid-cols-3 gap-[4px]">
-            {PITCH_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => triggerCameraPose({ pitch: preset.pitch })}
-                title={`Set camera pitch to ${preset.label}`}
-                className="flex h-[18px] items-center justify-center border border-[#bbb2a3]/30 bg-black/32 px-[3px] text-[10px] tracking-[0.08em] text-[#c7bea9]/85 transition-all duration-150 hover:border-[#f2dcae]/55 hover:bg-[#f2dcae]/[0.08] hover:text-[#f2e7cf] active:scale-[0.98] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]/80"
-              >
-                <span>{preset.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="hud-divider" />
-
-        {/* ── field of view ── */}
-        <div>
-          <div className="mb-[4px] flex items-baseline justify-between">
-            <span className="text-[10px] font-normal tracking-[0.13em] text-[#e6dcc8]/92">
-              FIELD OF VIEW
+          <div className="space-y-1.5">
+            <span className="block font-mono text-[10px] uppercase text-on-surface-variant">
+              View Angle (Yaw)
             </span>
-            <div className="flex items-center gap-[4px] text-[10px] tracking-[0.08em]">
-              <span className="font-mono text-[#fff8ea]">{cameraFov}°</span>
-              <span className="text-[#8e8574]">
-                [Skyrim: <span className="text-[#c9b184]">fov {skyrimHov}</span>]
-              </span>
+            <div className="grid grid-cols-3 gap-1">
+              {YAW_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => triggerCameraPose({ yaw: preset.yaw })}
+                  className="min-h-7 rounded-sm border border-outline-variant bg-surface-container font-mono text-[10px] text-on-surface-variant hover:text-on-surface"
+                >
+                  {preset.label}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="flex items-center gap-[6px]">
-            <input
-              type="range"
-              min={CAMERA_FOV_MIN}
-              max={CAMERA_FOV_MAX}
-              step={1}
-              value={cameraFov}
-              onChange={(e) => setCameraFov(Number(e.target.value))}
-              aria-label="Camera field of view"
-              className="hud-range h-[10px] flex-1 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#fff8ea]"
-              style={{ ['--pct' as string]: `${fovPct}%` }}
-            />
-            {cameraFov !== CAMERA_FOV_DEFAULT && (
+          <div className="space-y-1.5">
+            <span className="block font-mono text-[10px] uppercase text-on-surface-variant">
+              Elevation (Pitch)
+            </span>
+            <div className="grid grid-cols-3 gap-1">
+              {PITCH_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => triggerCameraPose({ pitch: preset.pitch })}
+                  className="min-h-7 rounded-sm border border-outline-variant bg-surface-container font-mono text-[10px] text-on-surface-variant hover:text-on-surface"
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[10px] uppercase text-on-surface-variant">
+                Studio Light Rigs
+              </span>
               <button
                 type="button"
-                onClick={() => setCameraFov(CAMERA_FOV_DEFAULT)}
-                title="Reset FOV to 27°"
-                className="text-[10px] tracking-[0.08em] text-[#cfc7b6]/70 hover:text-[#e8dcc2] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]/80"
+                onClick={() => setLighting(LIGHTING_DEFAULTS)}
+                className="font-mono text-[10px] text-primary hover:underline"
               >
-                [27°]
+                Reset
               </button>
-            )}
-          </div>
-
-          {/* quick fov chips */}
-          <div className="mt-[5px] grid grid-cols-4 gap-[3px]">
-            {FOV_QUICK_PRESETS.map((qp) => {
-              const active = cameraFov === qp.fov;
-              return (
-                <button
-                  key={qp.fov}
-                  type="button"
-                  onClick={() => setCameraFov(qp.fov)}
-                  aria-pressed={active}
-                  title={`Set FOV to ${qp.fov}° (Skyrim: fov ${qp.skyrim})`}
-                  className={cn(
-                    'flex h-[16px] items-center justify-center border text-[10px] tracking-[0.06em] transition-all focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]/80',
-                    active
-                      ? 'border-[#d8be8c] bg-[#f2dcae]/18 text-[#f2e7cf]'
-                      : 'border-[#bbb2a3]/22 bg-black/25 text-[#9e9584]/75 hover:border-[#f2dcae]/40 hover:text-[#d8cebc]',
-                  )}
-                >
-                  <span>{qp.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="hud-divider" />
-
-        {/* ── three-point studio lighting ── */}
-        <div>
-          <div className="mb-[4px] flex items-baseline justify-between">
-            <h3 className="text-[10px] font-normal tracking-[0.13em] text-[#e6dcc8]/92">LIGHTING</h3>
-            <button
-              type="button"
-              onClick={() => setLighting(LIGHTING_DEFAULTS)}
-              title="Restore the default studio lighting rig"
-              className="flex items-center gap-[3px] text-[10px] tracking-[0.1em] text-[#cfc7b6]/75 transition-colors hover:text-[#f0e3c6] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]/80"
-            >
-              <IconRevert className="h-[7px] w-[7px]" />
-              <span>RESET LIGHTS</span>
-            </button>
-          </div>
-
-          <div className="grid grid-cols-5 gap-[3px]">
-            {LIGHT_RIGS.map((rig) => {
-              const active = isRigActive(rig.preset);
-              return (
+            </div>
+            <div className="grid grid-cols-3 gap-1">
+              {LIGHT_RIGS.map((rig) => (
                 <button
                   key={rig.id}
                   type="button"
                   onClick={() => setLighting(rig.preset)}
-                  aria-pressed={active}
-                  title={`Apply the ${rig.label.toLowerCase()} lighting rig`}
                   className={cn(
-                    'flex h-[16px] items-center justify-center border text-[10px] tracking-[0.06em] transition-all focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]/80',
-                    active
-                      ? 'border-[#d8be8c] bg-[#f2dcae]/18 text-[#f2e7cf]'
-                      : 'border-[#bbb2a3]/22 bg-black/25 text-[#9e9584]/75 hover:border-[#f2dcae]/40 hover:text-[#d8cebc]',
+                    'min-h-7 rounded-sm border px-1 font-mono text-[10px]',
+                    isRigActive(rig.preset)
+                      ? 'border-primary bg-surface-container-high text-on-surface'
+                      : 'border-outline-variant bg-surface-container text-on-surface-variant',
                   )}
                 >
-                  <span>{rig.label}</span>
+                  {rig.label}
                 </button>
-              );
-            })}
-          </div>
-
-          <div className="mt-[4px] flex flex-col">
-            <RangeRow
-              label="AZIMUTH"
-              value={lighting.azimuth}
-              min={0}
-              max={359}
-              onChange={(azimuth) => setLighting({ azimuth })}
-              ariaLabel="Key light azimuth"
-              format={(v) => `${v}°`}
-            />
-            <RangeRow
-              label="ELEVATION"
-              value={lighting.elevation}
-              min={-45}
-              max={45}
-              onChange={(elevation) => setLighting({ elevation })}
-              ariaLabel="Key light elevation"
-              format={signedDeg}
-            />
-            <RangeRow
-              label="LIGHT LEVEL"
-              value={lighting.intensity}
-              min={0.2}
-              max={2}
-              step={0.01}
-              onChange={(intensity) => setLighting({ intensity })}
-              ariaLabel="Key light strength"
-              format={(v) => v.toFixed(2)}
-            />
-            <RangeRow
-              label="FILL"
-              value={lighting.fill}
-              min={0}
-              max={2}
-              step={0.01}
-              onChange={(fill) => setLighting({ fill })}
-              ariaLabel="Fill light strength"
-              format={(v) => v.toFixed(2)}
-            />
-            <RangeRow
-              label="RIM"
-              value={lighting.rim}
-              min={0}
-              max={2}
-              step={0.01}
-              onChange={(rim) => setLighting({ rim })}
-              ariaLabel="Rim light strength"
-              format={(v) => v.toFixed(2)}
-            />
-            <RangeRow
-              label="AMBIENT"
-              value={grade.ambient}
-              min={-10}
-              max={10}
-              onChange={(ambient) => setGrade({ ambient })}
-              ariaLabel="Ambient light"
-            />
-            <div className="flex h-[13px] items-center gap-[6px]">
-              <label
-                htmlFor="key-light-color"
-                className="w-[104px] shrink-0 whitespace-nowrap text-[10px] tracking-[0.1em] text-[#cfc6b4]/88"
-              >
-                KEY COLOR
-              </label>
-              <input
-                id="key-light-color"
-                type="color"
-                value={lighting.keyColor}
-                onChange={(e) => setLighting({ keyColor: e.target.value })}
-                title="Key light colour"
-                aria-label="Key light colour"
-                className="h-[11px] w-[24px] cursor-pointer border border-[#bbb2a3]/40 bg-transparent p-0 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#fff8ea]"
-              />
-              <span className="flex-1 text-right text-[10px] tracking-[0.06em] text-[#cfc7b6]/70">
-                {lighting.keyColor.toUpperCase()}
-              </span>
+              ))}
             </div>
           </div>
         </div>
-
-        <div className="hud-divider" />
-
-        {/* ── procedural environment ──────────────────────────────────
-            `off` is labelled Baseline because it renders RoomEnvironment. */}
-        <div>
-          <SectionTitle sub="PROCEDURAL IBL">ENVIRONMENT</SectionTitle>
-          <div className="grid grid-cols-3 gap-[3px]">
-            {ENV_MODES.map((mode) => {
-              const active = envMode === mode;
-              return (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => setEnvMode(mode)}
-                  aria-pressed={active}
-                  title={`Environment: ${ENV_LABELS[mode].toLowerCase()}`}
-                  className={cn(
-                    'flex h-[16px] items-center justify-center border text-[10px] tracking-[0.06em] transition-all focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]/80',
-                    active
-                      ? 'border-[#d8be8c] bg-[#f2dcae]/18 text-[#f2e7cf]'
-                      : 'border-[#bbb2a3]/22 bg-black/25 text-[#9e9584]/75 hover:border-[#f2dcae]/40 hover:text-[#d8cebc]',
-                  )}
-                >
-                  <span>{ENV_LABELS[mode]}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="mt-[4px] flex flex-col">
-            <RangeRow
-              label="ROTATION"
-              value={envRotation}
-              min={0}
-              max={359}
-              onChange={setEnvRotation}
-              ariaLabel="Environment rotation"
-              format={(v) => `${v}°`}
-            />
-            <RangeRow
-              label="INTENSITY"
-              value={envIntensity}
-              min={0}
-              max={2}
-              step={0.01}
-              onChange={setEnvIntensity}
-              ariaLabel="Environment intensity"
-              format={(v) => v.toFixed(2)}
-            />
-          </div>
-        </div>
-      </div>
-    </StudioCard>
+      </details>
+    </div>
   );
 }

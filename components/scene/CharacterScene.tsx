@@ -115,8 +115,8 @@ function ViewControls({ packMode }: { packMode: boolean }) {
       zoomSpeed={0.55}
       minDistance={spec ? spec.minDistance : 0.30}
       maxDistance={spec ? spec.maxDistance : 6.0}
-      minPolarAngle={spec ? THREE.MathUtils.degToRad(spec.minPolarDeg) : Math.PI * 0.10}
-      maxPolarAngle={spec ? THREE.MathUtils.degToRad(spec.maxPolarDeg) : Math.PI * 0.90}
+      minPolarAngle={Math.PI / 2}
+      maxPolarAngle={Math.PI / 2}
       minAzimuthAngle={spec && spec.minAzimuthDeg !== null ? THREE.MathUtils.degToRad(spec.minAzimuthDeg) : -Infinity}
       maxAzimuthAngle={spec && spec.maxAzimuthDeg !== null ? THREE.MathUtils.degToRad(spec.maxAzimuthDeg) : Infinity}
       target={[0, CAM.y, 0]}

@@ -9,8 +9,10 @@ import { useCharacter } from '@/lib/store';
 function currentSnapshot(): AppRouteSnapshot {
   const char = useCharacter.getState();
   return {
+    studioStep: char.studioStep,
     primaryTab: char.primaryTab,
     studioPage: char.studioPage,
+    appearanceRootOpen: char.appearanceRootOpen,
   };
 }
 
@@ -20,13 +22,21 @@ function applyRouteToStores(route: AppRoute): void {
     char.setAppMode('studio');
   }
 
-  const currentCategory = editorCategory(char.primaryTab);
-  if (currentCategory !== route.category) {
-    navigateCategory(route.category);
+  if (char.studioStep !== route.studioStep) {
+    char.setStudioStep(route.studioStep);
   }
 
-  if (useCharacter.getState().studioPage !== route.studioPage) {
-    char.setStudioPage(route.studioPage);
+  if (route.studioStep === 'customize') {
+    const currentCategory = editorCategory(char.primaryTab);
+    if (currentCategory !== route.category) {
+      navigateCategory(route.category);
+    }
+    if (useCharacter.getState().studioPage !== route.studioPage) {
+      char.setStudioPage(route.studioPage);
+    }
+    if (useCharacter.getState().appearanceRootOpen !== route.appearanceRootOpen) {
+      char.setAppearanceRootOpen(route.appearanceRootOpen);
+    }
   }
 }
 
@@ -41,8 +51,9 @@ function writeBrowserHash(nextHash: string, mode: 'push' | 'replace'): void {
 }
 
 /**
- * Synchronizes Studio tabs and Smart Customization with `window.location.hash`
- * and browser Back/Forward history.
+ * Synchronizes Studio workflow steps (`#/preset`, `#/customize/...`, `#/export`),
+ * sub-modes, and category drill-downs with `window.location.hash` and browser
+ * Back/Forward history without unmounting the 3D WebGL viewport.
  */
 export function AppRouter() {
   const hydrated = useCharacter((s) => s.hydrated);
@@ -55,13 +66,17 @@ export function AppRouter() {
     if (!initializedRef.current) {
       initializedRef.current = true;
       const parsed = parseAppHash(window.location.hash);
-      if (parsed) {
+      // Enforce workflow order on fresh load: never jump straight to `#/export`
+      // before starting at Preset or Customize.
+      if (parsed && parsed.studioStep !== 'export') {
         applyingFromHistoryRef.current = true;
         try {
           applyRouteToStores(parsed);
         } finally {
           applyingFromHistoryRef.current = false;
         }
+      } else {
+        useCharacter.getState().setStudioStep('preset');
       }
       writeBrowserHash(formatAppHash(currentSnapshot()), 'replace');
     }
@@ -80,8 +95,10 @@ export function AppRouter() {
 
     const unsubChar = useCharacter.subscribe((state, prev) => {
       if (
+        state.studioStep === prev.studioStep &&
         state.primaryTab === prev.primaryTab &&
-        state.studioPage === prev.studioPage
+        state.studioPage === prev.studioPage &&
+        state.appearanceRootOpen === prev.appearanceRootOpen
       ) {
         return;
       }
@@ -97,8 +114,10 @@ export function AppRouter() {
 
       const currentHash = formatAppHash(currentSnapshot());
       const targetSnapshotHash = formatAppHash({
+        studioStep: parsed.studioStep,
         primaryTab: parsed.primaryTab,
         studioPage: parsed.studioPage,
+        appearanceRootOpen: parsed.appearanceRootOpen,
       });
 
       if (currentHash !== targetSnapshotHash) {

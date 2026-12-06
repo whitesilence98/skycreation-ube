@@ -46,31 +46,121 @@ function Key({ children }: { children: React.ReactNode }) {
 
 export function Footer({
   manifest,
-  onToggleCustomizationDrawer,
+  onToggleCustomizationDrawer: _onToggleCustomizationDrawer,
 }: {
   manifest: Mo2Manifest | null;
   onToggleCustomizationDrawer?: () => void;
 }) {
-  const isOutfit = useCharacter(s => s.primaryTab === 'EQUIPMENT');
-  const isHair = useCharacter(s => s.primaryTab === 'HAIR');
-  const isMakeup = useCharacter(s => s.primaryTab === 'FACE');
-  const isFace = useCharacter(s => s.primaryTab === 'FACE SHAPE');
   const isBody = useCharacter(s => s.primaryTab === 'BODY');
-  const isPreset = useCharacter(s => s.primaryTab === 'PRESET');
-  const smart = useCharacter(s => s.studioPage === 'smart');
+  const isFace = useCharacter(s => s.primaryTab === 'FACE SHAPE');
+  const studioStep = useCharacter(s => s.studioStep);
+  const setStudioStep = useCharacter(s => s.setStudioStep);
+  const cameraLockMode = useCharacter(s => s.cameraLockMode);
+  const setCameraLockMode = useCharacter(s => s.setCameraLockMode);
   const past = useCharacter(s => s.facePast.length);
   const future = useCharacter(s => s.faceFuture.length);
-  const comparing = useCharacter(s => s.faceCompareStart !== null);
-  const preview = useCharacter(s => s.previewMode);
+  const bodyPast = useBodySlideStore(s => s.bodyPast.length);
+  const bodyFuture = useBodySlideStore(s => s.bodyFuture.length);
+  const { exporting, exportGlb } = useGlbExport(manifest);
   const state = useCharacter.getState;
 
-  if (isOutfit) return <OutfitFooter manifest={manifest} />;
-  if ((isHair || isMakeup) && smart) return <SmartFooter manifest={manifest} />;
-  if (isHair) return <HairFooter manifest={manifest} onToggleImport={onToggleCustomizationDrawer} />;
-  if (isMakeup) return <MakeupFooter manifest={manifest} onToggleImport={onToggleCustomizationDrawer} />;
-  if (isFace) return <FeaturesFooter manifest={manifest} onToggleImport={onToggleCustomizationDrawer} />;
-  if (isBody) return <PhysiqueFooter manifest={manifest} onToggleImport={onToggleCustomizationDrawer} />;
-  if (isPreset) return <PresetFooter manifest={manifest} />;
+  const canUndo = isBody ? bodyPast > 0 : past > 0;
+  const canRedo = isBody ? bodyFuture > 0 : future > 0;
+
+  return (
+    <footer className="fixed bottom-3 left-3 right-3 z-30 flex items-center justify-between pointer-events-none">
+      <div className="pointer-events-auto inline-flex items-center gap-1 p-1 rounded-md bg-surface-container-low/80 backdrop-blur-[18px] border border-outline-variant">
+        <button
+          type="button"
+          disabled={!canUndo}
+          onClick={() => (isBody ? undoPhysique() : state().undoFace())}
+          className="inline-flex items-center justify-center gap-1.5 min-h-[32px] px-2.5 rounded-sm bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high active:scale-[0.98] transition-all disabled:opacity-40"
+        >
+          <span className="font-label text-[12px] font-medium">Undo</span>
+          <kbd className="font-mono text-[10px] text-on-surface-variant px-1 rounded-sm bg-surface border border-outline-variant">
+            Ctrl+Z
+          </kbd>
+        </button>
+
+        <button
+          type="button"
+          disabled={!canRedo}
+          onClick={() => (isBody ? redoPhysique() : state().redoFace())}
+          className="inline-flex items-center justify-center gap-1.5 min-h-[32px] px-2.5 rounded-sm bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high active:scale-[0.98] transition-all disabled:opacity-40"
+        >
+          <span className="font-label text-[12px] font-medium">Redo</span>
+          <kbd className="font-mono text-[10px] text-on-surface-variant px-1 rounded-sm bg-surface border border-outline-variant">
+            Ctrl+Y
+          </kbd>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => (isBody ? resetPhysiqueToDefault() : isFace ? state().resetFaceAll() : state().setBodyPoseId('rest'))}
+          className="inline-flex items-center justify-center gap-1.5 min-h-[32px] px-2.5 rounded-sm bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high active:scale-[0.98] transition-all"
+        >
+          <span className="font-label text-[12px] font-medium">Default</span>
+          <kbd className="font-mono text-[10px] text-on-surface-variant px-1 rounded-sm bg-surface border border-outline-variant">
+            T
+          </kbd>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setCameraLockMode(cameraLockMode === 'locked' ? 'free' : 'locked')}
+          className={`inline-flex items-center justify-center gap-1.5 min-h-[32px] px-2.5 rounded-sm bg-surface-container text-on-surface border active:scale-[0.98] transition-all ${
+            cameraLockMode === 'locked' ? 'border-primary text-primary' : 'border-outline-variant hover:bg-surface-container-high'
+          }`}
+        >
+          <span className="font-label text-[12px] font-medium">
+            {cameraLockMode === 'locked' ? 'Cam Lock' : 'Free Cam'}
+          </span>
+        </button>
+
+        <div className="hidden md:flex items-center pl-1 border-l border-outline-variant">
+          <BottomBarUtilityActions manifest={manifest} />
+        </div>
+      </div>
+
+      <div className="pointer-events-auto flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setStudioStep(studioStep === 'export' ? 'customize' : 'preset')}
+          className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 rounded bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high active:scale-[0.98] transition-all font-label text-[13px] font-medium"
+        >
+          <svg viewBox="0 0 24 24" className="w-4 h-4 text-on-surface-variant fill-none stroke-current stroke-[1.5]" aria-hidden="true">
+            <path d="M19 12H5M11 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <span>{studioStep === 'export' ? 'Customize' : 'Preset'}</span>
+        </button>
+
+        {studioStep === 'export' ? (
+          <button
+            type="button"
+            disabled={exporting}
+            onClick={() => void exportGlb()}
+            className="inline-flex items-center justify-center gap-2 min-h-[40px] px-4 rounded bg-primary text-on-primary font-label text-[13px] font-medium hover:opacity-90 active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+          >
+            <span>{exporting ? 'Exporting...' : 'Export Character'}</span>
+            <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-[1.5]" aria-hidden="true">
+              <path d="M5 12h14M13 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setStudioStep('export')}
+            className="inline-flex items-center justify-center gap-2 min-h-[40px] px-4 rounded bg-primary text-on-primary font-label text-[13px] font-medium hover:opacity-90 active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <span>Next: Pose &amp; Export</span>
+            <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-[1.5]" aria-hidden="true">
+              <path d="M5 12h14M13 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        )}
+      </div>
+    </footer>
+  );
 
   return (
     <footer className="creator-footer">

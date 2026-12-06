@@ -12,6 +12,7 @@ import { preloadDynamicMeshes } from '@/lib/head/dynamicSculpt';
 import type { Mo2Manifest } from '@/lib/head/faceTexture';
 import type { BackgroundMode } from '@/lib/backgrounds';
 import { WebGLErrorBoundary } from '@/components/scene/WebGLErrorBoundary';
+import { StudioPreloader } from '@/components/scene/StudioPreloader';
 import { AppRouter } from '@/components/AppRouter';
 
 /** A cold load reads a 2.2 MB head mesh plus a 4 k atlas; on a slow disk that
@@ -21,59 +22,13 @@ const REVEAL_FAILSAFE_MS = 20_000;
 
 const CharacterScene = dynamic(
   () => import('@/components/scene/CharacterScene').then((m) => m.CharacterScene),
-  { ssr: false, loading: () => <SceneLoader visible /> },
+  { ssr: false, loading: () => <StudioPreloader visible /> },
 );
 
-/** The viewport's own ground: a warm core falling off to near-black. Shared by
- *  the JS-chunk wait, the asset wait and the canvas beneath it, so the three
- *  read as one continuous backdrop rather than three different screens. */
 function ViewportBackdrop() {
   return (
-    <>
-      {/* The same pool the 3D stage draws, so the JS-chunk wait, the asset
-          wait and the rendered frame read as one continuous backdrop. The
-          previous warm brown-black gradient was the visible "black before
-          loading" the user reported. */}
-      <div className="absolute inset-0 bg-[#1a1b1f]" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_62%_58%_at_52%_47%,#d2d3d8_0%,#b9bbc2_22%,#8f9199_46%,#4b4d54_72%,#121216_100%)]" />
-      <div className="absolute left-1/2 top-1/2 h-[420px] w-[320px] -translate-x-1/2 -translate-y-1/2 animate-pulse rounded-full bg-white/[0.06] blur-3xl" />
-    </>
-  );
-}
-
-/**
- * Covers the viewport until the character is genuinely ready.
- *
- * The scene stays mounted underneath — it has to, or nothing would ever load —
- * but `HeadModel` keeps its group invisible until the mesh and the albedo are
- * both in. Without this the first frame was an untextured mannequin, and every
- * head-mesh swap flashed the procedural fallback again.
- *
- * `pointer-events-none` is load-bearing: orbit and zoom keep working behind it,
- * so the viewport never feels frozen. It fades rather than cuts and stays
- * mounted so that fade can actually run.
- */
-function SceneLoader({ visible }: { visible: boolean }) {
-  return (
-    <div
-      aria-hidden={!visible}
-      className={`pointer-events-none absolute inset-0 z-[5] transition-opacity duration-500 ${
-        visible ? 'opacity-100' : 'opacity-0'
-      }`}
-    >
-      <ViewportBackdrop />
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-[14px]">
-        <span className="relative block h-[26px] w-[26px]">
-          <span className="absolute inset-0 rounded-full border border-[#f2dcae]/18" />
-          <span className="absolute inset-0 animate-spin rounded-full border border-transparent border-t-[#f2dcae]/85 shadow-[0_0_10px_rgba(242,220,174,0.22)] motion-reduce:animate-none" />
-        </span>
-        {/* The stage behind this is a bright pool (#d2d3d8), so muted type on
-            bare glass measured ~1.65:1. The label needs its own dark plate to
-            be readable at all, and 10px is the floor PRODUCT.md sets. */}
-        <span role="status" className="rounded-[2px] bg-[#121216]/75 px-2 py-1 text-[10px] tracking-[0.13em] text-[#f2f3f5]/90">
-          LOADING ASSETS
-        </span>
-      </div>
+    <div className="absolute inset-0 bg-surface">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_45%,rgba(214,184,132,0.06)_0%,rgba(20,22,28,0.4)_50%,rgba(17,19,24,0.95)_100%)]" />
     </div>
   );
 }
@@ -318,7 +273,15 @@ export function CharacterCreation({
       ) : (
         <ViewportBackdrop />
       )}
-      {unavailable ? <UnavailableNotice manifest={manifest} /> : <SceneLoader visible={!loaded} />}
+      {unavailable ? (
+        <UnavailableNotice manifest={manifest} />
+      ) : (
+        <StudioPreloader
+          visible={!loaded}
+          manifestSettled={manifestSettled}
+          assetsReady={assetsReady}
+        />
+      )}
       {sceneReady && sceneIssue && loaded ? <SceneIssue issue={sceneIssue} /> : null}
       {sceneReady ? <Hud manifest={resolved} /> : null}
     </main>

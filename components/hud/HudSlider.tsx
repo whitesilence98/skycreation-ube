@@ -37,14 +37,14 @@ export function HudSlider({
   return (
     <div
       onDoubleClick={onDoubleClick}
-      className={cn("mb-[14px] min-h-[36px]", disabled && "opacity-45", className)}
+      className={cn("mb-[12px] min-h-[36px]", disabled && "opacity-45", className)}
     >
-      <div className="mb-[4px] flex min-h-[16px] items-baseline justify-between gap-2">
-        <label className="flex items-baseline gap-[4px] text-[10px] tracking-[0.09em] text-[#cec5b3]/90 select-none">
+      <div className="mb-[6px] flex min-h-[16px] items-baseline justify-between gap-2">
+        <label className="flex items-baseline gap-[4px] font-body text-[12px] text-on-surface-variant select-none">
           <span>{label}</span>
-          {suffix && <span className="text-[10px] tracking-[0.03em] text-[#c4bba8]">{suffix}</span>}
+          {suffix && <span className="font-mono text-[10px] text-on-surface-variant/80">{suffix}</span>}
         </label>
-        <span className={cn('num text-[10px] tracking-[0.02em] select-none', bracketed ? 'text-[#fff8ea]' : 'text-[#d8c9ad]')}>{display}</span>
+        <span className={cn('font-mono text-[11px] tabular-nums select-none', bracketed ? 'text-primary' : 'text-on-surface')}>{display}</span>
       </div>
       <input type="range" min={min} max={max} step={step} value={value}
         disabled={disabled}
@@ -54,10 +54,10 @@ export function HudSlider({
         aria-label={`${label} ${suffix ?? ''}`.trim()}
         aria-valuetext={display}
         className={cn(
-          "hud-range h-[9px] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#fff8ea]",
+          "studio-range w-full cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-primary",
           disabled && "cursor-not-allowed opacity-50 pointer-events-none"
         )}
-        style={{ ['--pct' as string]: `${pct}%` }} />
+        style={{ background: `linear-gradient(to right, #D6B884 0%, #D6B884 ${pct}%, rgba(255,255,255,0.12) ${pct}%, rgba(255,255,255,0.12) 100%)` }} />
     </div>
   );
 }
