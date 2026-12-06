@@ -1,17 +1,10 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, JetBrains_Mono } from 'next/font/google';
+import { JetBrains_Mono } from 'next/font/google';
 import './globals.css';
-
-const geist = Geist({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-geist',
-  display: 'swap',
-});
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
-  weight: ['400', '500'],
+  weight: ['400', '500', '600'],
   variable: '--font-jetbrains-mono',
   display: 'swap',
 });
@@ -31,8 +24,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${geist.variable} ${jetbrainsMono.variable} dark`}>
-      <body className="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+    <html lang="en" className={`${jetbrainsMono.variable} dark`}>
+      <body className="bg-surface text-on-surface font-mono antialiased selection:bg-primary selection:text-on-primary">
         {children}
       </body>
     </html>

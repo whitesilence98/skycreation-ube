@@ -18,10 +18,10 @@
   --color-error: #E06C75;
   --color-on-error: #111318;
 
-  --font-headline: var(--font-geist), sans-serif;
-  --font-title: var(--font-geist), sans-serif;
-  --font-body: var(--font-geist), sans-serif;
-  --font-label: var(--font-geist), sans-serif;
+  --font-headline: var(--font-jetbrains-mono), monospace;
+  --font-title: var(--font-jetbrains-mono), monospace;
+  --font-body: var(--font-jetbrains-mono), monospace;
+  --font-label: var(--font-jetbrains-mono), monospace;
   --font-mono: var(--font-jetbrains-mono), monospace;
 }
 
@@ -70,8 +70,8 @@
   --creator-line-soft: rgba(255, 255, 255, 0.08);
   --creator-accent: #D6B884;
   --creator-accent-bright: #F2F4F8;
-  --font-ui: var(--font-geist), sans-serif;
-  --font-display: var(--font-geist), sans-serif;
+  --font-ui: var(--font-jetbrains-mono), monospace;
+  --font-display: var(--font-jetbrains-mono), monospace;
 }
 .creator-shell button, .creator-shell input, .creator-shell select, .creator-shell summary, .creator-shell a { pointer-events: auto; }
 /* The element is a 24px-tall hit target so it clears WCAG 2.2's 24px minimum;
