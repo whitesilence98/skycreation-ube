@@ -41,6 +41,7 @@ import {
 import { rigDirections } from '@/lib/lighting';
 import { useViewState } from '@/lib/viewState';
 import { useCharacter, type ToneMappingId } from '@/lib/store';
+import { usePresetUiStore } from '@/lib/presets/presetUiStore';
 import type { Mo2Manifest } from '@/lib/head/faceTexture';
 import { GlbExportBridge } from '@/lib/exportGlb';
 import { PresetCaptureBridge } from '@/components/scene/PresetCaptureBridge';
@@ -549,6 +550,9 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
      Both BODY (Physique) and EQUIPMENT (Gear Slots) tabs, as well as PRESET,
      pull back to full-body framing. */
   const primaryTab = useCharacter((s) => s.primaryTab);
+  const studioStep = useCharacter((s) => s.studioStep);
+  const hasAnyPreset = usePresetUiStore((s) => s.slots.some((slot) => !slot.isEmpty));
+  const showCharacterModel = studioStep !== 'preset' || hasAnyPreset;
   const bodyFraming = (manifest?.sourceLayout === 'pack' && (primaryTab === 'BODY' || primaryTab === 'EQUIPMENT')) || primaryTab === 'PRESET';
   const backgroundMode = useCharacter((s) => s.backgroundMode);
   const stageMode = backgroundModeOverride ?? backgroundMode;
@@ -635,15 +639,17 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
 
 
 
-      <Suspense fallback={null}>
-        <HeadModel
-          manifest={manifest}
-          onReady={onReady}
-          onDirty={onDirty}
-          onAssetsReady={onAssetsReady}
-          onIssue={onIssue}
-        />
-      </Suspense>
+      <group visible={showCharacterModel}>
+        <Suspense fallback={null}>
+          <HeadModel
+            manifest={manifest}
+            onReady={onReady}
+            onDirty={onDirty}
+            onAssetsReady={onAssetsReady}
+            onIssue={onIssue}
+          />
+        </Suspense>
+      </group>
 
       <GlbExportBridge />
       <PresetCaptureBridge />

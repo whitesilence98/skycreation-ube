@@ -324,8 +324,6 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
   const setBrowGloss = useCharacter((s) => s.setBrowGloss);
   const browGlossy = useCharacter((s) => s.browGlossy);
   const setBrowGlossy = useCharacter((s) => s.setBrowGlossy);
-  const linkBrowToHair = useCharacter((s) => s.linkBrowToHair);
-  const setLinkBrowToHair = useCharacter((s) => s.setLinkBrowToHair);
   const hairTone = useCharacter((s) => s.hair.tone);
 
   // ── 3. Eyelashes & AAA Eye State ───────────────────────────────────
@@ -853,23 +851,6 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
                 >
                   ↺ RESET TINT
                 </button>
-              ) : currentSection?.id === 'brows' ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = !linkBrowToHair;
-                    setLinkBrowToHair(next);
-                    showToast?.(next ? '✦ Brow color linked to hair' : '✧ Brow color unlinked (Custom)');
-                  }}
-                  className={cn(
-                    'min-h-[24px] rounded-xs border px-2 py-0.5 font-mono text-[10px] tracking-wider transition-colors',
-                    linkBrowToHair
-                      ? 'border-[#fff8ea] bg-[#f2dcae]/20 text-[#fffdf6]'
-                      : 'border-white/10 bg-black/40 text-[#cfc7b6] hover:border-white/30',
-                  )}
-                >
-                  {linkBrowToHair ? '✦ LINKED TO HAIR' : 'CUSTOM COLOR'}
-                </button>
               ) : currentSection?.id === 'pupils' && eye.useGlbEye ? (
                 <button
                   type="button"
@@ -1305,30 +1286,6 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
 
               {currentSection?.id === 'brows' && (
                 <div className="flex flex-col gap-2.5">
-                  {linkBrowToHair ? (
-                    <div className="flex items-center justify-between border border-[#fff8ea]/25 bg-[#f2dcae]/10 px-2 py-1 text-[10px] font-mono text-[#fff8ea]">
-                      <span>
-                        SYNCED WITH HAIR (
-                        {hairTone && hairTone.toLowerCase() !== '#ffffff' ? hairTone.toUpperCase() : 'NATURAL'})
-                      </span>
-                      <span className="text-[#cfc7b6]">PICK TO CUSTOMIZE</span>
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-between border border-white/10 bg-black/30 px-2 py-1 text-[10px] font-mono text-[#a89f91]">
-                      <span>CUSTOM BROW COLOR</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setLinkBrowToHair(true);
-                          showToast?.('✦ Brow color linked to hair');
-                        }}
-                        className="min-h-[24px] px-1 text-[10px] tracking-wider text-[#fff8ea] hover:underline"
-                      >
-                        [RESET &amp; LINK]
-                      </button>
-                    </div>
-                  )}
-
                   <WuxiaColorSection
                     label="Brow Color & Finish"
                     color={browColor || '#2b1a0a'}

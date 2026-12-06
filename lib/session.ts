@@ -44,6 +44,7 @@ import { CAMERA_ROTATE_SPEED_DEFAULT, CAMERA_ROTATE_SPEED_MIN, CAMERA_ROTATE_SPE
 import { coerceAnatomy, coerceAsymmetry, coerceAnatomyColors } from '@/lib/anatomy/validate';
 import type { AnatomySnapshot, AnatomyMode } from '@/lib/anatomy/params';
 import { createJSONStorage, type PersistStorage, type StateStorage } from 'zustand/middleware';
+import { isAnimationId, type AnimationId } from '@/lib/animations/authoredAnimation';
 import type {
   ActiveCategory, BodyTab, ColorOverlay, EnbPreset, FilterPreset, GizmoPose, GradeSettings,
   OverlayLayer, ToneMappingId, UtilityToggles,
@@ -97,7 +98,10 @@ export interface PersistedSession extends AnatomySnapshot {
   showMesh: boolean;
   garmentVisible: boolean;
   bodyPoseId: string;
+  animationId?: AnimationId;
+  animationPlaying?: boolean;
   autoBlink?: boolean;
+  animationSpeed?: number;
   autoRigUnskinned?: boolean;
   weight: number;
   bodyPhysicsEnabled?: boolean;
@@ -126,7 +130,6 @@ export interface PersistedSession extends AnatomySnapshot {
   browOpacity?: number;
   browGloss?: number;
   browGlossy?: number;
-  linkBrowToHair?: boolean;
   /** Eyelash tint `#rrggbb`. */
   lashesColor?: string;
   /** Eyelash opacity 0–1. */
@@ -275,7 +278,10 @@ export function coerceSession(raw: unknown, defaults: PersistedSession): Persist
     showMesh: bool(o.showMesh, defaults.showMesh),
     garmentVisible: bool(o.garmentVisible, defaults.garmentVisible),
     bodyPoseId: typeof o.bodyPoseId === 'string' ? o.bodyPoseId : defaults.bodyPoseId,
+    animationId: isAnimationId(o.animationId) ? o.animationId : (defaults.animationId ?? 'rest'),
+    animationPlaying: bool(o.animationPlaying, defaults.animationPlaying ?? true),
     autoBlink: bool(o.autoBlink, defaults.autoBlink ?? true),
+    animationSpeed: bounded(o.animationSpeed, defaults.animationSpeed ?? 1, 0.2, 2),
     autoRigUnskinned: bool(o.autoRigUnskinned, defaults.autoRigUnskinned ?? true),
     /* Body weight defaults to 0 (slim _0 mesh). Restores user saved weight if valid. */
     weight: coerceWeight(o.weight) ?? 0,
@@ -307,7 +313,6 @@ export function coerceSession(raw: unknown, defaults: PersistedSession): Persist
     browOpacity: clamp(finite(o.browOpacity, defaults.browOpacity ?? 1.0), 0.05, 1.0),
     browGloss: clamp(finite(o.browGloss, defaults.browGloss ?? 0.15), 0, 1),
     browGlossy: clamp(finite(o.browGlossy, defaults.browGlossy ?? 0.15), 0, 1),
-    linkBrowToHair: bool(o.linkBrowToHair, defaults.linkBrowToHair ?? true),
     lashesColor: typeof o.lashesColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(o.lashesColor) ? o.lashesColor : (defaults.lashesColor ?? '#1a1412'),
     lashesOpacity: clamp(finite(o.lashesOpacity, defaults.lashesOpacity ?? 1), 0, 1),
     toneMapping: isOneOf(TONE_MAPPINGS, o.toneMapping) ? o.toneMapping : defaults.toneMapping,
@@ -360,7 +365,10 @@ export function pickSession(s: PersistedSession): PersistedSession {
     showMesh: s.showMesh,
     garmentVisible: s.garmentVisible,
     bodyPoseId: s.bodyPoseId,
+    animationId: s.animationId ?? 'rest',
+    animationPlaying: s.animationPlaying ?? true,
     autoBlink: s.autoBlink ?? true,
+    animationSpeed: s.animationSpeed ?? 1,
     autoRigUnskinned: s.autoRigUnskinned ?? true,
     weight: s.weight,
     bodyPhysicsEnabled: s.bodyPhysicsEnabled ?? true,
@@ -392,7 +400,6 @@ export function pickSession(s: PersistedSession): PersistedSession {
     browOpacity: s.browOpacity ?? 1.0,
     browGloss: s.browGloss ?? 0.15,
     browGlossy: s.browGlossy ?? 0.15,
-    linkBrowToHair: s.linkBrowToHair ?? true,
     lashesColor: s.lashesColor ?? '#1a1412',
     lashesOpacity: s.lashesOpacity ?? 1,
     toneMapping: s.toneMapping,

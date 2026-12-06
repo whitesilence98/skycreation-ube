@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { useCharacter } from '@/lib/store';
+import { isFullBodyAnimation, type AnimationId } from '@/lib/animations/authoredAnimation';
 import {
   loadPoseManifest,
   fetchPoseTrack,
@@ -29,6 +30,14 @@ export function PosePanel({ onClose }: PosePanelProps = {}) {
   const setBodyPose = useCharacter((s) => s.setBodyPose);
   const poseIntensity = useCharacter((s) => s.poseIntensity);
   const setPoseIntensity = useCharacter((s) => s.setPoseIntensity);
+  const availableAnimations = useCharacter((s) => s.availableAnimations);
+  const animationId = useCharacter((s) => s.animationId);
+  const setAnimationId = useCharacter((s) => s.setAnimationId);
+  const animationPlaying = useCharacter((s) => s.animationPlaying);
+  const setAnimationPlaying = useCharacter((s) => s.setAnimationPlaying);
+  const animationSpeed = useCharacter((s) => s.animationSpeed);
+  const setAnimationSpeed = useCharacter((s) => s.setAnimationSpeed);
+  const setCameraFraming = useCharacter((s) => s.setCameraFraming);
   const autoBlink = useCharacter((s) => s.autoBlink);
   const setAutoBlink = useCharacter((s) => s.setAutoBlink);
   const blinkPreview = useCharacter((s) => s.blinkPreview);
@@ -120,6 +129,44 @@ export function PosePanel({ onClose }: PosePanelProps = {}) {
       <div className="flex flex-col gap-3">
 
       <div className="flex flex-col gap-2 border-b border-[#f2dcae]/20 pb-3 text-[10px]">
+        {availableAnimations.length > 0 && (
+          <>
+            <label className="flex items-center justify-between gap-2">
+              ANIMATION
+              <select
+                aria-label="Animation"
+                value={animationId}
+                onChange={(e) => {
+                  const next = e.target.value as AnimationId;
+                  setAnimationId(next);
+                  setCameraFraming(isFullBodyAnimation(next) ? 'body' : 'auto');
+                }}
+                className="border border-[#f2dcae]/40 bg-[#14100b] px-2 py-1 focus-visible:outline focus-visible:outline-[#fff8ea]"
+              >
+                <option value="rest">Static pose</option>
+                {(['Idle', 'Walk', 'Run', 'Other'] as const).map((cat) => {
+                  const items = availableAnimations.filter((c) => c.category === cat);
+                  if (!items.length) return null;
+                  return (
+                    <optgroup key={cat} label={cat}>
+                      {items.map((c) => (
+                        <option key={c.id} value={c.id}>{c.label}</option>
+                      ))}
+                    </optgroup>
+                  );
+                })}
+              </select>
+            </label>
+            <button
+              type="button"
+              aria-label={animationPlaying ? 'Pause animation' : 'Play animation'}
+              onClick={() => setAnimationPlaying(!animationPlaying)}
+              className="min-h-[24px] rounded-sm border border-[#f2dcae]/40 px-2 text-[10px] tracking-wider hover:bg-[#f2dcae]/10 focus-visible:outline focus-visible:outline-[#fff8ea]"
+            >
+              {animationPlaying ? 'PAUSE' : 'PLAY'}
+            </button>
+          </>
+        )}
         <div className="flex items-center justify-between gap-2 min-h-[24px]">
         <label className="flex items-center gap-2 min-h-[24px] cursor-pointer">
             <input type="checkbox" checked={autoBlink} onChange={(e) => setAutoBlink(e.target.checked)} />
@@ -406,6 +453,27 @@ export function PosePanel({ onClose }: PosePanelProps = {}) {
               className="h-1 w-full cursor-pointer accent-[#f2dcae] bg-black/60 rounded"
             />
           </div>
+
+          {availableAnimations.length > 0 && (
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center justify-between text-[10px] tracking-wide text-[#b6ad9c]/85">
+                <span>Animation Speed</span>
+                <span className="font-mono text-[#fff8ea] font-semibold">
+                  {animationSpeed.toFixed(1)}×
+                </span>
+              </div>
+              <input
+                type="range"
+                min="0.2"
+                max="2.0"
+                step="0.1"
+                value={animationSpeed}
+                onChange={(e) => setAnimationSpeed(parseFloat(e.target.value))}
+                aria-label="Animation Speed"
+                className="h-1 w-full cursor-pointer accent-[#f2dcae] bg-black/60 rounded"
+              />
+            </div>
+          )}
         </div>
       </div>
       </div>

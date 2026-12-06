@@ -69,7 +69,6 @@ Whenever interacting with or developing in this repository, all agents must stri
   - **Right**: $240\text{px} \times 250\text{px}$ 2D Saturation / Value canvas with circular target reticle cursor.
   - **Bottom**: `Recently Used` color swatches history + `↺ Reset` button to restore original authored texture tone.
   - **3D Engine**: Real-time non-blocking 60 FPS material tint updates in Three.js via `useCharacter.getState().setHair({ tone: hex })`.
-  - Supports eyebrow color synchronization (`linkBrowToHair`).
 
 ### 8. Automated Verification Standard
 - Always ensure all test suites pass with 0 errors before committing:

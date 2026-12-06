@@ -27,6 +27,11 @@ export function PoseExportStepPanel({
 }) {
   const [staticPoses, setStaticPoses] = useState<PoseManifestItem[]>([]);
 
+  const availableAnimations = useCharacter((s) => s.availableAnimations);
+  const animationId = useCharacter((s) => s.animationId);
+  const setAnimationId = useCharacter((s) => s.setAnimationId);
+  const animationPlaying = useCharacter((s) => s.animationPlaying);
+  const setAnimationPlaying = useCharacter((s) => s.setAnimationPlaying);
   const bodyPoseId = useCharacter((s) => s.bodyPoseId);
   const setBodyPoseId = useCharacter((s) => s.setBodyPoseId);
 
@@ -83,15 +88,59 @@ export function PoseExportStepPanel({
         </div>
 
         <div className="flex-1 overflow-y-auto scrollbar-none p-4 space-y-4">
+          {/* Dynamically discovered XP32 animations (when animations.glb is present) */}
+          {availableAnimations.length > 0 && (
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between pb-1">
+                <span className="font-mono text-[10px] text-on-surface-variant uppercase">
+                  Animations ({availableAnimations.length})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setAnimationPlaying(!animationPlaying)}
+                  className="px-2 py-0.5 rounded-sm bg-surface-container border border-outline-variant font-mono text-[10px] text-on-surface hover:bg-surface-container-high"
+                >
+                  {animationPlaying ? 'PAUSE' : 'PLAY'}
+                </button>
+              </div>
+              <div className="space-y-1.5 max-h-[160px] overflow-y-auto scrollbar-none">
+                {availableAnimations.map((clip) => {
+                  const active = animationId === clip.id;
+                  return (
+                    <button
+                      key={clip.id}
+                      type="button"
+                      onClick={() => setAnimationId(clip.id)}
+                      className={cn(
+                        'w-full min-h-[36px] px-3 rounded bg-surface-container hover:bg-surface-container-high flex items-center justify-between text-left active:scale-[0.98] transition-all',
+                        active ? 'border-2 border-primary' : 'border border-outline-variant',
+                      )}
+                    >
+                      <span className={cn('font-label text-[12px]', active ? 'text-on-surface font-medium' : 'text-on-surface-variant')}>
+                        {clip.label}
+                      </span>
+                      <span className={cn('font-mono text-[10px]', active ? 'text-primary' : 'text-on-surface-variant')}>
+                        {active ? 'ACTIVE' : clip.category.toUpperCase()}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {/* Static / HKX Pose Studio List */}
           <div className="space-y-1.5 max-h-[260px] overflow-y-auto scrollbar-none">
             {BODY_POSES.map((p) => {
-              const active = bodyPoseId === p.id;
+              const active = animationId === 'rest' && bodyPoseId === p.id;
               return (
                 <button
                   key={p.id}
                   type="button"
-                  onClick={() => setBodyPoseId(p.id)}
+                  onClick={() => {
+                    setAnimationId('rest');
+                    setBodyPoseId(p.id);
+                  }}
                   className={cn(
                     'w-full min-h-[40px] px-3 rounded bg-surface-container hover:bg-surface-container-high flex items-center justify-between text-left active:scale-[0.98] transition-all',
                     active ? 'border-2 border-primary' : 'border border-outline-variant',
@@ -107,12 +156,15 @@ export function PoseExportStepPanel({
               );
             })}
             {staticPoses.map((p) => {
-              const active = bodyPoseId === p.id;
+              const active = animationId === 'rest' && bodyPoseId === p.id;
               return (
                 <button
                   key={p.id}
                   type="button"
-                  onClick={() => setBodyPoseId(p.id)}
+                  onClick={() => {
+                    setAnimationId('rest');
+                    setBodyPoseId(p.id);
+                  }}
                   className={cn(
                     'w-full min-h-[40px] px-3 rounded bg-surface-container hover:bg-surface-container-high flex items-center justify-between text-left active:scale-[0.98] transition-all',
                     active ? 'border-2 border-primary' : 'border border-outline-variant',

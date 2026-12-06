@@ -8,7 +8,6 @@ import { getCuratedHairGroups } from '@/lib/hairGlbRegistry';
 import { WuxiaColorPicker2D } from '@/components/hud/hair/WuxiaColorPicker2D';
 import { BracketSlider } from '@/components/hud/common/BracketSlider';
 import { DEFAULT_HAIR, HAIR_LIMITS, HAIR_OFFSET_METRES, type HairSettings } from '@/lib/hair/settings';
-import { HAIR_PALETTE_SWATCHES } from '@/components/hud/HairProperties';
 import { cn } from '@/lib/cn';
 
 type TuningField = keyof typeof HAIR_LIMITS;
@@ -71,8 +70,6 @@ export function HairStyles({ manifest: _manifest }: { manifest: Mo2Manifest | nu
   const setAssets = useCharacter((s) => s.setAssets);
   const hair = useCharacter((s) => s.hair);
   const setHair = useCharacter((s) => s.setHair);
-  const linkBrowToHair = useCharacter((s) => s.linkBrowToHair);
-  const setLinkBrowToHair = useCharacter((s) => s.setLinkBrowToHair);
   const showScalp = useCharacter((s) => s.showScalp);
   const setShowScalp = useCharacter((s) => s.setShowScalp);
   const showToast = useCharacter((s) => s.showToast);
@@ -196,74 +193,11 @@ export function HairStyles({ manifest: _manifest }: { manifest: Mo2Manifest | nu
           setHair({ tone: '#ffffff' });
           showToast?.('Reset to original hair tone');
         }}
-        extraAction={
-          <button
-            type="button"
-            role="switch"
-            aria-checked={linkBrowToHair}
-            onClick={() => {
-              const next = !linkBrowToHair;
-              setLinkBrowToHair(next);
-              showToast?.(next ? 'Eyebrows linked to hair' : 'Eyebrows unlinked');
-            }}
-            className="inline-flex min-h-[28px] items-center gap-1.5 rounded-sm border border-outline-variant bg-surface-container px-2 transition-colors hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
-          >
-            <span
-              className={cn(
-                'h-2 w-2 rounded-full transition-colors',
-                linkBrowToHair ? 'bg-primary' : 'bg-on-surface-variant/40',
-              )}
-            />
-            <span className="font-mono text-mono-xs text-on-surface whitespace-nowrap">
-              Link Brow Color
-            </span>
-          </button>
-        }
       />
 
       {/* ── Collapsible Secondary Controls (below fold, 100% features kept) ─ */}
       <div className="space-y-2 border-t border-outline-variant pt-3">
-        {/* 1. Salon Color Swatches */}
-        <details className="group rounded border border-outline-variant bg-surface-container/60">
-          <summary className="flex min-h-[34px] cursor-pointer list-none items-center justify-between px-2.5 text-label-md text-on-surface-variant transition-colors hover:text-on-surface">
-            <span>Salon Swatches</span>
-            <span className="font-mono text-mono-xs transition-transform group-open:rotate-90">›</span>
-          </summary>
-          <div className="grid grid-cols-4 gap-1.5 border-t border-outline-variant p-2">
-            {HAIR_PALETTE_SWATCHES.filter((s) => s.hex !== 'chromatic').map((s) => {
-              const isSelected = hairTone.toLowerCase() === s.hex.toLowerCase();
-              return (
-                <button
-                  key={s.hex}
-                  type="button"
-                  onClick={() => {
-                    setHair({ tone: s.hex });
-                    showToast?.(`Hair dye: ${s.name}`);
-                  }}
-                  className={cn(
-                    'flex flex-col items-center gap-1 rounded-sm border p-1.5 text-center transition-colors',
-                    isSelected
-                      ? 'border-primary bg-surface-container-high'
-                      : 'border-outline-variant bg-surface-container hover:bg-surface-container-high',
-                  )}
-                >
-                  <span
-                    className={cn(
-                      'h-5 w-5 rounded-full border',
-                      isSelected ? 'border-primary ring-1 ring-primary' : 'border-outline-variant',
-                    )}
-                    style={{ backgroundColor: s.hex }}
-                  />
-                  <span className="w-full truncate font-mono text-mono-xs text-on-surface-variant">
-                    {s.name}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </details>
-
-        {/* 2. Fit & Secondary Physics */}
+        {/* 1. Fit & Secondary Physics */}
         <details className="group rounded border border-outline-variant bg-surface-container/60">
           <summary className="flex min-h-[34px] cursor-pointer list-none items-center justify-between px-2.5 text-label-md text-on-surface-variant transition-colors hover:text-on-surface">
             <span>Fit &amp; Secondary Physics</span>

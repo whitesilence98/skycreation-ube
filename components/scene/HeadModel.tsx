@@ -83,7 +83,9 @@ import {
 } from '@/lib/morphs/facialExpressionMorphs';
 import { BodyPhysics } from '@/components/scene/BodyPhysics';
 import { SecondaryPhysics } from '@/components/scene/SecondaryPhysics';
+import { AnimationDirector } from '@/components/scene/AnimationDirector';
 import { applyBodyPose, applyPoseTrack, fetchPoseTrack, BODY_POSES } from '@/lib/character/poses';
+import { buildPoseClip, setAuthoredPose } from '@/lib/character/animation';
 import {
   useMaterialTexture,
   useMeshGeometry,
@@ -999,6 +1001,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
   /* Unweighted parts are routed through `SkinnedPart` (which auto-rigs them)
      only while this toggle is on; otherwise they keep their authored bind. */
   const autoRigUnskinned = useCharacter((s) => s.autoRigUnskinned);
+  const [poseClip, setPoseClip] = useState<THREE.AnimationClip | null>(null);
   const [skeletonGen, setSkeletonGen] = useState(0);
 
   useEffect(() => {
@@ -1147,7 +1150,33 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     applyFollow(relTransform, followHead);
   }, [faceTriBundle, faceSliders, ubeMorphs, ubeLoadTick, sculptBrushVersion, bodyMorphTick, syncFollow, applyFollow, craniumShrinkOn, craniumShrinkMm, craniumBands, hairParts.length]);
 
-  /* The pose effect applies the pose once and updates the facial rig / neck seam.
+  const lastFollowRef = useRef<Float32Array | null>(null);
+  const followScratchRef = useRef(new Float32Array(32));
+  const followAnimatedFrame = useCallback(() => {
+    if (skeletonRegistry.byName.size === 0) return;
+    const head = skeletonRegistry.byName.get('NPC Head [Head]')?.matrixWorld.elements;
+    const spine2 = skeletonRegistry.byName.get('NPC Spine2 [Spn2]')?.matrixWorld.elements;
+    const next = followScratchRef.current;
+    if (head) next.set(head.slice(0, 16), 0);
+    if (spine2) next.set(spine2.slice(0, 16), 16);
+
+    const prev = lastFollowRef.current;
+    let changed = !prev;
+    if (prev) {
+      for (let i = 0; i < 32; i++) {
+        if (Math.abs(prev[i] - next[i]) > 1e-6) {
+          changed = true;
+          break;
+        }
+      }
+    }
+    if (!changed) return;
+    lastFollowRef.current = next.slice();
+    const { relTransform, followHead } = syncFollow();
+    applyFollow(relTransform, followHead);
+  }, [skeletonRegistry, syncFollow, applyFollow]);
+
+  /* The pose effect applies the pose once and snapshots it into `poseClip` for AnimationDirector.
      Re-running on mesh registration is what keeps the snapshot complete: a
      newly mounted part adds bones (and re-applies the pose) so the next
      snapshot includes them. */
@@ -1164,6 +1193,9 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     const finish = () => {
       const { relTransform, followHead } = syncFollow();
       applyFollow(relTransform, followHead);
+      const clip = buildPoseClip(skeletonRegistry.byName.values(), `Pose_${bodyPoseId}`);
+      setAuthoredPose(bodyPoseId, clip);
+      setPoseClip(clip);
     };
 
     // Built-in poses apply synchronously: no microtask delay, no unblended intermediate frames
@@ -2112,6 +2144,13 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
           frame as the head, so they have to ride the same head transform. At
           rest that transform is the identity, so nesting changes nothing. */}
       <primitive object={skeletonRegistry.group} />
+      <AnimationDirector
+        registry={skeletonRegistry}
+        rigRoot={rig.root}
+        poseClip={poseClip}
+        poseId={bodyPoseId}
+        onAfterFrame={followAnimatedFrame}
+      />
       <BodyPhysics registry={skeletonRegistry} />
       <SecondaryPhysics registry={skeletonRegistry} />
       {/* Facial companions are authored against the UBE head's exact vertex

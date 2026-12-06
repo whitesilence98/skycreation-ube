@@ -1,6 +1,12 @@
 'use client';
 
 import { create } from 'zustand';
+import {
+  isAnimationId,
+  isFullBodyAnimation,
+  type AnimationId,
+  type GlbAnimationMeta,
+} from '@/lib/animations/authoredAnimation';
 import { persist } from 'zustand/middleware';
 import { ANATOMY_PARAMS, ANATOMY_COLOR_DEFS, ANATOMY_BY_ID, type AnatomySnapshot, type AnatomyMode, type AnatomyParamId, type AnatomyColorId, type AnatomyGroupId } from '@/lib/anatomy/params';
 import { coerceAnatomy, coerceAsymmetry, coerceAnatomyColors, applyPresetValues } from '@/lib/anatomy/validate';
@@ -318,6 +324,16 @@ export interface CharacterState extends AnatomySnapshot {
   /** Multiplier for pose rotations [0..1.5], where 0 = neutral rest and 1 = full pose. */
   poseIntensity: number;
   setPoseIntensity: (v: number) => void;
+  /** Speed multiplier for animation playback [0.2..2.0]. */
+  animationSpeed: number;
+  setAnimationSpeed: (v: number) => void;
+  animationId: AnimationId;
+  setAnimationId: (id: AnimationId) => void;
+  animationPlaying: boolean;
+  setAnimationPlaying: (v: boolean) => void;
+  /** Dynamically discovered clips from `public/assets/animations/animations.glb`. */
+  availableAnimations: GlbAnimationMeta[];
+  setAvailableAnimations: (clips: GlbAnimationMeta[]) => void;
   autoBlink: boolean;
   setAutoBlink: (v: boolean) => void;
   /** Transient closed-eye inspection weight (`[0..1]` overrides auto-blink; `null` uses auto-blink). */
@@ -441,9 +457,6 @@ export interface CharacterState extends AnatomySnapshot {
   /** Eyebrow tint `#rrggbb`. Default '#2B1A0A' matching Skyrim creation studio. */
   browColor: string;
   setBrowColor: (c: string) => void;
-  /** Whether eyebrow color synchronizes with hair color by default (Skyrim RaceMenu parity). */
-  linkBrowToHair: boolean;
-  setLinkBrowToHair: (link: boolean) => void;
   /** Whether the scalp cap and hairline underlay are visible (default: true). */
   showScalp: boolean;
   setShowScalp: (showScalp: boolean) => void;
@@ -1048,11 +1061,7 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
     const shapeKeys = ['lengthCm', 'bangs', 'side', 'back', 'volume', 'curl', 'wave', 'wispiness', 'asymmetry'];
     const nextHair = coerceHair({ ...s.hair, ...patch,
       style: shapeKeys.some((key) => key in patch) ? 'custom' : s.hair.style });
-    // Synchronize brow color with hair tone when linked (Skyrim RaceMenu parity)
-    const nextBrowColor = (s.linkBrowToHair && patch.tone)
-      ? (patch.tone.toLowerCase() === '#ffffff' ? '#2B1A0A' : patch.tone)
-      : s.browColor;
-    return { hair: nextHair, browColor: nextBrowColor };
+    return { hair: nextHair };
   }),
   applyHairStyle: (id) => set((s) => {
     const hair = hairStyle(s.hair, id);
@@ -1142,6 +1151,26 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   setBodyPose: (bodyPoseId) => set({ bodyPoseId }),
   poseIntensity: 1.0,
   setPoseIntensity: (poseIntensity) => set({ poseIntensity: Math.min(1.5, Math.max(0, poseIntensity)) }),
+  animationSpeed: 1.0,
+  setAnimationSpeed: (animationSpeed) => { if (Number.isFinite(animationSpeed)) set({ animationSpeed: Math.min(2.0, Math.max(0.2, animationSpeed)) }); },
+  animationId: 'rest',
+  setAnimationId: (animationId) => {
+    if (isAnimationId(animationId)) {
+      const fullBody = isFullBodyAnimation(animationId);
+      set((s) => ({
+        animationId,
+        ...(fullBody
+          ? { cameraFraming: 'body' as const }
+          : s.cameraFraming === 'body'
+            ? { cameraFraming: 'auto' as const }
+            : {}),
+      }));
+    }
+  },
+  animationPlaying: true,
+  setAnimationPlaying: (animationPlaying) => set({ animationPlaying }),
+  availableAnimations: [],
+  setAvailableAnimations: (availableAnimations) => set({ availableAnimations }),
   autoBlink: true,
   setAutoBlink: (autoBlink) => set({ autoBlink }),
   blinkPreview: null,
@@ -1265,24 +1294,7 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   skinNormalStrength: 1.0,
   skinColor: '#ffffff',
   browColor: PRESETS[0].browColor ?? '#110E0C',
-  setBrowColor: (browColor) => set((s) => {
-    // If the user manually picks a custom brow color that differs from hair tone,
-    // unlink linkBrowToHair so their custom choice is preserved
-    const isDifferent = s.hair.tone && s.hair.tone.toLowerCase() !== '#ffffff'
-      ? s.hair.tone.toLowerCase() !== browColor.toLowerCase()
-      : browColor.toLowerCase() !== '#2b1a0a';
-    return {
-      browColor,
-      linkBrowToHair: isDifferent ? false : s.linkBrowToHair,
-    };
-  }),
-  linkBrowToHair: PRESETS[0].linkBrowToHair ?? true,
-  setLinkBrowToHair: (linkBrowToHair) => set((s) => ({
-    linkBrowToHair,
-    browColor: linkBrowToHair && s.hair.tone && s.hair.tone.toLowerCase() !== '#ffffff'
-      ? s.hair.tone
-      : (linkBrowToHair && (!s.hair.tone || s.hair.tone.toLowerCase() === '#ffffff') ? '#2B1A0A' : s.browColor),
-  })),
+  setBrowColor: (browColor) => set({ browColor }),
   showScalp: true,
   setShowScalp: (showScalp) => set({ showScalp }),
   craniumShrink: true,
@@ -1611,7 +1623,6 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
         browOpacity: def?.browOpacity ?? s.browOpacity,
         browGloss: def?.browGloss ?? s.browGloss,
         browGlossy: def?.browGlossy ?? s.browGlossy,
-        linkBrowToHair: def?.linkBrowToHair ?? s.linkBrowToHair,
         overlayLayers: def?.overlays ? ([...def.overlays] as OverlayLayer[]) : s.overlayLayers,
         activeOverlay: def?.overlays ? null : s.activeOverlay,
         weight: 0,
@@ -1755,13 +1766,9 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
         /* Legacy `.jslot` / preset weight is tolerated on read; runtime body stays on `_0` (weight 0). */
         weight: 0,
         linkFaceToWeight: (payload as { linkFaceToWeight?: boolean }).linkFaceToWeight ?? s.linkFaceToWeight,
-        linkBrowToHair: (payload as { linkBrowToHair?: boolean }).linkBrowToHair ?? s.linkBrowToHair,
         lashesColor: payload.lashesColor ?? s.lashesColor,
         lashesOpacity: payload.lashesOpacity ?? s.lashesOpacity,
-        browColor: (payload as { browColor?: string }).browColor
-          ?? (((payload as { linkBrowToHair?: boolean }).linkBrowToHair ?? s.linkBrowToHair) && payload.hair?.tone && payload.hair.tone.toLowerCase() !== '#ffffff'
-            ? payload.hair.tone
-            : s.browColor),
+        browColor: (payload as { browColor?: string }).browColor ?? s.browColor,
         browGloss: payload.browGloss ?? s.browGloss,
         browGlossy: payload.browGlossy ?? s.browGlossy,
         hair: payload.hair ? coerceHair({ ...s.hair, ...payload.hair }) : s.hair,
@@ -1800,7 +1807,6 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
       browOpacity: s.browOpacity,
       browGloss: s.browGloss,
       browGlossy: s.browGlossy,
-      linkBrowToHair: s.linkBrowToHair,
       lashesColor: s.lashesColor,
       lashesOpacity: s.lashesOpacity,
       overlays: s.overlayLayers,

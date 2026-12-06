@@ -70,7 +70,6 @@ export interface PresetFile extends Partial<AnatomySnapshot> {
   browOpacity?: number;
   browGloss?: number;
   browGlossy?: number;
-  linkBrowToHair?: boolean;
   /** Eyelash tint `#rrggbb`. */
   lashesColor?: string;
   /** Eyelash opacity 0–1. */
@@ -315,7 +314,6 @@ export interface PresetPayload extends Partial<AnatomySnapshot> {
   browOpacity?: number;
   browGloss?: number;
   browGlossy?: number;
-  linkBrowToHair?: boolean;
   /** Eyelash tint `#rrggbb`, when the file records it. */
   lashesColor?: string;
   /** Eyelash opacity 0–1, when the file records it. */
@@ -507,7 +505,6 @@ export function buildPresetFile(args: {
   browOpacity?: number;
   browGloss?: number;
   browGlossy?: number;
-  linkBrowToHair?: boolean;
   lashesColor?: string;
   lashesOpacity?: number;
   overlays?: OverlayLayer[];
@@ -537,7 +534,6 @@ export function buildPresetFile(args: {
     browOpacity: args.browOpacity,
     browGloss: args.browGloss,
     browGlossy: args.browGlossy,
-    linkBrowToHair: args.linkBrowToHair,
     lashesColor: args.lashesColor,
     lashesOpacity: args.lashesOpacity,
     overlays: args.overlays,
@@ -761,7 +757,6 @@ export function parsePreset(text: string, fileName?: string): PresetPayload {
       browOpacity: typeof obj.browOpacity === 'number' && Number.isFinite(obj.browOpacity) ? Math.min(1, Math.max(0.05, obj.browOpacity)) : undefined,
       browGloss: typeof obj.browGloss === 'number' && Number.isFinite(obj.browGloss) ? Math.min(1, Math.max(0, obj.browGloss)) : undefined,
       browGlossy: typeof obj.browGlossy === 'number' && Number.isFinite(obj.browGlossy) ? Math.min(1, Math.max(0, obj.browGlossy)) : undefined,
-      linkBrowToHair: typeof obj.linkBrowToHair === 'boolean' ? obj.linkBrowToHair : undefined,
       lashesColor: typeof obj.lashesColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(obj.lashesColor) ? obj.lashesColor : undefined,
       lashesOpacity: typeof obj.lashesOpacity === 'number' && Number.isFinite(obj.lashesOpacity) ? Math.min(1, Math.max(0, obj.lashesOpacity)) : undefined,
       overlays: sanitizeOverlayLayers(obj.overlays),

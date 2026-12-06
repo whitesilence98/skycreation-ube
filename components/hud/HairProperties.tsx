@@ -35,8 +35,6 @@ export const HAIR_PALETTE_SWATCHES: ColorSwatchItem[] = [
 export function HairProperties() {
   const hair = useCharacter((s) => s.hair);
   const setHair = useCharacter((s) => s.setHair);
-  const linkBrowToHair = useCharacter((s) => s.linkBrowToHair);
-  const setLinkBrowToHair = useCharacter((s) => s.setLinkBrowToHair);
   const showScalp = useCharacter((s) => s.showScalp);
   const setShowScalp = useCharacter((s) => s.setShowScalp);
   const craniumShrinkMm = useCharacter((s) => s.craniumShrinkMm);
@@ -64,33 +62,6 @@ export function HairProperties() {
           HAIR PROPERTIES
         </span>
         <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => {
-              const next = !linkBrowToHair;
-              setLinkBrowToHair(next);
-              showToast?.(next ? '✦ BROW COLOR LINKED TO HAIR' : '✧ BROW COLOR UNLINKED (CUSTOM)');
-            }}
-            title={
-              linkBrowToHair
-                ? 'Brows synchronize with hair color. Click to unlock custom brow color.'
-                : 'Brows are custom. Click to link brow color to hair.'
-            }
-            className={cn(
-              'flex items-center gap-1 border px-1.5 py-0.5 text-[9px] font-mono tracking-wider transition-colors',
-              linkBrowToHair
-                ? 'border-[#fff8ea] bg-[#f2dcae]/15 text-[#fff8ea]'
-                : 'border-[#463a2e] text-[#bdb5a6] hover:border-[#7a6952] hover:text-[#d8c9ad]',
-            )}
-          >
-            <span
-              className={cn(
-                'h-1.5 w-1.5 rounded-full',
-                linkBrowToHair ? 'bg-[#fff8ea] shadow-[0_0_4px_#fff8ea]' : 'bg-[#bbb2a3]/40',
-              )}
-            />
-            <span>{linkBrowToHair ? 'BROWS LINKED' : 'BROWS UNLINKED'}</span>
-          </button>
           <button
             type="button"
             onClick={() => setHair({ tone: '#ffffff' })}

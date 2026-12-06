@@ -29,6 +29,7 @@ export function PresetStepPanel({
   const selectedIndex = usePresetUiStore((s) => s.selectedIndex);
   const selectSlot = usePresetUiStore((s) => s.selectSlot);
   const applySelectedSlot = usePresetUiStore((s) => s.applySelectedSlot);
+  const applyHiddenDefaultPreset = usePresetUiStore((s) => s.applyHiddenDefaultPreset);
 
   const activeBodyPresetId = useBodySlideStore((s) => s.activePresetId);
   const applyBodyPreset = useBodySlideStore((s) => s.applyPreset);
@@ -39,6 +40,11 @@ export function PresetStepPanel({
   const { fileRef, trigger, onChange, status } = usePresetImport();
 
   const populatedSlots = slots.map((slot, index) => ({ slot, index })).filter(({ slot }) => !slot.isEmpty);
+
+  const handleCreateNewPreset = () => {
+    void applyHiddenDefaultPreset();
+    setStudioStep('customize');
+  };
 
   return (
     <>
@@ -67,63 +73,86 @@ export function PresetStepPanel({
         {/* Scrollable Preset Cards (Zero Visible Scrollbar) */}
         <div className="flex-1 overflow-y-auto scrollbar-none p-3 space-y-2">
           {tab === 'face' ? (
-            populatedSlots.length > 0 ? (
-              populatedSlots.map(({ slot, index }) => {
-                const active = selectedIndex === index;
-                return (
-                  <button
-                    key={slot.id ?? index}
-                    type="button"
-                    onClick={() => {
-                      selectSlot(index);
-                      applySelectedSlot();
-                    }}
-                    className={cn(
-                      'w-full p-2 rounded bg-surface-container hover:bg-surface-container-high active:scale-[0.98] transition-all flex items-center gap-3 text-left',
-                      active ? 'border-2 border-primary' : 'border border-outline-variant',
-                    )}
-                  >
-                    <div className="w-14 h-14 rounded-sm bg-surface border border-outline-variant overflow-hidden shrink-0 flex items-center justify-center">
-                      {slot.thumbnail ? (
-                        <img src={slot.thumbnail} alt={slot.name} className="w-full h-full object-cover" />
-                      ) : (
-                        <span className="font-mono text-[11px] text-on-surface-variant">
-                          {String(index + 1).padStart(2, '0')}
-                        </span>
+            <>
+              <button
+                type="button"
+                onClick={handleCreateNewPreset}
+                className="w-full p-3 rounded bg-surface-container hover:bg-surface-container-high active:scale-[0.98] transition-all border border-dashed border-primary/50 hover:border-primary flex items-center gap-3 text-left"
+              >
+                <div className="w-10 h-10 rounded-sm bg-primary/15 border border-primary/40 shrink-0 flex items-center justify-center text-primary">
+                  <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-[1.75]" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <span className="block font-label text-[13px] font-medium text-on-surface">
+                    Create New Preset
+                  </span>
+                  <span className="block font-body text-[11px] text-on-surface-variant truncate">
+                    Start fresh from default base
+                  </span>
+                </div>
+              </button>
+
+              {populatedSlots.length > 0 ? (
+                populatedSlots.map(({ slot, index }) => {
+                  const active = selectedIndex === index;
+                  const displayName = slot.customName || slot.label || `Preset ${index + 1}`;
+                  return (
+                    <button
+                      key={slot.id ?? index}
+                      type="button"
+                      onClick={() => {
+                        selectSlot(index);
+                        applySelectedSlot();
+                      }}
+                      className={cn(
+                        'w-full p-2 rounded bg-surface-container hover:bg-surface-container-high active:scale-[0.98] transition-all flex items-center gap-3 text-left',
+                        active ? 'border-2 border-primary' : 'border border-outline-variant',
                       )}
-                    </div>
-                    <div className="min-w-0 flex-1 space-y-0.5">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="font-label text-[13px] font-medium text-on-surface truncate">
-                          {slot.name || `Preset ${index + 1}`}
-                        </span>
-                        <span
-                          className={cn(
-                            'font-mono text-[10px] shrink-0',
-                            active ? 'text-primary' : 'text-on-surface-variant',
-                          )}
-                        >
-                          {active ? 'ACTIVE' : `SLOT-${String(index + 1).padStart(2, '0')}`}
-                        </span>
+                    >
+                      <div className="w-14 h-14 rounded-sm bg-surface border border-outline-variant overflow-hidden shrink-0 flex items-center justify-center">
+                        {slot.thumb ? (
+                          <img src={slot.thumb} alt={displayName} className="w-full h-full object-cover" />
+                        ) : (
+                          <span className="font-mono text-[11px] text-on-surface-variant">
+                            {String(index + 1).padStart(2, '0')}
+                          </span>
+                        )}
                       </div>
-                      <p className="font-mono text-[10px] text-on-surface-variant tabular-nums">
-                        {Math.round(heightCm)} cm · XP32 UBE
-                      </p>
-                      <p className="font-body text-[12px] text-on-surface-variant truncate">
-                        BodySlide 0Necoco · Rig v2.4
-                      </p>
-                    </div>
-                  </button>
-                );
-              })
-            ) : (
-              <div className="p-4 rounded bg-surface-container border border-outline-variant text-center space-y-1">
-                <p className="font-label text-[13px] text-on-surface">Default Character</p>
-                <p className="font-body text-[12px] text-on-surface-variant">
-                  Import a .json / .jslot preset below or click Customize to begin.
-                </p>
-              </div>
-            )
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="font-label text-[13px] font-medium text-on-surface truncate">
+                            {displayName}
+                          </span>
+                          <span
+                            className={cn(
+                              'font-mono text-[10px] shrink-0',
+                              active ? 'text-primary' : 'text-on-surface-variant',
+                            )}
+                          >
+                            {active ? 'ACTIVE' : `SLOT-${String(index + 1).padStart(2, '0')}`}
+                          </span>
+                        </div>
+                        <p className="font-mono text-[10px] text-on-surface-variant tabular-nums">
+                          {Math.round(heightCm)} cm · XP32 UBE
+                        </p>
+                        <p className="font-body text-[12px] text-on-surface-variant truncate">
+                          BodySlide 0Necoco · Rig v2.4
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })
+              ) : (
+                <div className="p-4 rounded bg-surface-container border border-outline-variant text-center space-y-1">
+                  <p className="font-label text-[13px] text-on-surface">No Saved Presets</p>
+                  <p className="font-body text-[12px] text-on-surface-variant">
+                    Create a new preset above or import a .json / .jslot file below.
+                  </p>
+                </div>
+              )}
+            </>
           ) : (
             BODY_PRESET_CARDS.map((card) => {
               const active = activeBodyPresetId === card.id;

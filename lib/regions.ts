@@ -323,7 +323,6 @@ export interface PresetDef {
   browOpacity?: number;
   browGloss?: number;
   browGlossy?: number;
-  linkBrowToHair?: boolean;
   lashesColor?: string;
   lashesOpacity?: number;
   /** Overlay layers (makeup, tattoo). */
@@ -386,7 +385,6 @@ export const PRESETS: PresetDef[] = [
     browOpacity: 1,
     browGloss: 0.15,
     browGlossy: 0,
-    linkBrowToHair: true,
     overlays: [
       {
         kind: 'makeup',

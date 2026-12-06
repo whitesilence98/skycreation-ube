@@ -17,15 +17,22 @@ export interface PresetSlot {
   presetData?: any;
 }
 
+export const HIDDEN_DEFAULT_PRESET: Readonly<{
+  presetId: 'lyra';
+  presetUrl: string;
+  label: string;
+}> = {
+  presetId: 'lyra',
+  presetUrl: '/assets/preset-pack/presets/default.json',
+  label: 'Default',
+};
+
 export const INITIAL_PRESET_SLOTS: PresetSlot[] = [
   {
     id: 'preset-slot-1',
-    presetId: 'lyra',
-    presetUrl: '/assets/preset-pack/presets/default.json',
-    label: 'Default',
-    customName: 'Default',
-    thumb: '/assets/preset-pack/textures/presets/default.webp',
-    isEmpty: false,
+    label: 'Face Preset 1',
+    thumb: null,
+    isEmpty: true,
   },
   {
     id: 'preset-slot-2',
@@ -53,11 +60,9 @@ export const INITIAL_PRESET_SLOTS: PresetSlot[] = [
   },
   {
     id: 'preset-slot-6',
-    presetId: 'zhizhen2025',
     label: 'Face Preset 6',
-    customName: 'Zhizhen 2025',
-    thumb: '/assets/preset-pack/textures/presets/ubezhizhen2025.webp',
-    isEmpty: false,
+    thumb: null,
+    isEmpty: true,
   },
   {
     id: 'preset-slot-7',
@@ -88,6 +93,7 @@ interface PresetUiStore {
   deleteSelectedSlot: () => void;
   retakeCoverImage: () => Promise<void>;
   applySelectedSlot: () => void;
+  applyHiddenDefaultPreset: () => Promise<void>;
   saveCurrentToSlot: (index: number) => Promise<void>;
   flashStatus: (msg: string) => void;
 }
@@ -264,6 +270,24 @@ export const usePresetUiStore = create<PresetUiStore>()(
         }
       },
 
+      applyHiddenDefaultPreset: async () => {
+        const { flashStatus } = get();
+        const characterStore = useCharacter.getState();
+        set({ selectedIndex: -1, isRenaming: false });
+
+        try {
+          const res = await fetch(HIDDEN_DEFAULT_PRESET.presetUrl);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const text = await res.text();
+          const payload = parsePreset(text, 'default.json');
+          characterStore.loadPreset(payload);
+          flashStatus('Started new preset from Default');
+        } catch {
+          characterStore.applyPreset(HIDDEN_DEFAULT_PRESET.presetId);
+          flashStatus('Started new preset from Default');
+        }
+      },
+
       saveCurrentToSlot: async (index: number) => {
         const { slots, flashStatus } = get();
         const currentSlot = slots[index];
@@ -289,7 +313,7 @@ export const usePresetUiStore = create<PresetUiStore>()(
       },
     }),
     {
-      name: 'wuxia-preset-slots-v2',
+      name: 'wuxia-preset-slots-v3',
       partialize: (state) => ({
         selectedIndex: state.selectedIndex,
         slots: state.slots,
