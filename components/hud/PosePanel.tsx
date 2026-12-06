@@ -3,11 +3,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useCharacter } from '@/lib/store';
 import {
-  GLB_ANIMATION_CLIPS,
-  isFullBodyAnimation,
-  type AnimationId,
-} from '@/lib/animations/authoredAnimation';
-import {
   loadPoseManifest,
   fetchPoseTrack,
   type PoseManifest,
@@ -34,18 +29,11 @@ export function PosePanel({ onClose }: PosePanelProps = {}) {
   const setBodyPose = useCharacter((s) => s.setBodyPose);
   const poseIntensity = useCharacter((s) => s.poseIntensity);
   const setPoseIntensity = useCharacter((s) => s.setPoseIntensity);
-  const animationSpeed = useCharacter((s) => s.animationSpeed);
-  const setAnimationSpeed = useCharacter((s) => s.setAnimationSpeed);
-  const animationId = useCharacter((s) => s.animationId);
-  const setAnimationId = useCharacter((s) => s.setAnimationId);
-  const animationPlaying = useCharacter((s) => s.animationPlaying);
-  const setAnimationPlaying = useCharacter((s) => s.setAnimationPlaying);
   const autoBlink = useCharacter((s) => s.autoBlink);
   const setAutoBlink = useCharacter((s) => s.setAutoBlink);
   const blinkPreview = useCharacter((s) => s.blinkPreview);
   const setBlinkPreview = useCharacter((s) => s.setBlinkPreview);
   const triggerBlink = useCharacter((s) => s.triggerBlink);
-const setCameraFraming = useCharacter((s) => s.setCameraFraming);
   const facialExpressions = useCharacter((s) => s.facialExpressions);
   const setFacialExpression = useCharacter((s) => s.setFacialExpression);
   const setFacialExpressions = useCharacter((s) => s.setFacialExpressions);
@@ -132,43 +120,6 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
       <div className="flex flex-col gap-3">
 
       <div className="flex flex-col gap-2 border-b border-[#f2dcae]/20 pb-3 text-[10px]">
-        <label className="flex items-center justify-between gap-2">
-          ANIMATION
-          <select aria-label="Animation" value={animationId}
-            onChange={(e) => {
-              const next = e.target.value as AnimationId;
-              setAnimationId(next);
-              /* The studio camera frames the head: at `face` standoff the hands
-                 sit at NDC y ≈ -4, i.e. entirely off-screen, so a full-body
-                 pose plays invisibly and reads as "the animation is broken".
-                 Frame the body instead — a cameraPoseRequest is clamped by the
-                 tab's OrbitControls maxDistance and would not travel far enough. */
-              setCameraFraming(isFullBodyAnimation(next) ? 'body' : 'auto');
-            }}
-            className="border border-[#f2dcae]/40 bg-[#14100b] px-2 py-1 focus-visible:outline focus-visible:outline-[#fff8ea]">
-            <option value="rest">Static pose</option>
-            <optgroup label="Idle & Pose">
-              {GLB_ANIMATION_CLIPS.filter((c) => c.category === 'Idle').map((c) => (
-                <option key={c.id} value={c.id}>{c.label}</option>
-              ))}
-            </optgroup>
-            <optgroup label="Walk">
-              {GLB_ANIMATION_CLIPS.filter((c) => c.category === 'Walk').map((c) => (
-                <option key={c.id} value={c.id}>{c.label}</option>
-              ))}
-            </optgroup>
-            <optgroup label="Run">
-              {GLB_ANIMATION_CLIPS.filter((c) => c.category === 'Run').map((c) => (
-                <option key={c.id} value={c.id}>{c.label}</option>
-              ))}
-            </optgroup>
-          </select>
-        </label>
-        <button type="button" aria-label={animationPlaying ? 'Pause animation' : 'Play animation'}
-          onClick={() => setAnimationPlaying(!animationPlaying)}
-          className="min-h-[24px] rounded-sm border border-[#f2dcae]/40 px-2 text-[10px] tracking-wider hover:bg-[#f2dcae]/10 focus-visible:outline focus-visible:outline-[#fff8ea]">
-          {animationPlaying ? 'PAUSE' : 'PLAY'}
-        </button>
         <div className="flex items-center justify-between gap-2 min-h-[24px]">
         <label className="flex items-center gap-2 min-h-[24px] cursor-pointer">
             <input type="checkbox" checked={autoBlink} onChange={(e) => setAutoBlink(e.target.checked)} />
@@ -452,26 +403,6 @@ const setCameraFraming = useCharacter((s) => s.setCameraFraming);
               value={poseIntensity}
               onChange={(e) => setPoseIntensity(parseFloat(e.target.value))}
               aria-label="Pose Intensity"
-              className="h-1 w-full cursor-pointer accent-[#f2dcae] bg-black/60 rounded"
-            />
-          </div>
-
-          {/* Animation Speed Slider */}
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center justify-between text-[10px] tracking-wide text-[#b6ad9c]/85">
-              <span>Animation Speed</span>
-              <span className="font-mono text-[#fff8ea] font-semibold">
-                {animationSpeed.toFixed(1)}×
-              </span>
-            </div>
-            <input
-              type="range"
-              min="0.2"
-              max="2.0"
-              step="0.1"
-              value={animationSpeed}
-              onChange={(e) => setAnimationSpeed(parseFloat(e.target.value))}
-              aria-label="Animation Speed"
               className="h-1 w-full cursor-pointer accent-[#f2dcae] bg-black/60 rounded"
             />
           </div>

@@ -5,13 +5,22 @@ import { useThree } from '@react-three/fiber';
 import { GLTFExporter } from 'three-stdlib';
 import * as THREE from 'three';
 import { useCharacter } from '@/lib/store';
-import { buildExportClips, restInverses } from '@/lib/character/animation';
 import { detectFabricProfile } from '@/components/scene/fabricPbr';
 import { applySkinAtlasToSkinnedMesh } from '@/lib/export/skinAtlasPacker';
 
+function restInverses(
+  bones: THREE.Bone[],
+  fallback?: THREE.Skeleton,
+): THREE.Matrix4[] {
+  return bones.map((bone) => {
+    const rest = bone.userData.__boneRest?.world as THREE.Matrix4 | undefined;
+    if (rest) return rest.clone().invert();
+    const origIndex = fallback ? fallback.bones.indexOf(bone) : -1;
+    return origIndex >= 0 ? fallback!.boneInverses[origIndex].clone() : new THREE.Matrix4();
+  });
+}
+
 export interface ExportOptions {
-  /** Include the `Pose` + `Idle` clips. `false` (or omitted) is a static mesh. */
-  animated?: boolean;
   /** Embed 3-point studio lighting (`KHR_lights_punctual`). Defaults to `true`. */
   includeLighting?: boolean;
   /** Pack Head + Body + Hands + Feet UVs & textures into 1 unified Skin Atlas material. */
@@ -753,19 +762,15 @@ export function unregisterExportHandler() {
 }
 
 /**
- * Trigger export of the full 3D character model with rig as a `.glb` binary.
- *
- * `options.animated` adds a `Pose` clip (the selected stance) and an `Idle`
- * clip (breathing layered over that stance). Omitting it exports the static
- * mesh with no animation, as before.
+ * Trigger export of the full 3D character model with rig as a `.glb` binary
+ * in its built-in A-pose (preserving BodySlide morphs and Skeleton Scale).
  */
 export async function exportCharacterGlb(
   customName?: string,
   options?: ExportOptions,
 ): Promise<void> {
-  const opts: ExportOptions = { animated: true, ...options };
   if (activeHandler) {
-    return activeHandler(customName, opts);
+    return activeHandler(customName, options);
   }
   throw new Error('3D scene is not ready for export. Please wait for model to load.');
 }
@@ -1465,10 +1470,53 @@ export async function exportCharacterScene(
   const restoreMaterials: Array<{ mesh: THREE.Mesh; origMaterial: THREE.Material | THREE.Material[] }> = [];
   const restoreGroups: Array<{ mesh: THREE.Mesh; origGroups: THREE.BufferGeometry['groups'] }> = [];
   const tempTextures: THREE.Texture[] = [];
+  const savedBoneTransforms: Array<{
+    bone: THREE.Bone;
+    pos: THREE.Vector3;
+    quat: THREE.Quaternion;
+    scale: THREE.Vector3;
+  }> = [];
+  const savedHeadRootTransform = headRoot
+    ? {
+        matrixAutoUpdate: headRoot.matrixAutoUpdate,
+        matrix: headRoot.matrix.clone(),
+        pos: headRoot.position.clone(),
+        quat: headRoot.quaternion.clone(),
+        scale: headRoot.scale.clone(),
+      }
+    : null;
   packedTextureCache.clear();
 
   exportInFlight = true;
   try {
+    // 0. Enforce built-in A-pose for export while preserving Skeleton Scale (`bone.scale`).
+    skeletonGroup.traverse((child) => {
+      if (!(child as any).isBone) return;
+      const bone = child as THREE.Bone;
+      savedBoneTransforms.push({
+        bone,
+        pos: bone.position.clone(),
+        quat: bone.quaternion.clone(),
+        scale: bone.scale.clone(),
+      });
+      const restPose = bone.userData.__boneRest?.pose as
+        | { position: THREE.Vector3; quaternion: THREE.Quaternion }
+        | undefined;
+      if (restPose) {
+        bone.position.copy(restPose.position);
+        bone.quaternion.copy(restPose.quaternion);
+      }
+    });
+    if (headRoot) {
+      headRoot.matrixAutoUpdate = true;
+      headRoot.matrix.identity();
+      headRoot.position.set(0, 0, 0);
+      headRoot.quaternion.identity();
+      headRoot.scale.set(1, 1, 1);
+    }
+    skeletonGroup.updateMatrixWorld(true);
+    character.updateMatrixWorld(true);
+
     // 1. Hide dummy collision bones that no mesh weights and the export drops.
     skeletonGroup.traverse((child) => {
       if ((child as any).isBone && !essentialBones.has(child as THREE.Bone) && child.visible) {
@@ -1776,22 +1824,15 @@ export async function exportCharacterScene(
 
     const groundOffset = computeGroundOffset(character);
 
-    /* 6. Build the clips the exporter will emit. Only the active pose is
-       snapshotted (never all 72 tracks), and every track is filtered to the
-       bones that survived pruning — the exporter warns and drops any track
-       whose node is gone. Facial-rig (`SkyrimHeadRoot`) bones collapse onto
-       the head bone below, so only body/XP32 motion is exported. */
-    const keep = new Set(essentialList.flatMap((bone) => [bone.uuid, bone.name]));
-    const animated = options?.animated !== false;
+    /* 6. Export clean static A-pose GLB with zero embedded animation clips. */
     const includeLighting = options?.includeLighting !== false;
-    const clips = animated ? buildExportClips(essentialList, keep) : [];
 
     const exporter = new GLTFExporter();
     const gltf = await exporter.parseAsync(character, {
       binary: true,
       trs: true,
       onlyVisible: true,
-      animations: clips,
+      animations: [],
       maxTextureSize: 4096,
     });
 
@@ -1861,6 +1902,23 @@ export async function exportCharacterScene(
     for (const { object, wasVisible } of hidden) {
       object.visible = wasVisible;
     }
+    for (const { bone, pos, quat, scale } of savedBoneTransforms) {
+      bone.position.copy(pos);
+      bone.quaternion.copy(quat);
+      bone.scale.copy(scale);
+    }
+    if (headRoot && savedHeadRootTransform) {
+      headRoot.matrixAutoUpdate = savedHeadRootTransform.matrixAutoUpdate;
+      headRoot.position.copy(savedHeadRootTransform.pos);
+      headRoot.quaternion.copy(savedHeadRootTransform.quat);
+      headRoot.scale.copy(savedHeadRootTransform.scale);
+      if (!savedHeadRootTransform.matrixAutoUpdate) {
+        headRoot.matrix.copy(savedHeadRootTransform.matrix);
+      }
+      headRoot.updateMatrixWorld(true);
+    }
+    skeletonGroup.updateMatrixWorld(true);
+    character.updateMatrixWorld(true);
     for (const tex of tempTextures) {
       try {
         tex.dispose();

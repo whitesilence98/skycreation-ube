@@ -44,7 +44,6 @@ import { CAMERA_ROTATE_SPEED_DEFAULT, CAMERA_ROTATE_SPEED_MIN, CAMERA_ROTATE_SPE
 import { coerceAnatomy, coerceAsymmetry, coerceAnatomyColors } from '@/lib/anatomy/validate';
 import type { AnatomySnapshot, AnatomyMode } from '@/lib/anatomy/params';
 import { createJSONStorage, type PersistStorage, type StateStorage } from 'zustand/middleware';
-import { isAnimationId, type AnimationId } from '@/lib/animations/authoredAnimation';
 import type {
   ActiveCategory, BodyTab, ColorOverlay, EnbPreset, FilterPreset, GizmoPose, GradeSettings,
   OverlayLayer, ToneMappingId, UtilityToggles,
@@ -98,10 +97,7 @@ export interface PersistedSession extends AnatomySnapshot {
   showMesh: boolean;
   garmentVisible: boolean;
   bodyPoseId: string;
-  animationId?: AnimationId;
-  animationPlaying?: boolean;
   autoBlink?: boolean;
-  animationSpeed?: number;
   autoRigUnskinned?: boolean;
   weight: number;
   bodyPhysicsEnabled?: boolean;
@@ -279,13 +275,7 @@ export function coerceSession(raw: unknown, defaults: PersistedSession): Persist
     showMesh: bool(o.showMesh, defaults.showMesh),
     garmentVisible: bool(o.garmentVisible, defaults.garmentVisible),
     bodyPoseId: typeof o.bodyPoseId === 'string' ? o.bodyPoseId : defaults.bodyPoseId,
-    animationId:
-      isAnimationId(o.animationId)
-        ? o.animationId
-        : (defaults.animationId ?? 'mt_idle'),
-    animationPlaying: bool(o.animationPlaying, defaults.animationPlaying ?? true),
     autoBlink: bool(o.autoBlink, defaults.autoBlink ?? true),
-    animationSpeed: bounded(o.animationSpeed, defaults.animationSpeed ?? 1, 0.2, 2),
     autoRigUnskinned: bool(o.autoRigUnskinned, defaults.autoRigUnskinned ?? true),
     /* Body weight defaults to 0 (slim _0 mesh). Restores user saved weight if valid. */
     weight: coerceWeight(o.weight) ?? 0,
@@ -370,10 +360,7 @@ export function pickSession(s: PersistedSession): PersistedSession {
     showMesh: s.showMesh,
     garmentVisible: s.garmentVisible,
     bodyPoseId: s.bodyPoseId,
-    animationId: s.animationId ?? 'mt_idle',
-    animationPlaying: s.animationPlaying ?? true,
     autoBlink: s.autoBlink ?? true,
-    animationSpeed: s.animationSpeed ?? 1,
     autoRigUnskinned: s.autoRigUnskinned ?? true,
     weight: s.weight,
     bodyPhysicsEnabled: s.bodyPhysicsEnabled ?? true,

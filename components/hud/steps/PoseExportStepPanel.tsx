@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useCharacter, type AnimationId } from '@/lib/store';
-import { GLB_ANIMATION_CLIPS, type GlbAnimationCategory } from '@/lib/animations/authoredAnimation';
+import { useCharacter } from '@/lib/store';
 import { BODY_POSES, loadPoseManifest, type PoseManifestItem } from '@/lib/character/poses';
 import { useGlbExport } from '@/components/hud/useGlbExport';
 import { presetFileName } from '@/lib/presetIO';
@@ -11,8 +10,6 @@ import type { Mo2Manifest } from '@/lib/head/faceTexture';
 import { cn } from '@/lib/cn';
 
 import type { ExportTab } from '@/components/hud/TopBar';
-
-type PoseTab = GlbAnimationCategory | 'Static';
 
 const CAMERA_FRAMING_OPTIONS = [
   { id: 'full' as const, label: 'Full' },
@@ -28,13 +25,8 @@ export function PoseExportStepPanel({
   manifest: Mo2Manifest | null;
   activeSection?: ExportTab;
 }) {
-  const [poseTab, setPoseTab] = useState<PoseTab>('Idle');
   const [staticPoses, setStaticPoses] = useState<PoseManifestItem[]>([]);
 
-  const animationId = useCharacter((s) => s.animationId);
-  const setAnimationId = useCharacter((s) => s.setAnimationId);
-  const animationPlaying = useCharacter((s) => s.animationPlaying);
-  const setAnimationPlaying = useCharacter((s) => s.setAnimationPlaying);
   const bodyPoseId = useCharacter((s) => s.bodyPoseId);
   const setBodyPoseId = useCharacter((s) => s.setBodyPoseId);
 
@@ -60,8 +52,6 @@ export function PoseExportStepPanel({
       cancelled = true;
     };
   }, []);
-
-  const filteredClips = GLB_ANIMATION_CLIPS.filter((c) => c.category === poseTab);
 
   const handleExportJson = () => {
     const preset = useCharacter.getState().snapshotPreset();
@@ -93,106 +83,41 @@ export function PoseExportStepPanel({
         </div>
 
         <div className="flex-1 overflow-y-auto scrollbar-none p-4 space-y-4">
-          {/* Pose & Animation Category Tabs */}
-          <div className="space-y-2.5">
-            <div className="grid grid-cols-4 p-1 rounded bg-surface border border-outline-variant gap-1">
-              {(['Idle', 'Walk', 'Run', 'Static'] as const).map((t) => {
-                const active = poseTab === t;
-                return (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => setPoseTab(t)}
-                    className={cn(
-                      'min-h-[28px] rounded-sm font-mono text-[10px] transition-colors',
-                      active
-                        ? 'bg-surface-container-high text-primary border border-outline-variant'
-                        : 'text-on-surface-variant hover:text-on-surface',
-                    )}
-                  >
-                    {t}
-                  </button>
-                );
-              })}
-            </div>
-
-            {poseTab !== 'Static' ? (
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between pb-1">
-                  <span className="font-mono text-[10px] text-on-surface-variant uppercase">
-                    {poseTab} Clips
+          {/* Static / HKX Pose Studio List */}
+          <div className="space-y-1.5 max-h-[260px] overflow-y-auto scrollbar-none">
+            {BODY_POSES.map((p) => {
+              const active = bodyPoseId === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setBodyPoseId(p.id)}
+                  className={cn(
+                    'w-full min-h-[40px] px-3 rounded bg-surface-container hover:bg-surface-container-high flex items-center justify-between text-left active:scale-[0.98] transition-all',
+                    active ? 'border-2 border-primary' : 'border border-outline-variant',
+                  )}
+                >
+                  <span className={cn('font-label text-[12px]', active ? 'text-on-surface font-medium' : 'text-on-surface-variant')}>
+                    {p.label}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => setAnimationPlaying(!animationPlaying)}
-                    className="px-2 py-0.5 rounded-sm bg-surface-container border border-outline-variant font-mono text-[10px] text-on-surface hover:bg-surface-container-high"
-                  >
-                    {animationPlaying ? 'PAUSE' : 'PLAY'}
-                  </button>
-                </div>
-                {filteredClips.map((clip) => {
-                  const active = animationId === clip.id;
-                  return (
-                    <button
-                      key={clip.id}
-                      type="button"
-                      onClick={() => setAnimationId(clip.id as AnimationId)}
-                      className={cn(
-                        'w-full min-h-[40px] px-3 rounded bg-surface-container hover:bg-surface-container-high flex items-center justify-between text-left active:scale-[0.98] transition-all',
-                        active ? 'border-2 border-primary' : 'border border-outline-variant',
-                      )}
-                    >
-                      <span className={cn('font-label text-[12px]', active ? 'text-on-surface font-medium' : 'text-on-surface-variant')}>
-                        {clip.label}
-                      </span>
-                      <span className={cn('font-mono text-[10px]', active ? 'text-primary' : 'text-on-surface-variant')}>
-                        {active ? 'ACTIVE' : 'CLIP'}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="space-y-1.5 max-h-[220px] overflow-y-auto scrollbar-none">
-                {BODY_POSES.map((p) => {
-                  const active = animationId === 'rest' && bodyPoseId === p.id;
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => {
-                        setAnimationId('rest');
-                        setBodyPoseId(p.id);
-                      }}
-                      className={cn(
-                        'w-full min-h-[40px] px-3 rounded bg-surface-container hover:bg-surface-container-high flex items-center justify-between text-left active:scale-[0.98] transition-all',
-                        active ? 'border-2 border-primary' : 'border border-outline-variant',
-                      )}
-                    >
-                      <span className={cn('font-label text-[12px]', active ? 'text-on-surface font-medium' : 'text-on-surface-variant')}>
-                        {p.label}
-                      </span>
-                      <span className={cn('font-mono text-[10px]', active ? 'text-primary' : 'text-on-surface-variant')}>
-                        {active ? 'ACTIVE' : 'REST'}
-                      </span>
-                    </button>
-                  );
-                })}
-                {staticPoses.map((p) => {
-                  const active = animationId === 'rest' && bodyPoseId === p.id;
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => {
-                        setAnimationId('rest');
-                        setBodyPoseId(p.id);
-                      }}
-                      className={cn(
-                        'w-full min-h-[40px] px-3 rounded bg-surface-container hover:bg-surface-container-high flex items-center justify-between text-left active:scale-[0.98] transition-all',
-                        active ? 'border-2 border-primary' : 'border border-outline-variant',
-                      )}
-                    >
+                  <span className={cn('font-mono text-[10px]', active ? 'text-primary' : 'text-on-surface-variant')}>
+                    {active ? 'ACTIVE' : 'REST'}
+                  </span>
+                </button>
+              );
+            })}
+            {staticPoses.map((p) => {
+              const active = bodyPoseId === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setBodyPoseId(p.id)}
+                  className={cn(
+                    'w-full min-h-[40px] px-3 rounded bg-surface-container hover:bg-surface-container-high flex items-center justify-between text-left active:scale-[0.98] transition-all',
+                    active ? 'border-2 border-primary' : 'border border-outline-variant',
+                  )}
+                >
                       <span className={cn('font-label text-[12px] truncate pr-2', active ? 'text-on-surface font-medium' : 'text-on-surface-variant')}>
                         {p.name}
                       </span>
@@ -202,8 +127,6 @@ export function PoseExportStepPanel({
                     </button>
                   );
                 })}
-              </div>
-            )}
           </div>
 
           <div className="border-t border-outline-variant" />

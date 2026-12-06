@@ -7,7 +7,6 @@ import { exportCharacterGlb } from '@/lib/exportGlb';
 export type ExportStatus = { kind: 'ok' | 'error'; text: string };
 export interface GlbExportOptions {
   includeLighting?: boolean;
-  animated?: boolean;
   mergeSkinAtlas?: boolean;
 }
 
@@ -17,7 +16,6 @@ export function useGlbExport(report?: (status: ExportStatus) => void) {
   const exportGlb = async (options?: GlbExportOptions) => {
     if (busy.current) return;
     const includeLighting = options?.includeLighting !== false;
-    const animated = options?.animated ?? true;
     const mergeSkinAtlas = Boolean(options?.mergeSkinAtlas);
     busy.current = true; setExportingGlb(true);
     const flash = (status: ExportStatus) => report ? report(status) : useCharacter.getState().showToast(status.text);
@@ -31,7 +29,7 @@ export function useGlbExport(report?: (status: ExportStatus) => void) {
         : 'EXPORTING MODEL (NO LIGHTING .GLB)...',
     });
     try {
-      await exportCharacterGlb(characterName, { animated, includeLighting, mergeSkinAtlas });
+      await exportCharacterGlb(characterName, { includeLighting, mergeSkinAtlas });
       const safeName = (characterName || 'Character').trim().replace(/[^a-zA-Z0-9_\-]/g, '_') || 'Character';
       const fileName = mergeSkinAtlas
         ? `${safeName}_atlas.glb`

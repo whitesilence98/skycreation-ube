@@ -1,11 +1,6 @@
 'use client';
 
 import { create } from 'zustand';
-import {
-  isAnimationId,
-  isFullBodyAnimation,
-  type AnimationId,
-} from '@/lib/animations/authoredAnimation';
 import { persist } from 'zustand/middleware';
 import { ANATOMY_PARAMS, ANATOMY_COLOR_DEFS, ANATOMY_BY_ID, type AnatomySnapshot, type AnatomyMode, type AnatomyParamId, type AnatomyColorId, type AnatomyGroupId } from '@/lib/anatomy/params';
 import { coerceAnatomy, coerceAsymmetry, coerceAnatomyColors, applyPresetValues } from '@/lib/anatomy/validate';
@@ -323,13 +318,6 @@ export interface CharacterState extends AnatomySnapshot {
   /** Multiplier for pose rotations [0..1.5], where 0 = neutral rest and 1 = full pose. */
   poseIntensity: number;
   setPoseIntensity: (v: number) => void;
-  /** Speed multiplier for pose transitions and physical motions [0.2..2.0]. */
-  animationSpeed: number;
-  setAnimationSpeed: (v: number) => void;
-  animationId: AnimationId;
-  setAnimationId: (id: AnimationId) => void;
-  animationPlaying: boolean;
-  setAnimationPlaying: (v: boolean) => void;
   autoBlink: boolean;
   setAutoBlink: (v: boolean) => void;
   /** Transient closed-eye inspection weight (`[0..1]` overrides auto-blink; `null` uses auto-blink). */
@@ -1138,8 +1126,8 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
     set((s) => ({
       appMode,
       ...(appMode === 'scene'
-        ? { showMesh: false, previewMode: false, animationId: 'mt_idle' as const }
-        : { animationId: 'mt_idle' as const }),
+        ? { showMesh: false, previewMode: false }
+        : {}),
       ...(appMode === 'studio' && s.cameraLockMode === 'locked' ? { cameraFraming: 'auto' as const } : {}),
     })),
   bodyTab: 'gear',
@@ -1154,29 +1142,6 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   setBodyPose: (bodyPoseId) => set({ bodyPoseId }),
   poseIntensity: 1.0,
   setPoseIntensity: (poseIntensity) => set({ poseIntensity: Math.min(1.5, Math.max(0, poseIntensity)) }),
-  animationSpeed: 1.0,
-  setAnimationSpeed: (animationSpeed) => { if (Number.isFinite(animationSpeed)) set({ animationSpeed: Math.min(2.0, Math.max(0.2, animationSpeed)) }); },
-  animationId: 'mt_idle',
-  setAnimationId: (animationId) => {
-    if (isAnimationId(animationId)) {
-      /* The XP32 clips are full-body poses. `cameraFraming` is deliberate
-         transient state and is NOT persisted, but `animationId` always is — so
-         restoring a saved clip used to play the pose behind a face close-up
-         and read as "the animation does nothing". Frame the body with the clip
-         itself; the POSES panel keeps calling this too. */
-      const fullBody = isFullBodyAnimation(animationId);
-      set((s) => ({
-        animationId,
-        ...(fullBody
-          ? { cameraFraming: 'body' as const }
-          : s.cameraFraming === 'body'
-            ? { cameraFraming: 'auto' as const }
-            : {}),
-      }));
-    }
-  },
-  animationPlaying: true,
-  setAnimationPlaying: (animationPlaying) => set({ animationPlaying }),
   autoBlink: true,
   setAutoBlink: (autoBlink) => set({ autoBlink }),
   blinkPreview: null,
@@ -1867,16 +1832,10 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   merge: (persisted, current) => {
     const restored = coerceSession(persisted, pickSession(current as PersistedSession));
     if (!restored) return current;
-    /* `animationId` persists, `cameraFraming` does not. A saved full-body clip
-       would otherwise resume behind the default face close-up, where the pose
-       is entirely off-screen and reads as "the animation does not work". The
-       clip chooses its own framing on restore, same as `setAnimationId`. */
-    const fullBody = restored.animationId === 'mt_idle' || restored.animationId === 'selfie';
     return {
       ...current,
       ...restored,
       restored: true,
-      ...(fullBody ? { cameraFraming: 'body' as const } : {}),
     };
   },
 }));
