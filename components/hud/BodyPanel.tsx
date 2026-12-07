@@ -272,28 +272,8 @@ export function BodyPanel({ manifest: _manifest = null }: BodyPanelProps) {
         </div>
       )}
 
-      {/* Collapsible 0Necoco Categories, Skin/CBPC & Save Config */}
+      {/* Collapsible Anatomy, CBPC & Save Config */}
       <div className="space-y-2 border-t border-outline-variant pt-3">
-        <details className="group rounded border border-outline-variant bg-surface-container/60">
-          <summary className="flex min-h-[34px] cursor-pointer list-none items-center justify-between px-2.5 font-label text-[12px] text-on-surface-variant hover:text-on-surface">
-            <span>0Necoco Regions ({PHYSIQUE_SECTIONS.length})</span>
-            <span className="font-mono text-[10px] transition-transform group-open:rotate-90">›</span>
-          </summary>
-          <div className="space-y-1 border-t border-outline-variant p-2">
-            {PHYSIQUE_SECTIONS.map((sec) => (
-              <button
-                key={sec.id}
-                type="button"
-                onClick={() => handleSelectSection(sec.id)}
-                className="flex min-h-[36px] w-full items-center justify-between rounded-sm border border-outline-variant bg-surface-container px-2.5 text-left hover:bg-surface-container-high"
-              >
-                <span className="font-label text-[11px] text-on-surface truncate">{sec.label}</span>
-                <span className="font-mono text-[10px] text-on-surface-variant shrink-0">{sec.count} ›</span>
-              </button>
-            ))}
-          </div>
-        </details>
-
         <details className="group rounded border border-outline-variant bg-surface-container/60">
           <summary className="flex min-h-[34px] cursor-pointer list-none items-center justify-between px-2.5 font-label text-[12px] text-on-surface-variant hover:text-on-surface">
             <span>Anatomy, CBPC &amp; Save</span>

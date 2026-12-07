@@ -7,7 +7,7 @@ import { WuxiaSubCategoryRail } from '@/components/hud/common/WuxiaSubCategoryRa
 import { WuxiaBreadcrumbs } from '@/components/hud/common/WuxiaBreadcrumbs';
 import { WuxiaRibbonPill } from '@/components/hud/common/WuxiaRibbonPill';
 import { BracketSlider } from '@/components/hud/common/BracketSlider';
-import { ColorStudio2D } from '@/components/hud/common/ColorStudio2D';
+import { UniversalColorStudio } from '@/components/hud/common/UniversalColorStudio';
 import { fetchCatalogue, convertUrl, matchesQuery } from '@/lib/mo2/client';
 import type { Mo2Manifest } from '@/lib/head/faceTexture';
 import type { CatalogueEntry } from '@/lib/mo2/types';
@@ -159,11 +159,9 @@ function WuxiaColorSection({
 
       {studioOpen && !disabled && (
         <div className="rounded-[2px] border border-[#f2dcae]/25 bg-black/50 p-2">
-          <ColorStudio2D
+          <UniversalColorStudio
             color={color}
             onChange={onChange}
-            swatches={swatches}
-            swatchCols={Math.min(8, swatches.length || 8)}
           />
         </div>
       )}

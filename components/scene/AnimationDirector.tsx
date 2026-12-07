@@ -9,6 +9,7 @@ import { stepMixer } from '@/lib/character/animation';
 import { isFullBodyAnimation } from '@/lib/animations/authoredAnimation';
 import { loadAllGlbClipsForRegistry } from '@/lib/animations/glbClipRetarget';
 import { resolveArmCollisions } from '@/lib/character/armCollision';
+import { useBodySlideStore } from '@/lib/bodyslide/store';
 import { BlinkController, applyBlinkWeights } from '@/lib/morphs/blinkController';
 import { applyFacialExpressionWeights } from '@/lib/morphs/facialExpressionMorphs';
 
@@ -241,7 +242,11 @@ export function AnimationDirector({
        the mixer and desynchronise them from the springs. */
     const dt = Math.min(delta, 0.033);
     stepMixer(mixer, dt, animationPlaying, animationSpeed);
-    resolveArmCollisions(registry, 0);
+    registry.updateWorld();
+    const { weight, bodyCollisionsEnabled } = useCharacter.getState();
+    if (bodyCollisionsEnabled) {
+      resolveArmCollisions(registry, weight, useBodySlideStore.getState().sliders);
+    }
     const { left, right } =
       blinkPreview !== null
         ? { left: blinkPreview, right: blinkPreview }

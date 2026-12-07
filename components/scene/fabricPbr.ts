@@ -51,9 +51,9 @@ export function detectFabricProfile(name: string = ''): FabricPbrProfile {
     return {
       roughness: 0.38,
       metalness: 0.0,
-      sheen: 0.35,
+      sheen: 0.15,
       sheenColor: '#ffffff',
-      sheenRoughness: 0.45,
+      sheenRoughness: 0.5,
     };
   }
 
@@ -69,9 +69,9 @@ export function detectFabricProfile(name: string = ''): FabricPbrProfile {
     return {
       roughness: 0.42,
       metalness: 0.0,
-      sheen: 0.15,
+      sheen: 0.08,
       sheenColor: '#d0c8be',
-      sheenRoughness: 0.6,
+      sheenRoughness: 0.65,
     };
   }
 
@@ -84,21 +84,21 @@ export function detectFabricProfile(name: string = ''): FabricPbrProfile {
     lower.includes('short')
   ) {
     return {
-      roughness: 0.78,
+      roughness: 0.82,
       metalness: 0.0,
-      sheen: 0.45,
-      sheenColor: '#e0e6ed',
-      sheenRoughness: 0.75,
+      sheen: 0.12,
+      sheenColor: '#b8c4d0',
+      sheenRoughness: 0.8,
     };
   }
 
   // Default: Soft woven cloth, knit sweaters, cotton tops, blouses, dresses, fabrics
   return {
-    roughness: 0.82,
+    roughness: 0.84,
     metalness: 0.0,
-    sheen: 0.65,
-    sheenColor: '#ffffff',
-    sheenRoughness: 0.70,
+    sheen: 0.15,
+    sheenColor: '#d8d8d8',
+    sheenRoughness: 0.75,
   };
 }
 
@@ -112,6 +112,7 @@ export function applyFabricPbr(material: THREE.MeshPhysicalMaterial, name: strin
   material.sheen = profile.sheen;
   material.sheenColor.set(profile.sheenColor);
   material.sheenRoughness = profile.sheenRoughness;
+  material.envMapIntensity = profile.metalness > 0.5 ? 1.0 : 0.28;
   if (profile.clearcoat !== undefined) {
     material.clearcoat = profile.clearcoat;
   }

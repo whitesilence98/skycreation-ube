@@ -3,7 +3,7 @@
 import React from 'react';
 import { useCharacter } from '@/lib/store';
 import { BracketSlider } from '@/components/hud/common/BracketSlider';
-import { ColorStudio2D, type ColorSwatchItem } from '@/components/hud/common/ColorStudio2D';
+import { UniversalColorStudio } from '@/components/hud/common/UniversalColorStudio';
 import { cn } from '@/lib/cn';
 import { HAIR_LIMITS, HAIR_OFFSET_METRES } from '@/lib/hair/settings';
 import {
@@ -78,12 +78,11 @@ export function HairProperties() {
         </div>
       </div>
 
-      {/* 2D SV Box, Hue/Tone Bars, 16 Swatches, RGB & HEX */}
-      <ColorStudio2D
+      <UniversalColorStudio
         color={hairTone}
+        alpha={hairAlpha}
+        onAlphaChange={(v) => setHair({ alpha: v })}
         onChange={(hex) => setHair({ tone: hex })}
-        swatches={HAIR_PALETTE_SWATCHES}
-        swatchCols={8}
       />
 
       {/* Fit + fine-tuning: HEIGHT, OPACITY, GLOSS */}

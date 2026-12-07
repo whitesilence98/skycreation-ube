@@ -7,6 +7,8 @@ import { hexToRgb, rgbToHex, rgbToHsv, hsvToRgb } from '@/components/hud/common/
 export interface WuxiaColorPicker2DProps {
   color: string;
   onChange: (hex: string) => void;
+  alpha?: number;
+  onAlphaChange?: (alpha: number) => void;
   onReset?: () => void;
   /** Optional inline action rendered next to the reset button (e.g. Link Brow Color pill). */
   extraAction?: React.ReactNode;
@@ -27,6 +29,8 @@ const DEFAULT_RECENT_COLORS = ['#F2F4F8', '#D6B884', '#949CA9', '#252932'];
 export function WuxiaColorPicker2D({
   color,
   onChange,
+  alpha,
+  onAlphaChange,
   onReset,
   extraAction,
   title = 'Color Studio',
@@ -128,6 +132,33 @@ export function WuxiaColorPicker2D({
     };
   }, [draggingSv, handleSvPointer, hsv, commitRecentColor]);
 
+  // 3. Vertical Alpha Slider Dragging (when onAlphaChange is provided)
+  const vAlphaRef = useRef<HTMLDivElement>(null);
+  const [draggingAlpha, setDraggingAlpha] = useState(false);
+
+  const handleAlphaPointer = useCallback(
+    (e: React.PointerEvent<HTMLDivElement> | PointerEvent) => {
+      if (!vAlphaRef.current || !onAlphaChange) return;
+      const rect = vAlphaRef.current.getBoundingClientRect();
+      const y = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+      const nextAlpha = Math.round((1 - y / rect.height) * 100) / 100;
+      onAlphaChange(Math.max(0.05, Math.min(1, nextAlpha)));
+    },
+    [onAlphaChange],
+  );
+
+  useEffect(() => {
+    if (!draggingAlpha) return;
+    const onMove = (e: PointerEvent) => handleAlphaPointer(e);
+    const onUp = () => setDraggingAlpha(false);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+  }, [draggingAlpha, handleAlphaPointer]);
+
   const pureHueRgb = hsvToRgb(hsv[0], 1, 1);
   const pureHueHex = rgbToHex(pureHueRgb[0], pureHueRgb[1], pureHueRgb[2]);
   const displayHex = (color || '#FFFFFF').toUpperCase();
@@ -139,12 +170,13 @@ export function WuxiaColorPicker2D({
           <span className="font-label text-label-lg text-on-surface">{title}</span>
           <span className="font-mono text-mono-xs text-on-surface-variant tabular-nums">
             {displayHex}
+            {typeof alpha === 'number' ? ` · ${Math.round(alpha * 100)}%` : ''}
           </span>
         </div>
       )}
 
-      {/* 12px Vertical Rainbow Hue Bar + 200px Saturation/Value Canvas */}
-      <div className="flex items-center gap-3">
+      {/* 12px Vertical Rainbow Hue Bar + Alpha Bar + Square Saturation/Value Canvas */}
+      <div className="flex items-center justify-center gap-3">
         <div
           ref={vHueRef}
           onPointerDown={(e) => {
@@ -169,13 +201,39 @@ export function WuxiaColorPicker2D({
           />
         </div>
 
+        {onAlphaChange && (
+          <div
+            ref={vAlphaRef}
+            onPointerDown={(e) => {
+              setDraggingAlpha(true);
+              handleAlphaPointer(e);
+            }}
+            className="relative h-[200px] w-3 shrink-0 cursor-pointer rounded-full border border-outline-variant"
+            style={{
+              backgroundImage: `linear-gradient(to bottom, ${displayHex}, transparent), repeating-conic-gradient(#262a34 0% 25%, #14161c 0% 50%)`,
+              backgroundSize: '100% 100%, 8px 8px',
+            }}
+            role="slider"
+            aria-label="Color alpha"
+            aria-valuenow={Math.round((alpha ?? 1) * 100)}
+            aria-valuemin={5}
+            aria-valuemax={100}
+            tabIndex={0}
+          >
+            <span
+              className="pointer-events-none absolute left-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-on-surface bg-surface"
+              style={{ top: `${(1 - Math.max(0.05, Math.min(1, alpha ?? 1))) * 100}%` }}
+            />
+          </div>
+        )}
+
         <div
           ref={svBoxRef}
           onPointerDown={(e) => {
             setDraggingSv(true);
             handleSvPointer(e);
           }}
-          className="relative h-[200px] flex-1 cursor-crosshair overflow-hidden rounded border border-outline-variant"
+          className="relative aspect-square w-full max-w-[200px] cursor-crosshair overflow-hidden rounded border border-outline-variant"
           style={{ backgroundColor: pureHueHex }}
           role="region"
           aria-label="Saturation and value picker"
@@ -202,9 +260,9 @@ export function WuxiaColorPicker2D({
         </div>
       </div>
 
-      {/* Recently Used Swatches + Extra Action (e.g. Link Brow Color) + Reset */}
+      {/* Saved Colors Swatches + Extra Action + Reset */}
       <div className="flex items-center justify-between pt-1">
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5" aria-label="Saved colors">
           {recentColors.slice(0, 4).map((hex, idx) => {
             const isSelected = displayHex === hex.toUpperCase();
             return (

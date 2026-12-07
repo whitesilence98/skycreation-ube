@@ -29,7 +29,11 @@ export function PresetStepPanel({
   const selectedIndex = usePresetUiStore((s) => s.selectedIndex);
   const selectSlot = usePresetUiStore((s) => s.selectSlot);
   const applySelectedSlot = usePresetUiStore((s) => s.applySelectedSlot);
-  const applyHiddenDefaultPreset = usePresetUiStore((s) => s.applyHiddenDefaultPreset);
+  const createNewBasePreset = usePresetUiStore((s) => s.createNewBasePreset);
+  const saveActivePreset = usePresetUiStore((s) => s.saveActivePreset);
+  const resetDefaultSlot = usePresetUiStore((s) => s.resetDefaultSlot);
+  const deleteSelectedSlot = usePresetUiStore((s) => s.deleteSelectedSlot);
+  const presetStatusMessage = usePresetUiStore((s) => s.statusMessage);
 
   const activeBodyPresetId = useBodySlideStore((s) => s.activePresetId);
   const applyBodyPreset = useBodySlideStore((s) => s.applyPreset);
@@ -41,9 +45,9 @@ export function PresetStepPanel({
 
   const populatedSlots = slots.map((slot, index) => ({ slot, index })).filter(({ slot }) => !slot.isEmpty);
 
-  const handleCreateNewPreset = () => {
-    void applyHiddenDefaultPreset();
-    setStudioStep('customize');
+  const handleCreateNewPreset = async () => {
+    await createNewBasePreset();
+    setStudioStep('body');
   };
 
   return (
@@ -89,7 +93,7 @@ export function PresetStepPanel({
                     Create New Preset
                   </span>
                   <span className="block font-body text-[11px] text-on-surface-variant truncate">
-                    Start fresh from default base
+                    Empty Base Head · Saved when you press Save
                   </span>
                 </div>
               </button>
@@ -131,15 +135,42 @@ export function PresetStepPanel({
                               active ? 'text-primary' : 'text-on-surface-variant',
                             )}
                           >
-                            {active ? 'ACTIVE' : `SLOT-${String(index + 1).padStart(2, '0')}`}
+                            {active ? 'ACTIVE' : slot.isBuiltIn ? 'DEFAULT' : `SLOT-${String(index + 1).padStart(2, '0')}`}
                           </span>
                         </div>
                         <p className="font-mono text-[10px] text-on-surface-variant tabular-nums">
-                          {Math.round(heightCm)} cm · XP32 UBE
+                          {slot.isBuiltIn ? 'default.json · Slot 01' : `${Math.round(heightCm)} cm · XP32 UBE`}
                         </p>
-                        <p className="font-body text-[12px] text-on-surface-variant truncate">
-                          BodySlide 0Necoco · Rig v2.4
-                        </p>
+                        <div className="flex items-center justify-between gap-1 pt-0.5">
+                          <p className="font-body text-[11px] text-on-surface-variant truncate">
+                            {slot.isBuiltIn && slot.presetData ? 'Modified locally' : 'BodySlide 0Necoco'}
+                          </p>
+                          {active && (
+                            <span
+                              role="button"
+                              tabIndex={0}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (slot.isBuiltIn) {
+                                  void resetDefaultSlot();
+                                } else {
+                                  deleteSelectedSlot();
+                                }
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  if (slot.isBuiltIn) void resetDefaultSlot();
+                                  else deleteSelectedSlot();
+                                }
+                              }}
+                              className="font-mono text-[10px] text-on-surface-variant hover:text-primary px-1.5 py-0.5 rounded-sm bg-surface border border-outline-variant"
+                            >
+                              {slot.isBuiltIn ? 'Reset' : 'Delete'}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </button>
                   );
@@ -181,21 +212,27 @@ export function PresetStepPanel({
           )}
         </div>
 
-        {/* Rail Footer: Import Preset */}
+        {/* Rail Footer: Save & Import Preset */}
         <div className="p-3 border-t border-outline-variant space-y-1.5">
-          {status && (
-            <p className="font-mono text-[10px] text-primary truncate">{status}</p>
+          {(presetStatusMessage || status) && (
+            <p className="font-mono text-[10px] text-primary truncate">{presetStatusMessage || status}</p>
           )}
-          <button
-            type="button"
-            onClick={trigger}
-            className="w-full inline-flex items-center justify-center gap-2 min-h-[40px] px-3 rounded bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
-          >
-            <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-on-surface-variant stroke-[1.5]" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <span className="font-label text-[12px] font-medium">Import JSON / GLB Preset</span>
-          </button>
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onClick={() => void saveActivePreset()}
+              className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-2.5 rounded bg-surface-container text-on-surface border border-primary/45 hover:border-primary hover:bg-surface-container-high active:scale-[0.98] transition-all"
+            >
+              <span className="font-label text-[12px] font-medium">Save Slot</span>
+            </button>
+            <button
+              type="button"
+              onClick={trigger}
+              className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-2.5 rounded bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high active:scale-[0.98] transition-all"
+            >
+              <span className="font-label text-[12px] font-medium">Import File</span>
+            </button>
+          </div>
         </div>
       </aside>
 
@@ -209,7 +246,7 @@ export function PresetStepPanel({
         </div>
         <button
           type="button"
-          onClick={() => setStudioStep('customize')}
+          onClick={() => setStudioStep('body')}
           className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 rounded bg-primary text-on-primary font-label text-[13px] font-medium hover:opacity-90 active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <span>Next: Customize</span>

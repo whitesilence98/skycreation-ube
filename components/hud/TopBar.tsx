@@ -2,16 +2,31 @@
 
 import React from 'react';
 import { useCharacter, type StudioPage } from '@/lib/store';
+import { StudioStepper } from '@/components/hud/common/StudioStepper';
 import type { Mo2Manifest } from '@/lib/head/faceTexture';
 import { cn } from '@/lib/cn';
 
 export type PresetTab = 'face' | 'body';
+export type BodyTab =
+  | 'quick'
+  | 'boobs_breasts'
+  | 'nipples'
+  | 'upper_torso'
+  | 'lower_torso'
+  | 'hips_glutes'
+  | 'legs_calves'
+  | 'back_shoulders'
+  | 'necoco_specials'
+  | 'hands_arms'
+  | 'feet';
 export type ExportTab = 'pose' | 'lighting' | 'export';
 
 interface TopBarProps {
   manifest: Mo2Manifest | null;
   presetTab?: PresetTab;
   onPresetTabChange?: (tab: PresetTab) => void;
+  bodyTab?: BodyTab;
+  onBodyTabChange?: (tab: BodyTab) => void;
   exportTab?: ExportTab;
   onExportTabChange?: (tab: ExportTab) => void;
   onStepMode?: (dir: -1 | 1) => void;
@@ -21,6 +36,20 @@ interface TopBarProps {
 const PRESET_TABS: { id: PresetTab; label: string }[] = [
   { id: 'face', label: 'Face Presets' },
   { id: 'body', label: 'Body Presets' },
+];
+
+const BODY_TABS: { id: BodyTab; label: string }[] = [
+  { id: 'quick', label: 'Quick' },
+  { id: 'boobs_breasts', label: 'Breasts' },
+  { id: 'nipples', label: 'Nipples' },
+  { id: 'upper_torso', label: 'Chest' },
+  { id: 'lower_torso', label: 'Belly' },
+  { id: 'hips_glutes', label: 'Hips' },
+  { id: 'legs_calves', label: 'Legs' },
+  { id: 'back_shoulders', label: 'Back' },
+  { id: 'necoco_specials', label: 'Specials' },
+  { id: 'hands_arms', label: 'Hands' },
+  { id: 'feet', label: 'Feet' },
 ];
 
 const CUSTOMIZE_TABS: { id: StudioPage; label: string }[] = [
@@ -41,6 +70,8 @@ export function TopBar({
   manifest: _manifest,
   presetTab = 'face',
   onPresetTabChange,
+  bodyTab = 'quick',
+  onBodyTabChange,
   exportTab = 'pose',
   onExportTabChange,
   onStepMode,
@@ -69,7 +100,22 @@ export function TopBar({
     );
   }
 
-  const tabs: { id: string; label: string; active: boolean; onSelect: () => void }[] =
+const BODY_REGION_RED_TABS = new Set([
+  'boobs_breasts',
+  'nipples',
+  'upper_torso',
+  'lower_torso',
+  'hips_glutes',
+  'legs_calves',
+  'back_shoulders',
+  'necoco_specials',
+  'hands_arms',
+  'feet',
+]);
+
+const BODY_RACEMENU_GREEN_TABS = new Set(['quick']);
+
+  const tabs: { id: string; label: string; active: boolean; tone?: 'red' | 'green'; onSelect: () => void }[] =
     studioStep === 'preset'
       ? PRESET_TABS.map((t) => ({
           id: t.id,
@@ -77,6 +123,18 @@ export function TopBar({
           active: presetTab === t.id,
           onSelect: () => onPresetTabChange?.(t.id),
         }))
+      : studioStep === 'body'
+        ? BODY_TABS.map((t) => ({
+            id: t.id,
+            label: t.label,
+            active: bodyTab === t.id,
+            tone: BODY_REGION_RED_TABS.has(t.id)
+              ? 'red'
+              : BODY_RACEMENU_GREEN_TABS.has(t.id)
+                ? 'green'
+                : undefined,
+            onSelect: () => onBodyTabChange?.(t.id),
+          }))
       : studioStep === 'export'
         ? EXPORT_TABS.map((t) => ({
             id: t.id,
@@ -98,11 +156,18 @@ export function TopBar({
           }));
 
   return (
-    <header className="fixed top-3 left-1/2 -translate-x-1/2 z-30 pointer-events-auto">
-      <nav
-        aria-label="Studio mode switcher"
-        className="inline-flex items-center h-[44px] px-3 rounded-md bg-surface-container-low/80 backdrop-blur-[18px] border border-outline-variant"
-      >
+    <>
+      <div className="fixed top-3 left-3 z-30 pointer-events-auto hidden lg:block">
+        <StudioStepper />
+      </div>
+      <header className="fixed top-3 left-1/2 -translate-x-1/2 z-30 pointer-events-auto flex flex-col items-center gap-1.5">
+        <div className="lg:hidden">
+          <StudioStepper />
+        </div>
+        <nav
+          aria-label="Studio mode switcher"
+          className="inline-flex items-center h-[44px] max-w-[calc(100vw-24px)] lg:max-w-[calc(100vw-460px)] overflow-x-auto scrollbar-none px-3 rounded-md bg-surface-container-low/80 backdrop-blur-[18px] border border-outline-variant"
+        >
         <div role="tablist" aria-label="Studio modes" className="flex items-center gap-3 h-full">
           <button
             type="button"
@@ -124,8 +189,16 @@ export function TopBar({
                 className={cn(
                   'relative h-full inline-flex items-center px-1 shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary',
                   tab.active
-                    ? 'text-on-surface border-b-2 border-primary'
-                    : 'text-on-surface-variant hover:text-on-surface',
+                    ? tab.tone === 'red'
+                      ? 'text-rose-400 border-b-2 border-rose-400'
+                      : tab.tone === 'green'
+                        ? 'text-emerald-400 border-b-2 border-emerald-400'
+                        : 'text-on-surface border-b-2 border-primary'
+                    : tab.tone === 'red'
+                      ? 'text-rose-400/75 hover:text-rose-300'
+                      : tab.tone === 'green'
+                        ? 'text-emerald-400/75 hover:text-emerald-300'
+                        : 'text-on-surface-variant hover:text-on-surface',
                 )}
               >
                 <span className="font-label text-[12px] font-medium whitespace-nowrap">
@@ -145,5 +218,6 @@ export function TopBar({
         </div>
       </nav>
     </header>
+    </>
   );
 }

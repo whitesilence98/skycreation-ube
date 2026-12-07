@@ -20,11 +20,31 @@ const SKELETON_PROPORTIONS: { id: AnatomyParamId; label: string }[] = [
 ];
 
 export interface BodySlidePanelProps {
+  activeSection?: string | null;
   categoryFilter?: (cat: BodySlideCategory) => boolean;
   hideSkeletonHeader?: boolean;
 }
 
-export function BodySlidePanel({ categoryFilter, hideSkeletonHeader }: BodySlidePanelProps = {}) {
+const SECTION_CATEGORY_MAP: Record<string, string[]> = {
+  boobs_breasts: ['1. Necoco Boob', 'Boobs'],
+  nipples: ['Nipples'],
+  upper_torso: ['Upper Torso', 'Upper Torso Muscles'],
+  lower_torso: ['Lower Torso', 'Lower Torso Muscles'],
+  hips_glutes: ['Hips', 'Glutes'],
+  legs_calves: ['Legs and Feet', 'Legs and Feet Muscles'],
+  back_shoulders: ['Back', 'Back Muscles', 'Shoulders and Arms', 'Arms+Shoulders Muscles'],
+  necoco_specials: [
+    '2. Necoco Sliders Overall',
+    '3. Necoco Body',
+    '4. Necoco Body Addons',
+    'Necoco Sliders Other',
+    'Xtrem Sliders',
+    'Presets and Important stuff',
+    'Lewd Zone',
+  ],
+};
+
+export function BodySlidePanel({ activeSection, categoryFilter, hideSkeletonHeader }: BodySlidePanelProps = {}) {
   // BodySlide store
   const sliders = useBodySlideStore((s) => s.sliders);
   const setSlider = useBodySlideStore((s) => s.setSlider);
@@ -43,11 +63,20 @@ export function BodySlidePanel({ categoryFilter, hideSkeletonHeader }: BodySlide
     return initial;
   });
 
-  // Filter out defaultHidden (e.g. Hide Thigh) to leave the core categories, applied with categoryFilter if provided
+  const effectiveFilter = useMemo(() => {
+    if (categoryFilter) return categoryFilter;
+    if (activeSection && SECTION_CATEGORY_MAP[activeSection]) {
+      const allowed = new Set(SECTION_CATEGORY_MAP[activeSection]);
+      return (cat: BodySlideCategory) => allowed.has(cat.name);
+    }
+    return undefined;
+  }, [activeSection, categoryFilter]);
+
+  // Filter out defaultHidden (e.g. Hide Thigh) to leave the core categories, applied with effectiveFilter if provided
   const categories = useMemo(() => {
     const base = NECOCO_CATEGORIES.filter((c) => !c.defaultHidden);
-    return categoryFilter ? base.filter(categoryFilter) : base;
-  }, [categoryFilter]);
+    return effectiveFilter ? base.filter(effectiveFilter) : base;
+  }, [effectiveFilter]);
 
   // Filtered categories based on search
   const filteredCategories = useMemo(() => {
@@ -101,24 +130,7 @@ export function BodySlidePanel({ categoryFilter, hideSkeletonHeader }: BodySlide
 
   return (
     <div className="flex flex-col gap-3 text-[#fffdfa]">
-      {/* ── 1. Proportions & Stature (Skeleton Scale) ────────────── */}
-      {!hideSkeletonHeader && (
-        <div className="flex flex-col gap-1 border-b border-[#f2dcae]/14 pb-2.5">
-          <div className="mb-1 flex items-center justify-between border-b border-[#f2dcae]/14 pb-1">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#f2dcae]">
-              PROPORTIONS & STATURE
-            </span>
-            <span className="font-mono text-[10px] text-[#bdb5a6]">SKELETON SCALE</span>
-          </div>
-          <div className="flex flex-col gap-1">
-            {SKELETON_PROPORTIONS.map((p) => (
-              <SkeletonSlider key={p.id} id={p.id} label={p.label} />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* ── 3. High-Poly Vertex Morph Sliders ─────────────────────── */}
+      {/* ── High-Poly Vertex Morph Sliders ────────────────────────── */}
       <div className="flex flex-col gap-2">
         {/* Search & Collapse Controls */}
         <div className="flex items-center gap-1.5">
@@ -170,7 +182,7 @@ export function BodySlidePanel({ categoryFilter, hideSkeletonHeader }: BodySlide
             </div>
           ) : (
             filteredCategories.map((cat) => {
-              const isExpanded = expandedCats[cat.name] ?? (categoryFilter ? true : false);
+              const isExpanded = expandedCats[cat.name] ?? (effectiveFilter ? true : false);
               // Check how many sliders in this category are non-zero / modified from default
               const catActiveCount = cat.sliders.filter((s) => {
                 const current = sliders[s.name] ?? s.defaultValue ?? 0;

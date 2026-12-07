@@ -3,7 +3,7 @@
 import React from 'react';
 import { useCharacter } from '@/lib/store';
 import { BracketSlider } from '@/components/hud/common/BracketSlider';
-import { ColorStudio2D, type ColorSwatchItem } from '@/components/hud/common/ColorStudio2D';
+import { UniversalColorStudio } from '@/components/hud/common/UniversalColorStudio';
 import { cn } from '@/lib/cn';
 
 const BROW_SWATCHES: ColorSwatchItem[] = [
@@ -36,12 +36,11 @@ export function BrowProperties() {
         </span>
       </div>
 
-      {/* 2D SV Box, Hue/Tone Bars, 8 Swatches, RGB & HEX */}
-      <ColorStudio2D
+      <UniversalColorStudio
         color={browColor || '#2B1A0A'}
+        alpha={browOpacity}
+        onAlphaChange={setBrowOpacity}
         onChange={setBrowColor}
-        swatches={BROW_SWATCHES}
-        swatchCols={8}
       />
 
       {/* Fine-Tuning Sliders: OPACITY, GLOSS, GLOSSY */}

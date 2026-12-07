@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useCharacter } from '@/lib/store';
-import { BODY_POSES, loadPoseManifest, type PoseManifestItem } from '@/lib/character/poses';
+import { BODY_POSES, fetchPoseTrack, loadPoseManifest, type PoseManifest, type PoseManifestItem } from '@/lib/character/poses';
 import { useGlbExport } from '@/components/hud/useGlbExport';
 import { presetFileName } from '@/lib/presetIO';
 import { downloadPresetJson } from '@/lib/presets/download';
@@ -25,7 +25,9 @@ export function PoseExportStepPanel({
   manifest: Mo2Manifest | null;
   activeSection?: ExportTab;
 }) {
-  const [staticPoses, setStaticPoses] = useState<PoseManifestItem[]>([]);
+  const [poseManifest, setPoseManifest] = useState<PoseManifest | null>(null);
+  const [activePack, setActivePack] = useState<'halos' | 'gomapero'>('halos');
+  const [poseSearch, setPoseSearch] = useState('');
 
   const availableAnimations = useCharacter((s) => s.availableAnimations);
   const animationId = useCharacter((s) => s.animationId);
@@ -33,7 +35,9 @@ export function PoseExportStepPanel({
   const animationPlaying = useCharacter((s) => s.animationPlaying);
   const setAnimationPlaying = useCharacter((s) => s.setAnimationPlaying);
   const bodyPoseId = useCharacter((s) => s.bodyPoseId);
-  const setBodyPoseId = useCharacter((s) => s.setBodyPoseId);
+  const setBodyPose = useCharacter((s) => s.setBodyPose);
+  const poseIntensity = useCharacter((s) => s.poseIntensity);
+  const setPoseIntensity = useCharacter((s) => s.setPoseIntensity);
 
   const envIntensity = useCharacter((s) => s.envIntensity);
   const setEnvIntensity = useCharacter((s) => s.setEnvIntensity);
@@ -49,14 +53,27 @@ export function PoseExportStepPanel({
   useEffect(() => {
     let cancelled = false;
     void loadPoseManifest().then((m) => {
-      if (!cancelled && m?.poses) {
-        setStaticPoses(Object.values(m.poses).slice(0, 24));
+      if (!cancelled && m) {
+        setPoseManifest(m);
       }
     });
     return () => {
       cancelled = true;
     };
   }, []);
+
+  const packPoses = useMemo(() => {
+    if (!poseManifest?.poses) return [];
+    const inPack = Object.values(poseManifest.poses).filter((p) => p.pack === activePack);
+    const q = poseSearch.trim().toLowerCase();
+    if (!q) return inPack;
+    return inPack.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.id.toLowerCase().includes(q) ||
+        (p.category ?? '').toLowerCase().includes(q),
+    );
+  }, [poseManifest, activePack, poseSearch]);
 
   const handleExportJson = () => {
     const preset = useCharacter.getState().snapshotPreset();
@@ -129,8 +146,8 @@ export function PoseExportStepPanel({
             </div>
           )}
 
-          {/* Static / HKX Pose Studio List */}
-          <div className="space-y-1.5 max-h-[260px] overflow-y-auto scrollbar-none">
+          {/* Working XP32 Pose Studio (Rest + Halo Poser + GomaPero) */}
+          <div className="space-y-2">
             {BODY_POSES.map((p) => {
               const active = animationId === 'rest' && bodyPoseId === p.id;
               return (
@@ -139,10 +156,10 @@ export function PoseExportStepPanel({
                   type="button"
                   onClick={() => {
                     setAnimationId('rest');
-                    setBodyPoseId(p.id);
+                    setBodyPose(p.id);
                   }}
                   className={cn(
-                    'w-full min-h-[40px] px-3 rounded bg-surface-container hover:bg-surface-container-high flex items-center justify-between text-left active:scale-[0.98] transition-all',
+                    'w-full min-h-[36px] px-3 rounded bg-surface-container hover:bg-surface-container-high flex items-center justify-between text-left active:scale-[0.98] transition-all',
                     active ? 'border-2 border-primary' : 'border border-outline-variant',
                   )}
                 >
@@ -150,35 +167,110 @@ export function PoseExportStepPanel({
                     {p.label}
                   </span>
                   <span className={cn('font-mono text-[10px]', active ? 'text-primary' : 'text-on-surface-variant')}>
-                    {active ? 'ACTIVE' : 'REST'}
+                    {active ? 'ACTIVE' : 'A-POSE'}
                   </span>
                 </button>
               );
             })}
-            {staticPoses.map((p) => {
-              const active = animationId === 'rest' && bodyPoseId === p.id;
-              return (
+
+            {/* Pack Tabs: Halo Poser / GomaPero */}
+            <div className="grid grid-cols-2 gap-1 rounded bg-surface p-1 border border-outline-variant">
+              <button
+                type="button"
+                onClick={() => setActivePack('halos')}
+                className={cn(
+                  'min-h-[26px] rounded-sm font-mono text-[10px] transition-colors',
+                  activePack === 'halos'
+                    ? 'bg-surface-container-high text-primary border border-outline-variant'
+                    : 'text-on-surface-variant hover:text-on-surface',
+                )}
+              >
+                HALO POSER ({poseManifest?.packs.find((p) => p.id === 'halos')?.count ?? 36})
+              </button>
+              <button
+                type="button"
+                onClick={() => setActivePack('gomapero')}
+                className={cn(
+                  'min-h-[26px] rounded-sm font-mono text-[10px] transition-colors',
+                  activePack === 'gomapero'
+                    ? 'bg-surface-container-high text-primary border border-outline-variant'
+                    : 'text-on-surface-variant hover:text-on-surface',
+                )}
+              >
+                GOMAPERO ({poseManifest?.packs.find((p) => p.id === 'gomapero')?.count ?? 36})
+              </button>
+            </div>
+
+            {/* Search */}
+            <div className="relative">
+              <input
+                type="text"
+                placeholder="Search pose names..."
+                value={poseSearch}
+                onChange={(e) => setPoseSearch(e.target.value)}
+                className="w-full min-h-[28px] rounded border border-outline-variant bg-surface px-2.5 pr-6 font-mono text-[10px] text-on-surface placeholder:text-on-surface-variant/60 outline-none focus:border-primary"
+              />
+              {poseSearch && (
                 <button
-                  key={p.id}
                   type="button"
-                  onClick={() => {
-                    setAnimationId('rest');
-                    setBodyPoseId(p.id);
-                  }}
-                  className={cn(
-                    'w-full min-h-[40px] px-3 rounded bg-surface-container hover:bg-surface-container-high flex items-center justify-between text-left active:scale-[0.98] transition-all',
-                    active ? 'border-2 border-primary' : 'border border-outline-variant',
-                  )}
+                  onClick={() => setPoseSearch('')}
+                  aria-label="Clear pose search"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 font-mono text-[10px] text-on-surface-variant hover:text-on-surface"
                 >
-                      <span className={cn('font-label text-[12px] truncate pr-2', active ? 'text-on-surface font-medium' : 'text-on-surface-variant')}>
-                        {p.name}
-                      </span>
-                      <span className={cn('font-mono text-[10px] shrink-0', active ? 'text-primary' : 'text-on-surface-variant')}>
-                        {active ? 'ACTIVE' : p.pack.toUpperCase()}
-                      </span>
-                    </button>
-                  );
-                })}
+                  ✕
+                </button>
+              )}
+            </div>
+
+            {/* 2-Column Working Pose Grid */}
+            <div className="grid grid-cols-2 gap-1.5 max-h-[200px] overflow-y-auto scrollbar-none">
+              {packPoses.map((p: PoseManifestItem) => {
+                const active = animationId === 'rest' && bodyPoseId === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => {
+                      if (p.file) void fetchPoseTrack(p.id, p.file);
+                      setAnimationId('rest');
+                      setBodyPose(p.id);
+                    }}
+                    className={cn(
+                      'flex flex-col items-start rounded p-2 text-left active:scale-[0.98] transition-all bg-surface-container hover:bg-surface-container-high',
+                      active ? 'border-2 border-primary' : 'border border-outline-variant',
+                    )}
+                  >
+                    <span className={cn('w-full truncate font-label text-[11px]', active ? 'text-on-surface font-medium' : 'text-on-surface-variant')}>
+                      {p.name}
+                    </span>
+                    <span className={cn('w-full truncate font-mono text-[10px]', active ? 'text-primary' : 'text-on-surface-variant/70')}>
+                      {p.category ?? 'POSE'}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Pose Intensity Slider */}
+            <div className="space-y-1 pt-1">
+              <div className="flex items-center justify-between font-mono text-[10px]">
+                <span className="text-on-surface-variant">Pose Intensity</span>
+                <span className="text-on-surface">{Math.round(poseIntensity * 100)}%</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={1.5}
+                step={0.05}
+                value={poseIntensity}
+                onChange={(e) => setPoseIntensity(parseFloat(e.target.value))}
+                aria-label="Pose Intensity"
+                className="studio-range w-full cursor-pointer"
+                style={{
+                  background: `linear-gradient(to right, #D8BE8C 0%, #D8BE8C ${(poseIntensity / 1.5) * 100}%, #262A34 ${(poseIntensity / 1.5) * 100}%, #262A34 100%)`,
+                }}
+              />
+            </div>
           </div>
 
           <div className="border-t border-outline-variant" />

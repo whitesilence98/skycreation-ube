@@ -62,6 +62,13 @@ export function Footer({
   const bodyPast = useBodySlideStore(s => s.bodyPast.length);
   const bodyFuture = useBodySlideStore(s => s.bodyFuture.length);
   const { exporting, exportGlb } = useGlbExport(manifest);
+  const selectedSlotIndex = usePresetUiStore((s) => s.selectedIndex);
+  const presetSlots = usePresetUiStore((s) => s.slots);
+  const saveActivePreset = usePresetUiStore((s) => s.saveActivePreset);
+  const activeSlot = selectedSlotIndex >= 0 ? presetSlots[selectedSlotIndex] : null;
+  const activeSlotLabel = activeSlot
+    ? activeSlot.customName || activeSlot.label
+    : 'New Preset';
   const state = useCharacter.getState;
 
   const canUndo = isBody ? bodyPast > 0 : past > 0;
@@ -96,25 +103,13 @@ export function Footer({
 
         <button
           type="button"
-          onClick={() => (isBody ? resetPhysiqueToDefault() : isFace ? state().resetFaceAll() : state().setBodyPoseId('rest'))}
+          onClick={() => (isBody ? resetPhysiqueToDefault() : state().setBodyPose('rest'))}
           className="inline-flex items-center justify-center gap-1.5 min-h-[32px] px-2.5 rounded-sm bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high active:scale-[0.98] transition-all"
         >
           <span className="font-label text-[12px] font-medium">Default</span>
           <kbd className="font-mono text-[10px] text-on-surface-variant px-1 rounded-sm bg-surface border border-outline-variant">
             T
           </kbd>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setCameraLockMode(cameraLockMode === 'locked' ? 'free' : 'locked')}
-          className={`inline-flex items-center justify-center gap-1.5 min-h-[32px] px-2.5 rounded-sm bg-surface-container text-on-surface border active:scale-[0.98] transition-all ${
-            cameraLockMode === 'locked' ? 'border-primary text-primary' : 'border-outline-variant hover:bg-surface-container-high'
-          }`}
-        >
-          <span className="font-label text-[12px] font-medium">
-            {cameraLockMode === 'locked' ? 'Cam Lock' : 'Free Cam'}
-          </span>
         </button>
 
         <div className="hidden md:flex items-center pl-1 border-l border-outline-variant">
@@ -125,13 +120,41 @@ export function Footer({
       <div className="pointer-events-auto flex items-center gap-2">
         <button
           type="button"
-          onClick={() => setStudioStep(studioStep === 'export' ? 'customize' : 'preset')}
+          onClick={() => void saveActivePreset()}
+          title={`Save current character to ${activeSlotLabel}`}
+          className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 rounded bg-surface-container text-on-surface border border-primary/45 hover:border-primary hover:bg-surface-container-high active:scale-[0.98] transition-all font-label text-[12px] font-medium"
+        >
+          <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-primary fill-none stroke-current stroke-[1.75]" aria-hidden="true">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" strokeLinejoin="round" />
+            <polyline points="17 21 17 13 7 13 7 21" strokeLinejoin="round" />
+            <polyline points="7 3 7 8 15 8" strokeLinejoin="round" />
+          </svg>
+          <span className="truncate max-w-[120px]">Save · {activeSlotLabel}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() =>
+            setStudioStep(
+              studioStep === 'export'
+                ? 'customize'
+                : studioStep === 'customize'
+                  ? 'body'
+                  : 'preset',
+            )
+          }
           className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 rounded bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high active:scale-[0.98] transition-all font-label text-[13px] font-medium"
         >
           <svg viewBox="0 0 24 24" className="w-4 h-4 text-on-surface-variant fill-none stroke-current stroke-[1.5]" aria-hidden="true">
             <path d="M19 12H5M11 19l-7-7 7-7" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          <span>{studioStep === 'export' ? 'Customize' : 'Preset'}</span>
+          <span>
+            {studioStep === 'export'
+              ? 'Customize'
+              : studioStep === 'customize'
+                ? 'Body'
+                : 'Preset'}
+          </span>
         </button>
 
         {studioStep === 'export' ? (
@@ -149,10 +172,10 @@ export function Footer({
         ) : (
           <button
             type="button"
-            onClick={() => setStudioStep('export')}
+            onClick={() => setStudioStep(studioStep === 'body' ? 'customize' : 'export')}
             className="inline-flex items-center justify-center gap-2 min-h-[40px] px-4 rounded bg-primary text-on-primary font-label text-[13px] font-medium hover:opacity-90 active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <span>Next: Pose &amp; Export</span>
+            <span>{studioStep === 'body' ? 'Next: Customize' : 'Next: Pose Studio'}</span>
             <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-[1.5]" aria-hidden="true">
               <path d="M5 12h14M13 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
             </svg>

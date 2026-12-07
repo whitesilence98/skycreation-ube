@@ -1,9 +1,8 @@
 import * as THREE from 'three';
-import { WiggleBone } from 'wiggle';
 import type { SkeletonRegistry } from './skeleton';
 import type { SoftGroup } from './softBodyDiscovery';
 import { discoverSoftBones } from './softBodyDiscovery';
-import { ampFor, velocityFor, MAX_ANGLE } from './wigglePresets';
+import { ampFor, springFor, MAX_ANGLE } from './wigglePresets';
 
 /**
  * Drive `wiggle`'s WiggleBone without mutating the XP32 skeleton.
@@ -22,29 +21,35 @@ import { ampFor, velocityFor, MAX_ANGLE } from './wigglePresets';
 
 const GROUP_RADIUS: Record<SoftGroup, number> = { chest: 0.065, glutes: 0.075, belly: 0.045 };
 
-/** Analytical spheres. Hands and arms push the chest and glutes; the belly is
- *  exempt because idle breathing chatter against a forearm never resolves. */
-const COLLIDERS: readonly { name: string; radius: number; offset: THREE.Vector3 }[] = [
-  { name: 'NPC L Hand [LHnd]', radius: 0.048, offset: new THREE.Vector3() },
-  { name: 'NPC R Hand [RHnd]', radius: 0.048, offset: new THREE.Vector3() },
-  { name: 'NPC L Forearm [LLar]', radius: 0.042, offset: new THREE.Vector3(0, 0.05, 0) },
-  { name: 'NPC R Forearm [RLar]', radius: 0.042, offset: new THREE.Vector3(0, 0.05, 0) },
-  { name: 'NPC Head [Head]', radius: 0.075, offset: new THREE.Vector3(0, -0.04, 0.03) },
+/** Analytical arm capsules + head sphere. Hands/arms push the chest and glutes;
+ *  the belly is exempt because idle breathing chatter against a forearm never resolves. */
+const CAPSULE_COLLIDERS: readonly { a: string; b: string; radius: number }[] = [
+  { a: 'NPC L Forearm [LLar]', b: 'NPC L Hand [LHnd]', radius: 0.044 },
+  { a: 'NPC R Forearm [RLar]', b: 'NPC R Hand [RHnd]', radius: 0.044 },
+  { a: 'NPC L UpperArm [LUar]', b: 'NPC L Forearm [LLar]', radius: 0.046 },
+  { a: 'NPC R UpperArm [RUar]', b: 'NPC R Forearm [RLar]', radius: 0.046 },
 ];
+
+const HEAD_COLLIDER = { name: 'NPC Head [Head]', radius: 0.075, offset: new THREE.Vector3(0, -0.04, 0.03) };
+
+export type SoftSide = 'L' | 'R' | 'C';
 
 export interface DrivenBone {
   name: string;
   group: SoftGroup;
+  side: SoftSide;
   bone: THREE.Bone;
   pivot: THREE.Object3D;
-  wiggle: WiggleBone;
+  /** Simulated world-space tip position (2nd-order spring). */
+  simPos: THREE.Vector3;
+  /** Simulated world-space velocity in m/s. */
+  simVel: THREE.Vector3;
   restLocal: THREE.Vector3;
   /** `normalize(restLocal)` - the direction the delta rotation starts from. */
   restDir: THREE.Vector3;
   mass: number;
   radius: number;
   amp: number;
-  velocity: number;
   /** Orientation authored by the mixer (or rest). What physics composes onto. */
   baseQuat: THREE.Quaternion;
   /** What physics wrote last step, so a mixer write is detectable. */
@@ -54,10 +59,19 @@ export interface DrivenBone {
 const _goal = new THREE.Vector3();
 const _lag = new THREE.Vector3();
 const _col = new THREE.Vector3();
+const _colB = new THREE.Vector3();
+const _seg = new THREE.Vector3();
 const _n = new THREE.Vector3();
 const _dir = new THREE.Vector3();
+const _acc = new THREE.Vector3();
 const _delta = new THREE.Quaternion();
 const _slerp = new THREE.Quaternion();
+
+function sideForBone(name: string): SoftSide {
+  if (/^L\s|\bL\s*Breast|\bL\s*Butt/i.test(name)) return 'L';
+  if (/^R\s|\bR\s*Breast|\bR\s*Butt/i.test(name)) return 'R';
+  return 'C';
+}
 
 export function createDriver(registry: SkeletonRegistry, u: number): DrivenBone[] {
   const out: DrivenBone[] = [];
@@ -67,52 +81,33 @@ export function createDriver(registry: SkeletonRegistry, u: number): DrivenBone[
 
     const pivot = new THREE.Object3D();
     pivot.name = `wiggle:pivot:${s.name}`;
-    const proxy = new THREE.Object3D();
-    proxy.name = `wiggle:proxy:${s.name}`;
-    proxy.position.copy(s.restLocal);
-    pivot.add(proxy);
 
-    /* The proxy's world transform is read during construction, so the pivot has
-       to already sit on the parent bone. */
     parent.updateWorldMatrix(true, false);
     parent.matrixWorld.decompose(pivot.position, pivot.quaternion, pivot.scale);
     pivot.updateMatrixWorld(true);
 
-    const velocity = velocityFor(s.group, u, s.mass);
-    const wiggle = new WiggleBone(proxy, { velocity });
-    /* WiggleBone clones the target, so the rest offset ends up on the wrapper
-       AND the proxy - its goal would land a rest-length too far out. Zero the
-       wrapper to cancel the duplicate. ponytail: poking a transform the library
-       owns; drop if wiggle ever stops cloning. */
-    proxy.parent?.position.set(0, 0, 0);
-    proxy.parent?.updateMatrix();
-
+    const simPos = s.restLocal.clone().applyMatrix4(pivot.matrixWorld);
     const restDir = s.restLocal.clone().normalize();
     if (restDir.lengthSq() < 0.5) restDir.set(0, 1, 0);
-    /* Seed the base from rest, not from the bone's current quaternion: a rebuild
-       can fire mid-animation (a part streams in) and would otherwise adopt the
-       previous frame's physics pose as this bone's rest. */
     const base = (registry.restPose(s.name)?.quaternion ?? s.bone.quaternion).clone();
 
     out.push({
       name: s.name,
       group: s.group,
+      side: sideForBone(s.name),
       bone: s.bone,
       pivot,
-      wiggle,
+      simPos,
+      simVel: new THREE.Vector3(),
       restLocal: s.restLocal,
       restDir,
       mass: s.mass,
       radius: GROUP_RADIUS[s.group],
       amp: ampFor(s.group, u),
-      velocity,
       baseQuat: base,
       writtenQuat: base.clone(),
     });
   }
-  /* Parents first: a child's pivot reads its parent's world matrix, which the
-     parent's own write has just moved. `L Breast01 -> 02 -> 03` is a real chain,
-     so without this a child would swing off the previous frame's parent. */
   return out.sort((a, b) => depthOf(a.bone) - depthOf(b.bone));
 }
 
@@ -122,16 +117,28 @@ function depthOf(bone: THREE.Bone): number {
   return depth;
 }
 
+export interface TargetedImpulse {
+  group: SoftGroup;
+  side: SoftSide;
+  vector: THREE.Vector3;
+  sympathetic?: number;
+}
+
 export interface StepOptions {
-  /** `bounciness` 0..1 - lerps velocity and travel budget. */
+  /** `bounciness` 0..1 - lerps stiffness, damping, and travel budget. */
   u: number;
   collisions: boolean;
-  /** World-space nudge added to the spring state; `null` when idle. */
+  /** World-space velocity kick (m/s) added to all driven bones; `null` when idle. */
   impulse: THREE.Vector3 | null;
+  /** Targeted velocity kick (e.g. from clicking a specific breast/glute). */
+  targetedImpulse?: TargetedImpulse | null;
+  /** Optional BodySlide chest radius boost (metres). */
+  chestRadiusBoost?: number;
   registry: SkeletonRegistry;
 }
 
 export function stepDriver(list: readonly DrivenBone[], dt: number, opts: StepOptions): void {
+  const h = dt * 0.5;
   for (const d of list) {
     const parent = d.bone.parent;
     if (!parent) continue;
@@ -144,36 +151,85 @@ export function stepDriver(list: readonly DrivenBone[], dt: number, opts: StepOp
     /* 2. Where the bone would be with no physics. */
     _goal.copy(d.restLocal).applyMatrix4(d.pivot.matrixWorld);
 
-    /* 3. Spring. `velocity` is read every step, so the slider is live and the
-       spring keeps its state across a retune. */
-    d.velocity = velocityFor(d.group, opts.u, d.mass);
+    /* 3. Apply velocity impulses before integrating. */
+    if (opts.impulse) d.simVel.add(opts.impulse);
+    if (opts.targetedImpulse && opts.targetedImpulse.group === d.group) {
+      const t = opts.targetedImpulse;
+      if (t.side === 'C' || t.side === d.side) {
+        d.simVel.add(t.vector);
+      } else {
+        const sym = t.sympathetic ?? 0.25;
+        d.simVel.x -= t.vector.x * sym;
+        d.simVel.y += t.vector.y * sym;
+        d.simVel.z += t.vector.z * sym;
+      }
+    }
+
+    /* 4. 2nd-order underdamped harmonic spring (2 substeps for stability). */
+    const { stiffness, damping } = springFor(d.group, opts.u, d.mass);
     d.amp = ampFor(d.group, opts.u);
-    d.wiggle.options.velocity = d.velocity;
-    d.wiggle.update(dt);
+    const p = d.simPos;
+    const v = d.simVel;
+    for (let s = 0; s < 2; s++) {
+      _acc
+        .copy(p)
+        .sub(_goal)
+        .multiplyScalar(-stiffness)
+        .addScaledVector(v, -damping);
+      v.addScaledVector(_acc, h);
+      p.addScaledVector(v, h);
+    }
 
-    /* 4. Impulse, collide, then clamp - in that order, so an impulse can never
-       park the bone outside its budget and a hand can never end the frame
-       inside it. `oldBoneWorldPosition` is the live spring state; writing to it
-       is how both stick. */
-    const p = d.wiggle.oldBoneWorldPosition;
-    if (opts.impulse) p.add(opts.impulse);
-
+    /* 5. Collide, then clamp - damp outward velocity if clamped. */
     if (opts.collisions && d.group !== 'belly') {
-      for (const c of COLLIDERS) {
-        const cb = opts.registry.byName.get(c.name);
-        if (!cb) continue;
-        cb.getWorldPosition(_col);
-        _col.add(c.offset);
+      const effectiveRadius =
+        d.group === 'chest' ? Math.max(0.045, d.radius + (opts.chestRadiusBoost ?? 0)) : d.radius;
+
+      for (const cap of CAPSULE_COLLIDERS) {
+        const ba = opts.registry.byName.get(cap.a);
+        const bb = opts.registry.byName.get(cap.b);
+        if (!ba || !bb) continue;
+        ba.getWorldPosition(_col);
+        bb.getWorldPosition(_colB);
+        _seg.subVectors(_colB, _col);
+        const segLenSq = _seg.lengthSq();
+        const t = segLenSq > 1e-6 ? Math.max(0, Math.min(1, _n.subVectors(p, _col).dot(_seg) / segLenSq)) : 0;
+        _col.addScaledVector(_seg, t);
         _n.copy(p).sub(_col);
         const cd = _n.length();
-        const min = c.radius + d.radius;
-        if (cd > 1e-4 && cd < min) p.addScaledVector(_n, (min - cd) / cd);
+        const min = cap.radius + effectiveRadius;
+        if (cd > 1e-4 && cd < min) {
+          _n.divideScalar(cd);
+          p.copy(_col).addScaledVector(_n, min);
+          const inward = v.dot(_n);
+          if (inward < 0) v.addScaledVector(_n, -inward);
+        }
+      }
+
+      const headBone = opts.registry.byName.get(HEAD_COLLIDER.name);
+      if (headBone) {
+        headBone.getWorldPosition(_col);
+        _col.add(HEAD_COLLIDER.offset);
+        _n.copy(p).sub(_col);
+        const cd = _n.length();
+        const min = HEAD_COLLIDER.radius + effectiveRadius;
+        if (cd > 1e-4 && cd < min) {
+          _n.divideScalar(cd);
+          p.copy(_col).addScaledVector(_n, min);
+          const inward = v.dot(_n);
+          if (inward < 0) v.addScaledVector(_n, -inward);
+        }
       }
     }
 
     _lag.copy(p).sub(_goal);
     const dist = _lag.length();
-    if (dist > d.amp) p.copy(_goal).addScaledVector(_lag, d.amp / dist);
+    if (dist > d.amp && dist > 1e-6) {
+      _n.copy(_lag).divideScalar(dist);
+      p.copy(_goal).addScaledVector(_n, d.amp);
+      const outward = v.dot(_n);
+      if (outward > 0) v.addScaledVector(_n, -outward * 1.2);
+    }
 
     /* 5. Rotation only, back onto the real bone. Both directions live in pivot
        space, so this is the minimal rotation from rest to the lagged one. The
@@ -203,7 +259,14 @@ export function stepDriver(list: readonly DrivenBone[], dt: number, opts: StepOp
 /** Put every driven bone back on its mixer-authored orientation. */
 export function resetDriver(list: readonly DrivenBone[]): void {
   for (const d of list) {
-    d.wiggle.reset();
+    const parent = d.bone.parent;
+    if (parent) {
+      parent.updateWorldMatrix(true, false);
+      parent.matrixWorld.decompose(d.pivot.position, d.pivot.quaternion, d.pivot.scale);
+      d.pivot.updateMatrixWorld(true);
+      d.simPos.copy(d.restLocal).applyMatrix4(d.pivot.matrixWorld);
+    }
+    d.simVel.set(0, 0, 0);
     d.bone.quaternion.copy(d.baseQuat);
     d.writtenQuat.copy(d.bone.quaternion);
     d.bone.updateMatrix();
@@ -212,7 +275,6 @@ export function resetDriver(list: readonly DrivenBone[]): void {
 
 export function disposeDriver(list: DrivenBone[]): void {
   for (const d of list) {
-    d.wiggle.dispose();
     d.bone.quaternion.copy(d.baseQuat);
     d.bone.updateMatrix();
     d.pivot.removeFromParent();

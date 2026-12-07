@@ -65,7 +65,7 @@ import { DEFAULT_HAIR, coerceHair, applyHairStyle as hairStyle, type HairSetting
 import { DEFAULT_EYE, coerceEye, type EyeSettings } from '@/lib/eye/settings';
 /** Active studio workspace page controlled via the top switch bar. */
 export type StudioPage = 'default' | 'expressions' | 'ube_morphs' | 'sculpt' | 'head_base' | 'body_paint' | 'smart';
-export type StudioStep = 'preset' | 'customize' | 'export';
+export type StudioStep = 'preset' | 'body' | 'customize' | 'export';
 import type { CatalogueEntry } from '@/lib/mo2/types';
 import { type EnvMode } from '@/lib/envModes';
 import { type BackgroundMode } from '@/lib/backgrounds';
@@ -592,6 +592,7 @@ export interface CharacterState extends AnatomySnapshot {
   setActiveSlider: (id: SliderId | null) => void;
   setPose: (patch: Partial<GizmoPose>) => void;
   applyPreset: (id: string) => void;
+  resetToBaseHead: (name?: string) => void;
   toggleUtil: (key: keyof UtilityToggles) => void;
   /** Picks one option of a category; `null` clears back to the default. */
   setAsset: (kind: AssetKind, id: string | null) => void;
@@ -1202,7 +1203,7 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   linkFaceToWeight: true,
   setLinkFaceToWeight: (linkFaceToWeight) => set({ linkFaceToWeight }),
   bodyPhysicsEnabled: true,
-  bodyPhysicsBounciness: 0.5,
+  bodyPhysicsBounciness: 0.35,
   bodyCollisionsEnabled: true,
   physicsImpulseNonce: 0,
   setBodyPhysicsEnabled: (bodyPhysicsEnabled) => set({ bodyPhysicsEnabled }),
@@ -1283,7 +1284,7 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   envIntensity: 1,
   exposure: 1,
   setExposure: value => set(s => ({ exposure: bounded(value, s.exposure, 0.1, 4) })),
-  backgroundMode: 'void',
+  backgroundMode: 'studio-rig',
   customBackgroundUrl: null,
   lighting: { ...LIGHTING_DEFAULTS },
   cameraRotateSpeed: CAMERA_ROTATE_SPEED_DEFAULT,
@@ -1336,9 +1337,9 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   characterHeight: 1.554,
   cameraFov: CAMERA_FOV_DEFAULT,
   cameraFraming: 'auto',
-  cameraLockMode: 'locked',
+  cameraLockMode: 'free',
   cameraPoseRequest: null,
-  unrestrictedSlots: false,
+  unrestrictedSlots: true,
   setUnrestrictedSlots: (unrestrictedSlots) => set({ unrestrictedSlots }),
   toggleUnrestrictedSlots: () => set((s) => ({ unrestrictedSlots: !s.unrestrictedSlots })),
   hiddenStageGroups: [],
@@ -1625,6 +1626,40 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
         browGlossy: def?.browGlossy ?? s.browGlossy,
         overlayLayers: def?.overlays ? ([...def.overlays] as OverlayLayer[]) : s.overlayLayers,
         activeOverlay: def?.overlays ? null : s.activeOverlay,
+        weight: 0,
+      };
+    }),
+
+  resetToBaseHead: (name) =>
+    set((s) => {
+      useFaceMorphStore.getState().setFaceSlidersExact({});
+      useBodySlideStore.getState().applyPreset('default-slim');
+      const nextAssets = { ...s.assetSelection };
+      delete nextAssets.headMesh;
+      delete nextAssets.preset;
+      return {
+        name: name ? name.toUpperCase() : 'NEW PRESET',
+        preset: PRESETS[0].id,
+        presetNonce: s.presetNonce + 1,
+        sliders: buildSliderBank(),
+        faceMorphs: {},
+        ubeMorphs: {},
+        anatomyMode: 'legacy',
+        anatomy: coerceAnatomy(),
+        anatomyAsymmetry: coerceAsymmetry(),
+        anatomyColors: coerceAnatomyColors(),
+        anatomyPast: [],
+        anatomyFuture: [],
+        anatomyEditStart: null,
+        ...faceRebase(),
+        poses: buildPoseBank(),
+        bodyPoseId: 'rest',
+        animationId: 'rest',
+        assetSelection: nextAssets,
+        equipment: {},
+        hair: coerceHair({ style: 'none' }),
+        overlayLayers: [],
+        activeOverlay: null,
         weight: 0,
       };
     }),

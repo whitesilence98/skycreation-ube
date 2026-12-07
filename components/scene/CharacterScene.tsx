@@ -41,6 +41,7 @@ import {
 import { rigDirections } from '@/lib/lighting';
 import { useViewState } from '@/lib/viewState';
 import { useCharacter, type ToneMappingId } from '@/lib/store';
+import { useStudioRigStore } from '@/lib/studioRigStore';
 import { usePresetUiStore } from '@/lib/presets/presetUiStore';
 import type { Mo2Manifest } from '@/lib/head/faceTexture';
 import { GlbExportBridge } from '@/lib/exportGlb';
@@ -59,7 +60,7 @@ interface CharacterSceneProps {
 
 /** Camera distance and target height, calibrated for AAA portrait telephoto framing (85mm equivalent). */
 const CAM = { y: -0.008, z: 0.72 } as const;
-const ORBIT_MOUSE_BUTTONS = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+const ORBIT_MOUSE_BUTTONS = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
 
 /** The store's display-transform vocabulary → the composer's enum. Typed as a
  *  total map so adding an id without a mode fails the typecheck. */
@@ -92,8 +93,9 @@ function ViewControls({ packMode }: { packMode: boolean }) {
   const makeupSection = useCharacter((s) => s.makeupSection);
   const physiqueSection = useCharacter((s) => s.physiqueSection);
   const equipSlot = useCharacter((s) => s.equipSlot);
+  const studioPropsMode = useStudioRigStore((s) => s.editMode);
 
-  const locked = cameraLockMode === 'locked' && cameraFraming === 'auto';
+  const locked = !studioPropsMode && cameraLockMode === 'locked' && cameraFraming === 'auto';
   const spec = locked
     ? resolveTabCameraSpec({
         primaryTab,
@@ -108,16 +110,18 @@ function ViewControls({ packMode }: { packMode: boolean }) {
   return (
     <OrbitControls
       makeDefault
-      enablePan={false}
+      enablePan={!locked}
+      screenSpacePanning
+      panSpeed={studioPropsMode ? 0.9 : 0.65}
       enableDamping
       dampingFactor={0.07}
       mouseButtons={ORBIT_MOUSE_BUTTONS}
       rotateSpeed={rotateSpeed}
       zoomSpeed={0.55}
       minDistance={spec ? spec.minDistance : 0.30}
-      maxDistance={spec ? spec.maxDistance : 6.0}
-      minPolarAngle={Math.PI / 2}
-      maxPolarAngle={Math.PI / 2}
+      maxDistance={studioPropsMode ? 12.0 : spec ? spec.maxDistance : 6.0}
+      minPolarAngle={locked ? Math.PI / 2 : THREE.MathUtils.degToRad(15)}
+      maxPolarAngle={locked ? Math.PI / 2 : THREE.MathUtils.degToRad(160)}
       minAzimuthAngle={spec && spec.minAzimuthDeg !== null ? THREE.MathUtils.degToRad(spec.minAzimuthDeg) : -Infinity}
       maxAzimuthAngle={spec && spec.maxAzimuthDeg !== null ? THREE.MathUtils.degToRad(spec.maxAzimuthDeg) : Infinity}
       target={[0, CAM.y, 0]}
@@ -374,6 +378,37 @@ function CameraRig({ bodyFraming, packMode }: { bodyFraming: boolean; packMode: 
   useEffect(() => {
     const orbit = controls as OrbitControlsImpl | null;
     if (!orbit) return;
+    const round3 = (n: number) => Math.round(n * 1000) / 1000;
+    (window as unknown as {
+      getCamera?: () => unknown;
+      setCamera?: (cfg: { position?: [number, number, number]; target?: [number, number, number]; fov?: number }) => void;
+    }).getCamera = () => {
+      const view = cameraSpherical(camera.position, orbit.target);
+      const fov = (camera as THREE.PerspectiveCamera).fov ?? cameraFov;
+      const stats = {
+        position: [round3(camera.position.x), round3(camera.position.y), round3(camera.position.z)],
+        target: [round3(orbit.target.x), round3(orbit.target.y), round3(orbit.target.z)],
+        fov: round3(fov),
+        yawDeg: Math.round(view.yawDeg),
+        pitchDeg: -Math.round(view.pitchDeg),
+        distance: round3(view.distance),
+      };
+      console.log('Camera:', JSON.stringify(stats));
+      return stats;
+    };
+    (window as unknown as {
+      setCamera?: (cfg: { position?: [number, number, number]; target?: [number, number, number]; fov?: number }) => void;
+    }).setCamera = (cfg) => {
+      if (!cfg) return;
+      moving.current = false;
+      if (cfg.position) camera.position.set(cfg.position[0], cfg.position[1], cfg.position[2]);
+      if (cfg.target) orbit.target.set(cfg.target[0], cfg.target[1], cfg.target[2]);
+      if (typeof cfg.fov === 'number' && Number.isFinite(cfg.fov)) {
+        useCharacter.getState().setCameraFov(cfg.fov);
+      }
+      orbit.update();
+      publish(true);
+    };
     let lastPublished = 0;
     let lastAdaptiveDist = camera.position.distanceTo(orbit.target);
     const publish = (force = false) => {
@@ -389,7 +424,9 @@ function CameraRig({ bodyFraming, packMode }: { bodyFraming: boolean; packMode: 
     const end = () => { gl.domElement.style.cursor = 'grab'; publish(true); };
     const change = () => {
       const dist = camera.position.distanceTo(orbit.target);
-      if (!moving.current && Math.abs(dist - lastAdaptiveDist) > 0.004) {
+      const isPropsMode = useStudioRigStore.getState().editMode;
+      const isLocked = !isPropsMode && useCharacter.getState().cameraLockMode === 'locked';
+      if (isLocked && !moving.current && Math.abs(dist - lastAdaptiveDist) > 0.004) {
         lastAdaptiveDist = dist;
         const anchors = getAnchorWorldY();
         const faceY = anchors.eyesY - goldenRatioOffset(FRAMING_SPECS.face.standoff, cameraFov);
@@ -401,8 +438,21 @@ function CameraRig({ bodyFraming, packMode }: { bodyFraming: boolean; packMode: 
           orbit.target.y += dy;
           camera.position.y += dy;
         }
-      } else if (moving.current) {
+      } else {
         lastAdaptiveDist = dist;
+      }
+      // Clamp pan target to safe stage bounds so the character is never lost
+      const xzBound = isPropsMode ? 6.0 : 2.0;
+      const minY = FLOOR_Y + 0.08;
+      const maxY = isPropsMode ? FLOOR_Y + 4.5 : FLOOR_Y + 2.6;
+      const clampedX = THREE.MathUtils.clamp(orbit.target.x, -xzBound, xzBound);
+      const clampedY = THREE.MathUtils.clamp(orbit.target.y, minY, maxY);
+      const clampedZ = THREE.MathUtils.clamp(orbit.target.z, -xzBound, xzBound);
+      if (clampedX !== orbit.target.x || clampedY !== orbit.target.y || clampedZ !== orbit.target.z) {
+        camera.position.x += clampedX - orbit.target.x;
+        camera.position.y += clampedY - orbit.target.y;
+        camera.position.z += clampedZ - orbit.target.z;
+        orbit.target.set(clampedX, clampedY, clampedZ);
       }
       publish();
     };
@@ -412,7 +462,22 @@ function CameraRig({ bodyFraming, packMode }: { bodyFraming: boolean; packMode: 
     orbit.addEventListener('start', start);
     orbit.addEventListener('end', end);
     orbit.addEventListener('change', change);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target;
+      if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]')) return;
+      const k = e.key.toLowerCase();
+      if (k === '1') useCharacter.getState().setCameraFraming('body');
+      else if (k === '2') useCharacter.getState().setCameraFraming('bust');
+      else if (k === '3') useCharacter.getState().setCameraFraming('face');
+      else if (k === '4') useCharacter.getState().setCameraFraming('mid');
+      else if (k === 'r') useCharacter.getState().resetCameraView();
+    };
+    window.addEventListener('keydown', onKeyDown);
     return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      delete (window as unknown as { getCamera?: () => unknown; setCamera?: unknown }).getCamera;
+      delete (window as unknown as { setCamera?: unknown }).setCamera;
       orbit.removeEventListener('start', start);
       orbit.removeEventListener('end', end);
       orbit.removeEventListener('change', change);

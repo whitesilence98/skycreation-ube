@@ -553,13 +553,83 @@ export function resolveGarmentSliderSetName(garmentOrKey: GarmentIdentifier): st
   return osdFile ? osdFile.replace(/\.osd$/i, '') : null;
 }
 
+const OFF_DUTY_UBE_PARTS: Record<string, string> = {
+  choker: 'Choker',
+  jeans: 'Jeans',
+  pumps: 'Pumps',
+  shirt: 'Shirt',
+  top: 'Top',
+};
+
+function resolveOffDutyUbePart(garmentOrKey: GarmentIdentifier): string | null {
+  const raw =
+    typeof garmentOrKey === 'object' && garmentOrKey
+      ? garmentOrKey.weightKey ||
+        garmentOrKey.file ||
+        garmentOrKey.label ||
+        garmentOrKey.rel ||
+        garmentOrKey.id ||
+        garmentOrKey.meshUrl ||
+        ''
+      : typeof garmentOrKey === 'string'
+        ? garmentOrKey
+        : '';
+  if (!raw) return null;
+
+  const decoded = decodeURIComponent(raw).toLowerCase().replace(/\\/g, '/');
+  const stem = (decoded.split('/').pop() ?? '').replace(/(_[01])?\.nif$/, '').replace(/(_[01])?\.json$/, '').trim();
+  if (decoded.includes('offduty') || stem === 'jeans' || stem === 'pumps' || stem === 'choker') {
+    return OFF_DUTY_UBE_PARTS[stem] ?? Object.entries(OFF_DUTY_UBE_PARTS).find(([k]) => decoded.includes(k))?.[1] ?? null;
+  }
+  return null;
+}
+
 /**
  * Resolves any garment mesh URL, path, or label to its corresponding OSD URL.
  */
 export function resolveGarmentOsdUrl(garmentOrKey: GarmentIdentifier): string | null {
+  const offDutyPart = resolveOffDutyUbePart(garmentOrKey);
+  if (offDutyPart) {
+    return `/assets/bodyslide/ShapeData/OffDutyUBE/${offDutyPart}.osd`;
+  }
+
   const setName = resolveGarmentSliderSetName(garmentOrKey);
-  if (!setName) return null;
-  return `/assets/bodyslide/ShapeData/Clothes Pack 6 UBE/${setName}.osd`;
+  if (setName) {
+    return `/assets/bodyslide/ShapeData/Clothes Pack 6 UBE/${setName}.osd`;
+  }
+
+  return null;
+}
+
+// In-memory cache for parsed OffDutyUBE SliderSets
+let offDutySliderSetsCache: Record<string, Record<string, SliderOspMapping>> | null = null;
+let offDutySliderSetsPromise: Promise<Record<string, Record<string, SliderOspMapping>>> | null = null;
+
+async function loadOffDutyUbeSliderSets(): Promise<Record<string, Record<string, SliderOspMapping>>> {
+  if (offDutySliderSetsCache) return offDutySliderSetsCache;
+  if (offDutySliderSetsPromise) return offDutySliderSetsPromise;
+
+  offDutySliderSetsPromise = (async () => {
+    try {
+      const res = await fetch('/assets/bodyslide/SliderSets/OffDutyUBE.osp');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const xmlString = await res.text();
+
+      const sets: Record<string, Record<string, SliderOspMapping>> = {};
+      const setRegex = /<SliderSet\s+name="([^"]+)">([\s\S]*?)<\/SliderSet>/gi;
+      let sm: RegExpExecArray | null;
+      while ((sm = setRegex.exec(xmlString)) !== null) {
+        sets[sm[1]] = parseOspXml(sm[2]);
+      }
+
+      offDutySliderSetsCache = sets;
+      return sets;
+    } finally {
+      offDutySliderSetsPromise = null;
+    }
+  })();
+
+  return offDutySliderSetsPromise;
 }
 
 // In-memory cache for parsed Clothes Pack 6 SliderSets
@@ -603,6 +673,17 @@ export async function loadClothesPack6SliderSets(): Promise<Record<string, Recor
  * Falls back to canonical body mappings if the garment has no specific SliderSet.
  */
 export async function loadGarmentMappings(garmentOrKey: GarmentIdentifier): Promise<Record<string, SliderOspMapping>> {
+  const offDutyPart = resolveOffDutyUbePart(garmentOrKey);
+  if (offDutyPart) {
+    try {
+      const sets = await loadOffDutyUbeSliderSets();
+      const key = `Off Duty UBE - ${offDutyPart}`;
+      if (sets[key]) return sets[key];
+    } catch (err) {
+      console.warn(`[morphLoader] Could not load OffDutyUBE mappings for ${offDutyPart}:`, err);
+    }
+  }
+
   const setName = resolveGarmentSliderSetName(garmentOrKey);
   if (setName) {
     try {

@@ -1,0 +1,1843 @@
+﻿<?xml version='1.0' encoding='utf-8'?>
+<SliderSetInfo version="1">
+    <SliderSet name="Off Duty UBE - Choker">
+        <DataFolder>OffDutyUBE</DataFolder>
+        <SourceFile>Choker.nif</SourceFile>
+        <OutputPath>meshes\!UBE\OffDuty</OutputPath>
+        <OutputFile GenWeights="true" PreventMorphFile="false" KeepZappedShapes="false">Choker</OutputFile>
+        <Shape target="Choker">Choker</Shape>
+        <Shape target="Choker Metal">Choker Metal</Shape>
+        <Shape target="earring">earring</Shape>
+        <Shape target="necklace">necklace</Shape>
+        <Slider name="Earring Apart" invert="false" small="0" big="0">
+            <Data name="earringEarring Apart" target="earring" local="true">Choker.osd\earringEarring Apart</Data>
+        </Slider>
+        <Slider name="Bigger Neck" invert="false" small="0" big="0">
+            <Data name="ChokerBigger Neck" target="Choker" local="true">Choker.osd\ChokerBigger Neck</Data>
+        </Slider>
+    </SliderSet>
+    <SliderSet name="Off Duty UBE - Jeans">
+        <DataFolder>OffDutyUBE</DataFolder>
+        <SourceFile>Jeans.nif</SourceFile>
+        <OutputPath>meshes\!UBE\OffDuty</OutputPath>
+        <OutputFile GenWeights="true" PreventMorphFile="false" KeepZappedShapes="false">Jeans</OutputFile>
+        <Shape target="Jeans">Jeans</Shape>
+        <Shape target="Jeans Waist">Jeans Waist</Shape>
+        <Slider name="BiggerBody_ForOutfits" invert="false" small="0" big="0">
+            <Data name="JeansBiggerBody_ForOutfits" target="Jeans" local="true">Jeans.osd\JeansBiggerBody_ForOutfits</Data>
+            <Data name="Jeans WaistBiggerBody_ForOutfits" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistBiggerBody_ForOutfits</Data>
+        </Slider>
+        <Slider name="BiggerBelly_ForOutfits" invert="false" small="0" big="0">
+            <Data name="JeansBiggerBelly_ForOutfits" target="Jeans" local="true">Jeans.osd\JeansBiggerBelly_ForOutfits</Data>
+            <Data name="Jeans WaistBiggerBelly_ForOutfits" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistBiggerBelly_ForOutfits</Data>
+        </Slider>
+        <Slider name="BiggerUpperSpine_ForOutfits" invert="false" small="0" big="0">
+            <Data name="Jeans WaistBiggerUpperSpine_ForOutfits" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistBiggerUpperSpine_ForOutfits</Data>
+        </Slider>
+        <Slider name="BiggerLowerSpine_ForOutfits" invert="false" small="0" big="0">
+            <Data name="JeansBiggerLowerSpine_ForOutfits" target="Jeans" local="true">Jeans.osd\JeansBiggerLowerSpine_ForOutfits</Data>
+            <Data name="Jeans WaistBiggerLowerSpine_ForOutfits" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistBiggerLowerSpine_ForOutfits</Data>
+        </Slider>
+        <Slider name="BiggerHips_ForOutfits" invert="false" small="0" big="0">
+            <Data name="JeansBiggerHips_ForOutfits" target="Jeans" local="true">Jeans.osd\JeansBiggerHips_ForOutfits</Data>
+            <Data name="Jeans WaistBiggerHips_ForOutfits" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistBiggerHips_ForOutfits</Data>
+        </Slider>
+        <Slider name="BiggerButt_ForOutfits" invert="false" small="0" big="0">
+            <Data name="JeansBiggerButt_ForOutfits" target="Jeans" local="true">Jeans.osd\JeansBiggerButt_ForOutfits</Data>
+            <Data name="Jeans WaistBiggerButt_ForOutfits" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistBiggerButt_ForOutfits</Data>
+        </Slider>
+        <Slider name="BiggerThighs_ForOutfits" invert="false" small="0" big="0">
+            <Data name="JeansBiggerThighs_ForOutfits" target="Jeans" local="true">Jeans.osd\JeansBiggerThighs_ForOutfits</Data>
+        </Slider>
+        <Slider name="BiggerCalves_ForOutfits" invert="false" small="0" big="0">
+            <Data name="JeansBiggerCalves_ForOutfits" target="Jeans" local="true">Jeans.osd\JeansBiggerCalves_ForOutfits</Data>
+        </Slider>
+        <Slider name="BiggerFeet_ForOutfits" invert="false" small="0" big="0">
+            <Data name="JeansBiggerFeet_ForOutfits" target="Jeans" local="true">Jeans.osd\JeansBiggerFeet_ForOutfits</Data>
+        </Slider>
+        <Slider name="Penis_Bulge" invert="false" small="0" big="0">
+            <Data name="JeansPenis_Bulge" target="Jeans" local="true">Jeans.osd\JeansPenis_Bulge</Data>
+        </Slider>
+        <Slider name="Penis_Human_Sculpt" invert="false" small="0" big="0">
+            <Data name="JeansPenis_Human_Sculpt" target="Jeans" local="true">Jeans.osd\JeansPenis_Human_Sculpt</Data>
+        </Slider>
+        <Slider name="Penis_Dragon_Sculpt" invert="false" small="0" big="0">
+            <Data name="JeansPenis_Dragon_Sculpt" target="Jeans" local="true">Jeans.osd\JeansPenis_Dragon_Sculpt</Data>
+        </Slider>
+        <Slider name="Penis_Horse_Sculpt" invert="false" small="0" big="0">
+            <Data name="JeansPenis_Horse_Sculpt" target="Jeans" local="true">Jeans.osd\JeansPenis_Horse_Sculpt</Data>
+        </Slider>
+        <Slider name="Amazon" invert="false" small="0" big="0">
+            <Data name="JeansAmazon" target="Jeans" local="true">Jeans.osd\JeansAmazon</Data>
+            <Data name="Jeans WaistAmazon" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistAmazon</Data>
+        </Slider>
+        <Slider name="FitnessDetails_2.0" invert="false" small="0" big="0">
+            <Data name="JeansFitnessDetails_2.0" target="Jeans" local="true">Jeans.osd\JeansFitnessDetails_2.0</Data>
+            <Data name="Jeans WaistFitnessDetails_2.0" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistFitnessDetails_2.0</Data>
+        </Slider>
+        <Slider name="Skinny2.0" invert="false" small="0" big="0">
+            <Data name="JeansSkinny2.0" target="Jeans" local="true">Jeans.osd\JeansSkinny2.0</Data>
+            <Data name="Jeans WaistSkinny2.0" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistSkinny2.0</Data>
+        </Slider>
+        <Slider name="SquarePeg3d" invert="false" small="0" big="0">
+            <Data name="JeansSquarePeg3d" target="Jeans" local="true">Jeans.osd\JeansSquarePeg3d</Data>
+            <Data name="Jeans WaistSquarePeg3d" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistSquarePeg3d</Data>
+        </Slider>
+        <Slider name="TBD  2.0" invert="false" small="0" big="0">
+            <Data name="JeansTBD  2.0" target="Jeans" local="true">Jeans.osd\JeansTBD  2.0</Data>
+            <Data name="Jeans WaistTBD  2.0" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistTBD  2.0</Data>
+        </Slider>
+        <Slider name="Donaught" invert="false" small="0" big="0">
+            <Data name="JeansDonaught" target="Jeans" local="true">Jeans.osd\JeansDonaught</Data>
+            <Data name="Jeans WaistDonaught" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistDonaught</Data>
+        </Slider>
+        <Slider name="Juicy_body" invert="false" small="0" big="0">
+            <Data name="JeansJuicy_body" target="Jeans" local="true">Jeans.osd\JeansJuicy_body</Data>
+            <Data name="Jeans WaistJuicy_body" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistJuicy_body</Data>
+        </Slider>
+        <Slider name="Peachy" invert="false" small="0" big="0">
+            <Data name="JeansPeachy" target="Jeans" local="true">Jeans.osd\JeansPeachy</Data>
+            <Data name="Jeans WaistPeachy" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistPeachy</Data>
+        </Slider>
+        <Slider name="Venus" invert="false" small="0" big="0">
+            <Data name="JeansVenus" target="Jeans" local="true">Jeans.osd\JeansVenus</Data>
+            <Data name="Jeans WaistVenus" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistVenus</Data>
+        </Slider>
+        <Slider name="Upper_TorsoSize n|p" invert="false" small="0" big="0">
+            <Data name="JeansUpper_TorsoSize n|p" target="Jeans" local="true">Jeans.osd\JeansUpper_TorsoSize n|p</Data>
+            <Data name="Jeans WaistUpper_TorsoSize n|p" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistUpper_TorsoSize n|p</Data>
+        </Slider>
+        <Slider name="ClaviclesFront" invert="false" small="0" big="0">
+            <Data name="JeansClaviclesFront" target="Jeans" local="true">Jeans.osd\JeansClaviclesFront</Data>
+        </Slider>
+        <Slider name="SternumDepth n|p" invert="false" small="0" big="0">
+            <Data name="JeansSternumDepth n|p" target="Jeans" local="true">Jeans.osd\JeansSternumDepth n|p</Data>
+            <Data name="Jeans WaistSternumDepth n|p" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistSternumDepth n|p</Data>
+        </Slider>
+        <Slider name="RibcageSize n|p" invert="false" small="0" big="0">
+            <Data name="JeansRibcageSize n|p" target="Jeans" local="true">Jeans.osd\JeansRibcageSize n|p</Data>
+            <Data name="Jeans WaistRibcageSize n|p" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistRibcageSize n|p</Data>
+        </Slider>
+        <Slider name="Big_SaggyBreasts" invert="false" small="0" big="0">
+            <Data name="Jeans WaistBig_SaggyBreasts" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistBig_SaggyBreasts</Data>
+        </Slider>
+        <Slider name="Juicy_breasts" invert="false" small="0" big="0">
+            <Data name="Jeans WaistJuicy_breasts" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistJuicy_breasts</Data>
+        </Slider>
+        <Slider name="BreastsTBD" invert="false" small="0" big="0">
+            <Data name="Jeans WaistBreastsTBD" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistBreastsTBD</Data>
+        </Slider>
+        <Slider name="BreastsCupSag n|p" invert="false" small="0" big="0">
+            <Data name="Jeans WaistBreastsCupSag n|p" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistBreastsCupSag n|p</Data>
+        </Slider>
+        <Slider name="Manly_chest" invert="false" small="0" big="0">
+            <Data name="Jeans WaistManly_chest" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistManly_chest</Data>
+        </Slider>
+        <Slider name="Trap_chest" invert="false" small="0" big="0">
+            <Data name="Jeans WaistTrap_chest" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistTrap_chest</Data>
+        </Slider>
+        <Slider name="BreastsZero" invert="false" small="0" big="0">
+            <Data name="Jeans WaistBreastsZero" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistBreastsZero</Data>
+        </Slider>
+        <Slider name="Arms_width" invert="false" small="0" big="0">
+            <Data name="JeansArms_width" target="Jeans" local="true">Jeans.osd\JeansArms_width</Data>
+        </Slider>
+        <Slider name="SpineMuscles" invert="false" small="0" big="0">
+            <Data name="JeansSpineMuscles" target="Jeans" local="true">Jeans.osd\JeansSpineMuscles</Data>
+            <Data name="Jeans WaistSpineMuscles" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistSpineMuscles</Data>
+        </Slider>
+        <Slider name="Trapezius_lower" invert="false" small="0" big="0">
+            <Data name="Jeans WaistTrapezius_lower" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistTrapezius_lower</Data>
+        </Slider>
+        <Slider name="ScapulaDepth" invert="false" small="0" big="0">
+            <Data name="JeansScapulaDepth" target="Jeans" local="true">Jeans.osd\JeansScapulaDepth</Data>
+            <Data name="Jeans WaistScapulaDepth" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistScapulaDepth</Data>
+        </Slider>
+        <Slider name="LatsSize" invert="false" small="0" big="0">
+            <Data name="Jeans WaistLatsSize" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistLatsSize</Data>
+        </Slider>
+        <Slider name="BackDepth n|p" invert="false" small="0" big="0">
+            <Data name="JeansBackDepth n|p" target="Jeans" local="true">Jeans.osd\JeansBackDepth n|p</Data>
+            <Data name="Jeans WaistBackDepth n|p" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistBackDepth n|p</Data>
+        </Slider>
+        <Slider name="BackValley" invert="false" small="0" big="0">
+            <Data name="JeansBackValley" target="Jeans" local="true">Jeans.osd\JeansBackValley</Data>
+            <Data name="Jeans WaistBackValley" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistBackValley</Data>
+        </Slider>
+        <Slider name="BackFatFolds" invert="false" small="0" big="0">
+            <Data name="JeansBackFatFolds" target="Jeans" local="true">Jeans.osd\JeansBackFatFolds</Data>
+            <Data name="Jeans WaistBackFatFolds" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistBackFatFolds</Data>
+        </Slider>
+        <Slider name="BackUnderArmpitsFatFolds" invert="false" small="0" big="0">
+            <Data name="JeansBackUnderArmpitsFatFolds" target="Jeans" local="true">Jeans.osd\JeansBackUnderArmpitsFatFolds</Data>
+            <Data name="Jeans WaistBackUnderArmpitsFatFolds" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistBackUnderArmpitsFatFolds</Data>
+        </Slider>
+        <Slider name="WaistLine n|p" invert="false" small="0" big="0">
+            <Data name="JeansWaistLine n|p" target="Jeans" local="true">Jeans.osd\JeansWaistLine n|p</Data>
+            <Data name="Jeans WaistWaistLine n|p" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistWaistLine n|p</Data>
+        </Slider>
+        <Slider name="WaistThickness n|p" invert="false" small="0" big="0">
+            <Data name="JeansWaistThickness n|p" target="Jeans" local="true">Jeans.osd\JeansWaistThickness n|p</Data>
+            <Data name="Jeans WaistWaistThickness n|p" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistWaistThickness n|p</Data>
+        </Slider>
+        <Slider name="FrontRibsProminence" invert="false" small="0" big="0">
+            <Data name="Jeans WaistFrontRibsProminence" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistFrontRibsProminence</Data>
+        </Slider>
+        <Slider name="BellyCenterDepth n|p" invert="false" small="0" big="0">
+            <Data name="JeansBellyCenterDepth n|p" target="Jeans" local="true">Jeans.osd\JeansBellyCenterDepth n|p</Data>
+            <Data name="Jeans WaistBellyCenterDepth n|p" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistBellyCenterDepth n|p</Data>
+        </Slider>
+        <Slider name="BellyLowerDepth n|p" invert="false" small="0" big="0">
+            <Data name="JeansBellyLowerDepth n|p" target="Jeans" local="true">Jeans.osd\JeansBellyLowerDepth n|p</Data>
+            <Data name="Jeans WaistBellyLowerDepth n|p" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistBellyLowerDepth n|p</Data>
+        </Slider>
+        <Slider name="BellyWidth n|p" invert="false" small="0" big="0">
+            <Data name="JeansBellyWidth n|p" target="Jeans" local="true">Jeans.osd\JeansBellyWidth n|p</Data>
+            <Data name="Jeans WaistBellyWidth n|p" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistBellyWidth n|p</Data>
+        </Slider>
+        <Slider name="ExternalObliqueStraighten" invert="false" small="0" big="0">
+            <Data name="JeansExternalObliqueStraighten" target="Jeans" local="true">Jeans.osd\JeansExternalObliqueStraighten</Data>
+            <Data name="Jeans WaistExternalObliqueStraighten" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistExternalObliqueStraighten</Data>
+        </Slider>
+        <Slider name="Belly_lower_crease" invert="false" small="0" big="0">
+            <Data name="JeansBelly_lower_crease" target="Jeans" local="true">Jeans.osd\JeansBelly_lower_crease</Data>
+            <Data name="Jeans WaistBelly_lower_crease" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistBelly_lower_crease</Data>
+        </Slider>
+        <Slider name="BellyFatty" invert="false" small="0" big="0">
+            <Data name="JeansBellyFatty" target="Jeans" local="true">Jeans.osd\JeansBellyFatty</Data>
+            <Data name="Jeans WaistBellyFatty" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistBellyFatty</Data>
+        </Slider>
+        <Slider name="SoftBelly" invert="false" small="0" big="0">
+            <Data name="JeansSoftBelly" target="Jeans" local="true">Jeans.osd\JeansSoftBelly</Data>
+            <Data name="Jeans WaistSoftBelly" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistSoftBelly</Data>
+        </Slider>
+        <Slider name="LessProminentAbs" invert="false" small="0" big="0">
+            <Data name="JeansLessProminentAbs" target="Jeans" local="true">Jeans.osd\JeansLessProminentAbs</Data>
+            <Data name="Jeans WaistLessProminentAbs" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistLessProminentAbs</Data>
+        </Slider>
+        <Slider name="RectusOuterDepth" invert="false" small="0" big="0">
+            <Data name="JeansRectusOuterDepth" target="Jeans" local="true">Jeans.osd\JeansRectusOuterDepth</Data>
+            <Data name="Jeans WaistRectusOuterDepth" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistRectusOuterDepth</Data>
+        </Slider>
+        <Slider name="AbsAsymmetry n|p" invert="false" small="0" big="0">
+            <Data name="JeansAbsAsymmetry n|p" target="Jeans" local="true">Jeans.osd\JeansAbsAsymmetry n|p</Data>
+            <Data name="Jeans WaistAbsAsymmetry n|p" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistAbsAsymmetry n|p</Data>
+        </Slider>
+        <Slider name="HigherAbs" invert="false" small="0" big="0">
+            <Data name="Jeans WaistHigherAbs" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistHigherAbs</Data>
+        </Slider>
+        <Slider name="CentralAbs" invert="false" small="0" big="0">
+            <Data name="JeansCentralAbs" target="Jeans" local="true">Jeans.osd\JeansCentralAbs</Data>
+            <Data name="Jeans WaistCentralAbs" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistCentralAbs</Data>
+        </Slider>
+        <Slider name="LowerAbs" invert="false" small="0" big="0">
+            <Data name="JeansLowerAbs" target="Jeans" local="true">Jeans.osd\JeansLowerAbs</Data>
+            <Data name="Jeans WaistLowerAbs" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistLowerAbs</Data>
+        </Slider>
+        <Slider name="AponeurosisExternalOblique" invert="false" small="0" big="0">
+            <Data name="JeansAponeurosisExternalOblique" target="Jeans" local="true">Jeans.osd\JeansAponeurosisExternalOblique</Data>
+            <Data name="Jeans WaistAponeurosisExternalOblique" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistAponeurosisExternalOblique</Data>
+        </Slider>
+        <Slider name="PregnancyBelly" invert="false" small="0" big="0">
+            <Data name="JeansPregnancyBelly" target="Jeans" local="true">Jeans.osd\JeansPregnancyBelly</Data>
+            <Data name="Jeans WaistPregnancyBelly" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistPregnancyBelly</Data>
+        </Slider>
+        <Slider name="HipSize p|n" invert="false" small="0" big="0">
+            <Data name="JeansHipSize p|n" target="Jeans" local="true">Jeans.osd\JeansHipSize p|n</Data>
+            <Data name="Jeans WaistHipSize p|n" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistHipSize p|n</Data>
+        </Slider>
+        <Slider name="HipsAndLegsDistanceApart p|n" invert="false" small="0" big="0">
+            <Data name="JeansHipsAndLegsDistanceApart p|n" target="Jeans" local="true">Jeans.osd\JeansHipsAndLegsDistanceApart p|n</Data>
+            <Data name="Jeans WaistHipsAndLegsDistanceApart p|n" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistHipsAndLegsDistanceApart p|n</Data>
+        </Slider>
+        <Slider name="HipHeight p|n" invert="false" small="0" big="0">
+            <Data name="JeansHipHeight p|n" target="Jeans" local="true">Jeans.osd\JeansHipHeight p|n</Data>
+            <Data name="Jeans WaistHipHeight p|n" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistHipHeight p|n</Data>
+        </Slider>
+        <Slider name="HipWideSideway p|n" invert="false" small="0" big="0">
+            <Data name="JeansHipWideSideway p|n" target="Jeans" local="true">Jeans.osd\JeansHipWideSideway p|n</Data>
+            <Data name="Jeans WaistHipWideSideway p|n" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistHipWideSideway p|n</Data>
+        </Slider>
+        <Slider name="SmoothHips" invert="false" small="0" big="0">
+            <Data name="JeansSmoothHips" target="Jeans" local="true">Jeans.osd\JeansSmoothHips</Data>
+            <Data name="Jeans WaistSmoothHips" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistSmoothHips</Data>
+        </Slider>
+        <Slider name="HipPointyBones" invert="false" small="0" big="0">
+            <Data name="JeansHipPointyBones" target="Jeans" local="true">Jeans.osd\JeansHipPointyBones</Data>
+            <Data name="Jeans WaistHipPointyBones" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistHipPointyBones</Data>
+        </Slider>
+        <Slider name="Hipbone p|n" invert="false" small="0" big="0">
+            <Data name="JeansHipbone p|n" target="Jeans" local="true">Jeans.osd\JeansHipbone p|n</Data>
+            <Data name="Jeans WaistHipbone p|n" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistHipbone p|n</Data>
+        </Slider>
+        <Slider name="Hip_Upper_Width n|p" invert="false" small="0" big="0">
+            <Data name="JeansHip_Upper_Width n|p" target="Jeans" local="true">Jeans.osd\JeansHip_Upper_Width n|p</Data>
+            <Data name="Jeans WaistHip_Upper_Width n|p" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistHip_Upper_Width n|p</Data>
+        </Slider>
+        <Slider name="Hip_Wide" invert="false" small="0" big="0">
+            <Data name="JeansHip_Wide" target="Jeans" local="true">Jeans.osd\JeansHip_Wide</Data>
+            <Data name="Jeans WaistHip_Wide" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistHip_Wide</Data>
+        </Slider>
+        <Slider name="Hip_narrow" invert="false" small="0" big="0">
+            <Data name="JeansHip_narrow" target="Jeans" local="true">Jeans.osd\JeansHip_narrow</Data>
+            <Data name="Jeans WaistHip_narrow" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistHip_narrow</Data>
+        </Slider>
+        <Slider name="HipsOuterBonesFatty" invert="false" small="0" big="0">
+            <Data name="JeansHipsOuterBonesFatty" target="Jeans" local="true">Jeans.osd\JeansHipsOuterBonesFatty</Data>
+        </Slider>
+        <Slider name="HipsSideMuscles" invert="false" small="0" big="0">
+            <Data name="JeansHipsSideMuscles" target="Jeans" local="true">Jeans.osd\JeansHipsSideMuscles</Data>
+            <Data name="Jeans WaistHipsSideMuscles" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistHipsSideMuscles</Data>
+        </Slider>
+        <Slider name="SacralDimples" invert="false" small="0" big="0">
+            <Data name="JeansSacralDimples" target="Jeans" local="true">Jeans.osd\JeansSacralDimples</Data>
+            <Data name="Jeans WaistSacralDimples" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistSacralDimples</Data>
+        </Slider>
+        <Slider name="GreaterTrochanterBone" invert="false" small="0" big="0">
+            <Data name="JeansGreaterTrochanterBone" target="Jeans" local="true">Jeans.osd\JeansGreaterTrochanterBone</Data>
+        </Slider>
+        <Slider name="GluteSize p|n" invert="false" small="0" big="0">
+            <Data name="JeansGluteSize p|n" target="Jeans" local="true">Jeans.osd\JeansGluteSize p|n</Data>
+            <Data name="Jeans WaistGluteSize p|n" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistGluteSize p|n</Data>
+        </Slider>
+        <Slider name="GluteHeight p|n" invert="false" small="0" big="0">
+            <Data name="JeansGluteHeight p|n" target="Jeans" local="true">Jeans.osd\JeansGluteHeight p|n</Data>
+            <Data name="Jeans WaistGluteHeight p|n" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistGluteHeight p|n</Data>
+        </Slider>
+        <Slider name="GluteSpread p|n" invert="false" small="0" big="0">
+            <Data name="JeansGluteSpread p|n" target="Jeans" local="true">Jeans.osd\JeansGluteSpread p|n</Data>
+            <Data name="Jeans WaistGluteSpread p|n" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistGluteSpread p|n</Data>
+        </Slider>
+        <Slider name="GluteStretch p|n" invert="false" small="0" big="0">
+            <Data name="JeansGluteStretch p|n" target="Jeans" local="true">Jeans.osd\JeansGluteStretch p|n</Data>
+            <Data name="Jeans WaistGluteStretch p|n" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistGluteStretch p|n</Data>
+        </Slider>
+        <Slider name="GluteTwistX p|n" invert="false" small="0" big="0">
+            <Data name="JeansGluteTwistX p|n" target="Jeans" local="true">Jeans.osd\JeansGluteTwistX p|n</Data>
+            <Data name="Jeans WaistGluteTwistX p|n" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistGluteTwistX p|n</Data>
+        </Slider>
+        <Slider name="GluteOuterHeight p|n" invert="false" small="0" big="0">
+            <Data name="JeansGluteOuterHeight p|n" target="Jeans" local="true">Jeans.osd\JeansGluteOuterHeight p|n</Data>
+        </Slider>
+        <Slider name="GluteSeparateWidth p|n" invert="false" small="0" big="0">
+            <Data name="JeansGluteSeparateWidth p|n" target="Jeans" local="true">Jeans.osd\JeansGluteSeparateWidth p|n</Data>
+            <Data name="Jeans WaistGluteSeparateWidth p|n" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistGluteSeparateWidth p|n</Data>
+        </Slider>
+        <Slider name="GlutesUpperDepth p|n" invert="false" small="0" big="0">
+            <Data name="JeansGlutesUpperDepth p|n" target="Jeans" local="true">Jeans.osd\JeansGlutesUpperDepth p|n</Data>
+            <Data name="Jeans WaistGlutesUpperDepth p|n" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistGlutesUpperDepth p|n</Data>
+        </Slider>
+        <Slider name="GluteUpperWidth p|n" invert="false" small="0" big="0">
+            <Data name="JeansGluteUpperWidth p|n" target="Jeans" local="true">Jeans.osd\JeansGluteUpperWidth p|n</Data>
+            <Data name="Jeans WaistGluteUpperWidth p|n" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistGluteUpperWidth p|n</Data>
+        </Slider>
+        <Slider name="GluteLower" invert="false" small="0" big="0">
+            <Data name="JeansGluteLower" target="Jeans" local="true">Jeans.osd\JeansGluteLower</Data>
+        </Slider>
+        <Slider name="GluteLowerHeight p|n" invert="false" small="0" big="0">
+            <Data name="JeansGluteLowerHeight p|n" target="Jeans" local="true">Jeans.osd\JeansGluteLowerHeight p|n</Data>
+        </Slider>
+        <Slider name="GluteLowerWidth p|n" invert="false" small="0" big="0">
+            <Data name="JeansGluteLowerWidth p|n" target="Jeans" local="true">Jeans.osd\JeansGluteLowerWidth p|n</Data>
+            <Data name="Jeans WaistGluteLowerWidth p|n" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistGluteLowerWidth p|n</Data>
+        </Slider>
+        <Slider name="GluteInnerHeight p|n" invert="false" small="0" big="0">
+            <Data name="JeansGluteInnerHeight p|n" target="Jeans" local="true">Jeans.osd\JeansGluteInnerHeight p|n</Data>
+        </Slider>
+        <Slider name="Glutes_tighter" invert="false" small="0" big="0">
+            <Data name="JeansGlutes_tighter" target="Jeans" local="true">Jeans.osd\JeansGlutes_tighter</Data>
+        </Slider>
+        <Slider name="GluteusDefinition" invert="false" small="0" big="0">
+            <Data name="JeansGluteusDefinition" target="Jeans" local="true">Jeans.osd\JeansGluteusDefinition</Data>
+            <Data name="Jeans WaistGluteusDefinition" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistGluteusDefinition</Data>
+        </Slider>
+        <Slider name="PubicAreaSize p|n" invert="false" small="0" big="0">
+            <Data name="JeansPubicAreaSize p|n" target="Jeans" local="true">Jeans.osd\JeansPubicAreaSize p|n</Data>
+        </Slider>
+        <Slider name="PubicAreaHilly" invert="false" small="0" big="0">
+            <Data name="JeansPubicAreaHilly" target="Jeans" local="true">Jeans.osd\JeansPubicAreaHilly</Data>
+            <Data name="Jeans WaistPubicAreaHilly" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistPubicAreaHilly</Data>
+        </Slider>
+        <Slider name="PussyCute" invert="false" small="0" big="0">
+            <Data name="JeansPussyCute" target="Jeans" local="true">Jeans.osd\JeansPussyCute</Data>
+        </Slider>
+        <Slider name="ClitorisErection" invert="false" small="0" big="0">
+            <Data name="JeansClitorisErection" target="Jeans" local="true">Jeans.osd\JeansClitorisErection</Data>
+        </Slider>
+        <Slider name="Vagina_shape" invert="false" small="0" big="0">
+            <Data name="JeansVagina_shape" target="Jeans" local="true">Jeans.osd\JeansVagina_shape</Data>
+        </Slider>
+        <Slider name="Vagina_shape_wider" invert="false" small="0" big="0">
+            <Data name="JeansVagina_shape_wider" target="Jeans" local="true">Jeans.osd\JeansVagina_shape_wider</Data>
+        </Slider>
+        <Slider name="Vagina_Fantasy" invert="false" small="0" big="0">
+            <Data name="JeansVagina_Fantasy" target="Jeans" local="true">Jeans.osd\JeansVagina_Fantasy</Data>
+        </Slider>
+        <Slider name="UpperThighsSizeBig" invert="false" small="0" big="0">
+            <Data name="JeansUpperThighsSizeBig" target="Jeans" local="true">Jeans.osd\JeansUpperThighsSizeBig</Data>
+        </Slider>
+        <Slider name="LowerThighsSizeBig" invert="false" small="0" big="0">
+            <Data name="JeansLowerThighsSizeBig" target="Jeans" local="true">Jeans.osd\JeansLowerThighsSizeBig</Data>
+        </Slider>
+        <Slider name="UpperThighsSizeSmall" invert="false" small="0" big="0">
+            <Data name="JeansUpperThighsSizeSmall" target="Jeans" local="true">Jeans.osd\JeansUpperThighsSizeSmall</Data>
+            <Data name="Jeans WaistUpperThighsSizeSmall" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistUpperThighsSizeSmall</Data>
+        </Slider>
+        <Slider name="LowerThighsSizeSmall" invert="false" small="0" big="0">
+            <Data name="JeansLowerThighsSizeSmall" target="Jeans" local="true">Jeans.osd\JeansLowerThighsSizeSmall</Data>
+        </Slider>
+        <Slider name="UpperThighsChubby" invert="false" small="0" big="0">
+            <Data name="JeansUpperThighsChubby" target="Jeans" local="true">Jeans.osd\JeansUpperThighsChubby</Data>
+        </Slider>
+        <Slider name="ThighApart" invert="false" small="0" big="0">
+            <Data name="JeansThighApart" target="Jeans" local="true">Jeans.osd\JeansThighApart</Data>
+            <Data name="Jeans WaistThighApart" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistThighApart</Data>
+        </Slider>
+        <Slider name="ThighBackDepth" invert="false" small="0" big="0">
+            <Data name="JeansThighBackDepth" target="Jeans" local="true">Jeans.osd\JeansThighBackDepth</Data>
+        </Slider>
+        <Slider name="UpperThighsDepth" invert="false" small="0" big="0">
+            <Data name="JeansUpperThighsDepth" target="Jeans" local="true">Jeans.osd\JeansUpperThighsDepth</Data>
+            <Data name="Jeans WaistUpperThighsDepth" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistUpperThighsDepth</Data>
+        </Slider>
+        <Slider name="ThighFrontDepth" invert="false" small="0" big="0">
+            <Data name="JeansThighFrontDepth" target="Jeans" local="true">Jeans.osd\JeansThighFrontDepth</Data>
+            <Data name="Jeans WaistThighFrontDepth" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistThighFrontDepth</Data>
+        </Slider>
+        <Slider name="UpperInnerThighSize p|n" invert="false" small="0" big="0">
+            <Data name="JeansUpperInnerThighSize p|n" target="Jeans" local="true">Jeans.osd\JeansUpperInnerThighSize p|n</Data>
+        </Slider>
+        <Slider name="LowerInnerThighSize p|n" invert="false" small="0" big="0">
+            <Data name="JeansLowerInnerThighSize p|n" target="Jeans" local="true">Jeans.osd\JeansLowerInnerThighSize p|n</Data>
+        </Slider>
+        <Slider name="LowerOuterThighSize Bigger" invert="false" small="0" big="0">
+            <Data name="JeansLowerOuterThighSize Bigger" target="Jeans" local="true">Jeans.osd\JeansLowerOuterThighSize Bigger</Data>
+        </Slider>
+        <Slider name="ThighsOuter big" invert="false" small="0" big="0">
+            <Data name="JeansThighsOuter big" target="Jeans" local="true">Jeans.osd\JeansThighsOuter big</Data>
+            <Data name="Jeans WaistThighsOuter big" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistThighsOuter big</Data>
+        </Slider>
+        <Slider name="ThighsOuter small" invert="false" small="0" big="0">
+            <Data name="JeansThighsOuter small" target="Jeans" local="true">Jeans.osd\JeansThighsOuter small</Data>
+            <Data name="Jeans WaistThighsOuter small" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistThighsOuter small</Data>
+        </Slider>
+        <Slider name="Thighs_Inner_Size_n|p" invert="false" small="0" big="0">
+            <Data name="JeansThighs_Inner_Size_n|p" target="Jeans" local="true">Jeans.osd\JeansThighs_Inner_Size_n|p</Data>
+        </Slider>
+        <Slider name="RectusFemoris" invert="false" small="0" big="0">
+            <Data name="JeansRectusFemoris" target="Jeans" local="true">Jeans.osd\JeansRectusFemoris</Data>
+        </Slider>
+        <Slider name="VastusLateralis" invert="false" small="0" big="0">
+            <Data name="JeansVastusLateralis" target="Jeans" local="true">Jeans.osd\JeansVastusLateralis</Data>
+        </Slider>
+        <Slider name="VastusMedialis" invert="false" small="0" big="0">
+            <Data name="JeansVastusMedialis" target="Jeans" local="true">Jeans.osd\JeansVastusMedialis</Data>
+        </Slider>
+        <Slider name="IllotibialTract" invert="false" small="0" big="0">
+            <Data name="JeansIllotibialTract" target="Jeans" local="true">Jeans.osd\JeansIllotibialTract</Data>
+        </Slider>
+        <Slider name="Hamstrings" invert="false" small="0" big="0">
+            <Data name="JeansHamstrings" target="Jeans" local="true">Jeans.osd\JeansHamstrings</Data>
+        </Slider>
+        <Slider name="KneeBoneSize p|n" invert="false" small="0" big="0">
+            <Data name="JeansKneeBoneSize p|n" target="Jeans" local="true">Jeans.osd\JeansKneeBoneSize p|n</Data>
+        </Slider>
+        <Slider name="KneeDefinition" invert="false" small="0" big="0">
+            <Data name="JeansKneeDefinition" target="Jeans" local="true">Jeans.osd\JeansKneeDefinition</Data>
+        </Slider>
+        <Slider name="KneeOuter p|n" invert="false" small="0" big="0">
+            <Data name="JeansKneeOuter p|n" target="Jeans" local="true">Jeans.osd\JeansKneeOuter p|n</Data>
+        </Slider>
+        <Slider name="CalfUpperSize p|n" invert="false" small="0" big="0">
+            <Data name="JeansCalfUpperSize p|n" target="Jeans" local="true">Jeans.osd\JeansCalfUpperSize p|n</Data>
+        </Slider>
+        <Slider name="ShinSize p|n" invert="false" small="0" big="0">
+            <Data name="JeansShinSize p|n" target="Jeans" local="true">Jeans.osd\JeansShinSize p|n</Data>
+        </Slider>
+        <Slider name="Shin_Forward" invert="false" small="0" big="0">
+            <Data name="JeansShin_Forward" target="Jeans" local="true">Jeans.osd\JeansShin_Forward</Data>
+        </Slider>
+        <Slider name="Bowed_Calves" invert="false" small="0" big="0">
+            <Data name="JeansBowed_Calves" target="Jeans" local="true">Jeans.osd\JeansBowed_Calves</Data>
+        </Slider>
+        <Slider name="AnkleThickness p|n" invert="false" small="0" big="0">
+            <Data name="JeansAnkleThickness p|n" target="Jeans" local="true">Jeans.osd\JeansAnkleThickness p|n</Data>
+        </Slider>
+        <Slider name="Thicc_calves" invert="false" small="0" big="0">
+            <Data name="JeansThicc_calves" target="Jeans" local="true">Jeans.osd\JeansThicc_calves</Data>
+        </Slider>
+        <Slider name="FeetSize n|p" invert="false" small="0" big="0">
+            <Data name="JeansFeetSize n|p" target="Jeans" local="true">Jeans.osd\JeansFeetSize n|p</Data>
+        </Slider>
+        <Slider name="Normals_recalc" invert="false" small="0" big="0" hidden="true">
+            <Data name="Jeans WaistNormals_recalc" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistNormals_recalc</Data>
+        </Slider>
+        <Slider name="GluteFlex_L" invert="false" small="0" big="0" hidden="true">
+            <Data name="JeansGluteFlex_L" target="Jeans" local="true">Jeans.osd\JeansGluteFlex_L</Data>
+            <Data name="Jeans WaistGluteFlex_L" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistGluteFlex_L</Data>
+        </Slider>
+        <Slider name="GluteFlex_R" invert="false" small="0" big="0" hidden="true">
+            <Data name="JeansGluteFlex_R" target="Jeans" local="true">Jeans.osd\JeansGluteFlex_R</Data>
+            <Data name="Jeans WaistGluteFlex_R" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistGluteFlex_R</Data>
+        </Slider>
+        <Slider name="ThighsFlex_L" invert="false" small="0" big="0" hidden="true">
+            <Data name="JeansThighsFlex_L" target="Jeans" local="true">Jeans.osd\JeansThighsFlex_L</Data>
+            <Data name="Jeans WaistThighsFlex_L" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistThighsFlex_L</Data>
+        </Slider>
+        <Slider name="ThighsFlex_R" invert="false" small="0" big="0" hidden="true">
+            <Data name="JeansThighsFlex_R" target="Jeans" local="true">Jeans.osd\JeansThighsFlex_R</Data>
+            <Data name="Jeans WaistThighsFlex_R" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistThighsFlex_R</Data>
+        </Slider>
+        <Slider name="AbsFlex" invert="false" small="0" big="0" hidden="true">
+            <Data name="JeansAbsFlex" target="Jeans" local="true">Jeans.osd\JeansAbsFlex</Data>
+            <Data name="Jeans WaistAbsFlex" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistAbsFlex</Data>
+        </Slider>
+        <Slider name="Nyl2_Root" invert="false" small="0" big="0" hidden="true">
+            <Data name="JeansNyl2_Root" target="Jeans" local="true">Jeans.osd\JeansNyl2_Root</Data>
+            <Data name="Jeans WaistNyl2_Root" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistNyl2_Root</Data>
+        </Slider>
+        <Slider name="OutfitWaistSize n|p" invert="false" small="0" big="0">
+            <Data name="JeansOutfitWaistSize n|p" target="Jeans" local="true">Jeans.osd\JeansOutfitWaistSize n|p</Data>
+            <Data name="Jeans WaistOutfitWaistSize n|p" target="Jeans Waist" local="true">Jeans.osd\Jeans WaistOutfitWaistSize n|p</Data>
+        </Slider>
+        <Slider name="GluteFolds" invert="false" small="0" big="0">
+            <Data name="JeansGluteFolds" target="Jeans" local="true">Jeans.osd\JeansGluteFolds</Data>
+        </Slider>
+    </SliderSet>
+    <SliderSet name="Off Duty UBE - Pumps">
+        <DataFolder>OffDutyUBE</DataFolder>
+        <SourceFile>Pumps.nif</SourceFile>
+        <OutputPath>meshes\!UBE\OffDuty</OutputPath>
+        <OutputFile GenWeights="true" PreventMorphFile="false" KeepZappedShapes="false">Pumps</OutputFile>
+        <Shape target="Feet" DataFolder="UBE SE 2.0 Release Feet">Feet</Shape>
+        <Shape target="pumps">pumps</Shape>
+        <Shape target="pumps Metal">pumps Metal</Shape>
+        <Slider name="SquarePeg3d" invert="false" small="0" big="0">
+            <Data name="FeetSquarePeg3d" target="Feet">UBE SE 2.0 Release Feet.osd\FeetSquarePeg3d</Data>
+            <Data name="pumpsSquarePeg3d" target="pumps" local="true">Pumps.osd\pumpsSquarePeg3d</Data>
+            <Data name="pumps MetalSquarePeg3d" target="pumps Metal" local="true">Pumps.osd\pumps MetalSquarePeg3d</Data>
+        </Slider>
+        <Slider name="Donaught" invert="false" small="0" big="0">
+            <Data name="FeetDonaught" target="Feet">UBE SE 2.0 Release Feet.osd\FeetDonaught</Data>
+            <Data name="pumpsDonaught" target="pumps" local="true">Pumps.osd\pumpsDonaught</Data>
+            <Data name="pumps MetalDonaught" target="pumps Metal" local="true">Pumps.osd\pumps MetalDonaught</Data>
+        </Slider>
+        <Slider name="Juicy_body" invert="false" small="0" big="0">
+            <Data name="FeetJuicy_body" target="Feet">UBE SE 2.0 Release Feet.osd\FeetJuicy_body</Data>
+            <Data name="pumpsJuicy_body" target="pumps" local="true">Pumps.osd\pumpsJuicy_body</Data>
+            <Data name="pumps MetalJuicy_body" target="pumps Metal" local="true">Pumps.osd\pumps MetalJuicy_body</Data>
+        </Slider>
+        <Slider name="Peachy" invert="false" small="0" big="0">
+            <Data name="FeetPeachy" target="Feet">UBE SE 2.0 Release Feet.osd\FeetPeachy</Data>
+            <Data name="pumpsPeachy" target="pumps" local="true">Pumps.osd\pumpsPeachy</Data>
+            <Data name="pumps MetalPeachy" target="pumps Metal" local="true">Pumps.osd\pumps MetalPeachy</Data>
+        </Slider>
+        <Slider name="ClaviclesFront" invert="false" small="0" big="0">
+            <Data name="FeetClaviclesFront" target="Feet">UBE SE 2.0 Release Feet.osd\FeetClaviclesFront</Data>
+        </Slider>
+        <Slider name="HipsAndLegsDistanceApart p|n" invert="false" small="0" big="0">
+            <Data name="FeetHipsAndLegsDistanceApart p|n" target="Feet">UBE SE 2.0 Release Feet.osd\FeetHipsAndLegsDistanceApart p|n</Data>
+            <Data name="pumpsHipsAndLegsDistanceApart p|n" target="pumps" local="true">Pumps.osd\pumpsHipsAndLegsDistanceApart p|n</Data>
+            <Data name="pumps MetalHipsAndLegsDistanceApart p|n" target="pumps Metal" local="true">Pumps.osd\pumps MetalHipsAndLegsDistanceApart p|n</Data>
+        </Slider>
+        <Slider name="ShinSize p|n" invert="false" small="0" big="0">
+            <Data name="FeetShinSize p|n" target="Feet">UBE SE 2.0 Release Feet.osd\FeetShinSize p|n</Data>
+            <Data name="pumpsShinSize p|n" target="pumps" local="true">Pumps.osd\pumpsShinSize p|n</Data>
+            <Data name="pumps MetalShinSize p|n" target="pumps Metal" local="true">Pumps.osd\pumps MetalShinSize p|n</Data>
+        </Slider>
+        <Slider name="Shin_Forward" invert="false" small="0" big="0">
+            <Data name="FeetShin_Forward" target="Feet">UBE SE 2.0 Release Feet.osd\FeetShin_Forward</Data>
+        </Slider>
+        <Slider name="Bowed_Calves" invert="false" small="0" big="0">
+            <Data name="FeetBowed_Calves" target="Feet">UBE SE 2.0 Release Feet.osd\FeetBowed_Calves</Data>
+            <Data name="pumpsBowed_Calves" target="pumps" local="true">Pumps.osd\pumpsBowed_Calves</Data>
+            <Data name="pumps MetalBowed_Calves" target="pumps Metal" local="true">Pumps.osd\pumps MetalBowed_Calves</Data>
+        </Slider>
+        <Slider name="AnkleThickness p|n" invert="false" small="0" big="0">
+            <Data name="FeetAnkleThickness p|n" target="Feet">UBE SE 2.0 Release Feet.osd\FeetAnkleThickness p|n</Data>
+            <Data name="pumpsAnkleThickness p|n" target="pumps" local="true">Pumps.osd\pumpsAnkleThickness p|n</Data>
+            <Data name="pumps MetalAnkleThickness p|n" target="pumps Metal" local="true">Pumps.osd\pumps MetalAnkleThickness p|n</Data>
+        </Slider>
+        <Slider name="Thicc_calves" invert="false" small="0" big="0">
+            <Data name="FeetThicc_calves" target="Feet">UBE SE 2.0 Release Feet.osd\FeetThicc_calves</Data>
+            <Data name="pumpsThicc_calves" target="pumps" local="true">Pumps.osd\pumpsThicc_calves</Data>
+            <Data name="pumps MetalThicc_calves" target="pumps Metal" local="true">Pumps.osd\pumps MetalThicc_calves</Data>
+        </Slider>
+        <Slider name="FeetSize n|p" invert="false" small="0" big="0">
+            <Data name="FeetFeetSize n|p" target="Feet">UBE SE 2.0 Release Feet.osd\FeetFeetSize n|p</Data>
+            <Data name="pumpsFeetSize n|p" target="pumps" local="true">Pumps.osd\pumpsFeetSize n|p</Data>
+            <Data name="pumps MetalFeetSize n|p" target="pumps Metal" local="true">Pumps.osd\pumps MetalFeetSize n|p</Data>
+        </Slider>
+        <Slider name="Normals_recalc" invert="false" small="0" big="0" hidden="true">
+            <Data name="FeetNormals_recalc" target="Feet">UBE SE 2.0 Release Feet.osd\FeetNormals_recalc</Data>
+        </Slider>
+        <Slider name="ToeNailsZap" invert="false" small="0" big="0" zap="true">
+            <Data name="FeetToeNailsZap" target="Feet">UBE SE 2.0 Release Feet.osd\FeetToeNailsZap</Data>
+        </Slider>
+        <Slider name="ToeNails_Length" invert="false" small="0" big="0">
+            <Data name="FeetToeNails_Length" target="Feet">UBE SE 2.0 Release Feet.osd\FeetToeNails_Length</Data>
+            <Data name="pumpsToeNails_Length" target="pumps" local="true">Pumps.osd\pumpsToeNails_Length</Data>
+        </Slider>
+        <Slider name="Claw_ToeNails" invert="false" small="0" big="0">
+            <Data name="FeetClaw_ToeNails" target="Feet">UBE SE 2.0 Release Feet.osd\FeetClaw_ToeNails</Data>
+            <Data name="pumpsClaw_ToeNails" target="pumps" local="true">Pumps.osd\pumpsClaw_ToeNails</Data>
+        </Slider>
+        <Slider name="HiHeelz_CBBE" invert="false" small="0" big="0" hidden="true">
+            <Data name="FeetHiHeelz_CBBE" target="Feet">UBE SE 2.0 Release Feet.osd\FeetHiHeelz_CBBE</Data>
+            <Data name="pumpsHiHeelz_CBBE" target="pumps" local="true">Pumps.osd\pumpsHiHeelz_CBBE</Data>
+            <Data name="pumps MetalHiHeelz_CBBE" target="pumps Metal" local="true">Pumps.osd\pumps MetalHiHeelz_CBBE</Data>
+        </Slider>
+        <Slider name="HiHeelz_CBBE_to_UBE" invert="false" small="0" big="0" hidden="true">
+            <Data name="FeetHiHeelz_CBBE_to_UBE" target="Feet">UBE SE 2.0 Release Feet.osd\FeetHiHeelz_CBBE_to_UBE</Data>
+            <Data name="pumpsHiHeelz_CBBE_to_UBE" target="pumps" local="true">Pumps.osd\pumpsHiHeelz_CBBE_to_UBE</Data>
+            <Data name="pumps MetalHiHeelz_CBBE_to_UBE" target="pumps Metal" local="true">Pumps.osd\pumps MetalHiHeelz_CBBE_to_UBE</Data>
+        </Slider>
+    </SliderSet>
+    <SliderSet name="Off Duty UBE - Shirt">
+        <DataFolder>OffDutyUBE</DataFolder>
+        <SourceFile>Shirt.nif</SourceFile>
+        <OutputPath>meshes\!UBE\OffDuty</OutputPath>
+        <OutputFile GenWeights="true" PreventMorphFile="false" KeepZappedShapes="false">Shirt</OutputFile>
+        <Shape target="VirtualBody">VirtualBody</Shape>
+        <Shape target="VirtualGround">VirtualGround</Shape>
+        <Shape target="shirt">shirt</Shape>
+        <Slider name="BiggerBody_ForOutfits" invert="false" small="0" big="0">
+            <Data name="VirtualBodyBiggerBody_ForOutfits" target="VirtualBody" local="true">Shirt.osd\VirtualBodyBiggerBody_ForOutfits</Data>
+        </Slider>
+        <Slider name="Amazon" invert="false" small="0" big="0">
+            <Data name="shirtAmazon" target="shirt" local="true">Shirt.osd\shirtAmazon</Data>
+            <Data name="VirtualBodyAmazon" target="VirtualBody" local="true">Shirt.osd\VirtualBodyAmazon</Data>
+        </Slider>
+        <Slider name="FitnessDetails_2.0" invert="false" small="0" big="0">
+            <Data name="shirtFitnessDetails_2.0" target="shirt" local="true">Shirt.osd\shirtFitnessDetails_2.0</Data>
+            <Data name="VirtualBodyFitnessDetails_2.0" target="VirtualBody" local="true">Shirt.osd\VirtualBodyFitnessDetails_2.0</Data>
+        </Slider>
+        <Slider name="Skinny2.0" invert="false" small="0" big="0">
+            <Data name="VirtualBodySkinny2.0" target="VirtualBody" local="true">Shirt.osd\VirtualBodySkinny2.0</Data>
+        </Slider>
+        <Slider name="SquarePeg3d" invert="false" small="0" big="0">
+            <Data name="shirtSquarePeg3d" target="shirt" local="true">Shirt.osd\shirtSquarePeg3d</Data>
+            <Data name="VirtualBodySquarePeg3d" target="VirtualBody" local="true">Shirt.osd\VirtualBodySquarePeg3d</Data>
+        </Slider>
+        <Slider name="TBD  2.0" invert="false" small="0" big="0">
+            <Data name="shirtTBD  2.0" target="shirt" local="true">Shirt.osd\shirtTBD  2.0</Data>
+            <Data name="VirtualBodyTBD  2.0" target="VirtualBody" local="true">Shirt.osd\VirtualBodyTBD  2.0</Data>
+        </Slider>
+        <Slider name="Donaught" invert="false" small="0" big="0">
+            <Data name="shirtDonaught" target="shirt" local="true">Shirt.osd\shirtDonaught</Data>
+            <Data name="VirtualBodyDonaught" target="VirtualBody" local="true">Shirt.osd\VirtualBodyDonaught</Data>
+        </Slider>
+        <Slider name="Juicy_body" invert="false" small="0" big="0">
+            <Data name="shirtJuicy_body" target="shirt" local="true">Shirt.osd\shirtJuicy_body</Data>
+            <Data name="VirtualBodyJuicy_body" target="VirtualBody" local="true">Shirt.osd\VirtualBodyJuicy_body</Data>
+        </Slider>
+        <Slider name="Peachy" invert="false" small="0" big="0">
+            <Data name="shirtPeachy" target="shirt" local="true">Shirt.osd\shirtPeachy</Data>
+            <Data name="VirtualBodyPeachy" target="VirtualBody" local="true">Shirt.osd\VirtualBodyPeachy</Data>
+        </Slider>
+        <Slider name="Venus" invert="false" small="0" big="0">
+            <Data name="shirtVenus" target="shirt" local="true">Shirt.osd\shirtVenus</Data>
+            <Data name="VirtualBodyVenus" target="VirtualBody" local="true">Shirt.osd\VirtualBodyVenus</Data>
+        </Slider>
+        <Slider name="Upper_TorsoSize n|p" invert="false" small="0" big="0">
+            <Data name="shirtUpper_TorsoSize n|p" target="shirt" local="true">Shirt.osd\shirtUpper_TorsoSize n|p</Data>
+            <Data name="VirtualBodyUpper_TorsoSize n|p" target="VirtualBody" local="true">Shirt.osd\VirtualBodyUpper_TorsoSize n|p</Data>
+        </Slider>
+        <Slider name="ClaviclesFront" invert="false" small="0" big="0">
+            <Data name="VirtualBodyClaviclesFront" target="VirtualBody" local="true">Shirt.osd\VirtualBodyClaviclesFront</Data>
+        </Slider>
+        <Slider name="SternumDepth n|p" invert="false" small="0" big="0">
+            <Data name="VirtualBodySternumDepth n|p" target="VirtualBody" local="true">Shirt.osd\VirtualBodySternumDepth n|p</Data>
+        </Slider>
+        <Slider name="RibcageSize n|p" invert="false" small="0" big="0">
+            <Data name="VirtualBodyRibcageSize n|p" target="VirtualBody" local="true">Shirt.osd\VirtualBodyRibcageSize n|p</Data>
+        </Slider>
+        <Slider name="Big_SaggyBreasts" invert="false" small="0" big="0">
+            <Data name="shirtBig_SaggyBreasts" target="shirt" local="true">Shirt.osd\shirtBig_SaggyBreasts</Data>
+        </Slider>
+        <Slider name="Juicy_breasts" invert="false" small="0" big="0">
+            <Data name="shirtJuicy_breasts" target="shirt" local="true">Shirt.osd\shirtJuicy_breasts</Data>
+        </Slider>
+        <Slider name="BreastsTBD" invert="false" small="0" big="0">
+            <Data name="shirtBreastsTBD" target="shirt" local="true">Shirt.osd\shirtBreastsTBD</Data>
+            <Data name="VirtualBodyBreastsTBD" target="VirtualBody" local="true">Shirt.osd\VirtualBodyBreastsTBD</Data>
+        </Slider>
+        <Slider name="MusclyArms" invert="false" small="0" big="0">
+            <Data name="shirtMusclyArms" target="shirt" local="true">Shirt.osd\shirtMusclyArms</Data>
+        </Slider>
+        <Slider name="ShoulderWidthBig" invert="false" small="0" big="0">
+            <Data name="shirtShoulderWidthBig" target="shirt" local="true">Shirt.osd\shirtShoulderWidthBig</Data>
+        </Slider>
+        <Slider name="Deltoidmuscles" invert="false" small="0" big="0">
+            <Data name="shirtDeltoidmuscles" target="shirt" local="true">Shirt.osd\shirtDeltoidmuscles</Data>
+        </Slider>
+        <Slider name="Arms_width" invert="false" small="0" big="0">
+            <Data name="shirtArms_width" target="shirt" local="true">Shirt.osd\shirtArms_width</Data>
+            <Data name="VirtualBodyArms_width" target="VirtualBody" local="true">Shirt.osd\VirtualBodyArms_width</Data>
+        </Slider>
+        <Slider name="UpperArmSize n|p" invert="false" small="0" big="0">
+            <Data name="shirtUpperArmSize n|p" target="shirt" local="true">Shirt.osd\shirtUpperArmSize n|p</Data>
+        </Slider>
+        <Slider name="Triceps" invert="false" small="0" big="0">
+            <Data name="shirtTriceps" target="shirt" local="true">Shirt.osd\shirtTriceps</Data>
+        </Slider>
+        <Slider name="Biceps" invert="false" small="0" big="0">
+            <Data name="shirtBiceps" target="shirt" local="true">Shirt.osd\shirtBiceps</Data>
+        </Slider>
+        <Slider name="Thicc_forearms" invert="false" small="0" big="0">
+            <Data name="shirtThicc_forearms" target="shirt" local="true">Shirt.osd\shirtThicc_forearms</Data>
+        </Slider>
+        <Slider name="ForearmSize" invert="false" small="0" big="0">
+            <Data name="shirtForearmSize" target="shirt" local="true">Shirt.osd\shirtForearmSize</Data>
+        </Slider>
+        <Slider name="SpineMuscles" invert="false" small="0" big="0">
+            <Data name="shirtSpineMuscles" target="shirt" local="true">Shirt.osd\shirtSpineMuscles</Data>
+            <Data name="VirtualBodySpineMuscles" target="VirtualBody" local="true">Shirt.osd\VirtualBodySpineMuscles</Data>
+        </Slider>
+        <Slider name="ScapulaDepth" invert="false" small="0" big="0">
+            <Data name="VirtualBodyScapulaDepth" target="VirtualBody" local="true">Shirt.osd\VirtualBodyScapulaDepth</Data>
+        </Slider>
+        <Slider name="LatsSize" invert="false" small="0" big="0">
+            <Data name="VirtualBodyLatsSize" target="VirtualBody" local="true">Shirt.osd\VirtualBodyLatsSize</Data>
+        </Slider>
+        <Slider name="BackDepth n|p" invert="false" small="0" big="0">
+            <Data name="VirtualBodyBackDepth n|p" target="VirtualBody" local="true">Shirt.osd\VirtualBodyBackDepth n|p</Data>
+        </Slider>
+        <Slider name="BackValley" invert="false" small="0" big="0">
+            <Data name="shirtBackValley" target="shirt" local="true">Shirt.osd\shirtBackValley</Data>
+            <Data name="VirtualBodyBackValley" target="VirtualBody" local="true">Shirt.osd\VirtualBodyBackValley</Data>
+        </Slider>
+        <Slider name="BackFatFolds" invert="false" small="0" big="0">
+            <Data name="VirtualBodyBackFatFolds" target="VirtualBody" local="true">Shirt.osd\VirtualBodyBackFatFolds</Data>
+        </Slider>
+        <Slider name="BackUnderArmpitsFatFolds" invert="false" small="0" big="0">
+            <Data name="VirtualBodyBackUnderArmpitsFatFolds" target="VirtualBody" local="true">Shirt.osd\VirtualBodyBackUnderArmpitsFatFolds</Data>
+        </Slider>
+        <Slider name="WaistLine n|p" invert="false" small="0" big="0">
+            <Data name="VirtualBodyWaistLine n|p" target="VirtualBody" local="true">Shirt.osd\VirtualBodyWaistLine n|p</Data>
+        </Slider>
+        <Slider name="WaistThickness n|p" invert="false" small="0" big="0">
+            <Data name="VirtualBodyWaistThickness n|p" target="VirtualBody" local="true">Shirt.osd\VirtualBodyWaistThickness n|p</Data>
+        </Slider>
+        <Slider name="FrontRibsProminence" invert="false" small="0" big="0">
+            <Data name="VirtualBodyFrontRibsProminence" target="VirtualBody" local="true">Shirt.osd\VirtualBodyFrontRibsProminence</Data>
+        </Slider>
+        <Slider name="BellyCenterDepth n|p" invert="false" small="0" big="0">
+            <Data name="VirtualBodyBellyCenterDepth n|p" target="VirtualBody" local="true">Shirt.osd\VirtualBodyBellyCenterDepth n|p</Data>
+        </Slider>
+        <Slider name="BellyLowerDepth n|p" invert="false" small="0" big="0">
+            <Data name="VirtualBodyBellyLowerDepth n|p" target="VirtualBody" local="true">Shirt.osd\VirtualBodyBellyLowerDepth n|p</Data>
+        </Slider>
+        <Slider name="BellyWidth n|p" invert="false" small="0" big="0">
+            <Data name="VirtualBodyBellyWidth n|p" target="VirtualBody" local="true">Shirt.osd\VirtualBodyBellyWidth n|p</Data>
+        </Slider>
+        <Slider name="ExternalObliqueStraighten" invert="false" small="0" big="0">
+            <Data name="VirtualBodyExternalObliqueStraighten" target="VirtualBody" local="true">Shirt.osd\VirtualBodyExternalObliqueStraighten</Data>
+        </Slider>
+        <Slider name="Belly_lower_crease" invert="false" small="0" big="0">
+            <Data name="VirtualBodyBelly_lower_crease" target="VirtualBody" local="true">Shirt.osd\VirtualBodyBelly_lower_crease</Data>
+        </Slider>
+        <Slider name="BellyFatty" invert="false" small="0" big="0">
+            <Data name="VirtualBodyBellyFatty" target="VirtualBody" local="true">Shirt.osd\VirtualBodyBellyFatty</Data>
+        </Slider>
+        <Slider name="SoftBelly" invert="false" small="0" big="0">
+            <Data name="VirtualBodySoftBelly" target="VirtualBody" local="true">Shirt.osd\VirtualBodySoftBelly</Data>
+        </Slider>
+        <Slider name="LessProminentAbs" invert="false" small="0" big="0">
+            <Data name="VirtualBodyLessProminentAbs" target="VirtualBody" local="true">Shirt.osd\VirtualBodyLessProminentAbs</Data>
+        </Slider>
+        <Slider name="RectusOuterDepth" invert="false" small="0" big="0">
+            <Data name="VirtualBodyRectusOuterDepth" target="VirtualBody" local="true">Shirt.osd\VirtualBodyRectusOuterDepth</Data>
+        </Slider>
+        <Slider name="AbsAsymmetry n|p" invert="false" small="0" big="0">
+            <Data name="VirtualBodyAbsAsymmetry n|p" target="VirtualBody" local="true">Shirt.osd\VirtualBodyAbsAsymmetry n|p</Data>
+        </Slider>
+        <Slider name="HigherAbs" invert="false" small="0" big="0">
+            <Data name="VirtualBodyHigherAbs" target="VirtualBody" local="true">Shirt.osd\VirtualBodyHigherAbs</Data>
+        </Slider>
+        <Slider name="CentralAbs" invert="false" small="0" big="0">
+            <Data name="VirtualBodyCentralAbs" target="VirtualBody" local="true">Shirt.osd\VirtualBodyCentralAbs</Data>
+        </Slider>
+        <Slider name="LowerAbs" invert="false" small="0" big="0">
+            <Data name="VirtualBodyLowerAbs" target="VirtualBody" local="true">Shirt.osd\VirtualBodyLowerAbs</Data>
+        </Slider>
+        <Slider name="AponeurosisExternalOblique" invert="false" small="0" big="0">
+            <Data name="VirtualBodyAponeurosisExternalOblique" target="VirtualBody" local="true">Shirt.osd\VirtualBodyAponeurosisExternalOblique</Data>
+        </Slider>
+        <Slider name="PregnancyBelly" invert="false" small="0" big="0">
+            <Data name="VirtualBodyPregnancyBelly" target="VirtualBody" local="true">Shirt.osd\VirtualBodyPregnancyBelly</Data>
+        </Slider>
+        <Slider name="HipSize p|n" invert="false" small="0" big="0">
+            <Data name="shirtHipSize p|n" target="shirt" local="true">Shirt.osd\shirtHipSize p|n</Data>
+            <Data name="VirtualBodyHipSize p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyHipSize p|n</Data>
+        </Slider>
+        <Slider name="HipsAndLegsDistanceApart p|n" invert="false" small="0" big="0">
+            <Data name="shirtHipsAndLegsDistanceApart p|n" target="shirt" local="true">Shirt.osd\shirtHipsAndLegsDistanceApart p|n</Data>
+            <Data name="VirtualBodyHipsAndLegsDistanceApart p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyHipsAndLegsDistanceApart p|n</Data>
+        </Slider>
+        <Slider name="HipHeight p|n" invert="false" small="0" big="0">
+            <Data name="shirtHipHeight p|n" target="shirt" local="true">Shirt.osd\shirtHipHeight p|n</Data>
+            <Data name="VirtualBodyHipHeight p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyHipHeight p|n</Data>
+        </Slider>
+        <Slider name="HipWideSideway p|n" invert="false" small="0" big="0">
+            <Data name="shirtHipWideSideway p|n" target="shirt" local="true">Shirt.osd\shirtHipWideSideway p|n</Data>
+            <Data name="VirtualBodyHipWideSideway p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyHipWideSideway p|n</Data>
+        </Slider>
+        <Slider name="SmoothHips" invert="false" small="0" big="0">
+            <Data name="shirtSmoothHips" target="shirt" local="true">Shirt.osd\shirtSmoothHips</Data>
+            <Data name="VirtualBodySmoothHips" target="VirtualBody" local="true">Shirt.osd\VirtualBodySmoothHips</Data>
+        </Slider>
+        <Slider name="HipPointyBones" invert="false" small="0" big="0">
+            <Data name="shirtHipPointyBones" target="shirt" local="true">Shirt.osd\shirtHipPointyBones</Data>
+            <Data name="VirtualBodyHipPointyBones" target="VirtualBody" local="true">Shirt.osd\VirtualBodyHipPointyBones</Data>
+        </Slider>
+        <Slider name="Hipbone p|n" invert="false" small="0" big="0">
+            <Data name="shirtHipbone p|n" target="shirt" local="true">Shirt.osd\shirtHipbone p|n</Data>
+            <Data name="VirtualBodyHipbone p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyHipbone p|n</Data>
+        </Slider>
+        <Slider name="Hip_Upper_Width n|p" invert="false" small="0" big="0">
+            <Data name="shirtHip_Upper_Width n|p" target="shirt" local="true">Shirt.osd\shirtHip_Upper_Width n|p</Data>
+            <Data name="VirtualBodyHip_Upper_Width n|p" target="VirtualBody" local="true">Shirt.osd\VirtualBodyHip_Upper_Width n|p</Data>
+        </Slider>
+        <Slider name="Hip_Wide" invert="false" small="0" big="0">
+            <Data name="shirtHip_Wide" target="shirt" local="true">Shirt.osd\shirtHip_Wide</Data>
+            <Data name="VirtualBodyHip_Wide" target="VirtualBody" local="true">Shirt.osd\VirtualBodyHip_Wide</Data>
+        </Slider>
+        <Slider name="Hip_narrow" invert="false" small="0" big="0">
+            <Data name="shirtHip_narrow" target="shirt" local="true">Shirt.osd\shirtHip_narrow</Data>
+            <Data name="VirtualBodyHip_narrow" target="VirtualBody" local="true">Shirt.osd\VirtualBodyHip_narrow</Data>
+        </Slider>
+        <Slider name="HipsOuterBonesFatty" invert="false" small="0" big="0">
+            <Data name="shirtHipsOuterBonesFatty" target="shirt" local="true">Shirt.osd\shirtHipsOuterBonesFatty</Data>
+            <Data name="VirtualBodyHipsOuterBonesFatty" target="VirtualBody" local="true">Shirt.osd\VirtualBodyHipsOuterBonesFatty</Data>
+        </Slider>
+        <Slider name="HipsSideMuscles" invert="false" small="0" big="0">
+            <Data name="shirtHipsSideMuscles" target="shirt" local="true">Shirt.osd\shirtHipsSideMuscles</Data>
+            <Data name="VirtualBodyHipsSideMuscles" target="VirtualBody" local="true">Shirt.osd\VirtualBodyHipsSideMuscles</Data>
+        </Slider>
+        <Slider name="SacralDimples" invert="false" small="0" big="0">
+            <Data name="shirtSacralDimples" target="shirt" local="true">Shirt.osd\shirtSacralDimples</Data>
+            <Data name="VirtualBodySacralDimples" target="VirtualBody" local="true">Shirt.osd\VirtualBodySacralDimples</Data>
+        </Slider>
+        <Slider name="GreaterTrochanterBone" invert="false" small="0" big="0">
+            <Data name="shirtGreaterTrochanterBone" target="shirt" local="true">Shirt.osd\shirtGreaterTrochanterBone</Data>
+            <Data name="VirtualBodyGreaterTrochanterBone" target="VirtualBody" local="true">Shirt.osd\VirtualBodyGreaterTrochanterBone</Data>
+        </Slider>
+        <Slider name="GluteSize p|n" invert="false" small="0" big="0">
+            <Data name="shirtGluteSize p|n" target="shirt" local="true">Shirt.osd\shirtGluteSize p|n</Data>
+            <Data name="VirtualBodyGluteSize p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyGluteSize p|n</Data>
+        </Slider>
+        <Slider name="GluteHeight p|n" invert="false" small="0" big="0">
+            <Data name="shirtGluteHeight p|n" target="shirt" local="true">Shirt.osd\shirtGluteHeight p|n</Data>
+            <Data name="VirtualBodyGluteHeight p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyGluteHeight p|n</Data>
+        </Slider>
+        <Slider name="GluteSpread p|n" invert="false" small="0" big="0">
+            <Data name="shirtGluteSpread p|n" target="shirt" local="true">Shirt.osd\shirtGluteSpread p|n</Data>
+            <Data name="VirtualBodyGluteSpread p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyGluteSpread p|n</Data>
+        </Slider>
+        <Slider name="GluteStretch p|n" invert="false" small="0" big="0">
+            <Data name="shirtGluteStretch p|n" target="shirt" local="true">Shirt.osd\shirtGluteStretch p|n</Data>
+            <Data name="VirtualBodyGluteStretch p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyGluteStretch p|n</Data>
+        </Slider>
+        <Slider name="GluteTwistX p|n" invert="false" small="0" big="0">
+            <Data name="shirtGluteTwistX p|n" target="shirt" local="true">Shirt.osd\shirtGluteTwistX p|n</Data>
+            <Data name="VirtualBodyGluteTwistX p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyGluteTwistX p|n</Data>
+        </Slider>
+        <Slider name="GluteOuterHeight p|n" invert="false" small="0" big="0">
+            <Data name="shirtGluteOuterHeight p|n" target="shirt" local="true">Shirt.osd\shirtGluteOuterHeight p|n</Data>
+            <Data name="VirtualBodyGluteOuterHeight p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyGluteOuterHeight p|n</Data>
+        </Slider>
+        <Slider name="GluteSeparateWidth p|n" invert="false" small="0" big="0">
+            <Data name="shirtGluteSeparateWidth p|n" target="shirt" local="true">Shirt.osd\shirtGluteSeparateWidth p|n</Data>
+            <Data name="VirtualBodyGluteSeparateWidth p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyGluteSeparateWidth p|n</Data>
+        </Slider>
+        <Slider name="GlutesUpperDepth p|n" invert="false" small="0" big="0">
+            <Data name="shirtGlutesUpperDepth p|n" target="shirt" local="true">Shirt.osd\shirtGlutesUpperDepth p|n</Data>
+            <Data name="VirtualBodyGlutesUpperDepth p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyGlutesUpperDepth p|n</Data>
+        </Slider>
+        <Slider name="GluteUpperWidth p|n" invert="false" small="0" big="0">
+            <Data name="shirtGluteUpperWidth p|n" target="shirt" local="true">Shirt.osd\shirtGluteUpperWidth p|n</Data>
+            <Data name="VirtualBodyGluteUpperWidth p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyGluteUpperWidth p|n</Data>
+        </Slider>
+        <Slider name="GluteLower" invert="false" small="0" big="0">
+            <Data name="shirtGluteLower" target="shirt" local="true">Shirt.osd\shirtGluteLower</Data>
+            <Data name="VirtualBodyGluteLower" target="VirtualBody" local="true">Shirt.osd\VirtualBodyGluteLower</Data>
+        </Slider>
+        <Slider name="GluteLowerHeight p|n" invert="false" small="0" big="0">
+            <Data name="shirtGluteLowerHeight p|n" target="shirt" local="true">Shirt.osd\shirtGluteLowerHeight p|n</Data>
+            <Data name="VirtualBodyGluteLowerHeight p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyGluteLowerHeight p|n</Data>
+        </Slider>
+        <Slider name="GluteLowerWidth p|n" invert="false" small="0" big="0">
+            <Data name="shirtGluteLowerWidth p|n" target="shirt" local="true">Shirt.osd\shirtGluteLowerWidth p|n</Data>
+            <Data name="VirtualBodyGluteLowerWidth p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyGluteLowerWidth p|n</Data>
+        </Slider>
+        <Slider name="GluteInnerHeight p|n" invert="false" small="0" big="0">
+            <Data name="shirtGluteInnerHeight p|n" target="shirt" local="true">Shirt.osd\shirtGluteInnerHeight p|n</Data>
+            <Data name="VirtualBodyGluteInnerHeight p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyGluteInnerHeight p|n</Data>
+        </Slider>
+        <Slider name="Glutes_tighter" invert="false" small="0" big="0">
+            <Data name="shirtGlutes_tighter" target="shirt" local="true">Shirt.osd\shirtGlutes_tighter</Data>
+            <Data name="VirtualBodyGlutes_tighter" target="VirtualBody" local="true">Shirt.osd\VirtualBodyGlutes_tighter</Data>
+        </Slider>
+        <Slider name="GluteusDefinition" invert="false" small="0" big="0">
+            <Data name="shirtGluteusDefinition" target="shirt" local="true">Shirt.osd\shirtGluteusDefinition</Data>
+            <Data name="VirtualBodyGluteusDefinition" target="VirtualBody" local="true">Shirt.osd\VirtualBodyGluteusDefinition</Data>
+        </Slider>
+        <Slider name="UpperThighsSizeBig" invert="false" small="0" big="0">
+            <Data name="shirtUpperThighsSizeBig" target="shirt" local="true">Shirt.osd\shirtUpperThighsSizeBig</Data>
+            <Data name="VirtualBodyUpperThighsSizeBig" target="VirtualBody" local="true">Shirt.osd\VirtualBodyUpperThighsSizeBig</Data>
+        </Slider>
+        <Slider name="LowerThighsSizeBig" invert="false" small="0" big="0">
+            <Data name="shirtLowerThighsSizeBig" target="shirt" local="true">Shirt.osd\shirtLowerThighsSizeBig</Data>
+            <Data name="VirtualBodyLowerThighsSizeBig" target="VirtualBody" local="true">Shirt.osd\VirtualBodyLowerThighsSizeBig</Data>
+        </Slider>
+        <Slider name="UpperThighsSizeSmall" invert="false" small="0" big="0">
+            <Data name="shirtUpperThighsSizeSmall" target="shirt" local="true">Shirt.osd\shirtUpperThighsSizeSmall</Data>
+            <Data name="VirtualBodyUpperThighsSizeSmall" target="VirtualBody" local="true">Shirt.osd\VirtualBodyUpperThighsSizeSmall</Data>
+        </Slider>
+        <Slider name="LowerThighsSizeSmall" invert="false" small="0" big="0">
+            <Data name="shirtLowerThighsSizeSmall" target="shirt" local="true">Shirt.osd\shirtLowerThighsSizeSmall</Data>
+            <Data name="VirtualBodyLowerThighsSizeSmall" target="VirtualBody" local="true">Shirt.osd\VirtualBodyLowerThighsSizeSmall</Data>
+        </Slider>
+        <Slider name="UpperThighsChubby" invert="false" small="0" big="0">
+            <Data name="shirtUpperThighsChubby" target="shirt" local="true">Shirt.osd\shirtUpperThighsChubby</Data>
+            <Data name="VirtualBodyUpperThighsChubby" target="VirtualBody" local="true">Shirt.osd\VirtualBodyUpperThighsChubby</Data>
+        </Slider>
+        <Slider name="ThighApart" invert="false" small="0" big="0">
+            <Data name="shirtThighApart" target="shirt" local="true">Shirt.osd\shirtThighApart</Data>
+            <Data name="VirtualBodyThighApart" target="VirtualBody" local="true">Shirt.osd\VirtualBodyThighApart</Data>
+        </Slider>
+        <Slider name="ThighBackDepth" invert="false" small="0" big="0">
+            <Data name="shirtThighBackDepth" target="shirt" local="true">Shirt.osd\shirtThighBackDepth</Data>
+            <Data name="VirtualBodyThighBackDepth" target="VirtualBody" local="true">Shirt.osd\VirtualBodyThighBackDepth</Data>
+        </Slider>
+        <Slider name="UpperThighsDepth" invert="false" small="0" big="0">
+            <Data name="shirtUpperThighsDepth" target="shirt" local="true">Shirt.osd\shirtUpperThighsDepth</Data>
+            <Data name="VirtualBodyUpperThighsDepth" target="VirtualBody" local="true">Shirt.osd\VirtualBodyUpperThighsDepth</Data>
+        </Slider>
+        <Slider name="ThighFrontDepth" invert="false" small="0" big="0">
+            <Data name="shirtThighFrontDepth" target="shirt" local="true">Shirt.osd\shirtThighFrontDepth</Data>
+            <Data name="VirtualBodyThighFrontDepth" target="VirtualBody" local="true">Shirt.osd\VirtualBodyThighFrontDepth</Data>
+        </Slider>
+        <Slider name="LowerOuterThighSize Bigger" invert="false" small="0" big="0">
+            <Data name="shirtLowerOuterThighSize Bigger" target="shirt" local="true">Shirt.osd\shirtLowerOuterThighSize Bigger</Data>
+            <Data name="VirtualBodyLowerOuterThighSize Bigger" target="VirtualBody" local="true">Shirt.osd\VirtualBodyLowerOuterThighSize Bigger</Data>
+        </Slider>
+        <Slider name="ThighsOuter big" invert="false" small="0" big="0">
+            <Data name="shirtThighsOuter big" target="shirt" local="true">Shirt.osd\shirtThighsOuter big</Data>
+            <Data name="VirtualBodyThighsOuter big" target="VirtualBody" local="true">Shirt.osd\VirtualBodyThighsOuter big</Data>
+        </Slider>
+        <Slider name="ThighsOuter small" invert="false" small="0" big="0">
+            <Data name="shirtThighsOuter small" target="shirt" local="true">Shirt.osd\shirtThighsOuter small</Data>
+            <Data name="VirtualBodyThighsOuter small" target="VirtualBody" local="true">Shirt.osd\VirtualBodyThighsOuter small</Data>
+        </Slider>
+        <Slider name="RectusFemoris" invert="false" small="0" big="0">
+            <Data name="shirtRectusFemoris" target="shirt" local="true">Shirt.osd\shirtRectusFemoris</Data>
+            <Data name="VirtualBodyRectusFemoris" target="VirtualBody" local="true">Shirt.osd\VirtualBodyRectusFemoris</Data>
+        </Slider>
+        <Slider name="VastusLateralis" invert="false" small="0" big="0">
+            <Data name="shirtVastusLateralis" target="shirt" local="true">Shirt.osd\shirtVastusLateralis</Data>
+            <Data name="VirtualBodyVastusLateralis" target="VirtualBody" local="true">Shirt.osd\VirtualBodyVastusLateralis</Data>
+        </Slider>
+        <Slider name="IllotibialTract" invert="false" small="0" big="0">
+            <Data name="shirtIllotibialTract" target="shirt" local="true">Shirt.osd\shirtIllotibialTract</Data>
+            <Data name="VirtualBodyIllotibialTract" target="VirtualBody" local="true">Shirt.osd\VirtualBodyIllotibialTract</Data>
+        </Slider>
+        <Slider name="GluteFlex_L" invert="false" small="0" big="0" hidden="true">
+            <Data name="shirtGluteFlex_L" target="shirt" local="true">Shirt.osd\shirtGluteFlex_L</Data>
+            <Data name="VirtualBodyGluteFlex_L" target="VirtualBody" local="true">Shirt.osd\VirtualBodyGluteFlex_L</Data>
+        </Slider>
+        <Slider name="GluteFlex_R" invert="false" small="0" big="0" hidden="true">
+            <Data name="shirtGluteFlex_R" target="shirt" local="true">Shirt.osd\shirtGluteFlex_R</Data>
+            <Data name="VirtualBodyGluteFlex_R" target="VirtualBody" local="true">Shirt.osd\VirtualBodyGluteFlex_R</Data>
+        </Slider>
+        <Slider name="ThighsFlex_L" invert="false" small="0" big="0" hidden="true">
+            <Data name="VirtualBodyThighsFlex_L" target="VirtualBody" local="true">Shirt.osd\VirtualBodyThighsFlex_L</Data>
+        </Slider>
+        <Slider name="ThighsFlex_R" invert="false" small="0" big="0" hidden="true">
+            <Data name="shirtThighsFlex_R" target="shirt" local="true">Shirt.osd\shirtThighsFlex_R</Data>
+            <Data name="VirtualBodyThighsFlex_R" target="VirtualBody" local="true">Shirt.osd\VirtualBodyThighsFlex_R</Data>
+        </Slider>
+        <Slider name="AbsFlex" invert="false" small="0" big="0" hidden="true">
+            <Data name="VirtualBodyAbsFlex" target="VirtualBody" local="true">Shirt.osd\VirtualBodyAbsFlex</Data>
+        </Slider>
+        <Slider name="Normals_recalc" invert="false" small="0" big="0" hidden="true">
+            <Data name="VirtualBodyNormals_recalc" target="VirtualBody" local="true">Shirt.osd\VirtualBodyNormals_recalc</Data>
+        </Slider>
+        <Slider name="BiggerBelly_ForOutfits" invert="false" small="0" big="0">
+            <Data name="VirtualBodyBiggerBelly_ForOutfits" target="VirtualBody" local="true">Shirt.osd\VirtualBodyBiggerBelly_ForOutfits</Data>
+        </Slider>
+        <Slider name="BiggerLowerSpine_ForOutfits" invert="false" small="0" big="0">
+            <Data name="VirtualBodyBiggerLowerSpine_ForOutfits" target="VirtualBody" local="true">Shirt.osd\VirtualBodyBiggerLowerSpine_ForOutfits</Data>
+        </Slider>
+        <Slider name="BiggerHips_ForOutfits" invert="false" small="0" big="0">
+            <Data name="VirtualBodyBiggerHips_ForOutfits" target="VirtualBody" local="true">Shirt.osd\VirtualBodyBiggerHips_ForOutfits</Data>
+        </Slider>
+        <Slider name="BiggerButt_ForOutfits" invert="false" small="0" big="0">
+            <Data name="VirtualBodyBiggerButt_ForOutfits" target="VirtualBody" local="true">Shirt.osd\VirtualBodyBiggerButt_ForOutfits</Data>
+        </Slider>
+        <Slider name="BiggerThighs_ForOutfits" invert="false" small="0" big="0">
+            <Data name="VirtualBodyBiggerThighs_ForOutfits" target="VirtualBody" local="true">Shirt.osd\VirtualBodyBiggerThighs_ForOutfits</Data>
+        </Slider>
+        <Slider name="BiggerCalves_ForOutfits" invert="false" small="0" big="0">
+            <Data name="VirtualBodyBiggerCalves_ForOutfits" target="VirtualBody" local="true">Shirt.osd\VirtualBodyBiggerCalves_ForOutfits</Data>
+        </Slider>
+        <Slider name="BiggerFeet_ForOutfits" invert="false" small="0" big="0">
+            <Data name="VirtualBodyBiggerFeet_ForOutfits" target="VirtualBody" local="true">Shirt.osd\VirtualBodyBiggerFeet_ForOutfits</Data>
+        </Slider>
+        <Slider name="Penis_Bulge" invert="false" small="0" big="0">
+            <Data name="VirtualBodyPenis_Bulge" target="VirtualBody" local="true">Shirt.osd\VirtualBodyPenis_Bulge</Data>
+        </Slider>
+        <Slider name="Penis_Human_Sculpt" invert="false" small="0" big="0">
+            <Data name="VirtualBodyPenis_Human_Sculpt" target="VirtualBody" local="true">Shirt.osd\VirtualBodyPenis_Human_Sculpt</Data>
+        </Slider>
+        <Slider name="Penis_Dragon_Sculpt" invert="false" small="0" big="0">
+            <Data name="VirtualBodyPenis_Dragon_Sculpt" target="VirtualBody" local="true">Shirt.osd\VirtualBodyPenis_Dragon_Sculpt</Data>
+        </Slider>
+        <Slider name="Penis_Horse_Sculpt" invert="false" small="0" big="0">
+            <Data name="VirtualBodyPenis_Horse_Sculpt" target="VirtualBody" local="true">Shirt.osd\VirtualBodyPenis_Horse_Sculpt</Data>
+        </Slider>
+        <Slider name="PubicAreaSize p|n" invert="false" small="0" big="0">
+            <Data name="VirtualBodyPubicAreaSize p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyPubicAreaSize p|n</Data>
+        </Slider>
+        <Slider name="PubicAreaHilly" invert="false" small="0" big="0">
+            <Data name="VirtualBodyPubicAreaHilly" target="VirtualBody" local="true">Shirt.osd\VirtualBodyPubicAreaHilly</Data>
+        </Slider>
+        <Slider name="PussyCute" invert="false" small="0" big="0">
+            <Data name="VirtualBodyPussyCute" target="VirtualBody" local="true">Shirt.osd\VirtualBodyPussyCute</Data>
+        </Slider>
+        <Slider name="ClitorisErection" invert="false" small="0" big="0">
+            <Data name="VirtualBodyClitorisErection" target="VirtualBody" local="true">Shirt.osd\VirtualBodyClitorisErection</Data>
+        </Slider>
+        <Slider name="Vagina_shape" invert="false" small="0" big="0">
+            <Data name="VirtualBodyVagina_shape" target="VirtualBody" local="true">Shirt.osd\VirtualBodyVagina_shape</Data>
+        </Slider>
+        <Slider name="Vagina_shape_wider" invert="false" small="0" big="0">
+            <Data name="VirtualBodyVagina_shape_wider" target="VirtualBody" local="true">Shirt.osd\VirtualBodyVagina_shape_wider</Data>
+        </Slider>
+        <Slider name="Vagina_Fantasy" invert="false" small="0" big="0">
+            <Data name="VirtualBodyVagina_Fantasy" target="VirtualBody" local="true">Shirt.osd\VirtualBodyVagina_Fantasy</Data>
+        </Slider>
+        <Slider name="UpperInnerThighSize p|n" invert="false" small="0" big="0">
+            <Data name="VirtualBodyUpperInnerThighSize p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyUpperInnerThighSize p|n</Data>
+        </Slider>
+        <Slider name="LowerInnerThighSize p|n" invert="false" small="0" big="0">
+            <Data name="VirtualBodyLowerInnerThighSize p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyLowerInnerThighSize p|n</Data>
+        </Slider>
+        <Slider name="Thighs_Inner_Size_n|p" invert="false" small="0" big="0">
+            <Data name="VirtualBodyThighs_Inner_Size_n|p" target="VirtualBody" local="true">Shirt.osd\VirtualBodyThighs_Inner_Size_n|p</Data>
+        </Slider>
+        <Slider name="VastusMedialis" invert="false" small="0" big="0">
+            <Data name="VirtualBodyVastusMedialis" target="VirtualBody" local="true">Shirt.osd\VirtualBodyVastusMedialis</Data>
+        </Slider>
+        <Slider name="Hamstrings" invert="false" small="0" big="0">
+            <Data name="VirtualBodyHamstrings" target="VirtualBody" local="true">Shirt.osd\VirtualBodyHamstrings</Data>
+        </Slider>
+        <Slider name="KneeBoneSize p|n" invert="false" small="0" big="0">
+            <Data name="VirtualBodyKneeBoneSize p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyKneeBoneSize p|n</Data>
+        </Slider>
+        <Slider name="KneeDefinition" invert="false" small="0" big="0">
+            <Data name="VirtualBodyKneeDefinition" target="VirtualBody" local="true">Shirt.osd\VirtualBodyKneeDefinition</Data>
+        </Slider>
+        <Slider name="KneeOuter p|n" invert="false" small="0" big="0">
+            <Data name="VirtualBodyKneeOuter p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyKneeOuter p|n</Data>
+        </Slider>
+        <Slider name="CalfUpperSize p|n" invert="false" small="0" big="0">
+            <Data name="VirtualBodyCalfUpperSize p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyCalfUpperSize p|n</Data>
+        </Slider>
+        <Slider name="ShinSize p|n" invert="false" small="0" big="0">
+            <Data name="VirtualBodyShinSize p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyShinSize p|n</Data>
+        </Slider>
+        <Slider name="Shin_Forward" invert="false" small="0" big="0">
+            <Data name="VirtualBodyShin_Forward" target="VirtualBody" local="true">Shirt.osd\VirtualBodyShin_Forward</Data>
+        </Slider>
+        <Slider name="Bowed_Calves" invert="false" small="0" big="0">
+            <Data name="VirtualBodyBowed_Calves" target="VirtualBody" local="true">Shirt.osd\VirtualBodyBowed_Calves</Data>
+        </Slider>
+        <Slider name="AnkleThickness p|n" invert="false" small="0" big="0">
+            <Data name="VirtualBodyAnkleThickness p|n" target="VirtualBody" local="true">Shirt.osd\VirtualBodyAnkleThickness p|n</Data>
+        </Slider>
+        <Slider name="Thicc_calves" invert="false" small="0" big="0">
+            <Data name="VirtualBodyThicc_calves" target="VirtualBody" local="true">Shirt.osd\VirtualBodyThicc_calves</Data>
+        </Slider>
+        <Slider name="FeetSize n|p" invert="false" small="0" big="0">
+            <Data name="VirtualBodyFeetSize n|p" target="VirtualBody" local="true">Shirt.osd\VirtualBodyFeetSize n|p</Data>
+        </Slider>
+        <Slider name="Nyl2_Root" invert="false" small="0" big="0" hidden="true">
+            <Data name="VirtualBodyNyl2_Root" target="VirtualBody" local="true">Shirt.osd\VirtualBodyNyl2_Root</Data>
+        </Slider>
+        <Slider name="OutfitWaistSize n|p" invert="false" small="0" big="0">
+            <Data name="VirtualBodyOutfitWaistSize n|p" target="VirtualBody" local="true">Shirt.osd\VirtualBodyOutfitWaistSize n|p</Data>
+        </Slider>
+    </SliderSet>
+    <SliderSet name="Off Duty UBE - Top">
+        <DataFolder>OffDutyUBE</DataFolder>
+        <SourceFile>Top.nif</SourceFile>
+        <OutputPath>meshes\!UBE\OffDuty</OutputPath>
+        <OutputFile GenWeights="true" PreventMorphFile="false" KeepZappedShapes="false">Top</OutputFile>
+        <Shape target="BaseShape" DataFolder="UBE SE 2.0 Release Body">BaseShape</Shape>
+        <Shape target="navel_piercing">navel_piercing</Shape>
+        <Shape target="tops">tops</Shape>
+        <Slider name="BiggerBody_ForOutfits" invert="false" small="0" big="0">
+            <Data name="topsBiggerBody_ForOutfits" target="tops" local="true">Top.osd\topsBiggerBody_ForOutfits</Data>
+            <Data name="navel_piercingBiggerBody_ForOutfits" target="navel_piercing" local="true">Top.osd\navel_piercingBiggerBody_ForOutfits</Data>
+        </Slider>
+        <Slider name="BiggerUpperTorso_ForOutfits" invert="false" small="0" big="0">
+            <Data name="topsBiggerUpperTorso_ForOutfits" target="tops" local="true">Top.osd\topsBiggerUpperTorso_ForOutfits</Data>
+        </Slider>
+        <Slider name="BiggerBreasts_ForOutfits" invert="false" small="0" big="0">
+            <Data name="topsBiggerBreasts_ForOutfits" target="tops" local="true">Top.osd\topsBiggerBreasts_ForOutfits</Data>
+        </Slider>
+        <Slider name="BiggerBelly_ForOutfits" invert="false" small="0" big="0">
+            <Data name="topsBiggerBelly_ForOutfits" target="tops" local="true">Top.osd\topsBiggerBelly_ForOutfits</Data>
+            <Data name="navel_piercingBiggerBelly_ForOutfits" target="navel_piercing" local="true">Top.osd\navel_piercingBiggerBelly_ForOutfits</Data>
+        </Slider>
+        <Slider name="BiggerUpperSpine_ForOutfits" invert="false" small="0" big="0">
+            <Data name="topsBiggerUpperSpine_ForOutfits" target="tops" local="true">Top.osd\topsBiggerUpperSpine_ForOutfits</Data>
+        </Slider>
+        <Slider name="BiggerLowerSpine_ForOutfits" invert="false" small="0" big="0">
+            <Data name="topsBiggerLowerSpine_ForOutfits" target="tops" local="true">Top.osd\topsBiggerLowerSpine_ForOutfits</Data>
+        </Slider>
+        <Slider name="BiggerHands_CBBE-like" invert="false" small="0" big="0">
+            <Data name="BaseShapeBiggerHands_CBBE-like" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBiggerHands_CBBE-like</Data>
+        </Slider>
+        <Slider name="SkinnyMorph" invert="false" small="100" big="0" hidden="true">
+            <Data name="BaseShapeSkinnyMorph" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeSkinnyMorph</Data>
+            <Data name="topsSkinnyMorph" target="tops" local="true">Top.osd\topsSkinnyMorph</Data>
+        </Slider>
+        <Slider name="NeckSize__HEAD&gt;" invert="false" small="0" big="0" hidden="true">
+            <Data name="BaseShapeNeckSize__HEAD&gt;" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeNeckSize__HEAD&gt;</Data>
+            <Data name="topsNeckSize__HEAD&gt;" target="tops" local="true">Top.osd\topsNeckSize__HEAD&gt;</Data>
+        </Slider>
+        <Slider name="UpperChestHeight_n|p__HEAD&gt;" invert="false" small="0" big="0" hidden="true">
+            <Data name="BaseShapeUpperChestHeight_n|p__HEAD&gt;" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeUpperChestHeight_n|p__HEAD&gt;</Data>
+            <Data name="topsUpperChestHeight_n|p__HEAD&gt;" target="tops" local="true">Top.osd\topsUpperChestHeight_n|p__HEAD&gt;</Data>
+        </Slider>
+        <Slider name="Amazon" invert="false" small="0" big="0">
+            <Data name="BaseShapeAmazon" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeAmazon</Data>
+            <Data name="topsAmazon" target="tops" local="true">Top.osd\topsAmazon</Data>
+            <Data name="navel_piercingAmazon" target="navel_piercing" local="true">Top.osd\navel_piercingAmazon</Data>
+        </Slider>
+        <Slider name="FitnessDetails_2.0" invert="false" small="0" big="0">
+            <Data name="BaseShapeFitnessDetails_2.0" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeFitnessDetails_2.0</Data>
+            <Data name="topsFitnessDetails_2.0" target="tops" local="true">Top.osd\topsFitnessDetails_2.0</Data>
+            <Data name="navel_piercingFitnessDetails_2.0" target="navel_piercing" local="true">Top.osd\navel_piercingFitnessDetails_2.0</Data>
+        </Slider>
+        <Slider name="Skinny2.0" invert="false" small="0" big="0">
+            <Data name="BaseShapeSkinny2.0" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeSkinny2.0</Data>
+            <Data name="topsSkinny2.0" target="tops" local="true">Top.osd\topsSkinny2.0</Data>
+            <Data name="navel_piercingSkinny2.0" target="navel_piercing" local="true">Top.osd\navel_piercingSkinny2.0</Data>
+        </Slider>
+        <Slider name="SquarePeg3d" invert="false" small="0" big="0">
+            <Data name="BaseShapeSquarePeg3d" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeSquarePeg3d</Data>
+            <Data name="topsSquarePeg3d" target="tops" local="true">Top.osd\topsSquarePeg3d</Data>
+            <Data name="navel_piercingSquarePeg3d" target="navel_piercing" local="true">Top.osd\navel_piercingSquarePeg3d</Data>
+        </Slider>
+        <Slider name="TBD  2.0" invert="false" small="0" big="0">
+            <Data name="BaseShapeTBD  2.0" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeTBD  2.0</Data>
+            <Data name="topsTBD  2.0" target="tops" local="true">Top.osd\topsTBD  2.0</Data>
+            <Data name="navel_piercingTBD  2.0" target="navel_piercing" local="true">Top.osd\navel_piercingTBD  2.0</Data>
+        </Slider>
+        <Slider name="Donaught" invert="false" small="0" big="0">
+            <Data name="BaseShapeDonaught" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeDonaught</Data>
+            <Data name="topsDonaught" target="tops" local="true">Top.osd\topsDonaught</Data>
+            <Data name="navel_piercingDonaught" target="navel_piercing" local="true">Top.osd\navel_piercingDonaught</Data>
+        </Slider>
+        <Slider name="Juicy_body" invert="false" small="0" big="0">
+            <Data name="BaseShapeJuicy_body" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeJuicy_body</Data>
+            <Data name="topsJuicy_body" target="tops" local="true">Top.osd\topsJuicy_body</Data>
+            <Data name="navel_piercingJuicy_body" target="navel_piercing" local="true">Top.osd\navel_piercingJuicy_body</Data>
+        </Slider>
+        <Slider name="Peachy" invert="false" small="0" big="0">
+            <Data name="BaseShapePeachy" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapePeachy</Data>
+            <Data name="topsPeachy" target="tops" local="true">Top.osd\topsPeachy</Data>
+            <Data name="navel_piercingPeachy" target="navel_piercing" local="true">Top.osd\navel_piercingPeachy</Data>
+        </Slider>
+        <Slider name="Venus" invert="false" small="0" big="0">
+            <Data name="BaseShapeVenus" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeVenus</Data>
+            <Data name="topsVenus" target="tops" local="true">Top.osd\topsVenus</Data>
+            <Data name="navel_piercingVenus" target="navel_piercing" local="true">Top.osd\navel_piercingVenus</Data>
+        </Slider>
+        <Slider name="Upper_TorsoSize n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeUpper_TorsoSize n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeUpper_TorsoSize n|p</Data>
+            <Data name="topsUpper_TorsoSize n|p" target="tops" local="true">Top.osd\topsUpper_TorsoSize n|p</Data>
+            <Data name="navel_piercingUpper_TorsoSize n|p" target="navel_piercing" local="true">Top.osd\navel_piercingUpper_TorsoSize n|p</Data>
+        </Slider>
+        <Slider name="ChestUpperSize n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeChestUpperSize n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeChestUpperSize n|p</Data>
+            <Data name="topsChestUpperSize n|p" target="tops" local="true">Top.osd\topsChestUpperSize n|p</Data>
+        </Slider>
+        <Slider name="Clavicles_Width n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeClavicles_Width n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeClavicles_Width n|p</Data>
+            <Data name="topsClavicles_Width n|p" target="tops" local="true">Top.osd\topsClavicles_Width n|p</Data>
+        </Slider>
+        <Slider name="ClaviclesFront" invert="false" small="0" big="0">
+            <Data name="BaseShapeClaviclesFront" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeClaviclesFront</Data>
+            <Data name="topsClaviclesFront" target="tops" local="true">Top.osd\topsClaviclesFront</Data>
+        </Slider>
+        <Slider name="ClaviclesAngle" invert="false" small="0" big="0">
+            <Data name="BaseShapeClaviclesAngle" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeClaviclesAngle</Data>
+            <Data name="topsClaviclesAngle" target="tops" local="true">Top.osd\topsClaviclesAngle</Data>
+        </Slider>
+        <Slider name="Clavicle_Center_upper" invert="false" small="0" big="0">
+            <Data name="BaseShapeClavicle_Center_upper" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeClavicle_Center_upper</Data>
+            <Data name="topsClavicle_Center_upper" target="tops" local="true">Top.osd\topsClavicle_Center_upper</Data>
+        </Slider>
+        <Slider name="Clavicles_Center_height" invert="false" small="0" big="0">
+            <Data name="BaseShapeClavicles_Center_height" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeClavicles_Center_height</Data>
+            <Data name="topsClavicles_Center_height" target="tops" local="true">Top.osd\topsClavicles_Center_height</Data>
+        </Slider>
+        <Slider name="LowerNeckMuscles" invert="false" small="0" big="0">
+            <Data name="BaseShapeLowerNeckMuscles" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeLowerNeckMuscles</Data>
+            <Data name="topsLowerNeckMuscles" target="tops" local="true">Top.osd\topsLowerNeckMuscles</Data>
+        </Slider>
+        <Slider name="SternumDepth n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeSternumDepth n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeSternumDepth n|p</Data>
+            <Data name="topsSternumDepth n|p" target="tops" local="true">Top.osd\topsSternumDepth n|p</Data>
+            <Data name="navel_piercingSternumDepth n|p" target="navel_piercing" local="true">Top.osd\navel_piercingSternumDepth n|p</Data>
+        </Slider>
+        <Slider name="PectoralisMuscles" invert="false" small="0" big="0">
+            <Data name="BaseShapePectoralisMuscles" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapePectoralisMuscles</Data>
+            <Data name="topsPectoralisMuscles" target="tops" local="true">Top.osd\topsPectoralisMuscles</Data>
+        </Slider>
+        <Slider name="PectoralCreases" invert="false" small="0" big="0">
+            <Data name="BaseShapePectoralCreases" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapePectoralCreases</Data>
+            <Data name="topsPectoralCreases" target="tops" local="true">Top.osd\topsPectoralCreases</Data>
+        </Slider>
+        <Slider name="RibcageSize n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeRibcageSize n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeRibcageSize n|p</Data>
+            <Data name="topsRibcageSize n|p" target="tops" local="true">Top.osd\topsRibcageSize n|p</Data>
+            <Data name="navel_piercingRibcageSize n|p" target="navel_piercing" local="true">Top.osd\navel_piercingRibcageSize n|p</Data>
+        </Slider>
+        <Slider name="Big_SaggyBreasts" invert="false" small="0" big="0">
+            <Data name="BaseShapeBig_SaggyBreasts" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBig_SaggyBreasts</Data>
+            <Data name="topsBig_SaggyBreasts" target="tops" local="true">Top.osd\topsBig_SaggyBreasts</Data>
+        </Slider>
+        <Slider name="Juicy_breasts" invert="false" small="0" big="0">
+            <Data name="BaseShapeJuicy_breasts" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeJuicy_breasts</Data>
+            <Data name="topsJuicy_breasts" target="tops" local="true">Top.osd\topsJuicy_breasts</Data>
+        </Slider>
+        <Slider name="BreastsTBD" invert="false" small="0" big="0">
+            <Data name="BaseShapeBreastsTBD" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBreastsTBD</Data>
+            <Data name="topsBreastsTBD" target="tops" local="true">Top.osd\topsBreastsTBD</Data>
+        </Slider>
+        <Slider name="BreastsBigger" invert="false" small="0" big="0">
+            <Data name="BaseShapeBreastsBigger" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBreastsBigger</Data>
+            <Data name="topsBreastsBigger" target="tops" local="true">Top.osd\topsBreastsBigger</Data>
+        </Slider>
+        <Slider name="BreastsSmaller" invert="false" small="0" big="0">
+            <Data name="BaseShapeBreastsSmaller" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBreastsSmaller</Data>
+            <Data name="topsBreastsSmaller" target="tops" local="true">Top.osd\topsBreastsSmaller</Data>
+        </Slider>
+        <Slider name="BreastArmpitsWidth n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeBreastArmpitsWidth n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBreastArmpitsWidth n|p</Data>
+            <Data name="topsBreastArmpitsWidth n|p" target="tops" local="true">Top.osd\topsBreastArmpitsWidth n|p</Data>
+        </Slider>
+        <Slider name="BreastCenterGapLowerHeight n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeBreastCenterGapLowerHeight n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBreastCenterGapLowerHeight n|p</Data>
+            <Data name="topsBreastCenterGapLowerHeight n|p" target="tops" local="true">Top.osd\topsBreastCenterGapLowerHeight n|p</Data>
+        </Slider>
+        <Slider name="BreastCenterGapWidth n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeBreastCenterGapWidth n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBreastCenterGapWidth n|p</Data>
+            <Data name="topsBreastCenterGapWidth n|p" target="tops" local="true">Top.osd\topsBreastCenterGapWidth n|p</Data>
+        </Slider>
+        <Slider name="Breasts_Perky" invert="false" small="0" big="0">
+            <Data name="BaseShapeBreasts_Perky" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBreasts_Perky</Data>
+            <Data name="topsBreasts_Perky" target="tops" local="true">Top.osd\topsBreasts_Perky</Data>
+        </Slider>
+        <Slider name="BreastFlat" invert="false" small="0" big="0">
+            <Data name="BaseShapeBreastFlat" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBreastFlat</Data>
+            <Data name="topsBreastFlat" target="tops" local="true">Top.osd\topsBreastFlat</Data>
+        </Slider>
+        <Slider name="Breast Diameter_small" invert="false" small="0" big="0">
+            <Data name="BaseShapeBreast Diameter_small" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBreast Diameter_small</Data>
+            <Data name="topsBreast Diameter_small" target="tops" local="true">Top.osd\topsBreast Diameter_small</Data>
+        </Slider>
+        <Slider name="Breast Diameter_big" invert="false" small="0" big="0">
+            <Data name="BaseShapeBreast Diameter_big" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBreast Diameter_big</Data>
+            <Data name="topsBreast Diameter_big" target="tops" local="true">Top.osd\topsBreast Diameter_big</Data>
+        </Slider>
+        <Slider name="BreastsRotate_Y" invert="false" small="0" big="0">
+            <Data name="BaseShapeBreastsRotate_Y" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBreastsRotate_Y</Data>
+            <Data name="topsBreastsRotate_Y" target="tops" local="true">Top.osd\topsBreastsRotate_Y</Data>
+        </Slider>
+        <Slider name="BreastsCupSag n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeBreastsCupSag n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBreastsCupSag n|p</Data>
+            <Data name="topsBreastsCupSag n|p" target="tops" local="true">Top.osd\topsBreastsCupSag n|p</Data>
+        </Slider>
+        <Slider name="BreastUpperCurve n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeBreastUpperCurve n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBreastUpperCurve n|p</Data>
+            <Data name="topsBreastUpperCurve n|p" target="tops" local="true">Top.osd\topsBreastUpperCurve n|p</Data>
+        </Slider>
+        <Slider name="BreastUnderCurve" invert="false" small="0" big="0">
+            <Data name="BaseShapeBreastUnderCurve" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBreastUnderCurve</Data>
+            <Data name="topsBreastUnderCurve" target="tops" local="true">Top.osd\topsBreastUnderCurve</Data>
+        </Slider>
+        <Slider name="SaggingBreastsZone" invert="false" small="0" big="0">
+            <Data name="BaseShapeSaggingBreastsZone" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeSaggingBreastsZone</Data>
+            <Data name="topsSaggingBreastsZone" target="tops" local="true">Top.osd\topsSaggingBreastsZone</Data>
+        </Slider>
+        <Slider name="Manly_chest" invert="false" small="0" big="0">
+            <Data name="BaseShapeManly_chest" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeManly_chest</Data>
+            <Data name="topsManly_chest" target="tops" local="true">Top.osd\topsManly_chest</Data>
+        </Slider>
+        <Slider name="Trap_chest" invert="false" small="0" big="0">
+            <Data name="BaseShapeTrap_chest" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeTrap_chest</Data>
+            <Data name="topsTrap_chest" target="tops" local="true">Top.osd\topsTrap_chest</Data>
+        </Slider>
+        <Slider name="BreastsZero" invert="false" small="0" big="0">
+            <Data name="BaseShapeBreastsZero" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBreastsZero</Data>
+            <Data name="topsBreastsZero" target="tops" local="true">Top.osd\topsBreastsZero</Data>
+        </Slider>
+        <Slider name="BreastsPositionWidth n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeBreastsPositionWidth n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBreastsPositionWidth n|p</Data>
+            <Data name="topsBreastsPositionWidth n|p" target="tops" local="true">Top.osd\topsBreastsPositionWidth n|p</Data>
+        </Slider>
+        <Slider name="NippleHeight n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeNippleHeight n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeNippleHeight n|p</Data>
+            <Data name="topsNippleHeight n|p" target="tops" local="true">Top.osd\topsNippleHeight n|p</Data>
+        </Slider>
+        <Slider name="NippleDispertionSides n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeNippleDispertionSides n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeNippleDispertionSides n|p</Data>
+            <Data name="topsNippleDispertionSides n|p" target="tops" local="true">Top.osd\topsNippleDispertionSides n|p</Data>
+        </Slider>
+        <Slider name="ShoulderOuterSize n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeShoulderOuterSize n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeShoulderOuterSize n|p</Data>
+            <Data name="topsShoulderOuterSize n|p" target="tops" local="true">Top.osd\topsShoulderOuterSize n|p</Data>
+        </Slider>
+        <Slider name="MusclyArms" invert="false" small="0" big="0">
+            <Data name="BaseShapeMusclyArms" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeMusclyArms</Data>
+            <Data name="topsMusclyArms" target="tops" local="true">Top.osd\topsMusclyArms</Data>
+        </Slider>
+        <Slider name="ShoulderWidthBig" invert="false" small="0" big="0">
+            <Data name="BaseShapeShoulderWidthBig" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeShoulderWidthBig</Data>
+            <Data name="topsShoulderWidthBig" target="tops" local="true">Top.osd\topsShoulderWidthBig</Data>
+        </Slider>
+        <Slider name="ShoulderWidthSmall" invert="false" small="0" big="0">
+            <Data name="BaseShapeShoulderWidthSmall" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeShoulderWidthSmall</Data>
+            <Data name="topsShoulderWidthSmall" target="tops" local="true">Top.osd\topsShoulderWidthSmall</Data>
+        </Slider>
+        <Slider name="Deltoidmuscles" invert="false" small="0" big="0">
+            <Data name="BaseShapeDeltoidmuscles" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeDeltoidmuscles</Data>
+            <Data name="topsDeltoidmuscles" target="tops" local="true">Top.osd\topsDeltoidmuscles</Data>
+        </Slider>
+        <Slider name="Arms_width" invert="false" small="0" big="0">
+            <Data name="BaseShapeArms_width" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeArms_width</Data>
+        </Slider>
+        <Slider name="UpperArmSize n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeUpperArmSize n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeUpperArmSize n|p</Data>
+        </Slider>
+        <Slider name="Triceps" invert="false" small="0" big="0">
+            <Data name="BaseShapeTriceps" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeTriceps</Data>
+        </Slider>
+        <Slider name="Biceps" invert="false" small="0" big="0">
+            <Data name="BaseShapeBiceps" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBiceps</Data>
+        </Slider>
+        <Slider name="Thicc_forearms" invert="false" small="0" big="0">
+            <Data name="BaseShapeThicc_forearms" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeThicc_forearms</Data>
+        </Slider>
+        <Slider name="ForearmSize" invert="false" small="0" big="0">
+            <Data name="BaseShapeForearmSize" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeForearmSize</Data>
+            <Data name="topsForearmSize" target="tops" local="true">Top.osd\topsForearmSize</Data>
+        </Slider>
+        <Slider name="WristSize n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeWristSize n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeWristSize n|p</Data>
+        </Slider>
+        <Slider name="SpineMuscles" invert="false" small="0" big="0">
+            <Data name="BaseShapeSpineMuscles" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeSpineMuscles</Data>
+            <Data name="topsSpineMuscles" target="tops" local="true">Top.osd\topsSpineMuscles</Data>
+        </Slider>
+        <Slider name="Trapezius_upper" invert="false" small="0" big="0">
+            <Data name="BaseShapeTrapezius_upper" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeTrapezius_upper</Data>
+            <Data name="topsTrapezius_upper" target="tops" local="true">Top.osd\topsTrapezius_upper</Data>
+        </Slider>
+        <Slider name="Trapezius_lower" invert="false" small="0" big="0">
+            <Data name="BaseShapeTrapezius_lower" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeTrapezius_lower</Data>
+            <Data name="topsTrapezius_lower" target="tops" local="true">Top.osd\topsTrapezius_lower</Data>
+        </Slider>
+        <Slider name="Trapezius_smaller" invert="false" small="0" big="0">
+            <Data name="BaseShapeTrapezius_smaller" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeTrapezius_smaller</Data>
+            <Data name="topsTrapezius_smaller" target="tops" local="true">Top.osd\topsTrapezius_smaller</Data>
+        </Slider>
+        <Slider name="ScapulaDepth" invert="false" small="0" big="0">
+            <Data name="BaseShapeScapulaDepth" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeScapulaDepth</Data>
+            <Data name="topsScapulaDepth" target="tops" local="true">Top.osd\topsScapulaDepth</Data>
+        </Slider>
+        <Slider name="SpineDiscs_Prominence" invert="false" small="0" big="0">
+            <Data name="BaseShapeSpineDiscs_Prominence" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeSpineDiscs_Prominence</Data>
+            <Data name="topsSpineDiscs_Prominence" target="tops" local="true">Top.osd\topsSpineDiscs_Prominence</Data>
+        </Slider>
+        <Slider name="LatsSize" invert="false" small="0" big="0">
+            <Data name="BaseShapeLatsSize" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeLatsSize</Data>
+            <Data name="topsLatsSize" target="tops" local="true">Top.osd\topsLatsSize</Data>
+        </Slider>
+        <Slider name="BackDepth n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeBackDepth n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBackDepth n|p</Data>
+            <Data name="topsBackDepth n|p" target="tops" local="true">Top.osd\topsBackDepth n|p</Data>
+        </Slider>
+        <Slider name="BackValley" invert="false" small="0" big="0">
+            <Data name="BaseShapeBackValley" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBackValley</Data>
+            <Data name="topsBackValley" target="tops" local="true">Top.osd\topsBackValley</Data>
+        </Slider>
+        <Slider name="BackFatFolds" invert="false" small="0" big="0">
+            <Data name="BaseShapeBackFatFolds" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBackFatFolds</Data>
+            <Data name="topsBackFatFolds" target="tops" local="true">Top.osd\topsBackFatFolds</Data>
+        </Slider>
+        <Slider name="BackUnderArmpitsFatFolds" invert="false" small="0" big="0">
+            <Data name="BaseShapeBackUnderArmpitsFatFolds" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBackUnderArmpitsFatFolds</Data>
+            <Data name="topsBackUnderArmpitsFatFolds" target="tops" local="true">Top.osd\topsBackUnderArmpitsFatFolds</Data>
+        </Slider>
+        <Slider name="WaistLine n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeWaistLine n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeWaistLine n|p</Data>
+            <Data name="topsWaistLine n|p" target="tops" local="true">Top.osd\topsWaistLine n|p</Data>
+            <Data name="navel_piercingWaistLine n|p" target="navel_piercing" local="true">Top.osd\navel_piercingWaistLine n|p</Data>
+        </Slider>
+        <Slider name="WaistThickness n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeWaistThickness n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeWaistThickness n|p</Data>
+            <Data name="topsWaistThickness n|p" target="tops" local="true">Top.osd\topsWaistThickness n|p</Data>
+        </Slider>
+        <Slider name="FrontRibsProminence" invert="false" small="0" big="0">
+            <Data name="BaseShapeFrontRibsProminence" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeFrontRibsProminence</Data>
+            <Data name="topsFrontRibsProminence" target="tops" local="true">Top.osd\topsFrontRibsProminence</Data>
+        </Slider>
+        <Slider name="BellyCenterDepth n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeBellyCenterDepth n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBellyCenterDepth n|p</Data>
+            <Data name="topsBellyCenterDepth n|p" target="tops" local="true">Top.osd\topsBellyCenterDepth n|p</Data>
+            <Data name="navel_piercingBellyCenterDepth n|p" target="navel_piercing" local="true">Top.osd\navel_piercingBellyCenterDepth n|p</Data>
+        </Slider>
+        <Slider name="BellyLowerDepth n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeBellyLowerDepth n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBellyLowerDepth n|p</Data>
+            <Data name="topsBellyLowerDepth n|p" target="tops" local="true">Top.osd\topsBellyLowerDepth n|p</Data>
+            <Data name="navel_piercingBellyLowerDepth n|p" target="navel_piercing" local="true">Top.osd\navel_piercingBellyLowerDepth n|p</Data>
+        </Slider>
+        <Slider name="BellyWidth n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeBellyWidth n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBellyWidth n|p</Data>
+            <Data name="topsBellyWidth n|p" target="tops" local="true">Top.osd\topsBellyWidth n|p</Data>
+            <Data name="navel_piercingBellyWidth n|p" target="navel_piercing" local="true">Top.osd\navel_piercingBellyWidth n|p</Data>
+        </Slider>
+        <Slider name="ExternalObliqueStraighten" invert="false" small="0" big="0">
+            <Data name="BaseShapeExternalObliqueStraighten" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeExternalObliqueStraighten</Data>
+            <Data name="topsExternalObliqueStraighten" target="tops" local="true">Top.osd\topsExternalObliqueStraighten</Data>
+            <Data name="navel_piercingExternalObliqueStraighten" target="navel_piercing" local="true">Top.osd\navel_piercingExternalObliqueStraighten</Data>
+        </Slider>
+        <Slider name="Belly_lower_crease" invert="false" small="0" big="0">
+            <Data name="BaseShapeBelly_lower_crease" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBelly_lower_crease</Data>
+            <Data name="navel_piercingBelly_lower_crease" target="navel_piercing" local="true">Top.osd\navel_piercingBelly_lower_crease</Data>
+        </Slider>
+        <Slider name="BellyFatty" invert="false" small="0" big="0">
+            <Data name="BaseShapeBellyFatty" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBellyFatty</Data>
+            <Data name="topsBellyFatty" target="tops" local="true">Top.osd\topsBellyFatty</Data>
+            <Data name="navel_piercingBellyFatty" target="navel_piercing" local="true">Top.osd\navel_piercingBellyFatty</Data>
+        </Slider>
+        <Slider name="SoftBelly" invert="false" small="0" big="0">
+            <Data name="BaseShapeSoftBelly" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeSoftBelly</Data>
+            <Data name="topsSoftBelly" target="tops" local="true">Top.osd\topsSoftBelly</Data>
+            <Data name="navel_piercingSoftBelly" target="navel_piercing" local="true">Top.osd\navel_piercingSoftBelly</Data>
+        </Slider>
+        <Slider name="LessProminentAbs" invert="false" small="0" big="0">
+            <Data name="BaseShapeLessProminentAbs" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeLessProminentAbs</Data>
+            <Data name="topsLessProminentAbs" target="tops" local="true">Top.osd\topsLessProminentAbs</Data>
+            <Data name="navel_piercingLessProminentAbs" target="navel_piercing" local="true">Top.osd\navel_piercingLessProminentAbs</Data>
+        </Slider>
+        <Slider name="RectusOuterDepth" invert="false" small="0" big="0">
+            <Data name="BaseShapeRectusOuterDepth" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeRectusOuterDepth</Data>
+            <Data name="topsRectusOuterDepth" target="tops" local="true">Top.osd\topsRectusOuterDepth</Data>
+            <Data name="navel_piercingRectusOuterDepth" target="navel_piercing" local="true">Top.osd\navel_piercingRectusOuterDepth</Data>
+        </Slider>
+        <Slider name="AbsAsymmetry n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeAbsAsymmetry n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeAbsAsymmetry n|p</Data>
+            <Data name="topsAbsAsymmetry n|p" target="tops" local="true">Top.osd\topsAbsAsymmetry n|p</Data>
+            <Data name="navel_piercingAbsAsymmetry n|p" target="navel_piercing" local="true">Top.osd\navel_piercingAbsAsymmetry n|p</Data>
+        </Slider>
+        <Slider name="HigherAbs" invert="false" small="0" big="0">
+            <Data name="BaseShapeHigherAbs" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeHigherAbs</Data>
+            <Data name="topsHigherAbs" target="tops" local="true">Top.osd\topsHigherAbs</Data>
+        </Slider>
+        <Slider name="CentralAbs" invert="false" small="0" big="0">
+            <Data name="BaseShapeCentralAbs" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeCentralAbs</Data>
+            <Data name="topsCentralAbs" target="tops" local="true">Top.osd\topsCentralAbs</Data>
+            <Data name="navel_piercingCentralAbs" target="navel_piercing" local="true">Top.osd\navel_piercingCentralAbs</Data>
+        </Slider>
+        <Slider name="LowerAbs" invert="false" small="0" big="0">
+            <Data name="BaseShapeLowerAbs" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeLowerAbs</Data>
+            <Data name="navel_piercingLowerAbs" target="navel_piercing" local="true">Top.osd\navel_piercingLowerAbs</Data>
+        </Slider>
+        <Slider name="AponeurosisExternalOblique" invert="false" small="0" big="0">
+            <Data name="BaseShapeAponeurosisExternalOblique" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeAponeurosisExternalOblique</Data>
+            <Data name="navel_piercingAponeurosisExternalOblique" target="navel_piercing" local="true">Top.osd\navel_piercingAponeurosisExternalOblique</Data>
+        </Slider>
+        <Slider name="PregnancyBelly" invert="false" small="0" big="0">
+            <Data name="BaseShapePregnancyBelly" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapePregnancyBelly</Data>
+            <Data name="topsPregnancyBelly" target="tops" local="true">Top.osd\topsPregnancyBelly</Data>
+            <Data name="navel_piercingPregnancyBelly" target="navel_piercing" local="true">Top.osd\navel_piercingPregnancyBelly</Data>
+        </Slider>
+        <Slider name="HipSize p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapeHipSize p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeHipSize p|n</Data>
+            <Data name="topsHipSize p|n" target="tops" local="true">Top.osd\topsHipSize p|n</Data>
+            <Data name="navel_piercingHipSize p|n" target="navel_piercing" local="true">Top.osd\navel_piercingHipSize p|n</Data>
+        </Slider>
+        <Slider name="HipsAndLegsDistanceApart p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapeHipsAndLegsDistanceApart p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeHipsAndLegsDistanceApart p|n</Data>
+            <Data name="topsHipsAndLegsDistanceApart p|n" target="tops" local="true">Top.osd\topsHipsAndLegsDistanceApart p|n</Data>
+            <Data name="navel_piercingHipsAndLegsDistanceApart p|n" target="navel_piercing" local="true">Top.osd\navel_piercingHipsAndLegsDistanceApart p|n</Data>
+        </Slider>
+        <Slider name="HipHeight p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapeHipHeight p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeHipHeight p|n</Data>
+            <Data name="topsHipHeight p|n" target="tops" local="true">Top.osd\topsHipHeight p|n</Data>
+            <Data name="navel_piercingHipHeight p|n" target="navel_piercing" local="true">Top.osd\navel_piercingHipHeight p|n</Data>
+        </Slider>
+        <Slider name="HipWideSideway p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapeHipWideSideway p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeHipWideSideway p|n</Data>
+            <Data name="topsHipWideSideway p|n" target="tops" local="true">Top.osd\topsHipWideSideway p|n</Data>
+            <Data name="navel_piercingHipWideSideway p|n" target="navel_piercing" local="true">Top.osd\navel_piercingHipWideSideway p|n</Data>
+        </Slider>
+        <Slider name="SmoothHips" invert="false" small="0" big="0">
+            <Data name="BaseShapeSmoothHips" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeSmoothHips</Data>
+        </Slider>
+        <Slider name="HipPointyBones" invert="false" small="0" big="0">
+            <Data name="BaseShapeHipPointyBones" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeHipPointyBones</Data>
+        </Slider>
+        <Slider name="Hipbone p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapeHipbone p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeHipbone p|n</Data>
+            <Data name="navel_piercingHipbone p|n" target="navel_piercing" local="true">Top.osd\navel_piercingHipbone p|n</Data>
+        </Slider>
+        <Slider name="Hip_Upper_Width n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeHip_Upper_Width n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeHip_Upper_Width n|p</Data>
+            <Data name="topsHip_Upper_Width n|p" target="tops" local="true">Top.osd\topsHip_Upper_Width n|p</Data>
+            <Data name="navel_piercingHip_Upper_Width n|p" target="navel_piercing" local="true">Top.osd\navel_piercingHip_Upper_Width n|p</Data>
+        </Slider>
+        <Slider name="Hip_Wide" invert="false" small="0" big="0">
+            <Data name="BaseShapeHip_Wide" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeHip_Wide</Data>
+        </Slider>
+        <Slider name="Hip_narrow" invert="false" small="0" big="0">
+            <Data name="BaseShapeHip_narrow" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeHip_narrow</Data>
+        </Slider>
+        <Slider name="HipsOuterBonesFatty" invert="false" small="0" big="0">
+            <Data name="BaseShapeHipsOuterBonesFatty" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeHipsOuterBonesFatty</Data>
+        </Slider>
+        <Slider name="HipsSideMuscles" invert="false" small="0" big="0">
+            <Data name="BaseShapeHipsSideMuscles" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeHipsSideMuscles</Data>
+        </Slider>
+        <Slider name="SacralDimples" invert="false" small="0" big="0">
+            <Data name="BaseShapeSacralDimples" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeSacralDimples</Data>
+            <Data name="topsSacralDimples" target="tops" local="true">Top.osd\topsSacralDimples</Data>
+        </Slider>
+        <Slider name="GreaterTrochanterBone" invert="false" small="0" big="0">
+            <Data name="BaseShapeGreaterTrochanterBone" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeGreaterTrochanterBone</Data>
+        </Slider>
+        <Slider name="GluteSize p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapeGluteSize p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeGluteSize p|n</Data>
+            <Data name="topsGluteSize p|n" target="tops" local="true">Top.osd\topsGluteSize p|n</Data>
+        </Slider>
+        <Slider name="GluteHeight p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapeGluteHeight p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeGluteHeight p|n</Data>
+        </Slider>
+        <Slider name="GluteSpread p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapeGluteSpread p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeGluteSpread p|n</Data>
+        </Slider>
+        <Slider name="GluteStretch p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapeGluteStretch p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeGluteStretch p|n</Data>
+        </Slider>
+        <Slider name="GluteTwistX p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapeGluteTwistX p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeGluteTwistX p|n</Data>
+        </Slider>
+        <Slider name="GluteOuterHeight p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapeGluteOuterHeight p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeGluteOuterHeight p|n</Data>
+        </Slider>
+        <Slider name="GluteSeparateWidth p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapeGluteSeparateWidth p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeGluteSeparateWidth p|n</Data>
+        </Slider>
+        <Slider name="GlutesUpperDepth p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapeGlutesUpperDepth p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeGlutesUpperDepth p|n</Data>
+        </Slider>
+        <Slider name="GluteUpperWidth p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapeGluteUpperWidth p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeGluteUpperWidth p|n</Data>
+        </Slider>
+        <Slider name="GluteLower" invert="false" small="0" big="0">
+            <Data name="BaseShapeGluteLower" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeGluteLower</Data>
+        </Slider>
+        <Slider name="GluteLowerHeight p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapeGluteLowerHeight p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeGluteLowerHeight p|n</Data>
+        </Slider>
+        <Slider name="GluteLowerWidth p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapeGluteLowerWidth p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeGluteLowerWidth p|n</Data>
+        </Slider>
+        <Slider name="GluteInnerHeight p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapeGluteInnerHeight p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeGluteInnerHeight p|n</Data>
+        </Slider>
+        <Slider name="Glutes_tighter" invert="false" small="0" big="0">
+            <Data name="BaseShapeGlutes_tighter" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeGlutes_tighter</Data>
+        </Slider>
+        <Slider name="GluteusDefinition" invert="false" small="0" big="0">
+            <Data name="BaseShapeGluteusDefinition" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeGluteusDefinition</Data>
+        </Slider>
+        <Slider name="PubicAreaSize p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapePubicAreaSize p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapePubicAreaSize p|n</Data>
+            <Data name="topsPubicAreaSize p|n" target="tops" local="true">Top.osd\topsPubicAreaSize p|n</Data>
+        </Slider>
+        <Slider name="PubicAreaHilly" invert="false" small="0" big="0">
+            <Data name="BaseShapePubicAreaHilly" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapePubicAreaHilly</Data>
+            <Data name="navel_piercingPubicAreaHilly" target="navel_piercing" local="true">Top.osd\navel_piercingPubicAreaHilly</Data>
+        </Slider>
+        <Slider name="PussyCute" invert="false" small="0" big="0">
+            <Data name="BaseShapePussyCute" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapePussyCute</Data>
+        </Slider>
+        <Slider name="ClitorisErection" invert="false" small="0" big="0">
+            <Data name="BaseShapeClitorisErection" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeClitorisErection</Data>
+        </Slider>
+        <Slider name="Vagina_shape" invert="false" small="0" big="0">
+            <Data name="BaseShapeVagina_shape" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeVagina_shape</Data>
+        </Slider>
+        <Slider name="Vagina_shape_wider" invert="false" small="0" big="0">
+            <Data name="BaseShapeVagina_shape_wider" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeVagina_shape_wider</Data>
+        </Slider>
+        <Slider name="Vagina_Fantasy" invert="false" small="0" big="0">
+            <Data name="BaseShapeVagina_Fantasy" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeVagina_Fantasy</Data>
+        </Slider>
+        <Slider name="UpperThighsSizeBig" invert="false" small="0" big="0">
+            <Data name="BaseShapeUpperThighsSizeBig" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeUpperThighsSizeBig</Data>
+        </Slider>
+        <Slider name="LowerThighsSizeBig" invert="false" small="0" big="0">
+            <Data name="BaseShapeLowerThighsSizeBig" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeLowerThighsSizeBig</Data>
+        </Slider>
+        <Slider name="UpperThighsSizeSmall" invert="false" small="0" big="0">
+            <Data name="BaseShapeUpperThighsSizeSmall" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeUpperThighsSizeSmall</Data>
+        </Slider>
+        <Slider name="LowerThighsSizeSmall" invert="false" small="0" big="0">
+            <Data name="BaseShapeLowerThighsSizeSmall" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeLowerThighsSizeSmall</Data>
+        </Slider>
+        <Slider name="UpperThighsChubby" invert="false" small="0" big="0">
+            <Data name="BaseShapeUpperThighsChubby" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeUpperThighsChubby</Data>
+        </Slider>
+        <Slider name="ThighApart" invert="false" small="0" big="0">
+            <Data name="BaseShapeThighApart" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeThighApart</Data>
+        </Slider>
+        <Slider name="ThighBackDepth" invert="false" small="0" big="0">
+            <Data name="BaseShapeThighBackDepth" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeThighBackDepth</Data>
+        </Slider>
+        <Slider name="UpperThighsDepth" invert="false" small="0" big="0">
+            <Data name="BaseShapeUpperThighsDepth" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeUpperThighsDepth</Data>
+        </Slider>
+        <Slider name="ThighFrontDepth" invert="false" small="0" big="0">
+            <Data name="BaseShapeThighFrontDepth" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeThighFrontDepth</Data>
+            <Data name="navel_piercingThighFrontDepth" target="navel_piercing" local="true">Top.osd\navel_piercingThighFrontDepth</Data>
+        </Slider>
+        <Slider name="UpperInnerThighSize p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapeUpperInnerThighSize p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeUpperInnerThighSize p|n</Data>
+        </Slider>
+        <Slider name="LowerInnerThighSize p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapeLowerInnerThighSize p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeLowerInnerThighSize p|n</Data>
+        </Slider>
+        <Slider name="LowerOuterThighSize Bigger" invert="false" small="0" big="0">
+            <Data name="BaseShapeLowerOuterThighSize Bigger" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeLowerOuterThighSize Bigger</Data>
+        </Slider>
+        <Slider name="ThighsOuter big" invert="false" small="0" big="0">
+            <Data name="BaseShapeThighsOuter big" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeThighsOuter big</Data>
+        </Slider>
+        <Slider name="ThighsOuter small" invert="false" small="0" big="0">
+            <Data name="BaseShapeThighsOuter small" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeThighsOuter small</Data>
+        </Slider>
+        <Slider name="Thighs_Inner_Size_n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeThighs_Inner_Size_n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeThighs_Inner_Size_n|p</Data>
+        </Slider>
+        <Slider name="RectusFemoris" invert="false" small="0" big="0">
+            <Data name="BaseShapeRectusFemoris" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeRectusFemoris</Data>
+        </Slider>
+        <Slider name="VastusLateralis" invert="false" small="0" big="0">
+            <Data name="BaseShapeVastusLateralis" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeVastusLateralis</Data>
+        </Slider>
+        <Slider name="VastusMedialis" invert="false" small="0" big="0">
+            <Data name="BaseShapeVastusMedialis" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeVastusMedialis</Data>
+        </Slider>
+        <Slider name="IllotibialTract" invert="false" small="0" big="0">
+            <Data name="BaseShapeIllotibialTract" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeIllotibialTract</Data>
+        </Slider>
+        <Slider name="Hamstrings" invert="false" small="0" big="0">
+            <Data name="BaseShapeHamstrings" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeHamstrings</Data>
+        </Slider>
+        <Slider name="KneeBoneSize p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapeKneeBoneSize p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeKneeBoneSize p|n</Data>
+        </Slider>
+        <Slider name="KneeDefinition" invert="false" small="0" big="0">
+            <Data name="BaseShapeKneeDefinition" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeKneeDefinition</Data>
+        </Slider>
+        <Slider name="KneeOuter p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapeKneeOuter p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeKneeOuter p|n</Data>
+        </Slider>
+        <Slider name="CalfUpperSize p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapeCalfUpperSize p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeCalfUpperSize p|n</Data>
+            <Data name="topsCalfUpperSize p|n" target="tops" local="true">Top.osd\topsCalfUpperSize p|n</Data>
+        </Slider>
+        <Slider name="ShinSize p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapeShinSize p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeShinSize p|n</Data>
+        </Slider>
+        <Slider name="Shin_Forward" invert="false" small="0" big="0">
+            <Data name="BaseShapeShin_Forward" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeShin_Forward</Data>
+            <Data name="topsShin_Forward" target="tops" local="true">Top.osd\topsShin_Forward</Data>
+        </Slider>
+        <Slider name="Bowed_Calves" invert="false" small="0" big="0">
+            <Data name="BaseShapeBowed_Calves" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBowed_Calves</Data>
+        </Slider>
+        <Slider name="AnkleThickness p|n" invert="false" small="0" big="0">
+            <Data name="BaseShapeAnkleThickness p|n" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeAnkleThickness p|n</Data>
+        </Slider>
+        <Slider name="Thicc_calves" invert="false" small="0" big="0">
+            <Data name="BaseShapeThicc_calves" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeThicc_calves</Data>
+        </Slider>
+        <Slider name="FeetSize n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeFeetSize n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeFeetSize n|p</Data>
+        </Slider>
+        <Slider name="Normals_recalc" invert="false" small="0" big="0" hidden="true">
+            <Data name="BaseShapeNormals_recalc" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeNormals_recalc</Data>
+            <Data name="navel_piercingNormals_recalc" target="navel_piercing" local="true">Top.osd\navel_piercingNormals_recalc</Data>
+        </Slider>
+        <Slider name="GluteFlex_L" invert="false" small="0" big="0" hidden="true">
+            <Data name="BaseShapeGluteFlex_L" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeGluteFlex_L</Data>
+            <Data name="topsGluteFlex_L" target="tops" local="true">Top.osd\topsGluteFlex_L</Data>
+        </Slider>
+        <Slider name="GluteFlex_R" invert="false" small="0" big="0" hidden="true">
+            <Data name="BaseShapeGluteFlex_R" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeGluteFlex_R</Data>
+            <Data name="topsGluteFlex_R" target="tops" local="true">Top.osd\topsGluteFlex_R</Data>
+        </Slider>
+        <Slider name="ThighsFlex_L" invert="false" small="0" big="0" hidden="true">
+            <Data name="BaseShapeThighsFlex_L" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeThighsFlex_L</Data>
+        </Slider>
+        <Slider name="ThighsFlex_R" invert="false" small="0" big="0" hidden="true">
+            <Data name="BaseShapeThighsFlex_R" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeThighsFlex_R</Data>
+        </Slider>
+        <Slider name="AbsFlex" invert="false" small="0" big="0" hidden="true">
+            <Data name="BaseShapeAbsFlex" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeAbsFlex</Data>
+            <Data name="topsAbsFlex" target="tops" local="true">Top.osd\topsAbsFlex</Data>
+            <Data name="navel_piercingAbsFlex" target="navel_piercing" local="true">Top.osd\navel_piercingAbsFlex</Data>
+        </Slider>
+        <Slider name="ArmBending_L" invert="false" small="0" big="0" hidden="true">
+            <Data name="BaseShapeArmBending_L" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeArmBending_L</Data>
+            <Data name="topsArmBending_L" target="tops" local="true">Top.osd\topsArmBending_L</Data>
+        </Slider>
+        <Slider name="ArmBending_R" invert="false" small="0" big="0" hidden="true">
+            <Data name="BaseShapeArmBending_R" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeArmBending_R</Data>
+            <Data name="topsArmBending_R" target="tops" local="true">Top.osd\topsArmBending_R</Data>
+        </Slider>
+        <Slider name="Nyl2_Root" invert="false" small="0" big="0" hidden="true">
+            <Data name="BaseShapeNyl2_Root" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeNyl2_Root</Data>
+        </Slider>
+        <Slider name="OutfitWaistSize n|p" invert="false" small="0" big="0">
+            <Data name="topsOutfitWaistSize n|p" target="tops" local="true">Top.osd\topsOutfitWaistSize n|p</Data>
+        </Slider>
+        <Slider name="NipplesShowUp" invert="false" small="100" big="100">
+            <Data name="BaseShapeNipplesShowUp" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeNipplesShowUp</Data>
+        </Slider>
+        <Slider name="NipplesPerkiness" invert="false" small="0" big="0">
+            <Data name="BaseShapeNipplesPerkiness" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeNipplesPerkiness</Data>
+        </Slider>
+        <Slider name="NippleCircularCrease" invert="false" small="0" big="0">
+            <Data name="BaseShapeNippleCircularCrease" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeNippleCircularCrease</Data>
+        </Slider>
+        <Slider name="NEW_NippleCircularCrease_Uv_fix" invert="false" small="0" big="0" uv="true">
+            <Data name="BaseShapeNEW_NippleCircularCrease_Uv_fix" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeNEW_NippleCircularCrease_Uv_fix</Data>
+        </Slider>
+        <Slider name="NippleCreaseCentral" invert="false" small="0" big="0">
+            <Data name="BaseShapeNippleCreaseCentral" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeNippleCreaseCentral</Data>
+        </Slider>
+        <Slider name="NippleCreaseHorizontal" invert="false" small="0" big="0">
+            <Data name="BaseShapeNippleCreaseHorizontal" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeNippleCreaseHorizontal</Data>
+        </Slider>
+        <Slider name="NippleCreaseVertical" invert="false" small="0" big="0">
+            <Data name="BaseShapeNippleCreaseVertical" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeNippleCreaseVertical</Data>
+        </Slider>
+        <Slider name="NippleDiameter n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeNippleDiameter n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeNippleDiameter n|p</Data>
+        </Slider>
+        <Slider name="NEW_NippleDiameter_neg_value_Uv_fix" invert="false" small="0" big="0" uv="true">
+            <Data name="BaseShapeNEW_NippleDiameter_neg_value_Uv_fix" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeNEW_NippleDiameter_neg_value_Uv_fix</Data>
+        </Slider>
+        <Slider name="NippleFlatten" invert="false" small="0" big="0">
+            <Data name="BaseShapeNippleFlatten" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeNippleFlatten</Data>
+        </Slider>
+        <Slider name="AreolaeSizeBig" invert="false" small="0" big="0">
+            <Data name="BaseShapeAreolaeSizeBig" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeAreolaeSizeBig</Data>
+        </Slider>
+        <Slider name="AreolaeSizeBig_UV_fix" invert="false" small="0" big="0" uv="true">
+            <Data name="BaseShapeAreolaeSizeBig_UV_fix" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeAreolaeSizeBig_UV_fix</Data>
+        </Slider>
+        <Slider name="AreolaeSizeSmall" invert="false" small="0" big="0">
+            <Data name="BaseShapeAreolaeSizeSmall" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeAreolaeSizeSmall</Data>
+        </Slider>
+        <Slider name="AreolaHorizontal" invert="false" small="0" big="0">
+            <Data name="BaseShapeAreolaHorizontal" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeAreolaHorizontal</Data>
+        </Slider>
+        <Slider name="AreolaVertical" invert="false" small="0" big="0">
+            <Data name="BaseShapeAreolaVertical" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeAreolaVertical</Data>
+        </Slider>
+        <Slider name="AreolaErection" invert="false" small="0" big="0">
+            <Data name="BaseShapeAreolaErection" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeAreolaErection</Data>
+        </Slider>
+        <Slider name="NippleHorizontal n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeNippleHorizontal n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeNippleHorizontal n|p</Data>
+        </Slider>
+        <Slider name="NippleInverted_PuffyAreola" invert="false" small="0" big="0">
+            <Data name="BaseShapeNippleInverted_PuffyAreola" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeNippleInverted_PuffyAreola</Data>
+        </Slider>
+        <Slider name="NippleInverted_PuffyAreola_UV_fix" invert="false" small="0" big="0" uv="true">
+            <Data name="BaseShapeNippleInverted_PuffyAreola_UV_fix" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeNippleInverted_PuffyAreola_UV_fix</Data>
+        </Slider>
+        <Slider name="NippleLength" invert="false" small="0" big="0">
+            <Data name="BaseShapeNippleLength" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeNippleLength</Data>
+            <Data name="topsNippleLength" target="tops" local="true">Top.osd\topsNippleLength</Data>
+        </Slider>
+        <Slider name="Nippleinverted" invert="false" small="0" big="0">
+            <Data name="BaseShapeNippleinverted" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeNippleinverted</Data>
+        </Slider>
+        <Slider name="Nipples_Fantasy" invert="false" small="0" big="0">
+            <Data name="BaseShapeNipples_Fantasy" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeNipples_Fantasy</Data>
+        </Slider>
+        <Slider name="NEW_Nipples_Fantasy_UV_fix" invert="false" small="0" big="0" uv="true">
+            <Data name="BaseShapeNEW_Nipples_Fantasy_UV_fix" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeNEW_Nipples_Fantasy_UV_fix</Data>
+        </Slider>
+        <Slider name="CostalAnglePointed" invert="false" small="0" big="0">
+            <Data name="BaseShapeCostalAnglePointed" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeCostalAnglePointed</Data>
+        </Slider>
+        <Slider name="BellyHorizontalCrease" invert="false" small="0" big="0">
+            <Data name="BaseShapeBellyHorizontalCrease" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBellyHorizontalCrease</Data>
+        </Slider>
+        <Slider name="BellyVerticalCrease" invert="false" small="0" big="0">
+            <Data name="BaseShapeBellyVerticalCrease" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBellyVerticalCrease</Data>
+        </Slider>
+        <Slider name="BellyVerticalCrease_Lower" invert="false" small="0" big="0">
+            <Data name="BaseShapeBellyVerticalCrease_Lower" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBellyVerticalCrease_Lower</Data>
+        </Slider>
+        <Slider name="Navel Width n|p" invert="false" small="0" big="0">
+            <Data name="BaseShapeNavel Width n|p" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeNavel Width n|p</Data>
+        </Slider>
+        <Slider name="Belly_Prominence" invert="false" small="0" big="0">
+            <Data name="BaseShapeBelly_Prominence" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBelly_Prominence</Data>
+        </Slider>
+        <Slider name="HigherAbs_crease" invert="false" small="0" big="0">
+            <Data name="BaseShapeHigherAbs_crease" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeHigherAbs_crease</Data>
+        </Slider>
+        <Slider name="LowerAbsHorizontalCrease" invert="false" small="0" big="0">
+            <Data name="BaseShapeLowerAbsHorizontalCrease" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeLowerAbsHorizontalCrease</Data>
+        </Slider>
+        <Slider name="GluteFolds" invert="false" small="0" big="0">
+            <Data name="BaseShapeGluteFolds" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeGluteFolds</Data>
+        </Slider>
+        <Slider name="Vagina_spread" invert="false" small="0" big="0" hidden="true">
+            <Data name="BaseShapeVagina_spread" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeVagina_spread</Data>
+        </Slider>
+        <Slider name="AnusSize" invert="false" small="0" big="0">
+            <Data name="BaseShapeAnusSize" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeAnusSize</Data>
+        </Slider>
+        <Slider name="BiggerAnus" invert="false" small="0" big="0">
+            <Data name="BaseShapeBiggerAnus" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeBiggerAnus</Data>
+        </Slider>
+        <Slider name="AnusTriangular" invert="false" small="0" big="0">
+            <Data name="BaseShapeAnusTriangular" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeAnusTriangular</Data>
+        </Slider>
+        <Slider name="AnusSpread" invert="false" small="0" big="0" hidden="true">
+            <Data name="BaseShapeAnusSpread" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeAnusSpread</Data>
+        </Slider>
+        <Slider name="AreolaeSizeSmall_UV_fix" invert="false" small="0" big="0" uv="true">
+            <Data name="BaseShapeAreolaeSizeSmall_UV_fix" target="BaseShape">UBE SE 2.0 Release Body.osd\BaseShapeAreolaeSizeSmall_UV_fix</Data>
+        </Slider>
+    </SliderSet>
+</SliderSetInfo>

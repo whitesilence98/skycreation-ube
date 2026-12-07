@@ -999,7 +999,7 @@ export function applyNeckDelta(
 
   const isCanonical11761 = posAttr.count === 11761;
   const bPosForDyn =
-    !isCanonical11761 && enabled && bodyContext && bodyContext.bones.length > 0
+    enabled && bodyContext && bodyContext.bones.length > 0
       ? (bodyContext.bodyGeometry.getAttribute('position') as THREE.BufferAttribute | undefined)
       : undefined;
   const dynNeck = bPosForDyn
@@ -1135,8 +1135,8 @@ export function applyNeckDelta(
         scratchInvFollowHead.copy(followHead).invert();
         scratchInvFollowRot.setFromMatrix4(scratchInvFollowHead);
 
-        const seamHeadIndices = isCanonical11761 ? NECK_SEAM_HEAD_INDICES : dynNeck!.collarHeadIndices;
-        const seamBodyIndices = isCanonical11761 ? NECK_SEAM_BODY_INDICES : dynNeck!.collarBodyIndices;
+        const seamHeadIndices = dynNeck ? dynNeck.collarHeadIndices : NECK_SEAM_HEAD_INDICES;
+        const seamBodyIndices = dynNeck ? dynNeck.collarBodyIndices : NECK_SEAM_BODY_INDICES;
 
         for (let i = 0; i < seamHeadIndices.length; i++) {
           const hv = seamHeadIndices[i];

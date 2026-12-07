@@ -188,9 +188,11 @@ export function HairStyles({ manifest: _manifest }: { manifest: Mo2Manifest | nu
       {/* ── Compact 2D Color Studio (matches Stitch 02c) ────────────────── */}
       <WuxiaColorPicker2D
         color={hairTone}
+        alpha={hairAlpha}
+        onAlphaChange={(v) => setHair({ alpha: v })}
         onChange={(hex) => setHair({ tone: hex })}
         onReset={() => {
-          setHair({ tone: '#ffffff' });
+          setHair({ tone: '#ffffff', alpha: 1.0 });
           showToast?.('Reset to original hair tone');
         }}
       />
@@ -214,16 +216,6 @@ export function HairStyles({ manifest: _manifest }: { manifest: Mo2Manifest | nu
                 offsetMm === 0 ? 'NEUTRAL' : `${offsetMm > 0 ? '+' : ''}${offsetMm.toFixed(1)}mm`
               }
               onChange={(v) => setHair({ hairOffset: v })}
-            />
-
-            <BracketSlider
-              label="HAIR OPACITY (ALPHA)"
-              value={hairAlpha}
-              min={0.05}
-              max={1.0}
-              step={0.01}
-              display={`${Math.round(hairAlpha * 100)}%`}
-              onChange={(v) => setHair({ alpha: v })}
             />
 
             <BracketSlider

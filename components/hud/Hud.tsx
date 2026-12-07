@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { TopBar, type PresetTab, type ExportTab } from '@/components/hud/TopBar';
+import { TopBar, type PresetTab, type BodyTab, type ExportTab } from '@/components/hud/TopBar';
 import { LeftPanel } from '@/components/hud/LeftPanel';
 import { Footer } from '@/components/hud/Footer';
 import { CategoryRail } from '@/components/hud/shell/CategoryRail';
@@ -16,6 +16,7 @@ import { GraphicsPanel } from '@/components/hud/GraphicsPanel';
 import { PosePanel } from '@/components/hud/PosePanel';
 import { SettingsPanel } from '@/components/hud/SettingsPanel';
 import { BodyProperties } from '@/components/hud/BodyProperties';
+import { BodyPanel, type PhysiqueSectionId } from '@/components/hud/BodyPanel';
 import { AssetPanel } from '@/components/hud/AssetPanel';
 import { WardrobeDrawer } from '@/components/hud/WardrobeDrawer';
 import { ImportCustomizationDrawer } from '@/components/hud/common/ImportCustomizationDrawer';
@@ -23,10 +24,12 @@ import { SmartCustomization } from '@/components/hud/smart/SmartCustomization';
 import { FaceMenuScreen } from '@/components/hud/facemenu/FaceMenuScreen';
 import { PresetStepPanel } from '@/components/hud/steps/PresetStepPanel';
 import { PoseExportStepPanel } from '@/components/hud/steps/PoseExportStepPanel';
-import { StudioSettingsDrawer } from '@/components/hud/StudioSettingsDrawer';
+import { StudioSettingsModal } from '@/components/hud/StudioSettingsModal';
+import { StudioRigInspector } from '@/components/hud/StudioRigInspector';
 import { GizmoTooltip } from '@/components/hud/GizmoTooltip';
 import { editorCategory, CATEGORY_LABELS, type EditorCategory, type FaceSectionId } from '@/lib/faceControls';
 import { useCharacter, type StudioPage } from '@/lib/store';
+import { useStudioRigStore } from '@/lib/studioRigStore';
 import { endPhysiqueCompare, endPhysiqueEdit, redoPhysique, undoPhysique } from '@/lib/bodyslide/physiqueHistory';
 import type { Mo2Manifest } from '@/lib/head/faceTexture';
 import { exitWardrobe, navigateCategory } from '@/lib/editorNav';
@@ -35,6 +38,7 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
   const primary = useCharacter(s => s.primaryTab);
   const workspace = useCharacter(s => s.workspace);
   const preview = useCharacter(s => s.previewMode);
+  const studioPropsMode = useStudioRigStore(s => s.editMode);
   const compare = useCharacter(s => s.faceCompareStart !== null);
   const toast = useCharacter(s => s.toast);
   const category = editorCategory(primary);
@@ -57,7 +61,17 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
     studioPage === 'body_paint';
   const [section, setSection] = useState<FaceSectionId>(() => useCharacter.getState().activeRegion);
   const [presetTab, setPresetTab] = useState<PresetTab>('face');
+  const [bodyTab, setBodyTab] = useState<BodyTab>('quick');
   const [exportTab, setExportTab] = useState<ExportTab>('pose');
+
+  const handleBodyTabChange = (tab: BodyTab) => {
+    setBodyTab(tab);
+    if (tab === 'quick') {
+      state().setPhysiqueSection(null);
+    } else {
+      state().setPhysiqueSection(tab as PhysiqueSectionId);
+    }
+  };
   const [editorOpen, setEditorOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const [importDrawerOpen, setImportDrawerOpen] = useState(false);
@@ -84,6 +98,16 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
     const step = state().studioStep;
     if (step === 'preset') {
       setPresetTab((prev) => (prev === 'face' ? 'body' : 'face'));
+      return;
+    }
+    if (step === 'body') {
+      const tabs: BodyTab[] = [
+        'quick', 'boobs_breasts', 'nipples', 'upper_torso', 'lower_torso',
+        'hips_glutes', 'legs_calves', 'back_shoulders', 'necoco_specials',
+        'hands_arms', 'feet',
+      ];
+      const curIdx = Math.max(0, tabs.indexOf(bodyTab));
+      handleBodyTabChange(tabs[(curIdx + dir + tabs.length) % tabs.length]);
       return;
     }
     if (step === 'export') {
@@ -209,11 +233,10 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
 
   const APPEARANCE_CATEGORIES = [
     { id: 'features', label: 'Features', tab: 'FACE SHAPE' as const },
-    { id: 'physique', label: 'Physique', tab: 'BODY' as const },
     { id: 'hairstyle', label: 'Hairstyle', tab: 'HAIR' as const },
     { id: 'makeup', label: 'Makeup', tab: 'FACE' as const, sub: 'MAKEUP' as const },
-    { id: 'outfit', label: 'Outfit', tab: 'EQUIPMENT' as const },
     { id: 'skin', label: 'Skin', tab: 'FACE' as const, sub: 'SKIN' as const },
+    { id: 'outfit', label: 'Outfit', tab: 'EQUIPMENT' as const },
   ];
 
   const SUB_MODES: { id: StudioPage; label: string }[] = [
@@ -225,21 +248,32 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
   ];
 
   return <div className="creator-shell pointer-events-none absolute inset-0 z-10" data-outfit={category === 'outfit' ? 'true' : undefined} data-hair={category === 'hair' ? 'true' : undefined} data-makeup={category === 'styling' ? 'true' : undefined} data-face={category === 'face' ? 'true' : undefined} data-body={category === 'body' ? 'true' : undefined} data-preset={category === 'preset' ? 'true' : undefined} data-smart={smart ? 'true' : undefined}>
-    {!preview && (
+    {!preview && !studioPropsMode && (
       <div className="fixed inset-y-0 left-0 w-[400px] bg-gradient-to-r from-surface/80 via-surface/25 to-transparent pointer-events-none z-0" />
     )}
-    <TopBar
-      manifest={manifest}
-      presetTab={presetTab}
-      onPresetTabChange={setPresetTab}
-      exportTab={exportTab}
-      onExportTabChange={setExportTab}
-      onStepMode={stepTopBarMode}
-      onAppearanceClick={returnToAppearanceRoot}
-    />
-    {!preview && studioStep === 'preset' && <PresetStepPanel manifest={manifest} tab={presetTab} />}
-    {!preview && studioStep === 'export' && <PoseExportStepPanel manifest={manifest} activeSection={exportTab} />}
-    {!preview && studioStep === 'customize' && <>
+    {!studioPropsMode && (
+      <TopBar
+        manifest={manifest}
+        presetTab={presetTab}
+        onPresetTabChange={setPresetTab}
+        bodyTab={bodyTab}
+        onBodyTabChange={handleBodyTabChange}
+        exportTab={exportTab}
+        onExportTabChange={setExportTab}
+        onStepMode={stepTopBarMode}
+        onAppearanceClick={returnToAppearanceRoot}
+      />
+    )}
+    {!preview && !studioPropsMode && studioStep === 'preset' && <PresetStepPanel manifest={manifest} tab={presetTab} />}
+    {!preview && !studioPropsMode && studioStep === 'body' && (
+      <aside id="creator-editor" className="creator-editor flex flex-col" aria-label="Body editor">
+        <div className="flex-1 overflow-y-auto scrollbar-none p-3">
+          <BodyPanel />
+        </div>
+      </aside>
+    )}
+    {!preview && !studioPropsMode && studioStep === 'export' && <PoseExportStepPanel manifest={manifest} activeSection={exportTab} />}
+    {!preview && !studioPropsMode && studioStep === 'customize' && <>
       {smart ? (
         <SmartCustomization />
       ) : (
@@ -259,7 +293,7 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
               <div>
                 <div className="pb-3 flex items-baseline justify-between">
                   <h1 className="font-headline text-[16px] font-medium text-on-surface">Appearance</h1>
-                  <span className="font-mono text-[10px] text-on-surface-variant">6 CATEGORIES</span>
+                  <span className="font-mono text-[10px] text-on-surface-variant">5 CATEGORIES</span>
                 </div>
                 <div className="space-y-2">
                   {APPEARANCE_CATEGORIES.map((item) => {
@@ -367,14 +401,13 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
       <GizmoTooltip />
     </>}
     {!preview && !smart && <ToolStrip />}
-    {!preview && !smart && toolOpen && (workspace === 'hdr' || workspace === 'graphics' || workspace === 'camera') && (
-      <StudioSettingsDrawer
-        workspace={workspace}
-        onSelectTab={(w) => state().setWorkspace(w)}
+    {!preview && !smart && !studioPropsMode && toolOpen && (workspace === 'settings' || workspace === 'hdr' || workspace === 'graphics' || workspace === 'camera') && (
+      <StudioSettingsModal
+        initialWorkspace={workspace}
         onClose={closeTool}
       />
     )}
-    {!preview && !smart && toolOpen && workspace !== 'hdr' && workspace !== 'graphics' && workspace !== 'camera' && (
+    {!preview && !smart && !studioPropsMode && toolOpen && workspace !== 'settings' && workspace !== 'hdr' && workspace !== 'graphics' && workspace !== 'camera' && (
       <aside
         ref={tools}
         className="fixed top-[68px] right-[60px] z-30 w-[288px] max-h-[calc(100vh-140px)] overflow-y-auto scrollbar-none rounded-md bg-surface-container-low/85 backdrop-blur-[18px] border border-outline-variant p-3 pointer-events-auto"
@@ -382,12 +415,12 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
         tabIndex={-1}
       >
         {workspace === 'poses' && <PosePanel onClose={closeTool} />}
-        {workspace === 'settings' && <SettingsPanel onClose={closeTool} />}
         {workspace === 'physics' && <BodyProperties manifest={manifest} onClose={closeTool} />}
         {workspace === 'assets' && <AssetPanel manifest={manifest} active onClose={closeTool} />}
       </aside>
     )}
-    {!preview && (studioStep === 'customize' || studioStep === 'export') && (
+    {!preview && !smart && <StudioRigInspector />}
+    {!preview && !studioPropsMode && (studioStep === 'body' || studioStep === 'customize' || studioStep === 'export') && (
       <Footer manifest={manifest} onToggleCustomizationDrawer={() => setImportDrawerOpen(v => !v)} />
     )}
     {toast && <div role="status" aria-live="polite" className="creator-toast">{toast}</div>}

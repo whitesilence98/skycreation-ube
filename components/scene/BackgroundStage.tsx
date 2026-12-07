@@ -1,12 +1,20 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { useThree } from '@react-three/fiber';
+import { useThree, type ThreeEvent } from '@react-three/fiber';
+import { useGLTF, MeshReflectorMaterial } from '@react-three/drei';
 import type { BackgroundMode } from '@/lib/backgrounds';
+import {
+  useStudioRigStore,
+  type StudioInteractType,
+  type StudioItemState,
+} from '@/lib/studioRigStore';
 
-/** Character foot level: Skyrim female feet rest at y ≈ -1.476m. */
-const FLOOR_Y = -1.476;
+const STUDIO_RIG_URL = '/assets/stage/studio.glb';
+
+/** Character foot level: matches LYRA's rest-pose foot level (-1.5545m). */
+const FLOOR_Y = -1.5545;
 
 interface BackgroundStageProps {
   mode: BackgroundMode;
@@ -81,7 +89,209 @@ function StudioPool() {
   );
 }
 
-export function BackgroundStage({ mode }: BackgroundStageProps) {
+const INTERACT_TYPES = new Set<string>(['light', 'backdrop', 'floor', 'curtains', 'prop']);
+
+function findInteractableRoot(obj: THREE.Object3D | null): THREE.Object3D | null {
+  let cur: THREE.Object3D | null = obj;
+  while (cur) {
+    const t = cur.userData?.interactType;
+    if (typeof t === 'string' && INTERACT_TYPES.has(t)) return cur;
+    cur = cur.parent;
+  }
+  return null;
+}
+
+/** Softbox-and-backdrop photo studio rig, AO-baked 1k GLB (~44 MB). Both this
+ *  rig and the character were authored in Blender at real-world metres (10m
+ *  studio floor, 1.72m character), so it mounts at scale 1 — only the Y
+ *  position shifts to sit its floor at the character's foot level. */
+function StudioRigStage() {
+  const { scene: rig } = useGLTF(STUDIO_RIG_URL);
+  const cloned = useMemo(() => {
+    const c = rig.clone(true);
+    // Clone materials so interactive tint/highlight edits stay isolated
+    c.traverse((o) => {
+      if (o instanceof THREE.Mesh && o.material) {
+        if (Array.isArray(o.material)) {
+          o.material = o.material.map((m) => m.clone());
+        } else {
+          o.material = o.material.clone();
+        }
+      }
+    });
+    return c;
+  }, [rig]);
+
+  const items = useStudioRigStore((s) => s.items);
+  const selectedId = useStudioRigStore((s) => s.selectedId);
+  const registerItems = useStudioRigStore((s) => s.registerItems);
+  const selectItem = useStudioRigStore((s) => s.selectItem);
+
+  const rootMapRef = useRef<Map<string, THREE.Object3D>>(new Map());
+  const texCacheRef = useRef<Map<string, THREE.Texture>>(new Map());
+
+  // 1. Discover interactable roots from glTF userData
+  useEffect(() => {
+    const map = new Map<string, THREE.Object3D>();
+    const discovered: StudioItemState[] = [];
+    cloned.traverse((o) => {
+      const t = o.userData?.interactType;
+      if (typeof t === 'string' && INTERACT_TYPES.has(t)) {
+        map.set(o.name, o);
+        const interactType = t as StudioInteractType;
+        const defaultIntensity =
+          typeof o.userData.defaultIntensity === 'number' ? o.userData.defaultIntensity : 1.0;
+        const defaultColor =
+          typeof o.userData.defaultColor === 'string'
+            ? o.userData.defaultColor
+            : interactType === 'backdrop'
+              ? '#e8e8e8'
+              : interactType === 'floor'
+                ? '#cccccc'
+                : interactType === 'curtains'
+                  ? '#3a3a40'
+                  : '#ffffff';
+        discovered.push({
+          id: o.name,
+          label: typeof o.userData.label === 'string' ? o.userData.label : o.name,
+          interactType,
+          visible: true,
+          lightRole: typeof o.userData.lightRole === 'string' ? o.userData.lightRole : undefined,
+          intensity: defaultIntensity,
+          defaultIntensity,
+          color: defaultColor,
+          defaultColor,
+          roughness: interactType === 'floor' ? 0.55 : 0.85,
+          defaultRoughness: interactType === 'floor' ? 0.55 : 0.85,
+          supportsImage: Boolean(o.userData.supportsImage),
+          imageUrl: null,
+        });
+      }
+    });
+    rootMapRef.current = map;
+    // Sort: props first (backdrop/floor/curtains), then lights
+    discovered.sort((a, b) => {
+      const rank = (x: StudioInteractType) => (x === 'backdrop' ? 0 : x === 'floor' ? 1 : x === 'curtains' ? 2 : 3);
+      return rank(a.interactType) - rank(b.interactType) || a.label.localeCompare(b.label);
+    });
+    registerItems(discovered);
+  }, [cloned, registerItems]);
+
+  // 2. Apply live visibility, light emitter params, surface colors/textures, and selection highlight
+  useEffect(() => {
+    const loader = new THREE.TextureLoader();
+    for (const [id, rootObj] of rootMapRef.current.entries()) {
+      const state = items[id];
+      if (!state) continue;
+      rootObj.visible = state.visible;
+      const isSelected = selectedId === id;
+
+      rootObj.traverse((child) => {
+        if (child instanceof THREE.Light) {
+          child.visible = state.visible && state.intensity > 0.001;
+          // Three.js physical light units scale well around ~35x normalized intensity
+          child.intensity = state.visible ? state.intensity * 35 : 0;
+          child.color.set(state.color);
+        }
+        if (child instanceof THREE.Mesh && child.material) {
+          const mats = Array.isArray(child.material) ? child.material : [child.material];
+          for (const mat of mats) {
+            if (!(mat instanceof THREE.MeshStandardMaterial)) continue;
+
+            // Surface tint & roughness for backdrop / floor / curtains
+            if (state.interactType !== 'light') {
+              mat.color.set(state.color);
+              mat.roughness = state.roughness;
+              if (state.supportsImage) {
+                if (state.imageUrl) {
+                  let tex = texCacheRef.current.get(state.imageUrl);
+                  if (!tex) {
+                    tex = loader.load(state.imageUrl);
+                    tex.colorSpace = THREE.SRGBColorSpace;
+                    tex.flipY = false;
+                    texCacheRef.current.set(state.imageUrl, tex);
+                  }
+                  if (mat.map !== tex) {
+                    mat.map = tex;
+                    mat.needsUpdate = true;
+                  }
+                } else if (mat.map && mat.userData._customImageApplied) {
+                  mat.map = mat.userData._origMap ?? null;
+                  mat.userData._customImageApplied = false;
+                  mat.needsUpdate = true;
+                }
+                if (state.imageUrl && !mat.userData._customImageApplied) {
+                  mat.userData._origMap = mat.map;
+                  mat.userData._customImageApplied = true;
+                }
+              }
+            }
+
+            // Softbox diffuser glow
+            if (state.interactType === 'light' && mat.name.startsWith('MAT_Diffuser_')) {
+              mat.emissive.set(state.color);
+              mat.emissiveIntensity = state.visible ? Math.min(2.5, state.intensity * 1.1) : 0;
+            } else {
+              // Subtle smoke-grey highlight when selected
+              mat.emissive.set(isSelected ? '#7a828e' : '#000000');
+              mat.emissiveIntensity = isSelected ? 0.16 : 0;
+            }
+          }
+        }
+      });
+    }
+  }, [items, selectedId]);
+
+  const handleClick = useCallback(
+    (e: ThreeEvent<MouseEvent>) => {
+      const target = findInteractableRoot(e.object);
+      if (!target) return;
+      e.stopPropagation();
+      if (!useStudioRigStore.getState().editMode) return;
+      selectItem(target.name);
+    },
+    [selectItem],
+  );
+
+  const floorState = items['PROP_Floor'];
+  const floorVisible = floorState ? floorState.visible : true;
+  const floorRoughness = floorState ? floorState.roughness : 0.55;
+  const floorColor = floorState ? floorState.color : '#8a8d94';
+  const reflectionStrength = Math.max(0, (1 - floorRoughness) * 1.6);
+
+  return (
+    <group>
+      <primitive object={cloned} position={[0, FLOOR_Y, 0]} onClick={handleClick} />
+      {floorVisible && reflectionStrength > 0.02 && (
+        <mesh
+          name="StudioFloorReflector"
+          position={[0, FLOOR_Y + 0.002, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          receiveShadow
+        >
+          <planeGeometry args={[14, 14]} />
+          <MeshReflectorMaterial
+            mirror={0.65}
+            blur={[300, 100]}
+            resolution={512}
+            mixBlur={1}
+            mixStrength={reflectionStrength}
+            roughness={floorRoughness}
+            depthScale={0.8}
+            minDepthThreshold={0.4}
+            maxDepthThreshold={1.4}
+            color={floorColor}
+            metalness={0.15}
+            transparent
+            opacity={0.45}
+          />
+        </mesh>
+      )}
+    </group>
+  );
+}
+
+export function BackgroundStage(_props: BackgroundStageProps) {
   const { scene } = useThree();
 
   useEffect(() => {
@@ -92,5 +302,11 @@ export function BackgroundStage({ mode }: BackgroundStageProps) {
     };
   }, [scene]);
 
-  return <StudioPool />;
+  return (
+    <Suspense fallback={<StudioPool />}>
+      <StudioRigStage />
+    </Suspense>
+  );
 }
+
+useGLTF.preload(STUDIO_RIG_URL);

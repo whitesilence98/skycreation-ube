@@ -18,11 +18,19 @@
   --color-error: #E06C75;
   --color-on-error: #111318;
 
+  --font-sans: var(--font-jetbrains-mono), monospace;
+  --font-serif: var(--font-jetbrains-mono), monospace;
   --font-headline: var(--font-jetbrains-mono), monospace;
   --font-title: var(--font-jetbrains-mono), monospace;
   --font-body: var(--font-jetbrains-mono), monospace;
   --font-label: var(--font-jetbrains-mono), monospace;
   --font-mono: var(--font-jetbrains-mono), monospace;
+}
+
+@layer base {
+  *, *::before, *::after {
+    font-family: var(--font-jetbrains-mono), monospace;
+  }
 }
 
 .scrollbar-none {

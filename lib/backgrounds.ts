@@ -6,7 +6,7 @@
  */
 
 export const BACKGROUND_MODES = [
-  'void',
+  'studio-rig',
 ] as const;
 
 export type BackgroundMode = (typeof BACKGROUND_MODES)[number];
@@ -21,10 +21,10 @@ export interface BackgroundPresetSpec {
 
 export const BACKGROUND_PRESETS: readonly BackgroundPresetSpec[] = [
   {
-    id: 'void',
-    label: 'Studio Void',
+    id: 'studio-rig',
+    label: 'Photo Studio',
     sub: 'DEFAULT',
-    description: 'Clean studio void with soft floor contact shadow and zero stage geometry cost',
-    swatch: 'linear-gradient(135deg, #181820 0%, #07070a 100%)',
+    description: 'Interactive softbox-and-backdrop photo studio rig (AO-baked GLB)',
+    swatch: 'linear-gradient(135deg, #3a3528 0%, #121110 100%)',
   },
 ] as const;

@@ -54,3 +54,28 @@ export function ampFor(group: SoftGroup, u: number): number {
   const g = GROUPS[group];
   return THREE.MathUtils.lerp(g.amp[0], g.amp[1], u);
 }
+
+/**
+ * 2nd-order underdamped harmonic spring presets.
+ * `stiffness` is spring constant (rad/s^2 equivalent in world-space),
+ * `zeta` is damping ratio (< 1 = underdamped, so it actually bounces/oscillates).
+ */
+export const SPRING_GROUPS = {
+  chest: { stiffness: [220, 95], zeta: [0.42, 0.16], massExp: 0.3 },
+  glutes: { stiffness: [260, 125], zeta: [0.48, 0.22], massExp: 0.25 },
+  belly: { stiffness: [200, 110], zeta: [0.55, 0.30], massExp: 0.2 },
+} as const;
+
+/** Spring stiffness and damping for a 2nd-order harmonic oscillator. */
+export function springFor(
+  group: SoftGroup,
+  u: number,
+  mass: number,
+): { stiffness: number; damping: number } {
+  const g = SPRING_GROUPS[group];
+  const rawK = THREE.MathUtils.lerp(g.stiffness[0], g.stiffness[1], u);
+  const zeta = THREE.MathUtils.lerp(g.zeta[0], g.zeta[1], u);
+  const k = rawK / (1 + Math.log10(Math.max(1, mass)) * g.massExp * 0.25);
+  const damping = 2 * zeta * Math.sqrt(k);
+  return { stiffness: k, damping };
+}

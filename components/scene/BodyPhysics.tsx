@@ -1,13 +1,15 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useCharacter } from '@/lib/store';
+import { useStudioRigStore } from '@/lib/studioRigStore';
+import { useBodySlideStore } from '@/lib/bodyslide/store';
+import { computeBodySlideBoosts } from '@/lib/character/armCollision';
 import type { SkeletonRegistry } from '@/lib/character/skeleton';
-import { discoverSoftBones } from '@/lib/character/softBodyDiscovery';
 import { createDriver, stepDriver, resetDriver, disposeDriver } from '@/lib/character/wiggleDriver';
-import type { DrivenBone } from '@/lib/character/wiggleDriver';
+import type { DrivenBone, TargetedImpulse } from '@/lib/character/wiggleDriver';
 
 interface BodyPhysicsProps {
   registry: SkeletonRegistry;
@@ -21,12 +23,14 @@ export function BodyPhysics({ registry }: BodyPhysicsProps) {
   const bodyPoseId = useCharacter((s) => s.bodyPoseId);
   const weight = useCharacter((s) => s.weight);
 
+  const { gl, camera } = useThree();
   const driverRef = useRef<DrivenBone[]>([]);
   const nonceRef = useRef(impulseNonce);
   const poseRef = useRef(bodyPoseId);
   const weightRef = useRef(weight);
   const lastCamRef = useRef(new THREE.Vector3());
   const camReadyRef = useRef(false);
+  const pendingClickRef = useRef<TargetedImpulse | null>(null);
 
   const scratch = useRef({
     impulse: new THREE.Vector3(),
@@ -68,6 +72,70 @@ export function BodyPhysics({ registry }: BodyPhysicsProps) {
     if (!enabled) resetDriver(driverRef.current);
   }, [enabled, bodyPoseId]);
 
+  /* Click-to-bounce on breasts, glutes, and belly. */
+  useEffect(() => {
+    const dom = gl.domElement;
+    const raycaster = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    let downX = 0;
+    let downY = 0;
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      downX = e.clientX;
+      downY = e.clientY;
+    };
+
+    const onPointerUp = (e: PointerEvent) => {
+      if (e.button !== 0 || !enabled || driverRef.current.length === 0) return;
+      if (useStudioRigStore.getState().editMode) return;
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) >= 6) return;
+
+      const rect = dom.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      ndc.set(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1,
+      );
+      raycaster.setFromCamera(ndc, camera);
+
+      let best: DrivenBone | null = null;
+      let bestDistSq = Infinity;
+      for (const d of driverRef.current) {
+        const hitRadius = d.radius * 2.0;
+        if (raycaster.ray.distanceSqToPoint(d.simPos) <= hitRadius * hitRadius) {
+          const originDistSq = raycaster.ray.origin.distanceToSquared(d.simPos);
+          if (originDistSq < bestDistSq) {
+            bestDistSq = originDistSq;
+            best = d;
+          }
+        }
+      }
+
+      if (best) {
+        const strength = 0.26 + bounciness * 0.48;
+        const vector = new THREE.Vector3(
+          raycaster.ray.direction.x * strength * 0.45,
+          strength,
+          raycaster.ray.direction.z * strength * 0.45,
+        );
+        pendingClickRef.current = {
+          group: best.group,
+          side: best.side,
+          vector,
+          sympathetic: 0.28,
+        };
+      }
+    };
+
+    dom.addEventListener('pointerdown', onPointerDown);
+    dom.addEventListener('pointerup', onPointerUp);
+    return () => {
+      dom.removeEventListener('pointerdown', onPointerDown);
+      dom.removeEventListener('pointerup', onPointerUp);
+    };
+  }, [gl, camera, enabled, bounciness]);
+
   useFrame(({ camera }, delta) => {
     const list = driverRef.current;
     if (!enabled || list.length === 0) return;
@@ -97,30 +165,42 @@ export function BodyPhysics({ registry }: BodyPhysicsProps) {
       lastCamRef.current.copy(camera.position);
       const speed = scratch.camVel.length();
       if (speed > 0.02 && speed < 8) {
-        const k = 0.004 * (0.4 + bounciness * 0.6);
-        scratch.impulse.set(-scratch.camVel.x * k, 0, -scratch.camVel.z * k);
+        const k = 0.08 * (0.25 + bounciness * 0.75);
+        const horiz = Math.hypot(scratch.camVel.x, scratch.camVel.z);
+        scratch.impulse.set(
+          -scratch.camVel.x * k * 0.75,
+          -scratch.camVel.y * k * 1.4 - horiz * k * 0.45,
+          -scratch.camVel.z * k * 0.75,
+        );
       }
     }
 
     if (impulseNonce !== nonceRef.current) {
       nonceRef.current = impulseNonce;
-      const k = 0.012 + bounciness * 0.02;
+      const k = 0.22 + bounciness * 0.42;
       scratch.impulse.y += k;
-      scratch.impulse.z += k * 0.6;
+      scratch.impulse.z += k * 0.45;
+      scratch.impulse.x += (Math.random() - 0.5) * k * 0.2;
     }
 
     const posed = bodyPoseId !== poseRef.current || Math.abs(weight - weightRef.current) > 0.02;
     if (posed) {
       poseRef.current = bodyPoseId;
       weightRef.current = weight;
-      scratch.rand.set(Math.random() - 0.5, Math.random() - 0.5, 0).multiplyScalar(0.004);
+      scratch.rand.set((Math.random() - 0.5) * 0.06, 0.12, (Math.random() - 0.5) * 0.06);
       scratch.impulse.add(scratch.rand);
     }
+
+    const targetedImpulse = pendingClickRef.current;
+    pendingClickRef.current = null;
+    const { breastBoost } = computeBodySlideBoosts(useBodySlideStore.getState().sliders);
 
     stepDriver(list, dt, {
       u: bounciness,
       collisions: collisionsEnabled,
       impulse: scratch.impulse.lengthSq() > 0 ? scratch.impulse : null,
+      targetedImpulse,
+      chestRadiusBoost: breastBoost * 0.03,
       registry,
     });
   });
