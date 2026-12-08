@@ -10,6 +10,8 @@ import type { Mo2Manifest } from '@/lib/head/faceTexture';
 import { cn } from '@/lib/cn';
 
 import type { ExportTab } from '@/components/hud/TopBar';
+import { StudioLeftRail } from '@/components/hud/common/StudioLeftRail';
+import { WuxiaExpressionsPanel } from '@/components/hud/facemenu/WuxiaExpressionsPanel';
 
 const CAMERA_FRAMING_OPTIONS = [
   { id: 'full' as const, label: 'Full' },
@@ -20,7 +22,7 @@ const CAMERA_FRAMING_OPTIONS = [
 
 export function PoseExportStepPanel({
   manifest,
-  activeSection: _activeSection = 'pose',
+  activeSection = 'pose',
 }: {
   manifest: Mo2Manifest | null;
   activeSection?: ExportTab;
@@ -90,14 +92,21 @@ export function PoseExportStepPanel({
     a.click();
   };
 
+  if (activeSection === 'expressions') {
+    return (
+      <StudioLeftRail ariaLabel="Expressions">
+        <div className="flex-1 overflow-y-auto scrollbar-none px-1 py-2">
+          <WuxiaExpressionsPanel />
+        </div>
+      </StudioLeftRail>
+    );
+  }
+
   return (
     <>
-      {/* Left Floating Smoked Glass Rail: Pose & Stage (310px) */}
-      <aside
-        aria-label="Pose and Studio Lighting Inspector"
-        className="fixed top-[68px] bottom-[68px] left-3 z-20 w-[310px] max-w-[calc(100vw-24px)] flex flex-col rounded-md bg-surface-container-low/80 backdrop-blur-[18px] border border-outline-variant overflow-hidden pointer-events-auto"
-      >
-        <div className="px-4 pt-4 pb-3 border-b border-outline-variant flex items-baseline justify-between">
+      {/* Left Frameless Rail: Pose & Stage (310px) */}
+      <StudioLeftRail ariaLabel="Pose and Studio Lighting Inspector">
+        <div className="px-1 pt-2 pb-3 flex items-baseline justify-between">
           <h1 className="font-headline text-[16px] font-medium text-on-surface tracking-[-0.015em]">
             Pose &amp; Stage
           </h1>
@@ -361,50 +370,7 @@ export function PoseExportStepPanel({
             </div>
           </div>
         </div>
-      </aside>
-
-      {/* Bottom-Right Export Card (offset clear of 36px right pill & bottom dock) */}
-      <aside
-        aria-label="Export Character Package"
-        className="fixed bottom-[76px] right-[60px] z-20 w-[310px] p-4 rounded-md bg-surface-container-low/80 backdrop-blur-[18px] border border-outline-variant space-y-3 pointer-events-auto"
-      >
-        <header className="flex items-center justify-between border-b border-outline-variant pb-2">
-          <h2 className="font-title text-[14px] font-medium text-on-surface">Export Character</h2>
-          <span className="font-mono text-[10px] text-on-surface-variant">GLTF 2.0</span>
-        </header>
-
-        <div className="space-y-2">
-          <button
-            type="button"
-            onClick={handleExportJson}
-            className="w-full min-h-[40px] px-3 rounded bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high active:scale-[0.98] transition-all flex items-center justify-between"
-          >
-            <span className="font-label text-[12px] font-medium">Unity JSON Preset</span>
-            <span className="font-mono text-[10px] text-on-surface-variant">.JSON</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleScreenshot}
-            className="w-full min-h-[40px] px-3 rounded bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high active:scale-[0.98] transition-all flex items-center justify-between"
-          >
-            <span className="font-label text-[12px] font-medium">Screenshot (PNG)</span>
-            <span className="font-mono text-[10px] text-on-surface-variant">.PNG</span>
-          </button>
-
-          <button
-            type="button"
-            disabled={exporting}
-            onClick={() => void exportGlb()}
-            className="w-full min-h-[40px] px-3 rounded bg-surface-container text-on-surface border border-primary hover:bg-surface-container-high active:scale-[0.98] transition-all flex items-center justify-between disabled:opacity-50"
-          >
-            <span className="font-label text-[13px] font-medium">
-              {exporting ? 'Exporting GLB...' : 'Full GLB Export'}
-            </span>
-            <span className="font-mono text-[10px] text-primary">.GLB</span>
-          </button>
-        </div>
-      </aside>
+      </StudioLeftRail>
     </>
   );
 }

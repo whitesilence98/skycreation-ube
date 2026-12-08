@@ -167,6 +167,8 @@ export function StudioSettingsModal({ initialWorkspace, onClose }: StudioSetting
   const setToneMapping = useCharacter((s) => s.setToneMapping);
   const unrestrictedSlots = useCharacter((s) => s.unrestrictedSlots);
   const setUnrestrictedSlots = useCharacter((s) => s.setUnrestrictedSlots);
+  const autoBlink = useCharacter((s) => s.autoBlink);
+  const setAutoBlink = useCharacter((s) => s.setAutoBlink);
   const showMesh = useCharacter((s) => s.showMesh);
   const setShowMesh = useCharacter((s) => s.setShowMesh);
   const previewMode = useCharacter((s) => s.previewMode);
@@ -652,6 +654,20 @@ export function StudioSettingsModal({ initialWorkspace, onClose }: StudioSetting
                     checked={showMesh}
                     onChange={setShowMesh}
                     label="Toggle metric mesh overlay"
+                  />
+                </div>
+
+                <div className="min-h-[44px] px-3 py-2.5 rounded bg-surface-container border border-outline-variant flex items-center justify-between gap-3">
+                  <div>
+                    <p className="font-label text-[12px] text-on-surface">Auto Eye Blink</p>
+                    <p className="font-body text-[11px] text-on-surface-variant">
+                      Automatically blink character eyes during idle &amp; animation
+                    </p>
+                  </div>
+                  <ModalToggle
+                    checked={autoBlink}
+                    onChange={setAutoBlink}
+                    label="Toggle automatic eye blink"
                   />
                 </div>
 

@@ -113,7 +113,7 @@ export function BodyPhysics({ registry }: BodyPhysicsProps) {
       }
 
       if (best) {
-        const strength = 0.26 + bounciness * 0.48;
+        const strength = 0.18 + bounciness * 0.34;
         const vector = new THREE.Vector3(
           raycaster.ray.direction.x * strength * 0.45,
           strength,
@@ -165,7 +165,7 @@ export function BodyPhysics({ registry }: BodyPhysicsProps) {
       lastCamRef.current.copy(camera.position);
       const speed = scratch.camVel.length();
       if (speed > 0.02 && speed < 8) {
-        const k = 0.08 * (0.25 + bounciness * 0.75);
+        const k = 0.055 * (0.25 + bounciness * 0.75);
         const horiz = Math.hypot(scratch.camVel.x, scratch.camVel.z);
         scratch.impulse.set(
           -scratch.camVel.x * k * 0.75,
@@ -177,7 +177,7 @@ export function BodyPhysics({ registry }: BodyPhysicsProps) {
 
     if (impulseNonce !== nonceRef.current) {
       nonceRef.current = impulseNonce;
-      const k = 0.22 + bounciness * 0.42;
+      const k = 0.16 + bounciness * 0.30;
       scratch.impulse.y += k;
       scratch.impulse.z += k * 0.45;
       scratch.impulse.x += (Math.random() - 0.5) * k * 0.2;

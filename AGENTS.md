@@ -89,5 +89,15 @@ Whenever interacting with or developing in this repository, all agents must stri
 - **Hit Target Floor**: All interactive elements must satisfy $\ge 24\text{px}$ (menu cards and buttons $\ge 44\text{px}$).
 - **Zero Visible Scrollbars**: Applied via `scrollbar-none` on every scrollable container.
 
+### 11. Blender Scene Object Naming Convention
+- Follow the `PREFIX_Role_Index` pattern already used in the Studio Setup rig (reference: `PROP_Floor`, `PROP_Backdrop`, `CAM_FullBody`, `LIGHT_Key_Softbox_L`, `Emitter_Key_Softbox_L`, `Arm_1_Child`, `SkeletonRoot`):
+  - `PROP_<Name>` — static set-dressing / scene props (e.g. `PROP_Floor`, `PROP_Curtains`, `PROP_Sockets`).
+  - `CAM_<Name>` — cameras (e.g. `CAM_Portrait`, `CAM_LowAngle`, `CAM_Salon_Face`).
+  - `Anchor_<Station>` / `Station_<Name>` — character snap/standing markers for interactive spots (e.g. `Anchor_Salon`, `Target_Chair_01`), with `PlayerStart_<Name>` or `SPAWN_<Name>` for initial room entry.
+  - `LIGHT_<Role>_<Position>_<Index>` — light objects, paired 1:1 with a same-named `Emitter_<Role>_<Position>_<Index>` mesh plane when the light has a visible fixture.
+  - Rig helpers / bones use `<BoneGroup>_<Index>_Child` (e.g. `Arm_1_Child` ... `Arm_18_Child`) and `SkeletonRoot` for the root.
+  - Character part meshes use plain readable names with no prefix (`Body`, `Face`, `Hair`, `Hands`, `Feet`, `Brows`, `Lashes`, `Mouth`, `Eye_L_Inner`, `Eye_R_Inner`) since they are unambiguous within the rig.
+- When importing new raw assets (e.g. `.fbx`/`.obj` packs) that land with default Blender names (`Cube.005`, `Circle.003`, `Mesh.001`, `Plane.002`), rename them to this convention (typically `PROP_<Category>_<Index>`) before baking or exporting, rather than leaving auto-generated names.
+
 
 

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { PresetIO } from '@/components/hud/PresetIO';
 import { useGlbExport } from '@/components/hud/useGlbExport';
 import { BottomBarUtilityActions } from '@/components/hud/common/BottomBarUtilityActions';
+import { WuxiaExportDropdown } from '@/components/hud/common/WuxiaExportDropdown';
 import { EQUIP_SLOTS, type EquipSlot } from '@/lib/equipment';
 import { listOutfitRecords, saveOutfitRecord } from '@/lib/outfits/library';
 import {
@@ -158,17 +159,7 @@ export function Footer({
         </button>
 
         {studioStep === 'export' ? (
-          <button
-            type="button"
-            disabled={exporting}
-            onClick={() => void exportGlb()}
-            className="inline-flex items-center justify-center gap-2 min-h-[40px] px-4 rounded bg-primary text-on-primary font-label text-[13px] font-medium hover:opacity-90 active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
-          >
-            <span>{exporting ? 'Exporting...' : 'Export Character'}</span>
-            <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-[1.5]" aria-hidden="true">
-              <path d="M5 12h14M13 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
+          <WuxiaExportDropdown variant="cta" />
         ) : (
           <button
             type="button"

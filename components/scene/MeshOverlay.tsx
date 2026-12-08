@@ -114,7 +114,13 @@ export function MeshOverlay({ rig, headBuild }: MeshOverlayProps) {
   const primaryTab = useCharacter((s) => s.primaryTab);
   /* The net is a reading aid, not part of the character: hiding it stops the
      per-frame CPU skin mirroring and raycast hit surface too. */
-  const showMesh = useCharacter((s) => s.showMesh);
+  const showMeshSetting = useCharacter((s) => s.showMesh);
+  const studioStep = useCharacter((s) => s.studioStep);
+  const studioPage = useCharacter((s) => s.studioPage);
+  const inMeshTab =
+    studioStep === 'customize' &&
+    (studioPage === 'sculpt' || studioPage === 'features');
+  const showMesh = showMeshSetting && inMeshTab;
   const { camera, controls, gl } = useThree();
   const worldGroupRef = useRef<THREE.Group>(null);
   const hitMeshRef = useRef<THREE.Mesh>(null);

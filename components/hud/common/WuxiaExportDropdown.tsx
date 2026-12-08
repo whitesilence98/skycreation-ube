@@ -41,7 +41,7 @@ function IconHanger({ className }: { className?: string }) {
   );
 }
 
-export function WuxiaExportDropdown() {
+export function WuxiaExportDropdown({ variant = 'pill' }: { variant?: 'pill' | 'cta' } = {}) {
   const snapshotPreset = useCharacter((s) => s.snapshotPreset);
   const showToast = useCharacter((s) => s.showToast);
   const bodySlideSliders = useBodySlideStore((s) => s.sliders);
@@ -103,50 +103,76 @@ export function WuxiaExportDropdown() {
   return (
     <>
       <div className="relative pointer-events-auto" ref={menuRef}>
-        <button
-          type="button"
-          onClick={() => setOpen((prev) => !prev)}
-          disabled={exportingGlb}
-          aria-haspopup="menu"
-          aria-expanded={open}
-          title="Export character preset (.json) or 3D model (.glb)"
-          className={cn(
-            'group flex items-center gap-1.5 text-xs transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]',
-            open ? 'text-[#f7e6c4]' : 'text-[#cfcacf] hover:text-white',
-            exportingGlb && 'opacity-60 cursor-wait',
-          )}
-        >
-          <span
-            className={cn(
-              'flex h-[18px] items-center justify-center rounded-[2px] border px-1 font-mono text-[10px] font-medium',
-              open
-                ? 'border-[#f7e6c4]/50 bg-[#f7e6c4]/15 text-[#f7e6c4]'
-                : 'border-white/20 bg-[#5f5a5e]/70 text-[#eae5dc]',
-            )}
-            aria-hidden
+        {variant === 'cta' ? (
+          <button
+            type="button"
+            onClick={() => setOpen((prev) => !prev)}
+            disabled={exportingGlb || isBatchBuilding}
+            aria-haspopup="menu"
+            aria-expanded={open}
+            title="Export character preset (.json) or 3D model (.glb)"
+            className="inline-flex items-center justify-center gap-2 min-h-[40px] px-4 rounded bg-primary text-on-primary font-label text-[13px] font-medium hover:opacity-90 active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
           >
-            {exportingGlb ? (
-              <span className="h-2.5 w-2.5 animate-spin rounded-full border border-t-transparent border-[#f7e6c4]" />
-            ) : (
-              <IconCube className="h-3 w-3" />
-            )}
-          </span>
-          <span>{exportingGlb ? 'Exporting…' : 'Export'}</span>
-          <span
+            <span>{exportingGlb ? 'Exporting...' : 'Export Character'}</span>
+            <span
+              className={cn(
+                'text-[9px] transition-transform duration-200',
+                open ? 'rotate-180' : '',
+              )}
+              aria-hidden
+            >
+              ▲
+            </span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setOpen((prev) => !prev)}
+            disabled={exportingGlb}
+            aria-haspopup="menu"
+            aria-expanded={open}
+            title="Export character preset (.json) or 3D model (.glb)"
             className={cn(
-              'text-[8px] opacity-70 transition-transform duration-200',
-              open ? 'rotate-180 text-[#f7e6c4]' : '',
+              'group flex items-center gap-1.5 text-xs transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#fff8ea]',
+              open ? 'text-[#f7e6c4]' : 'text-[#cfcacf] hover:text-white',
+              exportingGlb && 'opacity-60 cursor-wait',
             )}
           >
-            ▲
-          </span>
-        </button>
+            <span
+              className={cn(
+                'flex h-[18px] items-center justify-center rounded-[2px] border px-1 font-mono text-[10px] font-medium',
+                open
+                  ? 'border-[#f7e6c4]/50 bg-[#f7e6c4]/15 text-[#f7e6c4]'
+                  : 'border-white/20 bg-[#5f5a5e]/70 text-[#eae5dc]',
+              )}
+              aria-hidden
+            >
+              {exportingGlb ? (
+                <span className="h-2.5 w-2.5 animate-spin rounded-full border border-t-transparent border-[#f7e6c4]" />
+              ) : (
+                <IconCube className="h-3 w-3" />
+              )}
+            </span>
+            <span>{exportingGlb ? 'Exporting…' : 'Export'}</span>
+            <span
+              className={cn(
+                'text-[8px] opacity-70 transition-transform duration-200',
+                open ? 'rotate-180 text-[#f7e6c4]' : '',
+              )}
+            >
+              ▲
+            </span>
+          </button>
+        )}
 
         {open && (
           <div
             role="menu"
             aria-label="Export Formats"
-            className="absolute bottom-[calc(100%+8px)] left-0 z-50 flex w-[280px] flex-col rounded-[2px] border border-[#f7e6c4]/40 bg-[#161413]/98 p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.92)] backdrop-blur-md animate-in fade-in zoom-in-95 duration-150 select-none"
+            className={cn(
+              'absolute bottom-[calc(100%+8px)] z-50 flex w-[280px] flex-col rounded-[2px] border border-[#f7e6c4]/40 bg-[#161413]/98 p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.92)] backdrop-blur-md animate-in fade-in zoom-in-95 duration-150 select-none',
+              variant === 'cta' ? 'right-0' : 'left-0',
+            )}
           >
             {/* Antique brass corner brackets */}
             <div className="pointer-events-none absolute -left-[1px] -top-[1px] h-1.5 w-1.5 border-l border-t border-[#f7e6c4]/80" />

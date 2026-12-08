@@ -61,9 +61,9 @@ export function ampFor(group: SoftGroup, u: number): number {
  * `zeta` is damping ratio (< 1 = underdamped, so it actually bounces/oscillates).
  */
 export const SPRING_GROUPS = {
-  chest: { stiffness: [220, 95], zeta: [0.42, 0.16], massExp: 0.3 },
-  glutes: { stiffness: [260, 125], zeta: [0.48, 0.22], massExp: 0.25 },
-  belly: { stiffness: [200, 110], zeta: [0.55, 0.30], massExp: 0.2 },
+  chest: { stiffness: [240, 115], zeta: [0.50, 0.24], massExp: 0.3 },
+  glutes: { stiffness: [275, 140], zeta: [0.54, 0.28], massExp: 0.25 },
+  belly: { stiffness: [215, 125], zeta: [0.60, 0.36], massExp: 0.2 },
 } as const;
 
 /** Spring stiffness and damping for a 2nd-order harmonic oscillator. */

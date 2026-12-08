@@ -64,7 +64,7 @@ import type { EquipSelection, EquipSlot } from '@/lib/equipment';
 import { DEFAULT_HAIR, coerceHair, applyHairStyle as hairStyle, type HairSettings, type HairTab } from '@/lib/hair/settings';
 import { DEFAULT_EYE, coerceEye, type EyeSettings } from '@/lib/eye/settings';
 /** Active studio workspace page controlled via the top switch bar. */
-export type StudioPage = 'default' | 'expressions' | 'ube_morphs' | 'sculpt' | 'head_base' | 'body_paint' | 'smart';
+export type StudioPage = 'default' | 'expressions' | 'ube_morphs' | 'sculpt' | 'features' | 'head_base' | 'body_paint' | 'smart';
 export type StudioStep = 'preset' | 'body' | 'customize' | 'export';
 import type { CatalogueEntry } from '@/lib/mo2/types';
 import { type EnvMode } from '@/lib/envModes';

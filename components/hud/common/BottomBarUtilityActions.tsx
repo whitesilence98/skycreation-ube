@@ -2,7 +2,6 @@
 
 import { useCharacter } from '@/lib/store';
 import { WuxiaImportButton } from '@/components/hud/common/WuxiaImportButton';
-import { WuxiaExportDropdown } from '@/components/hud/common/WuxiaExportDropdown';
 import type { Mo2Manifest } from '@/lib/head/faceTexture';
 
 /**
@@ -39,7 +38,6 @@ export function BottomBarUtilityActions({ manifest }: { manifest: Mo2Manifest | 
         <span className="hidden md:inline">{isCamLocked ? 'Cam Lock' : 'Free Cam'}</span>
       </button>
       <WuxiaImportButton manifest={manifest} />
-      <WuxiaExportDropdown />
     </div>
   );
 }

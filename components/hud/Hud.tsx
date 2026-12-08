@@ -24,6 +24,7 @@ import { SmartCustomization } from '@/components/hud/smart/SmartCustomization';
 import { FaceMenuScreen } from '@/components/hud/facemenu/FaceMenuScreen';
 import { PresetStepPanel } from '@/components/hud/steps/PresetStepPanel';
 import { PoseExportStepPanel } from '@/components/hud/steps/PoseExportStepPanel';
+import { StudioLeftRail } from '@/components/hud/common/StudioLeftRail';
 import { StudioSettingsModal } from '@/components/hud/StudioSettingsModal';
 import { StudioRigInspector } from '@/components/hud/StudioRigInspector';
 import { GizmoTooltip } from '@/components/hud/GizmoTooltip';
@@ -232,7 +233,6 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
   const isWuxiaFloating = category === 'outfit' || category === 'hair' || category === 'styling' || category === 'face' || category === 'body' || category === 'preset';
 
   const APPEARANCE_CATEGORIES = [
-    { id: 'features', label: 'Features', tab: 'FACE SHAPE' as const },
     { id: 'hairstyle', label: 'Hairstyle', tab: 'HAIR' as const },
     { id: 'makeup', label: 'Makeup', tab: 'FACE' as const, sub: 'MAKEUP' as const },
     { id: 'skin', label: 'Skin', tab: 'FACE' as const, sub: 'SKIN' as const },
@@ -241,9 +241,9 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
 
   const SUB_MODES: { id: StudioPage; label: string }[] = [
     { id: 'default', label: 'Appearance' },
-    { id: 'expressions', label: 'Expressions' },
     { id: 'ube_morphs', label: 'Morphs' },
     { id: 'sculpt', label: '3D Sculpt' },
+    { id: 'features', label: 'Features' },
     { id: 'body_paint', label: 'Body Paint' },
   ];
 
@@ -266,128 +266,40 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
     )}
     {!preview && !studioPropsMode && studioStep === 'preset' && <PresetStepPanel manifest={manifest} tab={presetTab} />}
     {!preview && !studioPropsMode && studioStep === 'body' && (
-      <aside id="creator-editor" className="creator-editor flex flex-col" aria-label="Body editor">
-        <div className="flex-1 overflow-y-auto scrollbar-none p-3">
+      <StudioLeftRail id="creator-editor" ariaLabel="Body editor">
+        <div className="flex-1 overflow-y-auto scrollbar-none px-1 py-2">
           <BodyPanel />
         </div>
-      </aside>
+      </StudioLeftRail>
     )}
     {!preview && !studioPropsMode && studioStep === 'export' && <PoseExportStepPanel manifest={manifest} activeSection={exportTab} />}
     {!preview && !studioPropsMode && studioStep === 'customize' && <>
       {smart ? (
         <SmartCustomization />
       ) : (
-        <aside id="creator-editor" className="creator-editor flex flex-col"
-          aria-label={`${CATEGORY_LABELS[category]} editor`} hidden={editorHidden} inert={compare}>
+        <StudioLeftRail
+          id="creator-editor"
+          ariaLabel={`${CATEGORY_LABELS[category]} editor`}
+          hidden={editorHidden}
+          inert={compare}
+        >
 
           {isFaceMenuSubPage ? (
-            <div className="flex-1 overflow-y-auto scrollbar-none p-3">
+            <div className="flex-1 overflow-y-auto scrollbar-none px-1 py-2">
               <FaceMenuScreen
                 page={studioPage}
                 category={category}
                 manifest={manifest}
               />
             </div>
-          ) : appearanceRootOpen ? (
-            <div className="flex-1 overflow-y-auto scrollbar-none p-4 flex flex-col justify-between">
-              <div>
-                <div className="pb-3 flex items-baseline justify-between">
-                  <h1 className="font-headline text-[16px] font-medium text-on-surface">Appearance</h1>
-                  <span className="font-mono text-[10px] text-on-surface-variant">5 CATEGORIES</span>
-                </div>
-                <div className="space-y-2">
-                  {APPEARANCE_CATEGORIES.map((item) => {
-                    const activeCatId =
-                      category === 'face' ? 'features'
-                      : category === 'body' ? 'physique'
-                      : category === 'hair' ? 'hairstyle'
-                      : category === 'outfit' ? 'outfit'
-                      : category === 'styling' && makeupSection === 'skin_texture' ? 'skin'
-                      : category === 'styling' ? 'makeup'
-                      : 'features';
-                    const isItemActive = item.id === activeCatId;
-                    return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        if (item.id !== 'outfit' && state().workspace === 'wardrobe') {
-                          state().setWorkspace('edit');
-                        }
-                        state().setPrimaryTab(item.tab);
-                        if (item.sub) state().setSubTab(item.sub);
-                        if (item.id === 'skin') {
-                          state().setMakeupSection('skin_texture');
-                        } else if (item.id === 'makeup' && state().makeupSection === 'skin_texture') {
-                          state().setMakeupSection('pupils');
-                        }
-                        setAppearanceRootOpen(false);
-                        if (state().cameraLockMode === 'locked') {
-                          if (item.id === 'features' || item.id === 'makeup') state().setCameraFraming('face');
-                          else if (item.id === 'hairstyle') state().setCameraFraming('hair');
-                          else if (item.id === 'physique' || item.id === 'outfit' || item.id === 'skin') state().setCameraFraming('body');
-                        }
-                      }}
-                      className="w-full min-h-[44px] px-3 rounded bg-surface-container border border-outline-variant hover:bg-surface-container-high active:scale-[0.98] transition-all flex items-center justify-between text-left"
-                    >
-                      <span className="inline-flex items-center gap-3">
-                        <svg viewBox="0 0 24 24" className={`w-4 h-4 fill-none stroke-[1.5] ${isItemActive ? 'stroke-primary' : 'stroke-on-surface-variant'}`} aria-hidden>
-                          {item.id === 'features' && <><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" /><circle cx="12" cy="12" r="3" /></>}
-                          {item.id === 'physique' && <><circle cx="12" cy="5" r="2" /><path d="M9 20l3-6 3 6M6 10l6 2 6-2M12 7v5" strokeLinecap="round" strokeLinejoin="round" /></>}
-                          {item.id === 'hairstyle' && <><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12" strokeLinecap="round" /></>}
-                          {item.id === 'makeup' && <path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z" strokeLinejoin="round" />}
-                          {item.id === 'outfit' && <path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z" strokeLinejoin="round" />}
-                          {item.id === 'skin' && <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></>}
-                        </svg>
-                        <span className="font-label text-[13px] font-medium text-on-surface">{item.label}</span>
-                      </span>
-                      <span className="text-on-surface-variant text-[14px]">›</span>
-                    </button>
-                    );
-                  })}
-                </div>
-              </div>
-              <div className="pt-3 mt-4 border-t border-outline-variant space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="font-body text-[12px] text-on-surface-variant">Active Rig</span>
-                  <span className="font-mono text-[10px] text-on-surface">BodySlide 0Necoco</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="font-body text-[12px] text-on-surface-variant">Height</span>
-                  <span className="font-mono text-[10px] text-on-surface tabular-nums">{heightCm.toFixed(1)} cm</span>
-                </div>
-              </div>
-            </div>
           ) : (
             <div className="flex-1 flex flex-col min-h-0">
-              <div className="px-3 py-2 flex items-center justify-between border-b border-outline-variant shrink-0">
-                <button
-                  type="button"
-                  onClick={returnToAppearanceRoot}
-                  className="inline-flex items-center gap-1 text-on-surface-variant hover:text-on-surface transition-colors"
-                >
-                  <span className="text-[13px]">‹</span>
-                  <span className="font-label text-[12px] text-on-surface-variant">Appearance</span>
-                  <span className="text-on-surface-variant">›</span>
-                  <span className="font-label text-[13px] font-medium text-on-surface">
-                    {category === 'styling' && makeupSection === 'skin_texture' ? 'Skin' : CATEGORY_LABELS[category]}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={returnToAppearanceRoot}
-                  aria-label="Back to Appearance (Esc)"
-                  className="font-mono text-[10px] text-on-surface-variant hover:text-on-surface px-1.5 py-0.5 rounded-sm bg-surface border border-outline-variant transition-colors"
-                >
-                  Esc
-                </button>
-              </div>
-              <div className="flex-1 overflow-y-auto scrollbar-none p-3">
+              <div className="flex-1 overflow-y-auto scrollbar-none px-1 py-2">
                 <LeftPanel manifest={manifest} category={category} />
               </div>
             </div>
           )}
-        </aside>
+        </StudioLeftRail>
       )}
       {!smart && !isFaceMenuSubPage && category === 'outfit' && workspace === 'wardrobe' && (
         <aside

@@ -5,6 +5,7 @@ import { usePresetUiStore } from '@/lib/presets/presetUiStore';
 import { useBodySlideStore } from '@/lib/bodyslide/store';
 import { useCharacter } from '@/lib/store';
 import { usePresetImport } from '@/components/hud/usePresetImport';
+import { StudioLeftRail } from '@/components/hud/common/StudioLeftRail';
 import type { Mo2Manifest } from '@/lib/head/faceTexture';
 import { cn } from '@/lib/cn';
 
@@ -60,12 +61,9 @@ export function PresetStepPanel({
         className="hidden"
       />
 
-      {/* Left Floating Smoked Glass Preset Rail (310px) */}
-      <aside
-        aria-label="Character Preset Gallery"
-        className="fixed top-[68px] bottom-4 left-3 z-20 w-[310px] max-w-[calc(100vw-24px)] flex flex-col rounded-md bg-surface-container-low/80 backdrop-blur-[18px] border border-outline-variant overflow-hidden pointer-events-auto"
-      >
-        <div className="px-4 pt-4 pb-3 border-b border-outline-variant flex items-baseline justify-between">
+      {/* Left Frameless Preset Rail (310px) */}
+      <StudioLeftRail ariaLabel="Character Preset Gallery" className="bottom-4">
+        <div className="px-1 pt-2 pb-3 flex items-baseline justify-between">
           <h1 className="font-headline text-[16px] font-medium text-on-surface tracking-[-0.015em]">
             Starting Preset
           </h1>
@@ -234,7 +232,7 @@ export function PresetStepPanel({
             </button>
           </div>
         </div>
-      </aside>
+      </StudioLeftRail>
 
       {/* Bottom-Right Primary CTA */}
       <div className="fixed bottom-3 right-3 z-30 flex items-center gap-3 pointer-events-auto">

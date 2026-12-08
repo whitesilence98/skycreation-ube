@@ -6,6 +6,7 @@ import type { StudioPage } from '@/lib/store';
 import { WuxiaExpressionsPanel } from '@/components/hud/facemenu/WuxiaExpressionsPanel';
 import { WuxiaUbeMorphsPanel } from '@/components/hud/facemenu/WuxiaUbeMorphsPanel';
 import { WuxiaSculptBrushPanel } from '@/components/hud/facemenu/WuxiaSculptBrushPanel';
+import { WuxiaFeaturesPanel } from '@/components/hud/features/WuxiaFeaturesPanel';
 import { WuxiaHeadBasePanel } from '@/components/hud/facemenu/WuxiaHeadBasePanel';
 import { WuxiaBodyPaintPanel } from '@/components/hud/facemenu/WuxiaBodyPaintPanel';
 import type { EditorCategory } from '@/lib/faceControls';
@@ -24,6 +25,7 @@ export function FaceMenuScreen({
       {page === 'expressions' && <WuxiaExpressionsPanel />}
       {page === 'ube_morphs' && <WuxiaUbeMorphsPanel />}
       {page === 'sculpt' && <WuxiaSculptBrushPanel />}
+      {page === 'features' && <WuxiaFeaturesPanel />}
       {page === 'head_base' && <WuxiaHeadBasePanel manifest={manifest} />}
       {page === 'body_paint' && <WuxiaBodyPaintPanel />}
     </div>

@@ -19,7 +19,7 @@ export type BodyTab =
   | 'necoco_specials'
   | 'hands_arms'
   | 'feet';
-export type ExportTab = 'pose' | 'lighting' | 'export';
+export type ExportTab = 'pose' | 'expressions' | 'lighting' | 'export';
 
 interface TopBarProps {
   manifest: Mo2Manifest | null;
@@ -52,16 +52,24 @@ const BODY_TABS: { id: BodyTab; label: string }[] = [
   { id: 'feet', label: 'Feet' },
 ];
 
-const CUSTOMIZE_TABS: { id: StudioPage; label: string }[] = [
-  { id: 'default', label: 'Appearance' },
-  { id: 'expressions', label: 'Expressions' },
-  { id: 'ube_morphs', label: 'Morphs' },
-  { id: 'sculpt', label: '3D Sculpt' },
-  { id: 'body_paint', label: 'Body Paint' },
+type CustomizeTopTab =
+  | { id: 'hairstyle' | 'makeup' | 'skin' | 'outfit'; label: string; kind: 'appearance' }
+  | { id: StudioPage; label: string; kind: 'page' };
+
+const CUSTOMIZE_TABS: CustomizeTopTab[] = [
+  { id: 'hairstyle', label: 'Hairstyle', kind: 'appearance' },
+  { id: 'makeup', label: 'Makeup', kind: 'appearance' },
+  { id: 'skin', label: 'Skin', kind: 'appearance' },
+  { id: 'outfit', label: 'Outfit', kind: 'appearance' },
+  { id: 'ube_morphs', label: 'Morphs', kind: 'page' },
+  { id: 'sculpt', label: '3D Sculpt', kind: 'page' },
+  { id: 'features', label: 'Features', kind: 'page' },
+  { id: 'body_paint', label: 'Body Paint', kind: 'page' },
 ];
 
 const EXPORT_TABS: { id: ExportTab; label: string }[] = [
   { id: 'pose', label: 'Pose & Anim' },
+  { id: 'expressions', label: 'Expressions' },
   { id: 'lighting', label: 'Lighting & Cam' },
   { id: 'export', label: 'Export' },
 ];
@@ -80,6 +88,8 @@ export function TopBar({
   const preview = useCharacter((s) => s.previewMode);
   const studioStep = useCharacter((s) => s.studioStep);
   const studioPage = useCharacter((s) => s.studioPage);
+  const primaryTab = useCharacter((s) => s.primaryTab);
+  const makeupSection = useCharacter((s) => s.makeupSection);
   const setStudioPage = useCharacter((s) => s.setStudioPage);
   const setPreviewMode = useCharacter((s) => s.setPreviewMode);
 
@@ -142,18 +152,53 @@ const BODY_RACEMENU_GREEN_TABS = new Set(['quick']);
             active: exportTab === t.id,
             onSelect: () => onExportTabChange?.(t.id),
           }))
-        : CUSTOMIZE_TABS.map((t) => ({
-            id: t.id,
-            label: t.label,
-            active: studioPage === t.id,
-            onSelect: () => {
-              if (t.id === 'default' && onAppearanceClick) {
-                onAppearanceClick();
-              } else {
-                setStudioPage(t.id);
-              }
-            },
-          }));
+        : CUSTOMIZE_TABS.map((t) => {
+            const activeAppearanceId =
+              primaryTab === 'HAIR'
+                ? 'hairstyle'
+                : primaryTab === 'EQUIPMENT'
+                  ? 'outfit'
+                  : primaryTab === 'FACE' && makeupSection === 'skin_texture'
+                    ? 'skin'
+                    : 'makeup';
+            const isActive =
+              t.kind === 'page'
+                ? studioPage === t.id
+                : studioPage === 'default' && activeAppearanceId === t.id;
+            return {
+              id: t.id,
+              label: t.label,
+              active: isActive,
+              onSelect: () => {
+                if (t.kind === 'page') {
+                  setStudioPage(t.id);
+                  return;
+                }
+                const st = useCharacter.getState();
+                st.setStudioPage('default');
+                if (t.id !== 'outfit' && st.workspace === 'wardrobe') {
+                  st.setWorkspace('edit');
+                }
+                if (t.id === 'hairstyle') {
+                  st.setPrimaryTab('HAIR');
+                  if (st.cameraLockMode === 'locked') st.setCameraFraming('hair');
+                } else if (t.id === 'makeup') {
+                  st.setPrimaryTab('FACE');
+                  st.setSubTab('MAKEUP');
+                  if (st.makeupSection === 'skin_texture') st.setMakeupSection('pupils');
+                  if (st.cameraLockMode === 'locked') st.setCameraFraming('face');
+                } else if (t.id === 'skin') {
+                  st.setPrimaryTab('FACE');
+                  st.setSubTab('SKIN');
+                  st.setMakeupSection('skin_texture');
+                  if (st.cameraLockMode === 'locked') st.setCameraFraming('body');
+                } else if (t.id === 'outfit') {
+                  st.setPrimaryTab('EQUIPMENT');
+                  if (st.cameraLockMode === 'locked') st.setCameraFraming('body');
+                }
+              },
+            };
+          });
 
   return (
     <>

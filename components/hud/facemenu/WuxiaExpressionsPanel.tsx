@@ -23,8 +23,6 @@ export function WuxiaExpressionsPanel() {
   const facialExpressions = useCharacter((s) => s.facialExpressions);
   const setFacialExpression = useCharacter((s) => s.setFacialExpression);
   const resetFacialExpressions = useCharacter((s) => s.resetFacialExpressions);
-  const autoBlink = useCharacter((s) => s.autoBlink);
-  const setAutoBlink = useCharacter((s) => s.setAutoBlink);
   const blinkPreview = useCharacter((s) => s.blinkPreview);
   const setBlinkPreview = useCharacter((s) => s.setBlinkPreview);
 
@@ -63,15 +61,7 @@ export function WuxiaExpressionsPanel() {
             </button>
           </div>
 
-          <div className="mb-2.5 flex items-center justify-between gap-2 rounded-sm border border-white/8 bg-[#181920]/75 px-3 py-2 text-[11px]">
-            <label className="flex items-center gap-2 cursor-pointer text-[#d4d3d9]">
-              <input
-                type="checkbox"
-                checked={autoBlink}
-                onChange={(e) => setAutoBlink(e.target.checked)}
-              />
-              <span>Auto Eye Blink</span>
-            </label>
+          <div className="mb-2.5 flex items-center justify-end">
             <button
               type="button"
               onClick={() => setBlinkPreview(blinkPreview === null ? 1 : null)}
