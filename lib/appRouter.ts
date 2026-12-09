@@ -1,19 +1,12 @@
 import { editorCategory, type EditorCategory } from '@/lib/faceControls';
 import type { StudioPage, StudioStep } from '@/lib/store';
 
-export interface AppRoute {
-  studioStep: StudioStep;
+export interface CreatorRoute {
+  studioStep: 'customize';
   category: EditorCategory;
   primaryTab: string;
   studioPage: StudioPage;
   appearanceRootOpen: boolean;
-}
-
-export interface AppRouteSnapshot {
-  studioStep?: StudioStep;
-  primaryTab: string;
-  studioPage: StudioPage;
-  appearanceRootOpen?: boolean;
 }
 
 export const CATEGORY_TO_SLUG: Record<EditorCategory, string> = {
@@ -34,7 +27,7 @@ export const CATEGORY_TO_PRIMARY_TAB: Record<EditorCategory, string> = {
   outfit: 'EQUIPMENT',
 };
 
-const SLUG_TO_CATEGORY: Record<string, EditorCategory> = {
+export const SLUG_TO_CATEGORY: Record<string, EditorCategory> = {
   presets: 'preset',
   preset: 'preset',
   features: 'face',
@@ -50,7 +43,7 @@ const SLUG_TO_CATEGORY: Record<string, EditorCategory> = {
   equipment: 'outfit',
 };
 
-const SLUG_TO_STUDIO_PAGE: Record<string, StudioPage> = {
+export const SLUG_TO_STUDIO_PAGE: Record<string, StudioPage> = {
   expressions: 'expressions',
   'ube-morphs': 'ube_morphs',
   ube_morphs: 'ube_morphs',
@@ -62,9 +55,10 @@ const SLUG_TO_STUDIO_PAGE: Record<string, StudioPage> = {
   'body-paint': 'body_paint',
   body_paint: 'body_paint',
   smart: 'smart',
+  features: 'features',
 };
 
-const STUDIO_PAGE_TO_SLUG: Record<StudioPage, string | null> = {
+export const STUDIO_PAGE_TO_SLUG: Record<StudioPage, string | null> = {
   default: null,
   expressions: 'expressions',
   ube_morphs: 'morphs',
@@ -72,88 +66,30 @@ const STUDIO_PAGE_TO_SLUG: Record<StudioPage, string | null> = {
   head_base: 'head-base',
   body_paint: 'body-paint',
   smart: 'smart',
+  features: 'features',
 };
 
 /**
- * Parse a URL hash string (e.g. `#/preset`, `#/customize`, `#/customize/hair`,
- * `#/customize/sculpt`, `#/export`) into a structured route.
- * Returns `null` for empty or unrecognized hashes.
+ * Resolve `/creator/[category]/[[...page]]` route params into studio store state.
  */
-export function parseAppHash(rawHash: string): AppRoute | null {
-  const cleaned = rawHash.replace(/^#\/?/, '').replace(/\/+$/, '').trim().toLowerCase();
-  if (!cleaned) return null;
+export function resolveCreatorRoute(categorySlug?: string, pageSlug?: string): CreatorRoute {
+  const catKey = (categorySlug ?? '').toLowerCase();
+  const pageKey = (pageSlug ?? '').toLowerCase();
 
-  const segments = cleaned.split('/').filter(Boolean);
-  const [seg1, seg2, seg3] = segments;
-
-  if (seg1 === 'preset' || seg1 === 'presets') {
-    return {
-      studioStep: 'preset',
-      category: 'preset',
-      primaryTab: CATEGORY_TO_PRIMARY_TAB.preset,
-      studioPage: 'default',
-      appearanceRootOpen: true,
-    };
-  }
-
-  if (seg1 === 'export' || seg1 === 'pose' || seg1 === 'pose-export') {
-    return {
-      studioStep: 'export',
-      category: 'face',
-      primaryTab: CATEGORY_TO_PRIMARY_TAB.face,
-      studioPage: 'default',
-      appearanceRootOpen: true,
-    };
-  }
-
-  if (seg1 === 'customize') {
-    if (!seg2) {
-      return {
-        studioStep: 'customize',
-        category: 'face',
-        primaryTab: CATEGORY_TO_PRIMARY_TAB.face,
-        studioPage: 'default',
-        appearanceRootOpen: true,
-      };
-    }
-
-    const directPage = SLUG_TO_STUDIO_PAGE[seg2];
-    if (directPage) {
-      return {
-        studioStep: 'customize',
-        category: 'face',
-        primaryTab: CATEGORY_TO_PRIMARY_TAB.face,
-        studioPage: directPage,
-        appearanceRootOpen: false,
-      };
-    }
-
-    const cat = SLUG_TO_CATEGORY[seg2];
-    if (cat) {
-      const subPage = seg3 ? SLUG_TO_STUDIO_PAGE[seg3] : undefined;
-      return {
-        studioStep: 'customize',
-        category: cat,
-        primaryTab: CATEGORY_TO_PRIMARY_TAB[cat],
-        studioPage: subPage ?? 'default',
-        appearanceRootOpen: false,
-      };
-    }
-
+  // Direct studio-page slug at `/creator/<page>` (e.g. `/creator/sculpt`)
+  const directPage = SLUG_TO_STUDIO_PAGE[catKey];
+  if (directPage) {
     return {
       studioStep: 'customize',
       category: 'face',
       primaryTab: CATEGORY_TO_PRIMARY_TAB.face,
-      studioPage: 'default',
-      appearanceRootOpen: true,
+      studioPage: directPage,
+      appearanceRootOpen: false,
     };
   }
 
-  // Legacy category-first hashes (e.g. `#hair`, `#makeup/smart`)
-  const category = SLUG_TO_CATEGORY[seg1];
-  if (!category) return null;
-
-  const mappedPage = seg2 ? SLUG_TO_STUDIO_PAGE[seg2] : undefined;
+  const category = SLUG_TO_CATEGORY[catKey] ?? 'face';
+  const mappedPage = pageKey ? SLUG_TO_STUDIO_PAGE[pageKey] : undefined;
   const studioPage: StudioPage =
     mappedPage === 'smart' && category !== 'hair' && category !== 'styling'
       ? 'default'
@@ -169,19 +105,29 @@ export function parseAppHash(rawHash: string): AppRoute | null {
 }
 
 /**
- * Convert the current studio store snapshot into its canonical `#/...` hash path.
+ * Build the canonical Next.js route path for a studio step.
  */
-export function formatAppHash(snapshot: AppRouteSnapshot): string {
-  const step = snapshot.studioStep ?? 'preset';
-  if (step === 'preset') return '#/preset';
-  if (step === 'export') return '#/export';
+export function routeForStep(step: StudioStep, category?: EditorCategory): string {
+  if (step === 'preset') return '/preset';
+  if (step === 'body') return '/body';
+  if (step === 'export') return '/export';
+  const cat = category ?? 'face';
+  return `/creator/${CATEGORY_TO_SLUG[cat]}`;
+}
 
-  const sub = STUDIO_PAGE_TO_SLUG[snapshot.studioPage];
-  if (sub) return `#/customize/${sub}`;
-
-  if (snapshot.appearanceRootOpen) return '#/customize';
-
-  const category = editorCategory(snapshot.primaryTab);
+/**
+ * Build the canonical Next.js route path for a creator category and optional sub-page.
+ */
+export function routeForCategory(category: EditorCategory, page?: StudioPage): string {
   const slug = CATEGORY_TO_SLUG[category];
-  return `#/customize/${slug}`;
+  const sub = page ? STUDIO_PAGE_TO_SLUG[page] : null;
+  return sub ? `/creator/${slug}/${sub}` : `/creator/${slug}`;
+}
+
+/**
+ * Build the canonical Next.js route path for a studio sub-page, preserving the current category.
+ */
+export function routeForStudioPage(page: StudioPage, primaryTab: string): string {
+  const category = editorCategory(primaryTab);
+  return routeForCategory(category, page);
 }

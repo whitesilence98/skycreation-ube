@@ -1,6 +1,9 @@
 'use client';
 
 import React from 'react';
+import { useRouter } from 'next/navigation';
+import { routeForStep } from '@/lib/appRouter';
+import { editorCategory } from '@/lib/faceControls';
 import { useCharacter, type StudioStep } from '@/lib/store';
 import { cn } from '@/lib/cn';
 
@@ -12,13 +15,13 @@ const STEPS: ReadonlyArray<{ id: StudioStep; num: string; label: string }> = [
 ];
 
 export function StudioStepper() {
+  const router = useRouter();
   const studioStep = useCharacter((s) => s.studioStep);
-  const setStudioStep = useCharacter((s) => s.setStudioStep);
   const currentIdx = STEPS.findIndex((s) => s.id === studioStep);
 
   const handleSelectStep = (step: StudioStep) => {
-    setStudioStep(step);
     const state = useCharacter.getState();
+    router.push(routeForStep(step, editorCategory(state.primaryTab)));
     if (state.cameraLockMode === 'locked') {
       if (step === 'preset') state.setCameraFraming('mid');
       else if (step === 'body') state.setCameraFraming('body');

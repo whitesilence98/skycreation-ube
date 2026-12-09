@@ -1,6 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { routeForStep } from '@/lib/appRouter';
+import { editorCategory } from '@/lib/faceControls';
 import { PresetIO } from '@/components/hud/PresetIO';
 import { useGlbExport } from '@/components/hud/useGlbExport';
 import { BottomBarUtilityActions } from '@/components/hud/common/BottomBarUtilityActions';
@@ -52,10 +55,10 @@ export function Footer({
   manifest: Mo2Manifest | null;
   onToggleCustomizationDrawer?: () => void;
 }) {
+  const router = useRouter();
   const isBody = useCharacter(s => s.primaryTab === 'BODY');
   const isFace = useCharacter(s => s.primaryTab === 'FACE SHAPE');
   const studioStep = useCharacter(s => s.studioStep);
-  const setStudioStep = useCharacter(s => s.setStudioStep);
   const cameraLockMode = useCharacter(s => s.cameraLockMode);
   const setCameraLockMode = useCharacter(s => s.setCameraLockMode);
   const past = useCharacter(s => s.facePast.length);
@@ -136,12 +139,15 @@ export function Footer({
         <button
           type="button"
           onClick={() =>
-            setStudioStep(
-              studioStep === 'export'
-                ? 'customize'
-                : studioStep === 'customize'
-                  ? 'body'
-                  : 'preset',
+            router.push(
+              routeForStep(
+                studioStep === 'export'
+                  ? 'customize'
+                  : studioStep === 'customize'
+                    ? 'body'
+                    : 'preset',
+                editorCategory(state().primaryTab),
+              ),
             )
           }
           className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 rounded bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high active:scale-[0.98] transition-all font-label text-[13px] font-medium"
@@ -163,7 +169,14 @@ export function Footer({
         ) : (
           <button
             type="button"
-            onClick={() => setStudioStep(studioStep === 'body' ? 'customize' : 'export')}
+            onClick={() =>
+              router.push(
+                routeForStep(
+                  studioStep === 'body' ? 'customize' : 'export',
+                  editorCategory(state().primaryTab),
+                ),
+              )
+            }
             className="inline-flex items-center justify-center gap-2 min-h-[40px] px-4 rounded bg-primary text-on-primary font-label text-[13px] font-medium hover:opacity-90 active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <span>{studioStep === 'body' ? 'Next: Customize' : 'Next: Pose Studio'}</span>

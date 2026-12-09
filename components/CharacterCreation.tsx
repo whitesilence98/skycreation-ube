@@ -13,7 +13,6 @@ import type { Mo2Manifest } from '@/lib/head/faceTexture';
 import type { BackgroundMode } from '@/lib/backgrounds';
 import { WebGLErrorBoundary } from '@/components/scene/WebGLErrorBoundary';
 import { StudioPreloader } from '@/components/scene/StudioPreloader';
-import { AppRouter } from '@/components/AppRouter';
 
 /** A cold load reads a 2.2 MB head mesh plus a 4 k atlas; on a slow disk that
  *  can miss this. Past it the veil lifts regardless, so a dead URL degrades to
@@ -86,10 +85,12 @@ function SceneIssue({ issue }: { issue: string }) {
 
 export function CharacterCreation({
   backgroundMode,
+  children,
 }: {
   /** Route-fixed backdrop; the normal studio route leaves it unset so the
    *  user's persisted `backgroundMode` wins. */
   backgroundMode?: BackgroundMode;
+  children?: React.ReactNode;
 }) {
   const [manifest, setManifest] = useState<Mo2Manifest | null>(null);
   /** The fetch resolving is what makes `manifest === null` mean "offline"
@@ -255,7 +256,7 @@ export function CharacterCreation({
 
   return (
     <main className="relative h-dvh w-full overflow-hidden bg-[#1a1b1f]">
-      <AppRouter />
+      {children}
       {/* Nothing is mounted before the manifest settles and names its source:
           an early mount would issue legacy asset requests that pack mode must
           never make. */}

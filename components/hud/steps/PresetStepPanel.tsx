@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { usePresetUiStore } from '@/lib/presets/presetUiStore';
 import { useBodySlideStore } from '@/lib/bodyslide/store';
 import { useCharacter } from '@/lib/store';
@@ -39,16 +40,16 @@ export function PresetStepPanel({
   const activeBodyPresetId = useBodySlideStore((s) => s.activePresetId);
   const applyBodyPreset = useBodySlideStore((s) => s.applyPreset);
 
+  const router = useRouter();
   const name = useCharacter((s) => s.name);
   const heightCm = useCharacter((s) => s.anatomy['body.heightCm'] ?? 170);
-  const setStudioStep = useCharacter((s) => s.setStudioStep);
   const { fileRef, trigger, onChange, status } = usePresetImport();
 
   const populatedSlots = slots.map((slot, index) => ({ slot, index })).filter(({ slot }) => !slot.isEmpty);
 
   const handleCreateNewPreset = async () => {
     await createNewBasePreset();
-    setStudioStep('body');
+    router.push('/body');
   };
 
   return (
@@ -244,7 +245,7 @@ export function PresetStepPanel({
         </div>
         <button
           type="button"
-          onClick={() => setStudioStep('body')}
+          onClick={() => router.push('/body')}
           className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 rounded bg-primary text-on-primary font-label text-[13px] font-medium hover:opacity-90 active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <span>Next: Customize</span>

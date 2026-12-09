@@ -1,5 +1,5 @@
-import { CharacterCreation } from '@/components/CharacterCreation';
+import { redirect } from 'next/navigation';
 
 export default function Page() {
-  return <CharacterCreation />;
+  redirect('/preset');
 }

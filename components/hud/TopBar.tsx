@@ -1,6 +1,8 @@
 'use client';
 
 import React from 'react';
+import { useRouter } from 'next/navigation';
+import { routeForCategory, routeForStudioPage } from '@/lib/appRouter';
 import { useCharacter, type StudioPage } from '@/lib/store';
 import { StudioStepper } from '@/components/hud/common/StudioStepper';
 import type { Mo2Manifest } from '@/lib/head/faceTexture';
@@ -85,12 +87,12 @@ export function TopBar({
   onStepMode,
   onAppearanceClick,
 }: TopBarProps) {
+  const router = useRouter();
   const preview = useCharacter((s) => s.previewMode);
   const studioStep = useCharacter((s) => s.studioStep);
   const studioPage = useCharacter((s) => s.studioPage);
   const primaryTab = useCharacter((s) => s.primaryTab);
   const makeupSection = useCharacter((s) => s.makeupSection);
-  const setStudioPage = useCharacter((s) => s.setStudioPage);
   const setPreviewMode = useCharacter((s) => s.setPreviewMode);
 
   if (preview) {
@@ -171,29 +173,28 @@ const BODY_RACEMENU_GREEN_TABS = new Set(['quick']);
               active: isActive,
               onSelect: () => {
                 if (t.kind === 'page') {
-                  setStudioPage(t.id);
+                  router.push(routeForStudioPage(t.id, primaryTab));
                   return;
                 }
                 const st = useCharacter.getState();
-                st.setStudioPage('default');
                 if (t.id !== 'outfit' && st.workspace === 'wardrobe') {
                   st.setWorkspace('edit');
                 }
                 if (t.id === 'hairstyle') {
-                  st.setPrimaryTab('HAIR');
+                  router.push(routeForCategory('hair'));
                   if (st.cameraLockMode === 'locked') st.setCameraFraming('hair');
                 } else if (t.id === 'makeup') {
-                  st.setPrimaryTab('FACE');
                   st.setSubTab('MAKEUP');
                   if (st.makeupSection === 'skin_texture') st.setMakeupSection('pupils');
+                  router.push(routeForCategory('styling'));
                   if (st.cameraLockMode === 'locked') st.setCameraFraming('face');
                 } else if (t.id === 'skin') {
-                  st.setPrimaryTab('FACE');
                   st.setSubTab('SKIN');
                   st.setMakeupSection('skin_texture');
+                  router.push(routeForCategory('styling'));
                   if (st.cameraLockMode === 'locked') st.setCameraFraming('body');
                 } else if (t.id === 'outfit') {
-                  st.setPrimaryTab('EQUIPMENT');
+                  router.push(routeForCategory('outfit'));
                   if (st.cameraLockMode === 'locked') st.setCameraFraming('body');
                 }
               },
