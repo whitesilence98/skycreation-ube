@@ -69,7 +69,7 @@ export function PublicPresetViewer({ presetJson }: { presetJson: string }) {
         {/* Studio is a single hash-routed page (`#/preset`, see lib/appRouter.ts) \u2014
             a literal "/preset" route doesn't exist, so a plain navigation to it. */}
         <a
-          href="/#/preset"
+          href="/preset"
           className="inline-flex items-center gap-2 min-h-[36px] px-3 rounded-md bg-surface-container-low/85 backdrop-blur-[18px] border border-outline-variant text-on-surface hover:bg-surface-container-high transition-colors font-label text-[12px] font-medium"
         >
           Fork to edit
