@@ -423,7 +423,7 @@ export function resolveManifest(
     ) as PartOption[]),
   ];
   const hairGroups = buildHairGroups(allHairMeshes);
-  const activeHairId = selection.hairMesh ?? (parts.hair?.id && !parts.hair.id.startsWith('hairMesh-') ? parts.hair.id : undefined) ?? 'reiko_hair';
+  const activeHairId = selection.hairMesh ?? (parts.hair?.id && !parts.hair.id.startsWith('hairMesh-') ? parts.hair.id : undefined) ?? 'bdor_PSW_01';
   const activeHairGroup = findHairGroupForPartId(hairGroups, activeHairId);
 
   const resolvedHairParts: Mo2PartOption[] = [];

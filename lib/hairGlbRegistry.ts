@@ -38,14 +38,14 @@ export interface CuratedGlbHair {
 
 export const CURATED_GLB_HAIRS: CuratedGlbHair[] = [
   {
-    id: "reiko_hair",
-    label: "Reiko Hair",
-    file: "reiko_hair.glb",
-    meshUrl: "/assets/hair/reiko_hair.glb",
+    id: "bdor_PSW_01",
+    label: "BDOR PSW 01",
+    file: "bdor_PSW_01.glb",
+    meshUrl: "/assets/hair/bdor_PSW_01.glb",
     badge: 'GLB',
-    author: 'Reiko Kusumoto',
-    mod: 'Lost Judgment V4.50',
-    description: "Reiko Kusumoto hair cards with PBR albedo + normal.",
+    author: 'Dint999',
+    mod: '[Dint999] BDOR Hairs',
+    description: "BDOR Hair GLB with embedded PBR textures.",
     partCount: 1,
   },
   {
