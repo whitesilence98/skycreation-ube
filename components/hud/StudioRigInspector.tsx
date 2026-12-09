@@ -24,7 +24,9 @@ function EyeIcon({ visible }: { visible: boolean }) {
 
 export function StudioRigInspector() {
   const editMode = useStudioRigStore((s) => s.editMode);
+  const focusActive = useStudioRigStore((s) => s.focusActive);
   const setEditMode = useStudioRigStore((s) => s.setEditMode);
+  const setFocusActive = useStudioRigStore((s) => s.setFocusActive);
   const items = useStudioRigStore((s) => s.items);
   const itemOrder = useStudioRigStore((s) => s.itemOrder);
   const selectedId = useStudioRigStore((s) => s.selectedId);
@@ -43,15 +45,42 @@ export function StudioRigInspector() {
 
   useEffect(() => {
     if (!editMode) return;
-    const onKey = (e: KeyboardEvent) => {
+    const isTypingTarget = (el: EventTarget | null) => {
+      const target = el as HTMLElement | null;
+      return Boolean(
+        target &&
+          (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable),
+      );
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isTypingTarget(e.target)) return;
+      if ((e.key === 'f' || e.key === 'F') && !e.repeat) {
+        e.preventDefault();
+        setFocusActive(true);
+        return;
+      }
       if (e.key === 'Escape') {
+        setFocusActive(false);
         setEditMode(false);
         setShowAllList(false);
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [editMode, setEditMode]);
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key === 'f' || e.key === 'F') {
+        setFocusActive(false);
+      }
+    };
+    const onBlur = () => setFocusActive(false);
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+    };
+  }, [editMode, setEditMode, setFocusActive]);
 
   if (itemOrder.length === 0 || !editMode) return null;
 
@@ -119,20 +148,7 @@ export function StudioRigInspector() {
       {/* Selected Item Controls */}
       {selected && (
         <div className="flex flex-col gap-2 rounded-xs border border-[#eac87f]/35 bg-black/50 p-2.5">
-          <div className="flex items-center justify-between gap-2 border-b border-[#f2dcae]/15 pb-1.5">
-            <button
-              type="button"
-              onClick={() => toggleVisible(selected.id)}
-              className={cn(
-                'flex min-h-[24px] items-center gap-1.5 rounded-[2px] border px-2 text-[10px] tracking-wider transition-colors',
-                selected.visible
-                  ? 'border-[#eac87f]/45 bg-[#eac87f]/12 text-[#fff8ea]'
-                  : 'border-white/15 bg-black/40 text-[#9c9487]',
-              )}
-            >
-              <EyeIcon visible={selected.visible} />
-              <span>{selected.visible ? 'VISIBLE' : 'HIDDEN'}</span>
-            </button>
+          <div className="flex items-center justify-end gap-2 border-b border-[#f2dcae]/15 pb-1.5">
             <button
               type="button"
               onClick={() => resetItem(selected.id)}
@@ -144,7 +160,7 @@ export function StudioRigInspector() {
 
           {!selected.visible ? (
             <p className="text-[10px] text-[#bdb5a6]">
-              Hidden &amp; disabled. Click HIDDEN above to re-enable.
+              Hidden &amp; disabled. Hold F and click the eye icon to re-enable.
             </p>
           ) : selected.interactType === 'light' ? (
             <div className="flex flex-col gap-2">

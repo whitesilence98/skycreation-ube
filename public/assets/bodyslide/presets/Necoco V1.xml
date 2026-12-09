@@ -1,0 +1,26 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<SliderPresets>
+    <Preset name="MILF" set="UBE SE 2.0 - Necoco Body">
+        <Group name="DonEb14n Clothes Pack 6 UBE"/>
+        <Group name="UBE"/>
+        <Group name="UBE 2.0 KS Hairdos SMP hair collisions for RM"/>
+        <Group name="UBE 2.0 [Dint999] hair collisions for RM"/>
+        <Group name="UBE Female"/>
+        <SetSlider name="Necoco_Body_Addon_Belly" size="big" value="100"/>
+        <SetSlider name="Necoco_Body_Addon_Belly" size="small" value="100"/>
+        <SetSlider name="Necoco_Body_Addon_Butt" size="big" value="100"/>
+        <SetSlider name="Necoco_Body_Addon_Butt" size="small" value="100"/>
+        <SetSlider name="Necoco_Body_Addon_Leg" size="big" value="100"/>
+        <SetSlider name="Necoco_Body_Addon_Leg" size="small" value="100"/>
+        <SetSlider name="Necoco_Body_Addon_Lewd_Zone" size="big" value="100"/>
+        <SetSlider name="Necoco_Body_Addon_Lewd_Zone" size="small" value="100"/>
+        <SetSlider name="Necoco_Body_Addon_Upper_Body_Smooth" size="big" value="100"/>
+        <SetSlider name="Necoco_Body_Addon_Upper_Body_Smooth" size="small" value="100"/>
+        <SetSlider name="Necoco_Body_w|o_Boob" size="big" value="100"/>
+        <SetSlider name="Necoco_Body_w|o_Boob" size="small" value="100"/>
+        <SetSlider name="Necoco_Boob_Addon_MafaVam" size="big" value="100"/>
+        <SetSlider name="Necoco_Boob_Addon_MafaVam" size="small" value="100"/>
+        <SetSlider name="Necoco_Boob_Base" size="big" value="100"/>
+        <SetSlider name="Necoco_Boob_Base" size="small" value="100"/>
+    </Preset>
+</SliderPresets>

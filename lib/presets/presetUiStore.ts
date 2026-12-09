@@ -3,6 +3,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { captureViewport } from '@/lib/presets/capture';
+import { requestPortraitCapture } from '@/lib/portrait/captureRegistry';
 import { useCharacter } from '@/lib/store';
 import { parsePreset } from '@/lib/presetIO';
 
@@ -205,7 +206,9 @@ export const usePresetUiStore = create<PresetUiStore>()(
         if (!currentSlot) return;
 
         try {
-          const snapshotUrl = await captureViewport();
+          const snapshotUrl =
+            (await requestPortraitCapture({ size: 256, transparent: true, mode: 'portrait' })) ??
+            (await captureViewport());
           if (!snapshotUrl) {
             flashStatus('Failed to capture viewport');
             return;
@@ -362,7 +365,9 @@ export const usePresetUiStore = create<PresetUiStore>()(
         try {
           const characterStore = useCharacter.getState();
           const presetData = characterStore.snapshotPreset();
-          const snapshotUrl = await captureViewport();
+          const snapshotUrl =
+            (await requestPortraitCapture({ size: 256, transparent: true, mode: 'portrait' })) ??
+            (await captureViewport());
 
           const updated = [...slots];
           updated[index] = {

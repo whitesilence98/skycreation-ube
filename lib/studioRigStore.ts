@@ -43,6 +43,7 @@ export const STUDIO_RIG_PRESETS: ReadonlyArray<{ id: StudioRigPresetId; label: s
 
 interface StudioRigStore {
   editMode: boolean;
+  focusActive: boolean;
   savedCameraFov: number | null;
   selectedId: string | null;
   items: Record<string, StudioItemState>;
@@ -57,10 +58,12 @@ interface StudioRigStore {
   resetItem: (id: string) => void;
   applyLightPreset: (id: string, preset: PerLightPresetId) => void;
   applyRigPreset: (preset: StudioRigPresetId) => void;
+  setFocusActive: (on: boolean) => void;
 }
 
 export const useStudioRigStore = create<StudioRigStore>((set, get) => ({
   editMode: false,
+  focusActive: false,
   savedCameraFov: null,
   selectedId: null,
   items: {},
@@ -79,9 +82,11 @@ export const useStudioRigStore = create<StudioRigStore>((set, get) => ({
       if (cur.savedCameraFov !== null) {
         charStore.setCameraFov(cur.savedCameraFov);
       }
-      set({ editMode: false, savedCameraFov: null, selectedId: null });
+      set({ editMode: false, focusActive: false, savedCameraFov: null, selectedId: null });
     }
   },
+
+  setFocusActive: (on) => set({ focusActive: on }),
 
   toggleEditMode: () => get().setEditMode(!get().editMode),
 

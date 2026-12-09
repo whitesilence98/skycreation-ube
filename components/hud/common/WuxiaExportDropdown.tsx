@@ -326,7 +326,7 @@ export function WuxiaExportDropdown({ variant = 'pill' }: { variant?: 'pill' | '
 
               <div className="mx-1 h-px bg-[#f7e6c4]/15" />
 
-              {/* 3. Wardrobe Batch Build */}
+              {/* 5. Wardrobe Batch Build */}
               <button
                 type="button"
                 role="menuitem"

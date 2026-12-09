@@ -1,9 +1,9 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useMemo, useRef } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { useThree, type ThreeEvent } from '@react-three/fiber';
-import { useGLTF, MeshReflectorMaterial } from '@react-three/drei';
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
+import { useGLTF, MeshReflectorMaterial, Html } from '@react-three/drei';
 import type { BackgroundMode } from '@/lib/backgrounds';
 import {
   useStudioRigStore,
@@ -122,23 +122,66 @@ function StudioRigStage() {
     return c;
   }, [rig]);
 
+  const editMode = useStudioRigStore((s) => s.editMode);
+  const focusActive = useStudioRigStore((s) => s.focusActive);
   const items = useStudioRigStore((s) => s.items);
   const selectedId = useStudioRigStore((s) => s.selectedId);
   const registerItems = useStudioRigStore((s) => s.registerItems);
   const selectItem = useStudioRigStore((s) => s.selectItem);
+  const toggleVisible = useStudioRigStore((s) => s.toggleVisible);
+
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [focusMarkers, setFocusMarkers] = useState<
+    Array<{ id: string; label: string; interactType: StudioInteractType; pos: [number, number, number] }>
+  >([]);
+
+  useEffect(() => {
+    if (!editMode) setHoveredId(null);
+  }, [editMode]);
+
+  useEffect(() => {
+    if (!editMode || !hoveredId) return;
+    document.body.style.cursor = 'pointer';
+    return () => {
+      document.body.style.cursor = '';
+    };
+  }, [editMode, hoveredId]);
 
   const rootMapRef = useRef<Map<string, THREE.Object3D>>(new Map());
   const texCacheRef = useRef<Map<string, THREE.Texture>>(new Map());
+  const focusBlendRef = useRef(0);
 
   // 1. Discover interactable roots from glTF userData
   useEffect(() => {
     const map = new Map<string, THREE.Object3D>();
     const discovered: StudioItemState[] = [];
+    const markers: Array<{
+      id: string;
+      label: string;
+      interactType: StudioInteractType;
+      pos: [number, number, number];
+    }> = [];
+    cloned.updateMatrixWorld(true);
+    const box = new THREE.Box3();
+    const center = new THREE.Vector3();
     cloned.traverse((o) => {
       const t = o.userData?.interactType;
       if (typeof t === 'string' && INTERACT_TYPES.has(t)) {
         map.set(o.name, o);
         const interactType = t as StudioInteractType;
+        if (interactType !== 'curtains' && interactType !== 'floor') {
+          box.setFromObject(o);
+          if (!box.isEmpty()) {
+            box.getCenter(center);
+            const topY = Math.min(box.max.y + 0.08, center.y + 0.45);
+            markers.push({
+              id: o.name,
+              label: typeof o.userData.label === 'string' ? o.userData.label : o.name,
+              interactType,
+              pos: [center.x, topY, center.z],
+            });
+          }
+        }
         const defaultIntensity =
           typeof o.userData.defaultIntensity === 'number' ? o.userData.defaultIntensity : 1.0;
         const defaultColor =
@@ -175,6 +218,7 @@ function StudioRigStage() {
       return rank(a.interactType) - rank(b.interactType) || a.label.localeCompare(b.label);
     });
     registerItems(discovered);
+    setFocusMarkers(markers);
   }, [cloned, registerItems]);
 
   // 2. Apply live visibility, light emitter params, surface colors/textures, and selection highlight
@@ -185,6 +229,7 @@ function StudioRigStage() {
       if (!state) continue;
       rootObj.visible = state.visible;
       const isSelected = selectedId === id;
+      const isHovered = hoveredId === id;
 
       rootObj.traverse((child) => {
         if (child instanceof THREE.Light) {
@@ -227,20 +272,76 @@ function StudioRigStage() {
               }
             }
 
-            // Softbox diffuser glow
-            if (state.interactType === 'light' && mat.name.startsWith('MAT_Diffuser_')) {
-              mat.emissive.set(state.color);
-              mat.emissiveIntensity = state.visible ? Math.min(2.5, state.intensity * 1.1) : 0;
+            // Save original emissive/toneMapped once before Focus Mode overrides
+            if (!mat.userData._focusOrig) {
+              mat.userData._focusOrig = {
+                emissive: mat.emissive.getHex(),
+                emissiveIntensity: mat.emissiveIntensity,
+                toneMapped: mat.toneMapped,
+              };
+            }
+
+            const isFocusHighlightable =
+              state.interactType !== 'curtains' && state.interactType !== 'floor';
+
+            if (editMode && focusActive && isFocusHighlightable) {
+              const targetHex = isSelected ? '#ff6ec7' : isHovered ? '#f472b6' : '#c084fc';
+              const targetIntensity = isSelected ? 2.0 : isHovered ? 1.45 : 0.85;
+              mat.userData._focusTargetHex = targetHex;
+              mat.userData._focusTargetIntensity = targetIntensity;
+              mat.userData._focusEnabled = true;
+              mat.toneMapped = false;
+              mat.needsUpdate = true;
             } else {
-              // Subtle smoke-grey highlight when selected
-              mat.emissive.set(isSelected ? '#7a828e' : '#000000');
-              mat.emissiveIntensity = isSelected ? 0.16 : 0;
+              mat.userData._focusEnabled = false;
+              const orig = mat.userData._focusOrig as {
+                emissive: number;
+                emissiveIntensity: number;
+                toneMapped: boolean;
+              };
+              mat.toneMapped = orig.toneMapped;
+              // Softbox diffuser glow
+              if (state.interactType === 'light' && mat.name.startsWith('MAT_Diffuser_')) {
+                mat.emissive.set(state.color);
+                mat.emissiveIntensity = state.visible ? Math.min(2.5, state.intensity * 1.1) : 0;
+              } else if (editMode && isSelected) {
+                mat.emissive.set('#7a828e');
+                mat.emissiveIntensity = 0.16;
+              } else {
+                mat.emissive.setHex(orig.emissive);
+                mat.emissiveIntensity = orig.emissiveIntensity;
+              }
+              mat.needsUpdate = true;
             }
           }
         }
       });
     }
-  }, [items, selectedId]);
+  }, [items, selectedId, hoveredId, editMode, focusActive]);
+
+  // Smoothly ramp Focus Mode emissive glow in sync with FocusModeRig (~650ms ease-out)
+  useFrame((_, delta) => {
+    const target = editMode && focusActive ? 1 : 0;
+    const prev = focusBlendRef.current;
+    if (prev === target) return;
+    const dt = Math.min(delta, 0.05);
+    let next = THREE.MathUtils.damp(prev, target, 4.5, dt);
+    if (Math.abs(next - target) < 0.002) next = target;
+    focusBlendRef.current = next;
+
+    for (const rootObj of rootMapRef.current.values()) {
+      rootObj.traverse((child) => {
+        if (!(child instanceof THREE.Mesh) || !child.material) return;
+        const mats = Array.isArray(child.material) ? child.material : [child.material];
+        for (const mat of mats) {
+          if (!(mat instanceof THREE.MeshStandardMaterial)) continue;
+          if (!mat.userData._focusEnabled) continue;
+          mat.emissive.set(mat.userData._focusTargetHex as string);
+          mat.emissiveIntensity = (mat.userData._focusTargetIntensity as number) * next;
+        }
+      });
+    }
+  });
 
   const handleClick = useCallback(
     (e: ThreeEvent<MouseEvent>) => {
@@ -253,6 +354,22 @@ function StudioRigStage() {
     [selectItem],
   );
 
+  const handlePointerOver = useCallback((e: ThreeEvent<PointerEvent>) => {
+    if (!useStudioRigStore.getState().editMode) return;
+    const target = findInteractableRoot(e.object);
+    if (!target) return;
+    e.stopPropagation();
+    setHoveredId(target.name);
+  }, []);
+
+  const handlePointerOut = useCallback((e: ThreeEvent<PointerEvent>) => {
+    if (!useStudioRigStore.getState().editMode) return;
+    const target = findInteractableRoot(e.object);
+    if (!target) return;
+    e.stopPropagation();
+    setHoveredId((cur) => (cur === target.name ? null : cur));
+  }, []);
+
   const floorState = items['PROP_Floor'];
   const floorVisible = floorState ? floorState.visible : true;
   const floorRoughness = floorState ? floorState.roughness : 0.55;
@@ -261,7 +378,83 @@ function StudioRigStage() {
 
   return (
     <group>
-      <primitive object={cloned} position={[0, FLOOR_Y, 0]} onClick={handleClick} />
+      <primitive
+        object={cloned}
+        position={[0, FLOOR_Y, 0]}
+        onClick={handleClick}
+        onPointerOver={handlePointerOver}
+        onPointerOut={handlePointerOut}
+      />
+      {editMode &&
+        focusActive &&
+        focusMarkers.map((m) => {
+          const state = items[m.id];
+          const isSelected = selectedId === m.id;
+          const isHovered = hoveredId === m.id;
+          const badge =
+            state?.interactType === 'light'
+              ? state.visible
+                ? `${Math.round(state.intensity * 100)}%`
+                : 'OFF'
+              : state?.visible === false
+                ? 'HIDDEN'
+                : m.interactType.toUpperCase();
+          const isVisible = state?.visible !== false;
+          return (
+            <Html key={m.id} position={m.pos} center zIndexRange={[20, 0]}>
+              <div
+                onMouseEnter={() => setHoveredId(m.id)}
+                onMouseLeave={() => setHoveredId((cur) => (cur === m.id ? null : cur))}
+                className={`pointer-events-auto flex items-center gap-1 whitespace-nowrap rounded-sm border px-1.5 py-1 font-mono text-[10px] tracking-wider shadow-lg backdrop-blur-md transition-all ${
+                  isSelected
+                    ? 'border-[#ff6ec7] bg-[#1a1324]/90 text-white shadow-[0_0_12px_rgba(255,110,199,0.55)]'
+                    : isHovered
+                      ? 'border-[#f472b6]/80 bg-[#181422]/85 text-white'
+                      : 'border-[#c084fc]/50 bg-[#121218]/75 text-[#e6e0f8]'
+                } ${!isVisible ? 'opacity-55' : ''}`}
+              >
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    selectItem(m.id);
+                  }}
+                  className="flex items-center gap-1.5 px-0.5 text-left"
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      isSelected ? 'bg-[#ff6ec7]' : isHovered ? 'bg-[#f472b6]' : 'bg-[#c084fc]'
+                    }`}
+                  />
+                  <span className="font-medium">{m.label}</span>
+                  <span className="text-[9px] text-[#c084fc]/80">{badge}</span>
+                </button>
+                <button
+                  type="button"
+                  title={isVisible ? 'Hide prop' : 'Show prop'}
+                  aria-label={isVisible ? `Hide ${m.label}` : `Show ${m.label}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleVisible(m.id);
+                  }}
+                  className="ml-0.5 flex h-5 w-5 items-center justify-center rounded-xs text-[#c084fc] hover:bg-white/10 hover:text-white"
+                >
+                  {isVisible ? (
+                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-none stroke-current stroke-[1.7]" aria-hidden>
+                      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-none stroke-current stroke-[1.7]" aria-hidden>
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-6.5 0-10-8-10-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19" />
+                      <path d="M1 1l22 22" strokeLinecap="round" />
+                    </svg>
+                  )}
+                </button>
+              </div>
+            </Html>
+          );
+        })}
       {floorVisible && reflectionStrength > 0.02 && (
         <mesh
           name="StudioFloorReflector"

@@ -22,6 +22,8 @@ export interface CameraZoneSpec {
   minAzimuthDeg: number | null;
   maxAzimuthDeg: number | null;
   scaleByHeight?: boolean;
+  /** Multiplier on camera distance for DoF sharp band (defaults to 0.28 for close-ups, 1.4 for full-body). */
+  focusRangeScale?: number;
 }
 
 export interface FramingSpec {
@@ -161,6 +163,7 @@ export function resolveTabCameraSpec(q: TabCameraQuery): CameraZoneSpec {
       minAzimuthDeg: null,
       maxAzimuthDeg: null,
       scaleByHeight: true,
+      focusRangeScale: 1.4,
     };
   }
 
@@ -208,6 +211,7 @@ export function resolveTabCameraSpec(q: TabCameraQuery): CameraZoneSpec {
       minAzimuthDeg: null,
       maxAzimuthDeg: null,
       scaleByHeight: Boolean(packMode),
+      focusRangeScale: packMode ? 1.4 : undefined,
     };
   }
 
@@ -270,6 +274,7 @@ export function resolveTabCameraSpec(q: TabCameraQuery): CameraZoneSpec {
       minAzimuthDeg: null,
       maxAzimuthDeg: null,
       scaleByHeight: Boolean(packMode),
+      focusRangeScale: packMode ? 1.4 : undefined,
     };
   }
 

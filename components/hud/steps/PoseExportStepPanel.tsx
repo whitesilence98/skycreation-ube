@@ -12,6 +12,7 @@ import { cn } from '@/lib/cn';
 import type { ExportTab } from '@/components/hud/TopBar';
 import { StudioLeftRail } from '@/components/hud/common/StudioLeftRail';
 import { WuxiaExpressionsPanel } from '@/components/hud/facemenu/WuxiaExpressionsPanel';
+import { StudioCameraPanel } from '@/components/hud/steps/StudioCameraPanel';
 
 const CAMERA_FRAMING_OPTIONS = [
   { id: 'full' as const, label: 'Full' },
@@ -97,6 +98,16 @@ export function PoseExportStepPanel({
       <StudioLeftRail ariaLabel="Expressions">
         <div className="flex-1 overflow-y-auto scrollbar-none px-1 py-2">
           <WuxiaExpressionsPanel />
+        </div>
+      </StudioLeftRail>
+    );
+  }
+
+  if (activeSection === 'camera') {
+    return (
+      <StudioLeftRail ariaLabel="Studio Camera">
+        <div className="flex-1 overflow-y-auto scrollbar-none">
+          <StudioCameraPanel />
         </div>
       </StudioLeftRail>
     );

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { usePresetUiStore } from '@/lib/presets/presetUiStore';
 import { useBodySlideStore } from '@/lib/bodyslide/store';
+import { BUILTIN_PRESETS } from '@/lib/bodyslide/presetLoader';
 import { useCharacter } from '@/lib/store';
 import { usePresetImport } from '@/components/hud/usePresetImport';
 import { StudioLeftRail } from '@/components/hud/common/StudioLeftRail';
@@ -12,13 +13,12 @@ import { cn } from '@/lib/cn';
 
 import type { PresetTab } from '@/components/hud/TopBar';
 
-const BODY_PRESET_CARDS = [
-  { id: 'default-slim', label: 'Slim _0 Base', meta: 'Neutral · 0 Morphs', desc: 'Authentic slim Skyrim _0 mesh' },
-  { id: 'necoco-v1', label: 'UBE Necoco V1', meta: 'Base Curves', desc: 'Classic Necoco Body v1' },
-  { id: 'necoco-v2', label: 'UBE Necoco V2', meta: 'Bom39 Boost', desc: 'Enhanced Necoco Body v2' },
-  { id: 'necoco-converting-outfits', label: 'Converting Outfits', meta: '150+ Morphs', desc: 'Full outfit conversion preset' },
-  { id: 'ube-slim-curvy2', label: 'UBE Slim Curvy 2', meta: '94 Morphs', desc: 'Balanced slim curvy silhouette' },
-];
+const BODY_PRESET_CARDS = BUILTIN_PRESETS.map((p) => ({
+  id: p.id,
+  label: p.name,
+  meta: p.set,
+  desc: p.description ?? p.set,
+}));
 
 export function PresetStepPanel({
   manifest: _manifest,

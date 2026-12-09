@@ -539,6 +539,12 @@ export interface CharacterState extends AnatomySnapshot {
   presetNonce: number;
   /** Camera vertical field-of-view in degrees [15..60]. Default 27. */
   cameraFov: number;
+  /** Depth-of-field focus targeting mode. */
+  cameraFocusMode: 'auto' | 'face' | 'manual';
+  /** Manual focus plane distance in metres (used when cameraFocusMode === 'manual'). */
+  cameraFocusDistance: number;
+  /** Depth-of-field bokeh blur strength [0..4]. */
+  cameraBokehScale: number;
   /** Derived framing height; never persisted. */
   characterHeight: number;
   /** Active camera framing: auto, or locked to face / bust / body. */
@@ -615,6 +621,9 @@ export interface CharacterState extends AnatomySnapshot {
   /** Everything the exporter needs to write a preset file. */
   snapshotPreset: () => PresetFile;
   setCameraFov: (fov: number) => void;
+  setCameraFocusMode: (mode: 'auto' | 'face' | 'manual') => void;
+  setCameraFocusDistance: (dist: number) => void;
+  setCameraBokehScale: (scale: number) => void;
   setCameraFraming: (framing: CameraFraming) => void;
   setCameraLockMode: (mode: CameraLockMode) => void;
   toggleCameraLockMode: () => void;
@@ -1336,6 +1345,9 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   previewMode: false,
   characterHeight: 1.554,
   cameraFov: CAMERA_FOV_DEFAULT,
+  cameraFocusMode: 'auto',
+  cameraFocusDistance: 0.72,
+  cameraBokehScale: 0.55,
   cameraFraming: 'auto',
   cameraLockMode: 'free',
   cameraPoseRequest: null,
@@ -1522,6 +1534,11 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
     : { cameraOpen: false, workspace: 'edit' }),
   setPreviewMode: (preview) => set({ previewMode: preview }),
   setCameraFov: (cameraFov) => set({ cameraFov: Math.min(CAMERA_FOV_MAX, Math.max(CAMERA_FOV_MIN, cameraFov)) }),
+  setCameraFocusMode: (cameraFocusMode) => set({ cameraFocusMode }),
+  setCameraFocusDistance: (cameraFocusDistance) =>
+    set({ cameraFocusDistance: Math.min(6, Math.max(0.25, cameraFocusDistance)) }),
+  setCameraBokehScale: (cameraBokehScale) =>
+    set({ cameraBokehScale: Math.min(4, Math.max(0, cameraBokehScale)) }),
   setCameraFraming: (cameraFraming) => set({ cameraFraming }),
   setCameraLockMode: (cameraLockMode) =>
     set({
@@ -1546,6 +1563,9 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   resetCameraView: () =>
     set((s) => ({
       cameraFov: CAMERA_FOV_DEFAULT,
+  cameraFocusMode: 'auto',
+  cameraFocusDistance: 0.72,
+  cameraBokehScale: 0.55,
       cameraFraming: 'auto',
       cameraPoseRequest: {
         yaw: 0,

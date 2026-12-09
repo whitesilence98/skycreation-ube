@@ -12,8 +12,19 @@ import {
   Noise,
   ToneMapping,
   SMAA,
+  HueSaturation,
+  BrightnessContrast,
 } from '@react-three/postprocessing';
-import { BlendFunction, ToneMappingMode, SMAAPreset, type DepthOfFieldEffect } from 'postprocessing';
+import {
+  BlendFunction,
+  ToneMappingMode,
+  SMAAPreset,
+  type DepthOfFieldEffect,
+  type HueSaturationEffect,
+  type BrightnessContrastEffect,
+  type VignetteEffect,
+  type BloomEffect,
+} from 'postprocessing';
 import * as THREE from 'three';
 import { createEnvironmentScene, ENV_CONFIG } from '@/components/scene/environments';
 import { HeadModel, type SceneHandles } from '@/components/scene/HeadModel';
@@ -46,6 +57,8 @@ import { usePresetUiStore } from '@/lib/presets/presetUiStore';
 import type { Mo2Manifest } from '@/lib/head/faceTexture';
 import { GlbExportBridge } from '@/lib/exportGlb';
 import { PresetCaptureBridge } from '@/components/scene/PresetCaptureBridge';
+import { PortraitCaptureBridge } from '@/components/scene/PortraitCaptureBridge';
+import { getAnchorWorldPosition, getAnchorWorldY as resolveAnchorWorldY } from '@/lib/scene/anchors';
 
 interface CharacterSceneProps {
   manifest: Mo2Manifest | null;
@@ -119,12 +132,23 @@ function ViewControls({ packMode }: { packMode: boolean }) {
       rotateSpeed={rotateSpeed}
       zoomSpeed={0.55}
       minDistance={spec ? spec.minDistance : 0.30}
-      maxDistance={studioPropsMode ? 12.0 : spec ? spec.maxDistance : 6.0}
-      minPolarAngle={locked ? Math.PI / 2 : THREE.MathUtils.degToRad(15)}
-      maxPolarAngle={locked ? Math.PI / 2 : THREE.MathUtils.degToRad(160)}
+      maxDistance={studioPropsMode ? 4.8 : spec ? spec.maxDistance : 4.5}
+      minPolarAngle={locked ? Math.PI / 2 : THREE.MathUtils.degToRad(58)}
+      maxPolarAngle={locked ? Math.PI / 2 : THREE.MathUtils.degToRad(95)}
       minAzimuthAngle={spec && spec.minAzimuthDeg !== null ? THREE.MathUtils.degToRad(spec.minAzimuthDeg) : -Infinity}
       maxAzimuthAngle={spec && spec.maxAzimuthDeg !== null ? THREE.MathUtils.degToRad(spec.maxAzimuthDeg) : Infinity}
       target={[0, CAM.y, 0]}
+      onChange={(e) => {
+        const ctrl = e?.target as OrbitControlsImpl | undefined;
+        if (!ctrl) return;
+        ctrl.target.x = THREE.MathUtils.clamp(ctrl.target.x, -2.2, 2.2);
+        ctrl.target.y = THREE.MathUtils.clamp(ctrl.target.y, FLOOR_Y + 0.25, 1.8);
+        ctrl.target.z = THREE.MathUtils.clamp(ctrl.target.z, -2.2, 2.2);
+        ctrl.object.position.y = THREE.MathUtils.clamp(ctrl.object.position.y, FLOOR_Y + 0.18, 1.35);
+        if (ctrl.object.position.z < -1.0) {
+          ctrl.object.position.z = -1.0;
+        }
+      }}
     />
   );
 }
@@ -192,65 +216,7 @@ function CameraRig({ bodyFraming, packMode }: { bodyFraming: boolean; packMode: 
   }, [camera, size.width, size.height]);
 
   // Dynamic bone anchor resolution
-  const getAnchorWorldY = useCallback((): {
-    headY: number;
-    eyesY: number;
-    lipsY: number;
-    jawY: number;
-    bodyMidY: number;
-    handsY: number;
-    feetY: number;
-  } => {
-    const headBone = scene.getObjectByName('NPC Head [Head]');
-    const pelvisBone = scene.getObjectByName('NPC Pelvis [Pelv]');
-    const handBone = scene.getObjectByName('NPC L Hand [LHnd]');
-    const toeBone = scene.getObjectByName('NPC L Toe0 [LToe]');
-    let headY: number = CAM.y;
-    let eyesY: number = CAM.y + 0.025;
-    let bodyMidY: number = -0.65;
-    let pelvisY: number = -0.75;
-    let handsY: number = -0.7;
-    let feetY: number = FLOOR_Y + 0.18;
-
-    if (headBone) {
-      const headPos = new THREE.Vector3();
-      headBone.getWorldPosition(headPos);
-      headY = headPos.y;
-      eyesY = headPos.y + 0.025;
-    }
-
-    if (pelvisBone) {
-      const pelvisPos = new THREE.Vector3();
-      pelvisBone.getWorldPosition(pelvisPos);
-      pelvisY = pelvisPos.y;
-      bodyMidY = (headY + pelvisY) / 2;
-      handsY = pelvisY + 0.04;
-    } else {
-      bodyMidY = headY - 0.72;
-    }
-
-    if (handBone) {
-      const handPos = new THREE.Vector3();
-      handBone.getWorldPosition(handPos);
-      handsY = handPos.y;
-    }
-
-    if (toeBone) {
-      const toePos = new THREE.Vector3();
-      toeBone.getWorldPosition(toePos);
-      feetY = toePos.y;
-    }
-
-    return {
-      headY,
-      eyesY,
-      lipsY: headY - 0.042,
-      jawY: headY - 0.03,
-      bodyMidY,
-      handsY,
-      feetY,
-    };
-  }, [scene]);
+  const getAnchorWorldY = useCallback(() => resolveAnchorWorldY(scene), [scene]);
 
   useEffect(() => {
     const anchors = getAnchorWorldY();
@@ -514,7 +480,13 @@ function CameraRig({ bodyFraming, packMode }: { bodyFraming: boolean; packMode: 
  *  from a true view-space distance and smoothsteps over the latter. So the
  *  focus has to be the camera's actual distance to the face plane, which the
  *  orbit controls let the user change. */
-function PipelineRig({ dof }: { dof: React.RefObject<DepthOfFieldEffect | null> }) {
+function PipelineRig({
+  dof,
+  packMode,
+}: {
+  dof: React.RefObject<DepthOfFieldEffect | null>;
+  packMode: boolean;
+}) {
   const { gl, scene } = useThree();
   const envMode = useCharacter((s) => s.envMode);
   const envRotation = useCharacter((s) => s.envRotation);
@@ -578,23 +550,147 @@ function PipelineRig({ dof }: { dof: React.RefObject<DepthOfFieldEffect | null> 
     scene.environmentRotation.set(0, THREE.MathUtils.degToRad(envRotation), 0);
   }, [scene, envRotation]);
 
-  // Focus on the face plane, not the orbit pivot: the nose sits ~0.07 m in
-  // front of it. The range is 28% of the standoff, so the whole head stays
-  // inside the sharp band at every camera distance the controls allow —
-  // bokeh should only ever touch the neck and the far hair.
+  // Focus on the active tab's bone anchor when Cam Lock is active, or orbit.target in Free Cam.
+  // Smoothly damp focusDistance & focusRange so tab switches rack focus cinematically.
   const focus = useRef(new THREE.Vector3(0, CAM.y, 0.06));
-  useFrame(({ camera, controls }) => {
+  const smoothFocusDist = useRef<number | null>(null);
+  const smoothFocusRange = useRef<number | null>(null);
+  useFrame(({ camera, controls }, delta) => {
     const effect = dof.current;
     if (!effect) return;
+    const state = useCharacter.getState();
     const orbit = controls as OrbitControlsImpl | null;
-    if (orbit) focus.current.set(0, orbit.target.y, 0.06);
-    const d = camera.position.distanceTo(focus.current);
-    effect.cocMaterial.focusDistance = d;
-    // When close up on face (<1.2m), maintain shallow portrait bokeh on the background.
-    // When zoomed out (>1.2m), scale focus range up so the entire head-to-toe body stays sharp.
-    const rangeMult = d > 1.2 ? 1.4 : 0.28;
-    effect.cocMaterial.focusRange = Math.max(0.12, rangeMult * d);
+
+    let rangeMult: number;
+    if (state.cameraFocusMode === 'manual') {
+      smoothFocusDist.current = state.cameraFocusDistance;
+      smoothFocusRange.current = Math.max(0.08, 0.24 * state.cameraFocusDistance);
+    } else if (state.cameraFocusMode === 'face') {
+      const headBone = scene.getObjectByName('NPC Head [Head]');
+      if (headBone) {
+        headBone.getWorldPosition(focus.current);
+      } else {
+        focus.current.set(0, CAM.y, 0.06);
+      }
+      const d = camera.position.distanceTo(focus.current);
+      smoothFocusDist.current = d;
+      smoothFocusRange.current = Math.max(0.1, 0.24 * d);
+    } else if (state.cameraLockMode === 'locked') {
+      const spec = resolveTabCameraSpec({
+        primaryTab: state.primaryTab,
+        featuresSection: state.featuresSection,
+        makeupSection: state.makeupSection,
+        physiqueSection: state.physiqueSection,
+        equipSlot: state.equipSlot,
+        packMode,
+      });
+      getAnchorWorldPosition(scene, spec.anchor, focus.current);
+      const d = camera.position.distanceTo(focus.current);
+      rangeMult = spec.focusRangeScale ?? (d > 1.2 ? 1.4 : 0.28);
+      const targetRange = Math.max(0.12, rangeMult * d);
+      if (smoothFocusDist.current === null || smoothFocusRange.current === null) {
+        smoothFocusDist.current = d;
+        smoothFocusRange.current = targetRange;
+      } else {
+        const dt = Math.min(delta, 0.05);
+        smoothFocusDist.current = THREE.MathUtils.damp(smoothFocusDist.current, d, 10, dt);
+        smoothFocusRange.current = THREE.MathUtils.damp(smoothFocusRange.current, targetRange, 10, dt);
+      }
+    } else {
+      if (orbit) focus.current.set(orbit.target.x, orbit.target.y, orbit.target.z + 0.06);
+      const d = camera.position.distanceTo(focus.current);
+      rangeMult = d > 1.2 ? 1.4 : 0.28;
+      smoothFocusDist.current = d;
+      smoothFocusRange.current = Math.max(0.12, rangeMult * d);
+    }
+
+    effect.cocMaterial.focusDistance = smoothFocusDist.current;
+    effect.cocMaterial.focusRange = smoothFocusRange.current;
   });
+
+  return null;
+}
+
+function FocusModeRig({
+  active,
+  baseBloom,
+  baseVignette,
+  hueRef,
+  bcRef,
+  vigRef,
+  bloomRef,
+}: {
+  active: boolean;
+  baseBloom: boolean;
+  baseVignette: boolean;
+  hueRef: React.RefObject<HueSaturationEffect | null>;
+  bcRef: React.RefObject<BrightnessContrastEffect | null>;
+  vigRef: React.RefObject<VignetteEffect | null>;
+  bloomRef: React.RefObject<BloomEffect | null>;
+}) {
+  const blend = useRef(active ? 1 : 0);
+
+  useFrame((_, delta) => {
+    const target = active ? 1 : 0;
+    const dt = Math.min(delta, 0.05);
+    blend.current = THREE.MathUtils.damp(blend.current, target, 4.5, dt);
+    if (Math.abs(blend.current - target) < 0.002) blend.current = target;
+    const t = blend.current;
+
+    if (hueRef.current) {
+      hueRef.current.saturation = THREE.MathUtils.lerp(0, -0.75, t);
+    }
+    if (bcRef.current) {
+      bcRef.current.brightness = THREE.MathUtils.lerp(0, -0.12, t);
+      bcRef.current.contrast = THREE.MathUtils.lerp(0, 0.15, t);
+    }
+    if (vigRef.current) {
+      vigRef.current.offset = THREE.MathUtils.lerp(0.34, 0.22, t);
+      vigRef.current.darkness = THREE.MathUtils.lerp(baseVignette ? 0.48 : 0, 0.78, t);
+    }
+    if (bloomRef.current) {
+      bloomRef.current.intensity = THREE.MathUtils.lerp(baseBloom ? 0.16 : 0, 0.6, t);
+      bloomRef.current.luminanceMaterial.threshold = THREE.MathUtils.lerp(0.9, 1.0, t);
+    }
+  });
+
+  return null;
+}
+
+function FocusPlayerOverlay({
+  active,
+  characterGroupRef,
+}: {
+  active: boolean;
+  characterGroupRef: React.RefObject<THREE.Group | null>;
+}) {
+  useFrame(({ gl, scene, camera }) => {
+    if (!active) return;
+    const charGroup = characterGroupRef.current;
+    if (!charGroup || !charGroup.visible) return;
+
+    const hidden: THREE.Object3D[] = [];
+    for (const child of scene.children) {
+      if (child === charGroup || child instanceof THREE.Light) continue;
+      if (child.visible) {
+        hidden.push(child);
+        child.visible = false;
+      }
+    }
+
+    const prevAutoClear = gl.autoClear;
+    const prevBackground = scene.background;
+    try {
+      scene.background = null;
+      gl.autoClear = false;
+      gl.clearDepth();
+      gl.render(scene, camera);
+    } finally {
+      for (const obj of hidden) obj.visible = true;
+      scene.background = prevBackground;
+      gl.autoClear = prevAutoClear;
+    }
+  }, 2);
 
   return null;
 }
@@ -603,11 +699,19 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
   const onReady = useCallback((_h: SceneHandles) => {}, []);
   const onDirty = useCallback(() => {}, []);
   const dof = useRef<DepthOfFieldEffect>(null);
+  const focusHueRef = useRef<HueSaturationEffect>(null);
+  const focusBCRef = useRef<BrightnessContrastEffect>(null);
+  const focusVigRef = useRef<VignetteEffect>(null);
+  const focusBloomRef = useRef<BloomEffect>(null);
+  const isPropsMode = useStudioRigStore((s) => s.editMode);
+  const isFocusActive = useStudioRigStore((s) => s.focusActive);
+  const characterGroupRef = useRef<THREE.Group>(null);
   const enbEnabled = useCharacter((s) => s.enbEnabled);
   const enbPreset = useCharacter((s) => s.enbPreset);
   const toneMapping = useCharacter((s) => s.toneMapping);
   const exposure = useCharacter(s => s.exposure);
   const fx = useCharacter((s) => s.fx);
+  const cameraBokehScale = useCharacter((s) => s.cameraBokehScale);
   const grade = useCharacter((s) => s.grade);
   const lighting = useCharacter((s) => s.lighting);
   const dirs = rigDirections(lighting);
@@ -644,7 +748,17 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
     <>
       <BackgroundStage mode={stageMode} customUrl={customBackgroundUrl} />
       <CameraRig bodyFraming={bodyFraming} packMode={packMode} />
-      <PipelineRig dof={dof} />
+      <PipelineRig dof={dof} packMode={packMode} />
+      <FocusModeRig
+        active={isPropsMode && isFocusActive}
+        baseBloom={fx.bloom}
+        baseVignette={fx.vignette}
+        hueRef={focusHueRef}
+        bcRef={focusBCRef}
+        vigRef={focusVigRef}
+        bloomRef={focusBloomRef}
+      />
+      <FocusPlayerOverlay active={isPropsMode && isFocusActive} characterGroupRef={characterGroupRef} />
       <StatsProbe />
 
       {/* Key from screen-right, fill from screen-left — the reference's cheeks
@@ -704,7 +818,7 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
 
 
 
-      <group visible={showCharacterModel}>
+      <group ref={characterGroupRef} visible={showCharacterModel}>
         <Suspense fallback={null}>
           <HeadModel
             manifest={manifest}
@@ -718,6 +832,7 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
 
       <GlbExportBridge />
       <PresetCaptureBridge />
+      <PortraitCaptureBridge />
 
       <ViewControls packMode={packMode} />
 
@@ -734,7 +849,7 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
             used on the first frame. Unmounting is safe: PipelineRig guards on
             a null ref, and the pass order is rebuilt on the next commit. */}
         {fx.dof && (
-          <DepthOfField ref={dof} focusDistance={CAM.z} focusRange={0.22} bokehScale={0.55} height={720} />
+          <DepthOfField ref={dof} focusDistance={CAM.z} focusRange={0.22} bokehScale={cameraBokehScale} height={720} />
         )}
         {/* No N8AO. `n8ao@2.0.1` crashes three 0.187 inside
             `WebGLTextures.setupRenderTarget` — every frame throws and the
@@ -742,15 +857,16 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
             `enableNormalPass`, so that goes too (it costs a full extra
             normal buffer). The socket/lip contact the AO would have given is
             replaced by the key/fill ratio below. */}
-        {fx.bloom && (
-          <Bloom
-            intensity={0.16}
-            luminanceThreshold={0.9}
-            luminanceSmoothing={0.18}
-            mipmapBlur
-            radius={0.45}
-          />
-        )}
+        <Bloom
+          ref={focusBloomRef}
+          intensity={fx.bloom ? 0.16 : 0}
+          luminanceThreshold={0.9}
+          luminanceSmoothing={0.18}
+          mipmapBlur
+          radius={0.45}
+        />
+        <HueSaturation ref={focusHueRef} saturation={0} />
+        <BrightnessContrast ref={focusBCRef} brightness={0} contrast={0} />
         {/* Unmounted while off: a pass with all mixes at 0 still costs a
             full-screen shader run plus the enbpalette texture fetch. */}
         {enbEnabled && <EnbReshadeEffect mode={enbPreset} />}
@@ -759,7 +875,7 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
             sits before Vignette so the vignette darkens the graded image, as a
             camera overlay would. */}
         {!isGradeNeutral(grade) && <GradeEffect settings={grade} />}
-        {fx.vignette && <Vignette eskil={false} offset={0.34} darkness={0.48} />}
+        <Vignette ref={focusVigRef} eskil={false} offset={0.34} darkness={fx.vignette ? 0.48 : 0} />
         {exposure !== 1 && <ExposureEffect exposure={exposure} />}
         <ToneMapping mode={TONE_MAPPING_MODE[toneMapping]} />
         {/* SMAA runs on clean edges before film grain to prevent false edge noise detection */}
@@ -817,7 +933,7 @@ export function CharacterScene({ manifest, onAssetsReady, onIssue, backgroundMod
          shadows are the default type and are enough at this map size. */
       shadows
       gl={(defaults) => createCustomRenderer(defaults.canvas as HTMLCanvasElement)}
-      camera={{ fov: CAMERA_FOV_DEFAULT, near: 0.1, far: 8, position: [0, CAM.y, CAM.z] }}
+      camera={{ fov: CAMERA_FOV_DEFAULT, near: 0.1, far: 35, position: [0, CAM.y, CAM.z] }}
       onCreated={({ gl }) => {
         gl.outputColorSpace = THREE.SRGBColorSpace;
         /* Matches the studio pool's outer edge, so a frame cleared before the

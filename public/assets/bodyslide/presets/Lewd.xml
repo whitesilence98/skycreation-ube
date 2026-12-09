@@ -1,0 +1,204 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<SliderPresets>
+    <Preset name="Lewd" set="UBE 2.0 Yarin Chest">
+        <Group name="Bungalow&apos;s UBE conversions"/>
+        <Group name="UBE"/>
+        <Group name="UBE Female"/>
+        <Group name="UBE Male"/>
+        <Group name="UBE Vanilla"/>
+        <Group name="UBE Vanilla Dawnguard"/>
+        <Group name="UBE Vanilla Dragonborn"/>
+        <SetSlider name="AnusTriangular" size="big" value="74"/>
+        <SetSlider name="AnusTriangular" size="small" value="74"/>
+        <SetSlider name="AponeurosisExternalOblique" size="big" value="9"/>
+        <SetSlider name="AponeurosisExternalOblique" size="small" value="9"/>
+        <SetSlider name="AreolaErection" size="big" value="32"/>
+        <SetSlider name="AreolaErection" size="small" value="32"/>
+        <SetSlider name="AreolaeSizeSmall" size="big" value="40"/>
+        <SetSlider name="AreolaeSizeSmall" size="small" value="40"/>
+        <SetSlider name="BackDepth n|p" size="big" value="-10"/>
+        <SetSlider name="BackDepth n|p" size="small" value="-10"/>
+        <SetSlider name="BackValley" size="big" value="19"/>
+        <SetSlider name="BackValley" size="small" value="19"/>
+        <SetSlider name="BellyCenterDepth n|p" size="big" value="-20"/>
+        <SetSlider name="BellyCenterDepth n|p" size="small" value="-20"/>
+        <SetSlider name="BellyLowerDepth n|p" size="big" value="-10"/>
+        <SetSlider name="BellyLowerDepth n|p" size="small" value="-10"/>
+        <SetSlider name="BellyVerticalCrease" size="big" value="9"/>
+        <SetSlider name="BellyVerticalCrease" size="small" value="9"/>
+        <SetSlider name="BellyVerticalCrease_Lower" size="big" value="9"/>
+        <SetSlider name="BellyVerticalCrease_Lower" size="small" value="9"/>
+        <SetSlider name="Belly_lower_crease" size="big" value="5"/>
+        <SetSlider name="Belly_lower_crease" size="small" value="5"/>
+        <SetSlider name="Biceps" size="big" value="10"/>
+        <SetSlider name="Biceps" size="small" value="10"/>
+        <SetSlider name="Big_SaggyBreasts" size="big" value="20"/>
+        <SetSlider name="Big_SaggyBreasts" size="small" value="20"/>
+        <SetSlider name="BiggerAnus" size="big" value="41"/>
+        <SetSlider name="BiggerAnus" size="small" value="41"/>
+        <SetSlider name="Bowed_Calves" size="big" value="30"/>
+        <SetSlider name="Bowed_Calves" size="small" value="30"/>
+        <SetSlider name="Breast Diameter_big" size="big" value="48"/>
+        <SetSlider name="Breast Diameter_big" size="small" value="48"/>
+        <SetSlider name="BreastCenterGapWidth n|p" size="big" value="-50"/>
+        <SetSlider name="BreastCenterGapWidth n|p" size="small" value="-50"/>
+        <SetSlider name="BreastUpperCurve n|p" size="big" value="30"/>
+        <SetSlider name="BreastUpperCurve n|p" size="small" value="30"/>
+        <SetSlider name="Breasts_Perky" size="big" value="16"/>
+        <SetSlider name="Breasts_Perky" size="small" value="16"/>
+        <SetSlider name="CalfUpperSize p|n" size="big" value="3"/>
+        <SetSlider name="CalfUpperSize p|n" size="small" value="3"/>
+        <SetSlider name="Clavicle_Center_upper" size="big" value="80"/>
+        <SetSlider name="Clavicle_Center_upper" size="small" value="80"/>
+        <SetSlider name="Claw_Nails" size="big" value="32"/>
+        <SetSlider name="ClitorisErection" size="big" value="120"/>
+        <SetSlider name="ClitorisErection" size="small" value="120"/>
+        <SetSlider name="CostalAnglePointed" size="big" value="63"/>
+        <SetSlider name="CostalAnglePointed" size="small" value="63"/>
+        <SetSlider name="Deltoidmuscles" size="big" value="6"/>
+        <SetSlider name="Deltoidmuscles" size="small" value="6"/>
+        <SetSlider name="Donaught" size="big" value="6"/>
+        <SetSlider name="Donaught" size="small" value="6"/>
+        <SetSlider name="FitnessDetails_2.0" size="big" value="9"/>
+        <SetSlider name="FitnessDetails_2.0" size="small" value="9"/>
+        <SetSlider name="ForearmSize" size="big" value="14"/>
+        <SetSlider name="ForearmSize" size="small" value="14"/>
+        <SetSlider name="GluteFolds" size="big" value="44"/>
+        <SetSlider name="GluteFolds" size="small" value="44"/>
+        <SetSlider name="GluteLower" size="big" value="26"/>
+        <SetSlider name="GluteLower" size="small" value="26"/>
+        <SetSlider name="GluteLowerHeight p|n" size="big" value="-20"/>
+        <SetSlider name="GluteLowerHeight p|n" size="small" value="-20"/>
+        <SetSlider name="GluteLowerWidth p|n" size="big" value="18"/>
+        <SetSlider name="GluteLowerWidth p|n" size="small" value="18"/>
+        <SetSlider name="GluteOuterHeight p|n" size="big" value="23"/>
+        <SetSlider name="GluteOuterHeight p|n" size="small" value="23"/>
+        <SetSlider name="GluteSeparateWidth p|n" size="big" value="31"/>
+        <SetSlider name="GluteSeparateWidth p|n" size="small" value="31"/>
+        <SetSlider name="GluteSize p|n" size="big" value="30"/>
+        <SetSlider name="GluteSize p|n" size="small" value="30"/>
+        <SetSlider name="GluteSpread p|n" size="big" value="52"/>
+        <SetSlider name="GluteSpread p|n" size="small" value="52"/>
+        <SetSlider name="GluteStretch p|n" size="big" value="14"/>
+        <SetSlider name="GluteStretch p|n" size="small" value="14"/>
+        <SetSlider name="GluteTwistX p|n" size="big" value="29"/>
+        <SetSlider name="GluteTwistX p|n" size="small" value="29"/>
+        <SetSlider name="GlutesUpperDepth p|n" size="big" value="87"/>
+        <SetSlider name="GlutesUpperDepth p|n" size="small" value="87"/>
+        <SetSlider name="Glutes_tighter" size="big" value="74"/>
+        <SetSlider name="Glutes_tighter" size="small" value="74"/>
+        <SetSlider name="GluteusDefinition" size="big" value="13"/>
+        <SetSlider name="GluteusDefinition" size="small" value="13"/>
+        <SetSlider name="GreaterTrochanterBone" size="big" value="48"/>
+        <SetSlider name="GreaterTrochanterBone" size="small" value="48"/>
+        <SetSlider name="HigherAbs" size="big" value="40"/>
+        <SetSlider name="HigherAbs" size="small" value="40"/>
+        <SetSlider name="HipHeight p|n" size="big" value="-20"/>
+        <SetSlider name="HipHeight p|n" size="small" value="-20"/>
+        <SetSlider name="HipSize p|n" size="big" value="40"/>
+        <SetSlider name="HipSize p|n" size="small" value="40"/>
+        <SetSlider name="HipWideSideway p|n" size="big" value="19"/>
+        <SetSlider name="HipWideSideway p|n" size="small" value="19"/>
+        <SetSlider name="Hip_narrowness n|p" size="big" value="18"/>
+        <SetSlider name="Hipbone p|n" size="big" value="20"/>
+        <SetSlider name="Hipbone p|n" size="small" value="20"/>
+        <SetSlider name="HipsOuterBonesFatty" size="big" value="33"/>
+        <SetSlider name="HipsOuterBonesFatty" size="small" value="33"/>
+        <SetSlider name="HipsSideMuscles" size="big" value="20"/>
+        <SetSlider name="HipsSideMuscles" size="small" value="20"/>
+        <SetSlider name="Juicy_breasts" size="big" value="49"/>
+        <SetSlider name="Juicy_breasts" size="small" value="49"/>
+        <SetSlider name="KneeDefinition" size="big" value="100"/>
+        <SetSlider name="KneeDefinition" size="small" value="100"/>
+        <SetSlider name="KneeOuter p|n" size="big" value="37"/>
+        <SetSlider name="KneeOuter p|n" size="small" value="37"/>
+        <SetSlider name="LessProminentAbs" size="big" value="20"/>
+        <SetSlider name="LessProminentAbs" size="small" value="20"/>
+        <SetSlider name="LowerAbs" size="big" value="24"/>
+        <SetSlider name="LowerAbs" size="small" value="24"/>
+        <SetSlider name="LowerThighsSizeBig" size="big" value="50"/>
+        <SetSlider name="LowerThighsSizeBig" size="small" value="50"/>
+        <SetSlider name="MusclyArms" size="big" value="9"/>
+        <SetSlider name="MusclyArms" size="small" value="9"/>
+        <SetSlider name="NEW_NippleCircularCrease_Uv_fix" size="big" value="29"/>
+        <SetSlider name="NEW_NippleCircularCrease_Uv_fix" size="small" value="29"/>
+        <SetSlider name="NEW_NippleDiameter_neg_value_Uv_fix" size="big" value="-50"/>
+        <SetSlider name="NEW_NippleDiameter_neg_value_Uv_fix" size="small" value="-50"/>
+        <SetSlider name="NEW_Nipples_Fantasy_UV_fix" size="big" value="39"/>
+        <SetSlider name="NEW_Nipples_Fantasy_UV_fix" size="small" value="39"/>
+        <SetSlider name="Nails_Length n|p" size="big" value="33"/>
+        <SetSlider name="NippleCircularCrease" size="big" value="29"/>
+        <SetSlider name="NippleCircularCrease" size="small" value="29"/>
+        <SetSlider name="NippleCreaseCentral" size="big" value="80"/>
+        <SetSlider name="NippleCreaseCentral" size="small" value="80"/>
+        <SetSlider name="NippleCreaseHorizontal" size="big" value="100"/>
+        <SetSlider name="NippleCreaseHorizontal" size="small" value="100"/>
+        <SetSlider name="NippleCreaseVertical" size="big" value="100"/>
+        <SetSlider name="NippleCreaseVertical" size="small" value="100"/>
+        <SetSlider name="NippleDiameter n|p" size="big" value="-50"/>
+        <SetSlider name="NippleDiameter n|p" size="small" value="-50"/>
+        <SetSlider name="NippleFlatten" size="big" value="98"/>
+        <SetSlider name="NippleFlatten" size="small" value="98"/>
+        <SetSlider name="NippleHeight n|p" size="big" value="-60"/>
+        <SetSlider name="NippleHeight n|p" size="small" value="-60"/>
+        <SetSlider name="NippleLength" size="big" value="39"/>
+        <SetSlider name="NippleLength" size="small" value="39"/>
+        <SetSlider name="NipplesPerkiness" size="big" value="52"/>
+        <SetSlider name="NipplesPerkiness" size="small" value="52"/>
+        <SetSlider name="Nipples_Fantasy" size="big" value="39"/>
+        <SetSlider name="Nipples_Fantasy" size="small" value="39"/>
+        <SetSlider name="PubicAreaHilly" size="big" value="32"/>
+        <SetSlider name="PubicAreaHilly" size="small" value="32"/>
+        <SetSlider name="PubicAreaSize p|n" size="big" value="33"/>
+        <SetSlider name="PubicAreaSize p|n" size="small" value="33"/>
+        <SetSlider name="PussyCute" size="big" value="9"/>
+        <SetSlider name="PussyCute" size="small" value="9"/>
+        <SetSlider name="RectusOuterDepth" size="big" value="-30"/>
+        <SetSlider name="RectusOuterDepth" size="small" value="-30"/>
+        <SetSlider name="SacralDimples" size="big" value="49"/>
+        <SetSlider name="SacralDimples" size="small" value="49"/>
+        <SetSlider name="ScapulaDepth" size="big" value="41"/>
+        <SetSlider name="ScapulaDepth" size="small" value="41"/>
+        <SetSlider name="ShoulderOuterSize n|p" size="big" value="10"/>
+        <SetSlider name="ShoulderOuterSize n|p" size="small" value="10"/>
+        <SetSlider name="ShoulderWidthSmall" size="big" value="22"/>
+        <SetSlider name="ShoulderWidthSmall" size="small" value="22"/>
+        <SetSlider name="Skinny2.0" size="big" value="26"/>
+        <SetSlider name="Skinny2.0" size="small" value="26"/>
+        <SetSlider name="SpineDiscs_Prominence" size="big" value="7"/>
+        <SetSlider name="SpineDiscs_Prominence" size="small" value="7"/>
+        <SetSlider name="SpineMuscles" size="big" value="5"/>
+        <SetSlider name="SpineMuscles" size="small" value="5"/>
+        <SetSlider name="Squeeze" size="big" value="120"/>
+        <SetSlider name="Thicc_calves" size="big" value="6"/>
+        <SetSlider name="Thicc_calves" size="small" value="6"/>
+        <SetSlider name="ThighApart" size="big" value="5"/>
+        <SetSlider name="ThighApart" size="small" value="5"/>
+        <SetSlider name="ThighFrontDepth" size="big" value="36"/>
+        <SetSlider name="ThighFrontDepth" size="small" value="36"/>
+        <SetSlider name="ThighsOuter small" size="big" value="9"/>
+        <SetSlider name="ThighsOuter small" size="small" value="9"/>
+        <SetSlider name="Thighs_Inner_Size_n|p" size="big" value="35"/>
+        <SetSlider name="Thighs_Inner_Size_n|p" size="small" value="35"/>
+        <SetSlider name="Trapezius_smaller" size="big" value="27"/>
+        <SetSlider name="Trapezius_smaller" size="small" value="27"/>
+        <SetSlider name="Triceps" size="big" value="8"/>
+        <SetSlider name="Triceps" size="small" value="8"/>
+        <SetSlider name="UpperArmSize n|p" size="big" value="-10"/>
+        <SetSlider name="UpperArmSize n|p" size="small" value="-10"/>
+        <SetSlider name="UpperInnerThighSize p|n" size="big" value="-50"/>
+        <SetSlider name="UpperInnerThighSize p|n" size="small" value="-50"/>
+        <SetSlider name="UpperThighsSizeBig" size="big" value="67"/>
+        <SetSlider name="UpperThighsSizeBig" size="small" value="67"/>
+        <SetSlider name="Upper_TorsoSize n|p" size="big" value="-20"/>
+        <SetSlider name="Upper_TorsoSize n|p" size="small" value="-20"/>
+        <SetSlider name="Vagina_shape" size="big" value="43"/>
+        <SetSlider name="Vagina_shape" size="small" value="43"/>
+        <SetSlider name="Venus" size="big" value="58"/>
+        <SetSlider name="Venus" size="small" value="58"/>
+        <SetSlider name="WaistLine n|p" size="big" value="-30"/>
+        <SetSlider name="WaistLine n|p" size="small" value="-30"/>
+        <SetSlider name="WaistThickness n|p" size="big" value="-10"/>
+        <SetSlider name="WaistThickness n|p" size="small" value="-10"/>
+    </Preset>
+</SliderPresets>

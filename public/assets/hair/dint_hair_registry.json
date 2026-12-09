@@ -1,145 +1,832 @@
-[
-  {
-    "id": "dint_hair_03long",
-    "label": "Dint Hair 03Long",
-    "file": "dint_hair_03long.glb",
-    "meshUrl": "/assets/hair/dint_hair_03long.glb",
-    "badge": "GLB",
-    "author": "Dint999",
-    "mod": "[Dint999] HairPack",
-    "description": "High-poly hair with 21 sub-parts and PBR textures.",
-    "partCount": 21
-  },
-  {
-    "id": "dint_hair_07",
-    "label": "Dint Hair 07",
-    "file": "dint_hair_07.glb",
-    "meshUrl": "/assets/hair/dint_hair_07.glb",
-    "badge": "GLB",
-    "author": "Dint999",
-    "mod": "[Dint999] HairPack",
-    "description": "High-poly hair with 16 sub-parts and PBR textures.",
-    "partCount": 16
-  },
-  {
-    "id": "dint_hair_10",
-    "label": "Dint Hair 10",
-    "file": "dint_hair_10.glb",
-    "meshUrl": "/assets/hair/dint_hair_10.glb",
-    "badge": "GLB",
-    "author": "Dint999",
-    "mod": "[Dint999] HairPack",
-    "description": "High-poly hair with 13 sub-parts and PBR textures.",
-    "partCount": 13
-  },
-  {
-    "id": "dint_hair_12",
-    "label": "Dint Hair 12",
-    "file": "dint_hair_12.glb",
-    "meshUrl": "/assets/hair/dint_hair_12.glb",
-    "badge": "GLB",
-    "author": "Dint999",
-    "mod": "[Dint999] HairPack",
-    "description": "High-poly hair with 11 sub-parts and PBR textures.",
-    "partCount": 11
-  },
-  {
-    "id": "dint_hair_14",
-    "label": "Dint Hair 14",
-    "file": "dint_hair_14.glb",
-    "meshUrl": "/assets/hair/dint_hair_14.glb",
-    "badge": "GLB",
-    "author": "Dint999",
-    "mod": "[Dint999] HairPack",
-    "description": "High-poly hair with 16 sub-parts and PBR textures.",
-    "partCount": 16
-  },
-  {
-    "id": "dint_hair_16",
-    "label": "Dint Hair 16",
-    "file": "dint_hair_16.glb",
-    "meshUrl": "/assets/hair/dint_hair_16.glb",
-    "badge": "GLB",
-    "author": "Dint999",
-    "mod": "[Dint999] HairPack",
-    "description": "High-poly hair with 39 sub-parts and PBR textures.",
-    "partCount": 39
-  },
-  {
-    "id": "dint_hair_17",
-    "label": "Dint Hair 17",
-    "file": "dint_hair_17.glb",
-    "meshUrl": "/assets/hair/dint_hair_17.glb",
-    "badge": "GLB",
-    "author": "Dint999",
-    "mod": "[Dint999] HairPack",
-    "description": "High-poly hair with 20 sub-parts and PBR textures.",
-    "partCount": 20
-  },
-  {
-    "id": "dint_hair_18",
-    "label": "Dint Hair 18",
-    "file": "dint_hair_18.glb",
-    "meshUrl": "/assets/hair/dint_hair_18.glb",
-    "badge": "GLB",
-    "author": "Dint999",
-    "mod": "[Dint999] HairPack",
-    "description": "High-poly hair with 42 sub-parts and PBR textures.",
-    "partCount": 42
-  },
-  {
-    "id": "dint_hair_19",
-    "label": "Dint Hair 19",
-    "file": "dint_hair_19.glb",
-    "meshUrl": "/assets/hair/dint_hair_19.glb",
-    "badge": "GLB",
-    "author": "Dint999",
-    "mod": "[Dint999] HairPack",
-    "description": "High-poly hair with 18 sub-parts and PBR textures.",
-    "partCount": 18
-  },
-  {
-    "id": "dint_hair_20",
-    "label": "Dint Hair 20",
-    "file": "dint_hair_20.glb",
-    "meshUrl": "/assets/hair/dint_hair_20.glb",
-    "badge": "GLB",
-    "author": "Dint999",
-    "mod": "[Dint999] HairPack",
-    "description": "High-poly hair with 10 sub-parts and PBR textures.",
-    "partCount": 10
-  },
-  {
-    "id": "dint_hair_21",
-    "label": "Dint Hair 21",
-    "file": "dint_hair_21.glb",
-    "meshUrl": "/assets/hair/dint_hair_21.glb",
-    "badge": "GLB",
-    "author": "Dint999",
-    "mod": "[Dint999] HairPack",
-    "description": "High-poly hair with 22 sub-parts and PBR textures.",
-    "partCount": 22
-  },
-  {
-    "id": "dint_hair_24",
-    "label": "Dint Hair 24",
-    "file": "dint_hair_24.glb",
-    "meshUrl": "/assets/hair/dint_hair_24.glb",
-    "badge": "GLB",
-    "author": "Dint999",
-    "mod": "[Dint999] HairPack",
-    "description": "High-poly hair with 49 sub-parts and PBR textures.",
-    "partCount": 49
-  },
-  {
-    "id": "dint_hair_25",
-    "label": "Dint Hair 25",
-    "file": "dint_hair_25.glb",
-    "meshUrl": "/assets/hair/dint_hair_25.glb",
-    "badge": "GLB",
-    "author": "Dint999",
-    "mod": "[Dint999] HairPack",
-    "description": "High-poly hair with 9 sub-parts and PBR textures.",
-    "partCount": 9
-  }
+﻿[
+    {
+        "id":  "bdor_COM_PCW01andPNYW1062",
+        "label":  "BDOR COM PCW01andPNYW1062",
+        "file":  "bdor_COM_PCW01andPNYW1062.glb",
+        "meshUrl":  "/assets/hair/bdor_COM_PCW01andPNYW1062.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_COM_PFW02andPPW20",
+        "label":  "BDOR COM PFW02andPPW20",
+        "file":  "bdor_COM_PFW02andPPW20.glb",
+        "meshUrl":  "/assets/hair/bdor_COM_PFW02andPPW20.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_COM_PGW02andPKW02",
+        "label":  "BDOR COM PGW02andPKW02",
+        "file":  "bdor_COM_PGW02andPKW02.glb",
+        "meshUrl":  "/assets/hair/bdor_COM_PGW02andPKW02.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_COM_PHW205andPHW69ab",
+        "label":  "BDOR COM PHW205andPHW69ab",
+        "file":  "bdor_COM_PHW205andPHW69ab.glb",
+        "meshUrl":  "/assets/hair/bdor_COM_PHW205andPHW69ab.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_COM_PHW205andPKOW25",
+        "label":  "BDOR COM PHW205andPKOW25",
+        "file":  "bdor_COM_PHW205andPKOW25.glb",
+        "meshUrl":  "/assets/hair/bdor_COM_PHW205andPKOW25.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_COM_PHW74andPHW69",
+        "label":  "BDOR COM PHW74andPHW69",
+        "file":  "bdor_COM_PHW74andPHW69.glb",
+        "meshUrl":  "/assets/hair/bdor_COM_PHW74andPHW69.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_COM_PHW74andPKOW57",
+        "label":  "BDOR COM PHW74andPKOW57",
+        "file":  "bdor_COM_PHW74andPKOW57.glb",
+        "meshUrl":  "/assets/hair/bdor_COM_PHW74andPKOW57.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_COM_PPW10BandPCW9925",
+        "label":  "BDOR COM PPW10BandPCW9925",
+        "file":  "bdor_COM_PPW10BandPCW9925.glb",
+        "meshUrl":  "/assets/hair/bdor_COM_PPW10BandPCW9925.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_COM_PPW10BandPKOW57",
+        "label":  "BDOR COM PPW10BandPKOW57",
+        "file":  "bdor_COM_PPW10BandPKOW57.glb",
+        "meshUrl":  "/assets/hair/bdor_COM_PPW10BandPKOW57.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_COM_PPW20andPCW9925",
+        "label":  "BDOR COM PPW20andPCW9925",
+        "file":  "bdor_COM_PPW20andPCW9925.glb",
+        "meshUrl":  "/assets/hair/bdor_COM_PPW20andPCW9925.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PCW_01",
+        "label":  "BDOR PCW 01",
+        "file":  "bdor_PCW_01.glb",
+        "meshUrl":  "/assets/hair/bdor_PCW_01.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PCW_251",
+        "label":  "BDOR PCW 251",
+        "file":  "bdor_PCW_251.glb",
+        "meshUrl":  "/assets/hair/bdor_PCW_251.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PCW_29",
+        "label":  "BDOR PCW 29",
+        "file":  "bdor_PCW_29.glb",
+        "meshUrl":  "/assets/hair/bdor_PCW_29.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PCW_9925",
+        "label":  "BDOR PCW 9925",
+        "file":  "bdor_PCW_9925.glb",
+        "meshUrl":  "/assets/hair/bdor_PCW_9925.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PDW_01",
+        "label":  "BDOR PDW 01",
+        "file":  "bdor_PDW_01.glb",
+        "meshUrl":  "/assets/hair/bdor_PDW_01.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PDW_02",
+        "label":  "BDOR PDW 02",
+        "file":  "bdor_PDW_02.glb",
+        "meshUrl":  "/assets/hair/bdor_PDW_02.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PDW_04",
+        "label":  "BDOR PDW 04",
+        "file":  "bdor_PDW_04.glb",
+        "meshUrl":  "/assets/hair/bdor_PDW_04.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PDW_07",
+        "label":  "BDOR PDW 07",
+        "file":  "bdor_PDW_07.glb",
+        "meshUrl":  "/assets/hair/bdor_PDW_07.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PDW_08",
+        "label":  "BDOR PDW 08",
+        "file":  "bdor_PDW_08.glb",
+        "meshUrl":  "/assets/hair/bdor_PDW_08.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PDW_111",
+        "label":  "BDOR PDW 111",
+        "file":  "bdor_PDW_111.glb",
+        "meshUrl":  "/assets/hair/bdor_PDW_111.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PDW_22",
+        "label":  "BDOR PDW 22",
+        "file":  "bdor_PDW_22.glb",
+        "meshUrl":  "/assets/hair/bdor_PDW_22.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PDW_29",
+        "label":  "BDOR PDW 29",
+        "file":  "bdor_PDW_29.glb",
+        "meshUrl":  "/assets/hair/bdor_PDW_29.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PEW_02",
+        "label":  "BDOR PEW 02",
+        "file":  "bdor_PEW_02.glb",
+        "meshUrl":  "/assets/hair/bdor_PEW_02.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PEW_02b",
+        "label":  "BDOR PEW 02b",
+        "file":  "bdor_PEW_02b.glb",
+        "meshUrl":  "/assets/hair/bdor_PEW_02b.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PEW_11",
+        "label":  "BDOR PEW 11",
+        "file":  "bdor_PEW_11.glb",
+        "meshUrl":  "/assets/hair/bdor_PEW_11.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PEW_12",
+        "label":  "BDOR PEW 12",
+        "file":  "bdor_PEW_12.glb",
+        "meshUrl":  "/assets/hair/bdor_PEW_12.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PEW_20",
+        "label":  "BDOR PEW 20",
+        "file":  "bdor_PEW_20.glb",
+        "meshUrl":  "/assets/hair/bdor_PEW_20.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PFW_02",
+        "label":  "BDOR PFW 02",
+        "file":  "bdor_PFW_02.glb",
+        "meshUrl":  "/assets/hair/bdor_PFW_02.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PGW_01",
+        "label":  "BDOR PGW 01",
+        "file":  "bdor_PGW_01.glb",
+        "meshUrl":  "/assets/hair/bdor_PGW_01.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PGW_02",
+        "label":  "BDOR PGW 02",
+        "file":  "bdor_PGW_02.glb",
+        "meshUrl":  "/assets/hair/bdor_PGW_02.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PGW_03",
+        "label":  "BDOR PGW 03",
+        "file":  "bdor_PGW_03.glb",
+        "meshUrl":  "/assets/hair/bdor_PGW_03.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PHW_08",
+        "label":  "BDOR PHW 08",
+        "file":  "bdor_PHW_08.glb",
+        "meshUrl":  "/assets/hair/bdor_PHW_08.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PHW_09_A",
+        "label":  "BDOR PHW 09 A",
+        "file":  "bdor_PHW_09_A.glb",
+        "meshUrl":  "/assets/hair/bdor_PHW_09_A.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PHW_09_B",
+        "label":  "BDOR PHW 09 B",
+        "file":  "bdor_PHW_09_B.glb",
+        "meshUrl":  "/assets/hair/bdor_PHW_09_B.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PHW_1010",
+        "label":  "BDOR PHW 1010",
+        "file":  "bdor_PHW_1010.glb",
+        "meshUrl":  "/assets/hair/bdor_PHW_1010.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PHW_11",
+        "label":  "BDOR PHW 11",
+        "file":  "bdor_PHW_11.glb",
+        "meshUrl":  "/assets/hair/bdor_PHW_11.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PHW_123",
+        "label":  "BDOR PHW 123",
+        "file":  "bdor_PHW_123.glb",
+        "meshUrl":  "/assets/hair/bdor_PHW_123.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PHW_13",
+        "label":  "BDOR PHW 13",
+        "file":  "bdor_PHW_13.glb",
+        "meshUrl":  "/assets/hair/bdor_PHW_13.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PHW_205",
+        "label":  "BDOR PHW 205",
+        "file":  "bdor_PHW_205.glb",
+        "meshUrl":  "/assets/hair/bdor_PHW_205.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PHW_29",
+        "label":  "BDOR PHW 29",
+        "file":  "bdor_PHW_29.glb",
+        "meshUrl":  "/assets/hair/bdor_PHW_29.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PHW_43",
+        "label":  "BDOR PHW 43",
+        "file":  "bdor_PHW_43.glb",
+        "meshUrl":  "/assets/hair/bdor_PHW_43.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PHW_69_ab",
+        "label":  "BDOR PHW 69 ab",
+        "file":  "bdor_PHW_69_ab.glb",
+        "meshUrl":  "/assets/hair/bdor_PHW_69_ab.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PHW_69_c",
+        "label":  "BDOR PHW 69 c",
+        "file":  "bdor_PHW_69_c.glb",
+        "meshUrl":  "/assets/hair/bdor_PHW_69_c.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PHW_69_d",
+        "label":  "BDOR PHW 69 d",
+        "file":  "bdor_PHW_69_d.glb",
+        "meshUrl":  "/assets/hair/bdor_PHW_69_d.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PHW_74",
+        "label":  "BDOR PHW 74",
+        "file":  "bdor_PHW_74.glb",
+        "meshUrl":  "/assets/hair/bdor_PHW_74.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PHW_80a4",
+        "label":  "BDOR PHW 80a4",
+        "file":  "bdor_PHW_80a4.glb",
+        "meshUrl":  "/assets/hair/bdor_PHW_80a4.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PKOW_01",
+        "label":  "BDOR PKOW 01",
+        "file":  "bdor_PKOW_01.glb",
+        "meshUrl":  "/assets/hair/bdor_PKOW_01.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PKOW_02d",
+        "label":  "BDOR PKOW 02d",
+        "file":  "bdor_PKOW_02d.glb",
+        "meshUrl":  "/assets/hair/bdor_PKOW_02d.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PKOW_25",
+        "label":  "BDOR PKOW 25",
+        "file":  "bdor_PKOW_25.glb",
+        "meshUrl":  "/assets/hair/bdor_PKOW_25.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PKOW_57",
+        "label":  "BDOR PKOW 57",
+        "file":  "bdor_PKOW_57.glb",
+        "meshUrl":  "/assets/hair/bdor_PKOW_57.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PKW_01",
+        "label":  "BDOR PKW 01",
+        "file":  "bdor_PKW_01.glb",
+        "meshUrl":  "/assets/hair/bdor_PKW_01.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PKW_02",
+        "label":  "BDOR PKW 02",
+        "file":  "bdor_PKW_02.glb",
+        "meshUrl":  "/assets/hair/bdor_PKW_02.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PKW_05",
+        "label":  "BDOR PKW 05",
+        "file":  "bdor_PKW_05.glb",
+        "meshUrl":  "/assets/hair/bdor_PKW_05.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PLW_01",
+        "label":  "BDOR PLW 01",
+        "file":  "bdor_PLW_01.glb",
+        "meshUrl":  "/assets/hair/bdor_PLW_01.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PLW_02",
+        "label":  "BDOR PLW 02",
+        "file":  "bdor_PLW_02.glb",
+        "meshUrl":  "/assets/hair/bdor_PLW_02.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PLW_05",
+        "label":  "BDOR PLW 05",
+        "file":  "bdor_PLW_05.glb",
+        "meshUrl":  "/assets/hair/bdor_PLW_05.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PLW_06",
+        "label":  "BDOR PLW 06",
+        "file":  "bdor_PLW_06.glb",
+        "meshUrl":  "/assets/hair/bdor_PLW_06.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PLW_12",
+        "label":  "BDOR PLW 12",
+        "file":  "bdor_PLW_12.glb",
+        "meshUrl":  "/assets/hair/bdor_PLW_12.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PMYF_276",
+        "label":  "BDOR PMYF 276",
+        "file":  "bdor_PMYF_276.glb",
+        "meshUrl":  "/assets/hair/bdor_PMYF_276.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PNYW_1062",
+        "label":  "BDOR PNYW 1062",
+        "file":  "bdor_PNYW_1062.glb",
+        "meshUrl":  "/assets/hair/bdor_PNYW_1062.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PPW_01",
+        "label":  "BDOR PPW 01",
+        "file":  "bdor_PPW_01.glb",
+        "meshUrl":  "/assets/hair/bdor_PPW_01.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PPW_02",
+        "label":  "BDOR PPW 02",
+        "file":  "bdor_PPW_02.glb",
+        "meshUrl":  "/assets/hair/bdor_PPW_02.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PPW_03",
+        "label":  "BDOR PPW 03",
+        "file":  "bdor_PPW_03.glb",
+        "meshUrl":  "/assets/hair/bdor_PPW_03.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PPW_07",
+        "label":  "BDOR PPW 07",
+        "file":  "bdor_PPW_07.glb",
+        "meshUrl":  "/assets/hair/bdor_PPW_07.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PPW_09",
+        "label":  "BDOR PPW 09",
+        "file":  "bdor_PPW_09.glb",
+        "meshUrl":  "/assets/hair/bdor_PPW_09.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PPW_10",
+        "label":  "BDOR PPW 10",
+        "file":  "bdor_PPW_10.glb",
+        "meshUrl":  "/assets/hair/bdor_PPW_10.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PPW_11",
+        "label":  "BDOR PPW 11",
+        "file":  "bdor_PPW_11.glb",
+        "meshUrl":  "/assets/hair/bdor_PPW_11.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PPW_13",
+        "label":  "BDOR PPW 13",
+        "file":  "bdor_PPW_13.glb",
+        "meshUrl":  "/assets/hair/bdor_PPW_13.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PPW_16",
+        "label":  "BDOR PPW 16",
+        "file":  "bdor_PPW_16.glb",
+        "meshUrl":  "/assets/hair/bdor_PPW_16.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PPW_17",
+        "label":  "BDOR PPW 17",
+        "file":  "bdor_PPW_17.glb",
+        "meshUrl":  "/assets/hair/bdor_PPW_17.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PPW_19",
+        "label":  "BDOR PPW 19",
+        "file":  "bdor_PPW_19.glb",
+        "meshUrl":  "/assets/hair/bdor_PPW_19.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PPW_20",
+        "label":  "BDOR PPW 20",
+        "file":  "bdor_PPW_20.glb",
+        "meshUrl":  "/assets/hair/bdor_PPW_20.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PPW_21",
+        "label":  "BDOR PPW 21",
+        "file":  "bdor_PPW_21.glb",
+        "meshUrl":  "/assets/hair/bdor_PPW_21.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PPW_22",
+        "label":  "BDOR PPW 22",
+        "file":  "bdor_PPW_22.glb",
+        "meshUrl":  "/assets/hair/bdor_PPW_22.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PPW_23",
+        "label":  "BDOR PPW 23",
+        "file":  "bdor_PPW_23.glb",
+        "meshUrl":  "/assets/hair/bdor_PPW_23.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PQW_01",
+        "label":  "BDOR PQW 01",
+        "file":  "bdor_PQW_01.glb",
+        "meshUrl":  "/assets/hair/bdor_PQW_01.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PQW_02",
+        "label":  "BDOR PQW 02",
+        "file":  "bdor_PQW_02.glb",
+        "meshUrl":  "/assets/hair/bdor_PQW_02.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PQW_50",
+        "label":  "BDOR PQW 50",
+        "file":  "bdor_PQW_50.glb",
+        "meshUrl":  "/assets/hair/bdor_PQW_50.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PSW_01",
+        "label":  "BDOR PSW 01",
+        "file":  "bdor_PSW_01.glb",
+        "meshUrl":  "/assets/hair/bdor_PSW_01.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PSW_02d",
+        "label":  "BDOR PSW 02d",
+        "file":  "bdor_PSW_02d.glb",
+        "meshUrl":  "/assets/hair/bdor_PSW_02d.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PSW_29",
+        "label":  "BDOR PSW 29",
+        "file":  "bdor_PSW_29.glb",
+        "meshUrl":  "/assets/hair/bdor_PSW_29.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PSW_63",
+        "label":  "BDOR PSW 63",
+        "file":  "bdor_PSW_63.glb",
+        "meshUrl":  "/assets/hair/bdor_PSW_63.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    },
+    {
+        "id":  "bdor_PSW_66",
+        "label":  "BDOR PSW 66",
+        "file":  "bdor_PSW_66.glb",
+        "meshUrl":  "/assets/hair/bdor_PSW_66.glb",
+        "badge":  "GLB",
+        "author":  "Dint999",
+        "mod":  "[Dint999] BDOR Hairs",
+        "description":  "BDOR Hair GLB with embedded PBR textures."
+    }
 ]
