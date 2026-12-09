@@ -11,6 +11,8 @@ import type { HairGroup } from '@/lib/hair';
  * 2. Add an entry below to CURATED_GLB_HAIRS.
  * 3. (Optional) Place a custom thumbnail in public/assets/hair/thumbs/ if desired.
  */
+import dintHairRegistry from '@/public/assets/hair/dint_hair_registry.json';
+
 export interface CuratedGlbHair {
   /** Unique identifier for selection state, e.g. 'dint_hair_03' */
   id: string;
@@ -36,63 +38,7 @@ export interface CuratedGlbHair {
   defaultOffsetMetres?: number;
 }
 
-export const CURATED_GLB_HAIRS: CuratedGlbHair[] = [
-  {
-    id: "bdor_PSW_01",
-    label: "BDOR PSW 01",
-    file: "bdor_PSW_01.glb",
-    meshUrl: "/assets/hair/bdor_PSW_01.glb",
-    badge: 'GLB',
-    author: 'Dint999',
-    mod: '[Dint999] BDOR Hairs',
-    description: "BDOR Hair GLB with embedded PBR textures.",
-    partCount: 1,
-  },
-  {
-    id: "camila_hair",
-    label: "Camila Hair",
-    file: "camila_hair.glb",
-    meshUrl: "/assets/hair/camila_hair.glb",
-    badge: 'GLB',
-    author: 'CC4',
-    mod: 'Character Creator 4',
-    description: "4-part hair (Bang, Bun, Hair_Base, Real_Hair) with PBR textures.",
-    partCount: 4,
-  },
-  {
-    id: "dint_hair_12",
-    label: "Dint Hair 12",
-    file: "dint_hair_12.glb",
-    meshUrl: "/assets/hair/dint_hair_12.glb",
-    badge: 'GLB',
-    author: 'Dint999',
-    mod: '[Dint999] HairPack',
-    description: "High-poly hair with 11 sub-parts and PBR textures.",
-    partCount: 11,
-  },
-  {
-    id: "dint_hair_14",
-    label: "Dint Hair 14",
-    file: "dint_hair_14.glb",
-    meshUrl: "/assets/hair/dint_hair_14.glb",
-    badge: 'GLB',
-    author: 'Dint999',
-    mod: '[Dint999] HairPack',
-    description: "High-poly hair with 16 sub-parts and PBR textures.",
-    partCount: 16,
-  },
-  {
-    id: "dint_hair_16",
-    label: "Dint Hair 16",
-    file: "dint_hair_16.glb",
-    meshUrl: "/assets/hair/dint_hair_16.glb",
-    badge: 'GLB',
-    author: 'Dint999',
-    mod: '[Dint999] HairPack',
-    description: "High-poly hair with 39 sub-parts and PBR textures.",
-    partCount: 39,
-  },
-];
+export const CURATED_GLB_HAIRS: CuratedGlbHair[] = dintHairRegistry as CuratedGlbHair[];
 
 /**
  * Converts a CuratedGlbHair entry into a standard HairGroup contract.
