@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { useGLTF, MeshReflectorMaterial, Html } from '@react-three/drei';
 import type { BackgroundMode } from '@/lib/backgrounds';
+import { useCharacter } from '@/lib/store';
 import {
   useStudioRigStore,
   type StudioInteractType,
@@ -370,11 +371,12 @@ function StudioRigStage() {
     setHoveredId((cur) => (cur === target.name ? null : cur));
   }, []);
 
+  const floorReflection = useCharacter((s) => s.postFxParams.floorReflection);
   const floorState = items['PROP_Floor'];
   const floorVisible = floorState ? floorState.visible : true;
   const floorRoughness = floorState ? floorState.roughness : 0.55;
   const floorColor = floorState ? floorState.color : '#8a8d94';
-  const reflectionStrength = Math.max(0, (1 - floorRoughness) * 1.6);
+  const reflectionStrength = Math.max(0, (1 - floorRoughness) * 1.6 * floorReflection);
 
   return (
     <group>

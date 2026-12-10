@@ -2337,14 +2337,15 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
       {hairParts.map((part, index) => {
         if (part.meshUrl?.endsWith('.glb')) {
           return (
-            <GlbHairPart
-              key={`hair:glb:${part.id || part.meshUrl || index}`}
-              url={part.meshUrl}
-              rigRoot={rig?.root}
-              hair={hairSettings}
-              showScalp={showScalp}
-              renderOrder={6 + index}
-            />
+            <Suspense key={`hair:glb:${part.id || part.meshUrl || index}`} fallback={null}>
+              <GlbHairPart
+                url={part.meshUrl}
+                rigRoot={rig?.root}
+                hair={hairSettings}
+                showScalp={showScalp}
+                renderOrder={6 + index}
+              />
+            </Suspense>
           );
         }
         return (

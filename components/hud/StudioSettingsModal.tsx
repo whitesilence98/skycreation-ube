@@ -19,10 +19,13 @@ import {
 import { useRenderStats } from '@/lib/perf';
 import { HdrPanel } from '@/components/hud/HdrPanel';
 import { CameraPanel } from '@/components/hud/CameraPanel';
+import { StudioCameraPanel } from '@/components/hud/steps/StudioCameraPanel';
 import { HudSlider } from '@/components/hud/HudSlider';
+import { DEFAULT_HAIR } from '@/lib/hair/settings';
+import { RESHADE_PRESETS, type ReShadePresetId } from '@/lib/reshadePresets';
 import { cn } from '@/lib/cn';
 
-export type SettingsTabId = 'graphics' | 'lighting' | 'camera' | 'viewport' | 'keybinds';
+export type SettingsTabId = 'graphics' | 'lighting' | 'enb' | 'reshade' | 'camera' | 'hairs' | 'physic' | 'viewport' | 'keybinds';
 
 interface StudioSettingsModalProps {
   initialWorkspace: Workspace;
@@ -32,7 +35,11 @@ interface StudioSettingsModalProps {
 const NAV_TABS: ReadonlyArray<{ id: SettingsTabId; label: string }> = [
   { id: 'graphics', label: 'Graphics & Render' },
   { id: 'lighting', label: 'Studio Lighting' },
+  { id: 'enb', label: 'ENB' },
+  { id: 'reshade', label: 'ReShade' },
   { id: 'camera', label: 'Camera & Orbit' },
+  { id: 'hairs', label: 'Hairs' },
+  { id: 'physic', label: 'Physic' },
   { id: 'viewport', label: 'Viewport & UI' },
   { id: 'keybinds', label: 'Keybinds' },
 ];
@@ -140,6 +147,28 @@ export function StudioSettingsModal({ initialWorkspace, onClose }: StudioSetting
     initialTabFromWorkspace(initialWorkspace),
   );
 
+  // Hair & Physics store bindings
+  const hair = useCharacter((s) => s.hair);
+  const setHair = useCharacter((s) => s.setHair);
+  const bodyPhysicsEnabled = useCharacter((s) => s.bodyPhysicsEnabled);
+  const setBodyPhysicsEnabled = useCharacter((s) => s.setBodyPhysicsEnabled);
+  const bodyPhysicsBounciness = useCharacter((s) => s.bodyPhysicsBounciness);
+  const setBodyPhysicsBounciness = useCharacter((s) => s.setBodyPhysicsBounciness);
+  const bodyCollisionsEnabled = useCharacter((s) => s.bodyCollisionsEnabled);
+  const setBodyCollisionsEnabled = useCharacter((s) => s.setBodyCollisionsEnabled);
+  const triggerPhysicsImpulse = useCharacter((s) => s.triggerPhysicsImpulse);
+  const secondaryPhysicsEnabled = useCharacter((s) => s.secondaryPhysicsEnabled);
+  const setSecondaryPhysicsEnabled = useCharacter((s) => s.setSecondaryPhysicsEnabled);
+  const hairPhysicsEnabled = useCharacter((s) => s.hairPhysicsEnabled);
+  const setHairPhysicsEnabled = useCharacter((s) => s.setHairPhysicsEnabled);
+  const clothPhysicsEnabled = useCharacter((s) => s.clothPhysicsEnabled);
+  const setClothPhysicsEnabled = useCharacter((s) => s.setClothPhysicsEnabled);
+  const secondaryStiffness = useCharacter((s) => s.secondaryStiffness);
+  const setSecondaryStiffness = useCharacter((s) => s.setSecondaryStiffness);
+  const secondaryWindIntensity = useCharacter((s) => s.secondaryWindIntensity);
+  const setSecondaryWindIntensity = useCharacter((s) => s.setSecondaryWindIntensity);
+  const triggerSecondaryImpulse = useCharacter((s) => s.triggerSecondaryImpulse);
+
   // Graphics settings store
   const preset = useGraphicsSettings((s) => s.preset);
   const renderScale = useGraphicsSettings((s) => s.renderScale);
@@ -154,9 +183,17 @@ export function StudioSettingsModal({ initialWorkspace, onClose }: StudioSetting
 
   // Character / render store
   const enbEnabled = useCharacter((s) => s.enbEnabled);
-  const enbPreset = useCharacter((s) => s.enbPreset);
+  const enbParams = useCharacter((s) => s.enbParams);
+  const postFxParams = useCharacter((s) => s.postFxParams);
   const setEnbEnabled = useCharacter((s) => s.setEnbEnabled);
-  const setEnbPreset = useCharacter((s) => s.setEnbPreset);
+  const setEnbParams = useCharacter((s) => s.setEnbParams);
+  const setPostFxParams = useCharacter((s) => s.setPostFxParams);
+  const reshadeEnabled = useCharacter((s) => s.reshadeEnabled);
+  const reshadePresetId = useCharacter((s) => s.reshadePresetId);
+  const reshade = useCharacter((s) => s.reshade);
+  const setReshadeEnabled = useCharacter((s) => s.setReshadeEnabled);
+  const applyReshadePreset = useCharacter((s) => s.applyReshadePreset);
+  const updateReshadeTechnique = useCharacter((s) => s.updateReshadeTechnique);
   const fx = useCharacter((s) => s.fx);
   const toggleFx = useCharacter((s) => s.toggleFx);
   const grade = useCharacter((s) => s.grade);
@@ -509,40 +546,6 @@ export function StudioSettingsModal({ initialWorkspace, onClose }: StudioSetting
                   </summary>
                   <div className="mt-3 space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-label text-[12px] text-on-surface-variant">ENB Pass</span>
-                      <div className="inline-flex items-center gap-2">
-                        <div className="inline-flex items-center gap-1">
-                          {ENB_OPTIONS.map((o) => {
-                            const active = enbEnabled && enbPreset === o.id;
-                            return (
-                              <button
-                                key={o.id}
-                                type="button"
-                                onClick={() => {
-                                  if (!enbEnabled) setEnbEnabled(true);
-                                  setEnbPreset(o.id);
-                                }}
-                                className={cn(
-                                  'min-h-7 px-2 rounded-sm font-mono text-[10px] transition-colors',
-                                  active
-                                    ? 'bg-surface-container border border-primary text-on-surface'
-                                    : 'bg-surface border border-outline-variant text-on-surface-variant hover:text-on-surface',
-                                )}
-                              >
-                                {o.label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                        <ModalToggle
-                          checked={enbEnabled}
-                          onChange={setEnbEnabled}
-                          label="Toggle ENB Pass"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2">
                       <span className="font-label text-[12px] text-on-surface-variant">Room Post-FX</span>
                       <div className="inline-flex items-center gap-1">
                         {ROOM_FX_OPTIONS.map((opt) => (
@@ -621,8 +624,720 @@ export function StudioSettingsModal({ initialWorkspace, onClose }: StudioSetting
             {/* Tab 2: Studio Lighting */}
             {activeTab === 'lighting' && <HdrPanel onClose={onClose} />}
 
+            {/* Tab 2b: ENB (Engine / HDR Rendering) */}
+            {activeTab === 'enb' && (
+              <div className="space-y-4">
+                <div className="space-y-3 rounded bg-surface-container border border-outline-variant p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="font-label text-[12px] text-on-surface">ENB Engine Layer</p>
+                      <p className="font-body text-[11px] text-on-surface-variant">
+                        Skyrim enbpalette.png LUT &amp; subsurface warmth diffusion
+                      </p>
+                    </div>
+                    <ModalToggle
+                      checked={enbEnabled}
+                      onChange={setEnbEnabled}
+                      label="Toggle ENB Layer"
+                    />
+                  </div>
+                  <HudSlider
+                    label="ENB Palette Mix (enbpalette.png)"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={enbParams.enbMix}
+                    display={`${Math.round(enbParams.enbMix * 100)}%`}
+                    onChange={(enbMix) => setEnbParams({ enbMix })}
+                  />
+                  <HudSlider
+                    label="ENB Skin Warmth (SSS)"
+                    min={0}
+                    max={1.5}
+                    step={0.05}
+                    value={enbParams.sssWarmth}
+                    display={`${Math.round(enbParams.sssWarmth * 100)}%`}
+                    onChange={(sssWarmth) => setEnbParams({ sssWarmth })}
+                  />
+                </div>
+
+                {/* Bloom, Vignette, Grain & Floor Reflections */}
+                <div className="space-y-3 rounded bg-surface-container border border-outline-variant p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-on-surface-variant">
+                      Bloom, Vignette, Grain &amp; Reflections
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPostFxParams({
+                          bloomIntensity: 0.16,
+                          bloomThreshold: 0.9,
+                          bloomRadius: 0.45,
+                          vignetteDarkness: 0.48,
+                          vignetteOffset: 0.34,
+                          grainOpacity: 0.045,
+                          floorReflection: 1.0,
+                          fillColor: '#dce6f2',
+                          rimColor: '#f0dfbe',
+                          bounceColor: '#faeee4',
+                        })
+                      }
+                      className="rounded-sm border border-outline-variant bg-surface px-2 py-0.5 font-mono text-[10px] text-on-surface-variant hover:text-on-surface"
+                    >
+                      Reset
+                    </button>
+                  </div>
+                  <HudSlider
+                    label="Bloom Intensity"
+                    min={0}
+                    max={1.5}
+                    step={0.02}
+                    value={postFxParams.bloomIntensity}
+                    display={postFxParams.bloomIntensity.toFixed(2)}
+                    onChange={(bloomIntensity) => setPostFxParams({ bloomIntensity })}
+                  />
+                  <HudSlider
+                    label="Bloom Threshold"
+                    min={0.1}
+                    max={2.0}
+                    step={0.05}
+                    value={postFxParams.bloomThreshold}
+                    display={postFxParams.bloomThreshold.toFixed(2)}
+                    onChange={(bloomThreshold) => setPostFxParams({ bloomThreshold })}
+                  />
+                  <HudSlider
+                    label="Bloom Radius"
+                    min={0.1}
+                    max={1.0}
+                    step={0.02}
+                    value={postFxParams.bloomRadius}
+                    display={postFxParams.bloomRadius.toFixed(2)}
+                    onChange={(bloomRadius) => setPostFxParams({ bloomRadius })}
+                  />
+                  <HudSlider
+                    label="Vignette Darkness"
+                    min={0}
+                    max={1.0}
+                    step={0.02}
+                    value={postFxParams.vignetteDarkness}
+                    display={`${Math.round(postFxParams.vignetteDarkness * 100)}%`}
+                    onChange={(vignetteDarkness) => setPostFxParams({ vignetteDarkness })}
+                  />
+                  <HudSlider
+                    label="Vignette Offset"
+                    min={0.05}
+                    max={0.8}
+                    step={0.02}
+                    value={postFxParams.vignetteOffset}
+                    display={postFxParams.vignetteOffset.toFixed(2)}
+                    onChange={(vignetteOffset) => setPostFxParams({ vignetteOffset })}
+                  />
+                  <HudSlider
+                    label="Film Grain Opacity"
+                    min={0}
+                    max={0.2}
+                    step={0.005}
+                    value={postFxParams.grainOpacity}
+                    display={`${Math.round(postFxParams.grainOpacity * 100)}%`}
+                    onChange={(grainOpacity) => setPostFxParams({ grainOpacity })}
+                  />
+                  <HudSlider
+                    label="Floor Reflection"
+                    min={0}
+                    max={2.0}
+                    step={0.05}
+                    value={postFxParams.floorReflection}
+                    display={`${Math.round(postFxParams.floorReflection * 100)}%`}
+                    onChange={(floorReflection) => setPostFxParams({ floorReflection })}
+                  />
+                </div>
+
+                {/* Fill / Rim / Bounce Light Colors */}
+                <div className="space-y-2.5 rounded bg-surface-container border border-outline-variant p-3">
+                  <span className="block font-mono text-[10px] uppercase tracking-wider text-on-surface-variant">
+                    Fill / Rim / Bounce Light Colors
+                  </span>
+                  <div className="grid grid-cols-3 gap-2">
+                    <label className="flex flex-col gap-1 font-mono text-[10px] text-on-surface-variant">
+                      <span>Fill</span>
+                      <input
+                        type="color"
+                        value={postFxParams.fillColor}
+                        onChange={(e) => setPostFxParams({ fillColor: e.target.value })}
+                        className="h-7 w-full cursor-pointer rounded-sm border border-outline-variant bg-surface"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1 font-mono text-[10px] text-on-surface-variant">
+                      <span>Rim</span>
+                      <input
+                        type="color"
+                        value={postFxParams.rimColor}
+                        onChange={(e) => setPostFxParams({ rimColor: e.target.value })}
+                        className="h-7 w-full cursor-pointer rounded-sm border border-outline-variant bg-surface"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1 font-mono text-[10px] text-on-surface-variant">
+                      <span>Bounce</span>
+                      <input
+                        type="color"
+                        value={postFxParams.bounceColor}
+                        onChange={(e) => setPostFxParams({ bounceColor: e.target.value })}
+                        className="h-7 w-full cursor-pointer rounded-sm border border-outline-variant bg-surface"
+                      />
+                    </label>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Tab 2c: ReShade (Post-Processing Injector) */}
+            {activeTab === 'reshade' && (
+              <div className="space-y-3">
+                <div className="space-y-3 rounded bg-surface-container border border-outline-variant p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="font-label text-[12px] text-on-surface">ReShade Injector</p>
+                      <p className="font-body text-[11px] text-on-surface-variant">
+                        Post-tonemap sRGB .fx techniques (Pure 1.0.2, Nolvus, Custom)
+                      </p>
+                    </div>
+                    <ModalToggle
+                      checked={reshadeEnabled}
+                      onChange={setReshadeEnabled}
+                      label="Toggle ReShade"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {(['pure', 'pure-clean', 'nolvus', 'off'] as Array<Exclude<ReShadePresetId, 'custom'>>).map(
+                      (id) => {
+                        const active = reshadeEnabled && reshadePresetId === id;
+                        return (
+                          <button
+                            key={id}
+                            type="button"
+                            onClick={() => {
+                              if (!reshadeEnabled && id !== 'off') setReshadeEnabled(true);
+                              applyReshadePreset(id);
+                            }}
+                            className={cn(
+                              'min-h-8 px-2 rounded-sm font-mono text-[10px] transition-colors',
+                              active
+                                ? 'bg-surface-container-high border border-primary text-on-surface'
+                                : 'bg-surface border border-outline-variant text-on-surface-variant hover:text-on-surface',
+                            )}
+                          >
+                            {RESHADE_PRESETS[id].label}
+                          </button>
+                        );
+                      },
+                    )}
+                  </div>
+                </div>
+
+                {/* DPX.fx */}
+                <div className="space-y-2.5 rounded bg-surface-container border border-outline-variant p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px] text-on-surface">DPX.fx</span>
+                    <ModalToggle
+                      checked={reshade.dpx.enabled}
+                      onChange={(enabled) => updateReshadeTechnique('dpx', { enabled })}
+                      label="Toggle DPX.fx"
+                    />
+                  </div>
+                  {reshade.dpx.enabled && (
+                    <div className="space-y-2 pt-1">
+                      <HudSlider
+                        label="Strength"
+                        min={0}
+                        max={1}
+                        step={0.01}
+                        value={reshade.dpx.strength}
+                        display={`${Math.round(reshade.dpx.strength * 100)}%`}
+                        onChange={(strength) => updateReshadeTechnique('dpx', { strength })}
+                      />
+                      <HudSlider
+                        label="Contrast"
+                        min={-0.5}
+                        max={0.5}
+                        step={0.01}
+                        value={reshade.dpx.contrast}
+                        display={`${Math.round(reshade.dpx.contrast * 100)}%`}
+                        onChange={(contrast) => updateReshadeTechnique('dpx', { contrast })}
+                      />
+                      <HudSlider
+                        label="Colorfulness"
+                        min={-0.5}
+                        max={1.0}
+                        step={0.01}
+                        value={reshade.dpx.colorfulness}
+                        display={`${Math.round(reshade.dpx.colorfulness * 100)}%`}
+                        onChange={(colorfulness) => updateReshadeTechnique('dpx', { colorfulness })}
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {/* ColorMatrix.fx */}
+                <div className="space-y-2.5 rounded bg-surface-container border border-outline-variant p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px] text-on-surface">ColorMatrix.fx</span>
+                    <ModalToggle
+                      checked={reshade.colorMatrix.enabled}
+                      onChange={(enabled) => updateReshadeTechnique('colorMatrix', { enabled })}
+                      label="Toggle ColorMatrix.fx"
+                    />
+                  </div>
+                  {reshade.colorMatrix.enabled && (
+                    <HudSlider
+                      label="Strength"
+                      min={0}
+                      max={1}
+                      step={0.01}
+                      value={reshade.colorMatrix.strength}
+                      display={`${Math.round(reshade.colorMatrix.strength * 100)}%`}
+                      onChange={(strength) => updateReshadeTechnique('colorMatrix', { strength })}
+                    />
+                  )}
+                </div>
+
+                {/* PD80 Shadows / Midtones / Highlights */}
+                <div className="space-y-2.5 rounded bg-surface-container border border-outline-variant p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px] text-on-surface">PD80_SMH.fx (Split Tone)</span>
+                    <ModalToggle
+                      checked={reshade.smh.enabled}
+                      onChange={(enabled) => updateReshadeTechnique('smh', { enabled })}
+                      label="Toggle PD80 Split Tone"
+                    />
+                  </div>
+                  {reshade.smh.enabled && (
+                    <div className="space-y-2 pt-1">
+                      <div className="grid grid-cols-3 gap-2">
+                        <label className="flex flex-col gap-1 font-mono text-[10px] text-on-surface-variant">
+                          <span>Shadows</span>
+                          <input
+                            type="color"
+                            value={reshade.smh.shadowColor}
+                            onChange={(e) => updateReshadeTechnique('smh', { shadowColor: e.target.value })}
+                            className="h-7 w-full cursor-pointer rounded-sm border border-outline-variant bg-surface"
+                          />
+                        </label>
+                        <label className="flex flex-col gap-1 font-mono text-[10px] text-on-surface-variant">
+                          <span>Midtones</span>
+                          <input
+                            type="color"
+                            value={reshade.smh.midtoneColor}
+                            onChange={(e) => updateReshadeTechnique('smh', { midtoneColor: e.target.value })}
+                            className="h-7 w-full cursor-pointer rounded-sm border border-outline-variant bg-surface"
+                          />
+                        </label>
+                        <label className="flex flex-col gap-1 font-mono text-[10px] text-on-surface-variant">
+                          <span>Highlights</span>
+                          <input
+                            type="color"
+                            value={reshade.smh.highlightColor}
+                            onChange={(e) => updateReshadeTechnique('smh', { highlightColor: e.target.value })}
+                            className="h-7 w-full cursor-pointer rounded-sm border border-outline-variant bg-surface"
+                          />
+                        </label>
+                      </div>
+                      <HudSlider
+                        label="Shadow Strength"
+                        min={0}
+                        max={1}
+                        step={0.01}
+                        value={reshade.smh.shadowStrength}
+                        display={`${Math.round(reshade.smh.shadowStrength * 100)}%`}
+                        onChange={(shadowStrength) => updateReshadeTechnique('smh', { shadowStrength })}
+                      />
+                      <HudSlider
+                        label="Midtone Strength"
+                        min={0}
+                        max={1}
+                        step={0.01}
+                        value={reshade.smh.midtoneStrength}
+                        display={`${Math.round(reshade.smh.midtoneStrength * 100)}%`}
+                        onChange={(midtoneStrength) => updateReshadeTechnique('smh', { midtoneStrength })}
+                      />
+                      <HudSlider
+                        label="Highlight Strength"
+                        min={0}
+                        max={1}
+                        step={0.01}
+                        value={reshade.smh.highlightStrength}
+                        display={`${Math.round(reshade.smh.highlightStrength * 100)}%`}
+                        onChange={(highlightStrength) => updateReshadeTechnique('smh', { highlightStrength })}
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {/* Levels.fx */}
+                <div className="space-y-2.5 rounded bg-surface-container border border-outline-variant p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px] text-on-surface">Levels.fx</span>
+                    <ModalToggle
+                      checked={reshade.levels.enabled}
+                      onChange={(enabled) => updateReshadeTechnique('levels', { enabled })}
+                      label="Toggle Levels.fx"
+                    />
+                  </div>
+                  {reshade.levels.enabled && (
+                    <div className="space-y-2 pt-1">
+                      <HudSlider
+                        label="Black Point"
+                        min={0}
+                        max={0.25}
+                        step={0.005}
+                        value={reshade.levels.blackPoint}
+                        display={reshade.levels.blackPoint.toFixed(3)}
+                        onChange={(blackPoint) => updateReshadeTechnique('levels', { blackPoint })}
+                      />
+                      <HudSlider
+                        label="White Point"
+                        min={0.75}
+                        max={1}
+                        step={0.005}
+                        value={reshade.levels.whitePoint}
+                        display={reshade.levels.whitePoint.toFixed(3)}
+                        onChange={(whitePoint) => updateReshadeTechnique('levels', { whitePoint })}
+                      />
+                      <HudSlider
+                        label="Gamma"
+                        min={0.5}
+                        max={1.5}
+                        step={0.02}
+                        value={reshade.levels.gamma}
+                        display={reshade.levels.gamma.toFixed(2)}
+                        onChange={(gamma) => updateReshadeTechnique('levels', { gamma })}
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {/* Vibrance.fx */}
+                <div className="space-y-2.5 rounded bg-surface-container border border-outline-variant p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px] text-on-surface">Vibrance.fx</span>
+                    <ModalToggle
+                      checked={reshade.vibrance.enabled}
+                      onChange={(enabled) => updateReshadeTechnique('vibrance', { enabled })}
+                      label="Toggle Vibrance.fx"
+                    />
+                  </div>
+                  {reshade.vibrance.enabled && (
+                    <HudSlider
+                      label="Vibrance"
+                      min={-1}
+                      max={1}
+                      step={0.02}
+                      value={reshade.vibrance.amount}
+                      display={`${Math.round(reshade.vibrance.amount * 100)}%`}
+                      onChange={(amount) => updateReshadeTechnique('vibrance', { amount })}
+                    />
+                  )}
+                </div>
+
+                {/* DELC_Sharpen.fx */}
+                <div className="space-y-2.5 rounded bg-surface-container border border-outline-variant p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px] text-on-surface">DELC_Sharpen.fx</span>
+                    <ModalToggle
+                      checked={reshade.sharpen.enabled}
+                      onChange={(enabled) => updateReshadeTechnique('sharpen', { enabled })}
+                      label="Toggle DELC Sharpen"
+                    />
+                  </div>
+                  {reshade.sharpen.enabled && (
+                    <div className="space-y-2 pt-1">
+                      <HudSlider
+                        label="Strength"
+                        min={0}
+                        max={1.5}
+                        step={0.05}
+                        value={reshade.sharpen.strength}
+                        display={reshade.sharpen.strength.toFixed(2)}
+                        onChange={(strength) => updateReshadeTechnique('sharpen', { strength })}
+                      />
+                      <HudSlider
+                        label="Clamp"
+                        min={0}
+                        max={0.5}
+                        step={0.01}
+                        value={reshade.sharpen.clamp}
+                        display={reshade.sharpen.clamp.toFixed(2)}
+                        onChange={(clamp) => updateReshadeTechnique('sharpen', { clamp })}
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {/* ArtisticVignette.fx */}
+                <div className="space-y-2.5 rounded bg-surface-container border border-outline-variant p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px] text-on-surface">ArtisticVignette.fx</span>
+                    <ModalToggle
+                      checked={reshade.vignette.enabled}
+                      onChange={(enabled) => updateReshadeTechnique('vignette', { enabled })}
+                      label="Toggle ArtisticVignette.fx"
+                    />
+                  </div>
+                  {reshade.vignette.enabled && (
+                    <div className="space-y-2 pt-1">
+                      <HudSlider
+                        label="Darkness"
+                        min={0}
+                        max={1}
+                        step={0.02}
+                        value={reshade.vignette.darkness}
+                        display={`${Math.round(reshade.vignette.darkness * 100)}%`}
+                        onChange={(darkness) => updateReshadeTechnique('vignette', { darkness })}
+                      />
+                      <HudSlider
+                        label="Offset"
+                        min={0.05}
+                        max={0.8}
+                        step={0.02}
+                        value={reshade.vignette.offset}
+                        display={reshade.vignette.offset.toFixed(2)}
+                        onChange={(offset) => updateReshadeTechnique('vignette', { offset })}
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {/* SimpleGrain.fx */}
+                <div className="space-y-2.5 rounded bg-surface-container border border-outline-variant p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px] text-on-surface">SimpleGrain.fx</span>
+                    <ModalToggle
+                      checked={reshade.grain.enabled}
+                      onChange={(enabled) => updateReshadeTechnique('grain', { enabled })}
+                      label="Toggle SimpleGrain.fx"
+                    />
+                  </div>
+                  {reshade.grain.enabled && (
+                    <HudSlider
+                      label="Opacity"
+                      min={0}
+                      max={0.2}
+                      step={0.005}
+                      value={reshade.grain.opacity}
+                      display={`${Math.round(reshade.grain.opacity * 100)}%`}
+                      onChange={(opacity) => updateReshadeTechnique('grain', { opacity })}
+                    />
+                  )}
+                </div>
+              </div>
+            )}
+
             {/* Tab 3: Camera & Orbit */}
-            {activeTab === 'camera' && <CameraPanel onClose={onClose} />}
+            {activeTab === 'camera' && (
+              <div className="space-y-4">
+                <StudioCameraPanel />
+                <div className="border-t border-outline-variant pt-3">
+                  <CameraPanel onClose={onClose} />
+                </div>
+              </div>
+            )}
+
+            {/* Tab 4: Hairs */}
+            {activeTab === 'hairs' && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-on-surface-variant">
+                    Hair Rendering &amp; Pass Tuning
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setHair({ ...DEFAULT_HAIR, tone: hair.tone })}
+                    className="rounded-sm border border-outline-variant bg-surface-container px-2 py-1 font-mono text-[10px] text-on-surface-variant hover:text-on-surface"
+                  >
+                    Reset Hair Pass
+                  </button>
+                </div>
+
+                <div className="space-y-3 rounded bg-surface-container border border-outline-variant p-3">
+                  <HudSlider
+                    label="Hair Opacity"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={hair.alpha}
+                    display={`${Math.round(hair.alpha * 100)}%`}
+                    onChange={(alpha) => setHair({ alpha })}
+                  />
+                  <HudSlider
+                    label="Hair Gloss / Sheen"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={hair.gloss}
+                    display={`${Math.round(hair.gloss * 100)}%`}
+                    onChange={(gloss) => setHair({ gloss })}
+                  />
+                  <HudSlider
+                    label="Vertical Fit Offset"
+                    min={-1}
+                    max={1}
+                    step={0.01}
+                    value={hair.hairOffset}
+                    display={`${hair.hairOffset > 0 ? '+' : ''}${hair.hairOffset.toFixed(2)}`}
+                    onChange={(hairOffset) => setHair({ hairOffset })}
+                  />
+                  <HudSlider
+                    label="Normal Map Fade"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={hair.matNormalFade}
+                    display={`${Math.round(hair.matNormalFade * 100)}%`}
+                    onChange={(matNormalFade) => setHair({ matNormalFade })}
+                  />
+                </div>
+
+                <div className="space-y-3 rounded bg-surface-container border border-outline-variant p-3">
+                  <span className="block font-mono text-[10px] uppercase tracking-wider text-on-surface-variant">
+                    Hair Sway Pass
+                  </span>
+                  <HudSlider
+                    label="Sway Base"
+                    min={0}
+                    max={2}
+                    step={0.05}
+                    value={hair.swayBase}
+                    display={hair.swayBase.toFixed(2)}
+                    onChange={(swayBase) => setHair({ swayBase })}
+                  />
+                  <HudSlider
+                    label="Sway Stiffness Gain"
+                    min={0}
+                    max={3}
+                    step={0.05}
+                    value={hair.swayStiffGain}
+                    display={hair.swayStiffGain.toFixed(2)}
+                    onChange={(swayStiffGain) => setHair({ swayStiffGain })}
+                  />
+                  <HudSlider
+                    label="Sway Wind Gain"
+                    min={0}
+                    max={3}
+                    step={0.05}
+                    value={hair.swayWindGain}
+                    display={hair.swayWindGain.toFixed(2)}
+                    onChange={(swayWindGain) => setHair({ swayWindGain })}
+                  />
+                  <HudSlider
+                    label="Sway Impulse Gain"
+                    min={0}
+                    max={3}
+                    step={0.05}
+                    value={hair.swayImpulseGain}
+                    display={hair.swayImpulseGain.toFixed(2)}
+                    onChange={(swayImpulseGain) => setHair({ swayImpulseGain })}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Tab 5: Physic */}
+            {activeTab === 'physic' && (
+              <div className="space-y-4">
+                <div className="space-y-2.5 rounded bg-surface-container border border-outline-variant p-3">
+                  <span className="block font-mono text-[10px] uppercase tracking-wider text-on-surface-variant">
+                    CBPC Soft-Body &amp; Collisions
+                  </span>
+                  <div className="flex items-center justify-between py-1">
+                    <span className="font-label text-[12px] text-on-surface">CBPC Soft-Body Physics</span>
+                    <ModalToggle
+                      checked={bodyPhysicsEnabled}
+                      onChange={setBodyPhysicsEnabled}
+                      label="CBPC Soft-Body Physics"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between py-1">
+                    <span className="font-label text-[12px] text-on-surface">CBPC Hand / Arm Collisions</span>
+                    <ModalToggle
+                      checked={bodyCollisionsEnabled}
+                      onChange={setBodyCollisionsEnabled}
+                      label="CBPC Hand and Arm Collisions"
+                    />
+                  </div>
+                  <HudSlider
+                    label="Soft-Body Bounciness"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={bodyPhysicsBounciness}
+                    display={`${Math.round(bodyPhysicsBounciness * 100)}%`}
+                    onChange={setBodyPhysicsBounciness}
+                  />
+                  <button
+                    type="button"
+                    onClick={triggerPhysicsImpulse}
+                    className="w-full min-h-8 rounded bg-surface border border-outline-variant font-mono text-[10px] uppercase tracking-wider text-on-surface hover:border-primary"
+                  >
+                    Test CBPC Bounce Impulse
+                  </button>
+                </div>
+
+                <div className="space-y-2.5 rounded bg-surface-container border border-outline-variant p-3">
+                  <span className="block font-mono text-[10px] uppercase tracking-wider text-on-surface-variant">
+                    HDT / Secondary Physics (Hair &amp; Cloth)
+                  </span>
+                  <div className="flex items-center justify-between py-1">
+                    <span className="font-label text-[12px] text-on-surface">Secondary Physics Master</span>
+                    <ModalToggle
+                      checked={secondaryPhysicsEnabled}
+                      onChange={setSecondaryPhysicsEnabled}
+                      label="Secondary Physics Master"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between py-1">
+                    <span className="font-label text-[12px] text-on-surface">HDT Hair Physics</span>
+                    <ModalToggle
+                      checked={hairPhysicsEnabled}
+                      onChange={setHairPhysicsEnabled}
+                      label="HDT Hair Physics"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between py-1">
+                    <span className="font-label text-[12px] text-on-surface">HDT Cloth Physics</span>
+                    <ModalToggle
+                      checked={clothPhysicsEnabled}
+                      onChange={setClothPhysicsEnabled}
+                      label="HDT Cloth Physics"
+                    />
+                  </div>
+                  <HudSlider
+                    label="Stiffness"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={secondaryStiffness}
+                    display={`${Math.round(secondaryStiffness * 100)}%`}
+                    onChange={setSecondaryStiffness}
+                  />
+                  <HudSlider
+                    label="Wind Intensity"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={secondaryWindIntensity}
+                    display={`${Math.round(secondaryWindIntensity * 100)}%`}
+                    onChange={setSecondaryWindIntensity}
+                  />
+                  <button
+                    type="button"
+                    onClick={triggerSecondaryImpulse}
+                    className="w-full min-h-8 rounded bg-surface border border-outline-variant font-mono text-[10px] uppercase tracking-wider text-on-surface hover:border-primary"
+                  >
+                    Test HDT Sway Impulse
+                  </button>
+                </div>
+              </div>
+            )}
 
             {/* Tab 4: Viewport & UI */}
             {activeTab === 'viewport' && (

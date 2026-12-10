@@ -18,7 +18,7 @@ import { TATTOO_INK_SWATCHES, tattooLabel } from '@/components/hud/TattooPicker'
 import { LASH_INK_SWATCHES } from '@/components/hud/LashesProperties';
 import { MouthPicker } from '@/components/hud/MouthPicker';
 import { toOverlayDataUrl } from '@/lib/head/imageUpload';
-import { EYE_LIMITS, EYE_PATTERNS, EYE_SWATCHES } from '@/lib/eye/settings';
+import { EYE_LIMITS, EYE_PATTERNS, EYE_SWATCHES, REIKO_EYE_VARIANTS } from '@/lib/eye/settings';
 import { cn } from '@/lib/cn';
 
 export type MakeupSectionId =
@@ -1113,82 +1113,44 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
 
               {currentSection?.id === 'pupils' && (
                 <div className="flex flex-col gap-3">
-                  {/* Heterochromia Target Selector */}
-                  <div className="flex items-center justify-between gap-1 font-mono text-[10px]">
-                    <span className="text-[#9f9da6] uppercase tracking-wider">IRIS TARGET</span>
-                    <div className="flex items-center gap-1">
-                      {(['LINKED', 'L', 'R'] as const).map((side) => {
-                        const active = irisTarget === side;
-                        return (
-                          <button
-                            key={side}
-                            type="button"
-                            onClick={() => {
-                              setIrisTarget(side);
-                              if (side === 'LINKED') {
-                                setEye({ heterochromia: false, irisColorR: eye.irisColorL });
-                              } else {
-                                setEye({ heterochromia: true });
-                              }
-                            }}
-                            aria-pressed={active}
-                            className={cn(
-                              'min-h-[24px] rounded-[2px] border px-2 py-0.5 tracking-wider transition-colors',
-                              active
-                                ? 'border-[#fff8ea] bg-[#f2dcae]/20 text-[#fffdf6] font-semibold'
-                                : 'border-white/10 bg-black/40 text-[#9f9da6] hover:text-white',
-                            )}
-                          >
-                            {side === 'LINKED' ? 'LINKED' : side === 'L' ? 'LEFT' : 'RIGHT'}
-                          </button>
-                        );
-                      })}
+                  {/* Reiko Eye Albedo Variant Selector */}
+                  {eye.eyeModel === 'reiko' && (
+                    <div className="flex flex-col gap-1.5">
+                      <span className="font-mono text-[10px] text-[#9f9da6] uppercase tracking-wider">
+                        REIKO EYE VARIANT
+                      </span>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {REIKO_EYE_VARIANTS.map((variant) => {
+                          const active = (eye.reikoVariantId ?? 'reiko-default') === variant.id;
+                          return (
+                            <button
+                              key={variant.id}
+                              type="button"
+                              onClick={() => setEye({ reikoVariantId: variant.id })}
+                              className={cn(
+                                'flex items-center gap-2 rounded-sm border p-1.5 text-left transition-all',
+                                active
+                                  ? 'border-[#eac87f] bg-[#eac87f]/15 text-white shadow-[0_0_10px_rgba(234,200,127,0.3)]'
+                                  : 'border-white/10 bg-[#1f2026]/75 text-[#b5b2bc] hover:border-white/25 hover:text-white',
+                              )}
+                            >
+                              <img
+                                src={variant.albedoUrl}
+                                alt={variant.label}
+                                className="h-7 w-7 shrink-0 rounded-full border border-white/15 object-cover"
+                              />
+                              <span className="truncate font-mono text-[10px] tracking-wide">
+                                {variant.label}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
+                  )}
 
-                  {/* Iris Color Studio */}
-                  <WuxiaColorSection
-                    label={
-                      irisTarget === 'LINKED'
-                        ? 'Iris Color (Both)'
-                        : irisTarget === 'L'
-                          ? 'Left Iris Color'
-                          : 'Right Iris Color'
-                    }
-                    color={irisTarget === 'R' ? eye.irisColorR : eye.irisColorL}
-                    onChange={(hex) => {
-                      if (irisTarget === 'LINKED') {
-                        setEye({ heterochromia: false, irisColorL: hex, irisColorR: hex });
-                      } else if (irisTarget === 'L') {
-                        setEye({ heterochromia: true, irisColorL: hex });
-                      } else {
-                        setEye({ heterochromia: true, irisColorR: hex });
-                      }
-                    }}
-                    swatches={EYE_SWATCHES}
-                    cols={8}
-                  />
-
-                  {/* Precision Eye & Gaze Sliders */}
+                  {/* Precision Gaze Sliders */}
                   <div className="flex flex-col gap-2 pt-1 border-t border-white/5">
-                    <BracketSlider
-                      label="IRIS SIZE"
-                      value={eye.irisSize}
-                      min={EYE_LIMITS.irisSize[0]}
-                      max={EYE_LIMITS.irisSize[1]}
-                      step={0.01}
-                      display={`${Math.round(eye.irisSize * 100)}%`}
-                      onChange={(irisSize) => setEye({ irisSize })}
-                    />
-                    <BracketSlider
-                      label="PUPIL SIZE"
-                      value={eye.pupilSize}
-                      min={EYE_LIMITS.pupilSize[0]}
-                      max={EYE_LIMITS.pupilSize[1]}
-                      step={0.01}
-                      display={`${Math.round(eye.pupilSize * 100)}%`}
-                      onChange={(pupilSize) => setEye({ pupilSize })}
-                    />
                     <div className="grid grid-cols-2 gap-1.5 pt-0.5 font-mono text-[10px]">
                       <button
                         type="button"
@@ -1234,24 +1196,6 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
                       step={0.5}
                       display={`${eye.gazeYaw > 0 ? '+' : ''}${eye.gazeYaw.toFixed(1)}°`}
                       onChange={(gazeYaw) => setEye({ gazeYaw })}
-                    />
-                    <BracketSlider
-                      label="CORNEA GLOSS"
-                      value={eye.corneaGloss}
-                      min={EYE_LIMITS.corneaGloss[0]}
-                      max={EYE_LIMITS.corneaGloss[1]}
-                      step={0.01}
-                      display={`${Math.round(eye.corneaGloss * 100)}%`}
-                      onChange={(corneaGloss) => setEye({ corneaGloss })}
-                    />
-                    <BracketSlider
-                      label="IRIS GLOW"
-                      value={eye.irisGlow}
-                      min={EYE_LIMITS.irisGlow[0]}
-                      max={EYE_LIMITS.irisGlow[1]}
-                      step={0.02}
-                      display={`${Math.round(eye.irisGlow * 100)}%`}
-                      onChange={(irisGlow) => setEye({ irisGlow })}
                     />
                   </div>
                 </div>

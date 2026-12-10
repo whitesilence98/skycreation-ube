@@ -1118,9 +1118,10 @@ export function createHeadSkinnedMesh(
   // handles canonical tint-baking & ORM packing once across both head and body.
   const origMat = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as THREE.MeshStandardMaterial | undefined;
   const isSkin = name === 'Face' || name === 'Head' || name === 'Mouth';
-  const isEyes = name === 'Eyes';
+  const isCornea = name.toLowerCase().includes('cornea');
+  const isEyes = !isCornea && (name === 'Eyes' || name.toLowerCase().includes('eye'));
   const isAlpha = name === 'Lashes' || name === 'Brows';
-  const defaultR = isEyes ? 0.04 : (isSkin ? 0.55 : (origMat?.roughness ?? 0.6));
+  const defaultR = isEyes || isCornea ? 0.04 : (isSkin ? 0.55 : (origMat?.roughness ?? 0.6));
 
   const mat = new THREE.MeshStandardMaterial({
     name,
@@ -1135,8 +1136,10 @@ export function createHeadSkinnedMesh(
     // Hair, lashes and brows MUST use transparent: false with alphaTest > 0
     // so GLTFExporter emits alphaMode: "MASK". transparent: true forces "BLEND" which makes
     // them completely invisible / ghost transparent in Blender EEVEE.
-    transparent: false,
-    opacity: origMat?.opacity ?? 1.0,
+    // Cornea domes (Reiko G8F) must remain transparent BLEND so they don't occlude the inner iris.
+    transparent: isCornea ? true : false,
+    opacity: isCornea ? (origMat?.opacity ?? 0.08) : (origMat?.opacity ?? 1.0),
+    depthWrite: isCornea ? false : true,
     alphaTest: isAlpha ? (name === 'Brows' ? 0.18 : 0.25) : 0,
     side: isAlpha ? THREE.DoubleSide : (origMat?.side ?? THREE.FrontSide),
     visible: origMat?.visible !== false,

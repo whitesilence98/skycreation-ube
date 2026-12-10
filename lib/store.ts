@@ -2,6 +2,12 @@
 
 import { create } from 'zustand';
 import {
+  RESHADE_PRESETS,
+  cloneReShadeSettings,
+  type ReShadePresetId,
+  type ReShadeSettings,
+} from '@/lib/reshadePresets';
+import {
   isAnimationId,
   isFullBodyAnimation,
   type AnimationId,
@@ -417,6 +423,50 @@ export interface CharacterState extends AnatomySnapshot {
   enbPreset: EnbPreset;
   /** Whether the ENB/ReShade pass draws at all. */
   enbEnabled: boolean;
+  /** Live ENB shader uniform sliders (engine/HDR layer). */
+  enbParams: {
+    enbMix: number;
+    reshadeMix: number;
+    sssWarmth: number;
+    contrast: number;
+    saturation: number;
+  };
+  setEnbParams: (patch: Partial<{ enbMix: number; reshadeMix: number; sssWarmth: number; contrast: number; saturation: number }>) => void;
+  /** Independent ReShade post-processing injector state. */
+  reshadeEnabled: boolean;
+  reshadePresetId: ReShadePresetId;
+  reshade: ReShadeSettings;
+  setReshadeEnabled: (enabled: boolean) => void;
+  applyReshadePreset: (id: Exclude<ReShadePresetId, 'custom'>) => void;
+  updateReshadeTechnique: <K extends keyof ReShadeSettings>(
+    key: K,
+    patch: Partial<ReShadeSettings[K]>,
+  ) => void;
+  /** Fine-grained post-FX & reflection tuning (Bloom, Vignette, Grain, Floor Reflection). */
+  postFxParams: {
+    bloomIntensity: number;
+    bloomThreshold: number;
+    bloomRadius: number;
+    vignetteDarkness: number;
+    vignetteOffset: number;
+    grainOpacity: number;
+    floorReflection: number;
+    fillColor: string;
+    rimColor: string;
+    bounceColor: string;
+  };
+  setPostFxParams: (patch: Partial<{
+    bloomIntensity: number;
+    bloomThreshold: number;
+    bloomRadius: number;
+    vignetteDarkness: number;
+    vignetteOffset: number;
+    grainOpacity: number;
+    floorReflection: number;
+    fillColor: string;
+    rimColor: string;
+    bounceColor: string;
+  }>) => void;
   /** Per-effect switches for the composer's screen-space passes. */
   fx: { smaa: boolean; bloom: boolean; dof: boolean; vignette: boolean; grain: boolean };
   /** Contrast, saturation, ambient and the colour overlays. */
@@ -1212,7 +1262,7 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   linkFaceToWeight: true,
   setLinkFaceToWeight: (linkFaceToWeight) => set({ linkFaceToWeight }),
   bodyPhysicsEnabled: true,
-  bodyPhysicsBounciness: 0.35,
+  bodyPhysicsBounciness: 0.15,
   bodyCollisionsEnabled: true,
   physicsImpulseNonce: 0,
   setBodyPhysicsEnabled: (bodyPhysicsEnabled) => set({ bodyPhysicsEnabled }),
@@ -1274,8 +1324,48 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   markDefaultOpened: () => set({ defaultOpened: true }),
   /* The stack starts off so the first frame is exactly the face this app has
      always drawn; the preset is remembered for when the user turns it on. */
-  enbPreset: 'enb',
-  enbEnabled: false,
+  enbPreset: 'pure',
+  enbEnabled: true,
+  enbParams: {
+    enbMix: 0,
+    reshadeMix: 1,
+    sssWarmth: 0.35,
+    contrast: 0.08,
+    saturation: 0.18,
+  },
+  setEnbParams: (patch) =>
+    set((s) => ({ enbParams: { ...s.enbParams, ...patch } })),
+  reshadeEnabled: true,
+  reshadePresetId: 'pure',
+  reshade: cloneReShadeSettings(RESHADE_PRESETS.pure.settings),
+  setReshadeEnabled: (reshadeEnabled) => set({ reshadeEnabled }),
+  applyReshadePreset: (id) =>
+    set({
+      reshadePresetId: id,
+      reshade: cloneReShadeSettings(RESHADE_PRESETS[id].settings),
+    }),
+  updateReshadeTechnique: (key, patch) =>
+    set((s) => ({
+      reshadePresetId: 'custom',
+      reshade: {
+        ...s.reshade,
+        [key]: { ...s.reshade[key], ...patch },
+      },
+    })),
+  postFxParams: {
+    bloomIntensity: 0.16,
+    bloomThreshold: 0.9,
+    bloomRadius: 0.45,
+    vignetteDarkness: 0.48,
+    vignetteOffset: 0.34,
+    grainOpacity: 0.045,
+    floorReflection: 1.0,
+    fillColor: '#dce6f2',
+    rimColor: '#f0dfbe',
+    bounceColor: '#faeee4',
+  },
+  setPostFxParams: (patch) =>
+    set((s) => ({ postFxParams: { ...s.postFxParams, ...patch } })),
   fx: { smaa: true, bloom: true, dof: true, vignette: true, grain: true },
   grade: {
     contrast: 0,
@@ -1288,17 +1378,17 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
       { color: '#d8c39c', amount: 0, enabled: false },
     ],
   },
-  envMode: 'studio',
-  envRotation: 0,
-  envIntensity: 1,
-  exposure: 1,
+  envMode: 'off',
+  envRotation: 69,
+  envIntensity: 0.35,
+  exposure: 0.95,
   setExposure: value => set(s => ({ exposure: bounded(value, s.exposure, 0.1, 4) })),
   backgroundMode: 'studio-rig',
   customBackgroundUrl: null,
   lighting: { ...LIGHTING_DEFAULTS },
   cameraRotateSpeed: CAMERA_ROTATE_SPEED_DEFAULT,
   skinGloss: 0.52,
-  skinSss: 1,
+  skinSss: 0.45,
   skinDetail: 0.45,
   skinSheen: 0.2,
   skinNormalStrength: 1.0,

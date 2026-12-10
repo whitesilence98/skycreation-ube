@@ -30,70 +30,9 @@ export function ToolStrip() {
 
   return (
     <aside
-      aria-label="Camera and Studio Controls"
+      aria-label="Studio Controls"
       className="pointer-events-auto fixed right-3 top-1/2 -translate-y-1/2 z-20 w-[36px] py-2 rounded-full bg-surface-container-low/80 backdrop-blur-[18px] border border-outline-variant flex flex-col items-center gap-1 select-none"
     >
-      {/* Camera Framing: Full */}
-      <button
-        type="button"
-        title="Full Body Camera"
-        aria-label="Full body camera"
-        aria-pressed={cameraFraming === 'full'}
-        onClick={() => setCameraFraming('full')}
-        className={btnClass(cameraFraming === 'full')}
-      >
-        <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-none stroke-current stroke-[1.5]" aria-hidden>
-          <circle cx="12" cy="6" r="3" />
-          <path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2" />
-        </svg>
-      </button>
-
-      {/* Camera Framing: Upper */}
-      <button
-        type="button"
-        title="Upper Body Camera"
-        aria-label="Upper body camera"
-        aria-pressed={cameraFraming === 'upper'}
-        onClick={() => setCameraFraming('upper')}
-        className={btnClass(cameraFraming === 'upper')}
-      >
-        <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-none stroke-current stroke-[1.5]" aria-hidden>
-          <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
-          <circle cx="12" cy="12" r="3" />
-        </svg>
-      </button>
-
-      {/* Camera Framing: Face */}
-      <button
-        type="button"
-        title="Face Close-Up Camera"
-        aria-label="Face close-up camera"
-        aria-pressed={cameraFraming === 'face'}
-        onClick={() => setCameraFraming('face')}
-        className={btnClass(cameraFraming === 'face')}
-      >
-        <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-none stroke-current stroke-[1.5]" aria-hidden>
-          <circle cx="12" cy="12" r="3" />
-          <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
-        </svg>
-      </button>
-
-      {/* Reset Camera View */}
-      <button
-        type="button"
-        title="Reset Camera View"
-        aria-label="Reset camera view"
-        onClick={resetCameraView}
-        className={btnClass(false)}
-      >
-        <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-none stroke-current stroke-[1.5]" aria-hidden>
-          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M3 3v5h5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
-
-      <div className="w-4 border-t border-outline-variant my-0.5" />
-
       {/* Studio Props Mode Toggle (gates prop editing + widens camera FOV) */}
       <button
         type="button"

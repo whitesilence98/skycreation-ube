@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Effect } from 'postprocessing';
 import { Uniform, Texture, TextureLoader } from 'three';
 import { wrapEffect } from '@react-three/postprocessing';
-import type { EnbPreset } from '@/lib/store';
+import { useCharacter, type EnbPreset } from '@/lib/store';
 
 const fragmentShader = `
 uniform sampler2D paletteTex;
@@ -12,6 +12,8 @@ uniform float hasPalette;
 uniform float enbMix;
 uniform float reshadeMix;
 uniform float sssWarmth;
+uniform float dpxContrast;
+uniform float dpxSaturation;
 
 void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
     vec4 col = inputColor;
@@ -20,12 +22,12 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
     if (reshadeMix > 0.001) {
         vec3 c = col.rgb;
         
-        // Pure 1.0.2 DPX Cineon contrast & colorfulness
+        // Pure 1.0.2 DPX Cineon contrast & colorfulness (calibrated for sRGB post-tonemap)
         float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));
-        vec3 satCol = mix(vec3(luma), c, 1.0 + 0.35 * reshadeMix);
+        vec3 satCol = mix(vec3(luma), c, 1.0 + dpxSaturation * reshadeMix);
         
-        // DPX S-curve & contrast expansion (Pure contrast = 0.15)
-        vec3 dpx = (satCol - 0.5) * (1.0 + 0.15 * reshadeMix) + 0.5;
+        // DPX S-curve & contrast expansion
+        vec3 dpx = (satCol - 0.5) * (1.0 + dpxContrast * reshadeMix) + 0.5;
         
         // Pure 1.0.2 ColorMatrix (RGB cross-talk)
         mat3 cMat = mat3(
@@ -47,12 +49,12 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
         col.rgb = mix(col.rgb, max(matCol, vec3(0.0)), reshadeMix);
     }
 
-    // ── 2. ENB Subsurface Scattering (Skin Warmth Diffusion) ──
+    // ── 2. Subtle ENB Warmth Diffusion ────────────────────────
     if (sssWarmth > 0.001) {
         float lum = dot(col.rgb, vec3(0.299, 0.587, 0.114));
-        float sssBand = smoothstep(0.12, 0.42, lum) * (1.0 - smoothstep(0.42, 0.85, lum));
-        vec3 sssColor = vec3(1.0, 0.38, 0.18) * col.rgb;
-        col.rgb += sssBand * sssColor * (0.28 * sssWarmth);
+        float sssBand = smoothstep(0.18, 0.45, lum) * (1.0 - smoothstep(0.45, 0.82, lum));
+        vec3 sssColor = vec3(1.0, 0.48, 0.28) * col.rgb;
+        col.rgb += sssBand * sssColor * (0.06 * sssWarmth);
     }
 
     // ── 3. ENB Palette 2D Lookup (enbpalette.bmp) ─────────────
@@ -84,11 +86,20 @@ export class EnbReshadeEffectImpl extends Effect {
         ['enbMix', new Uniform(1.0)],
         ['reshadeMix', new Uniform(1.0)],
         ['sssWarmth', new Uniform(1.0)],
+        ['dpxContrast', new Uniform(0.08)],
+        ['dpxSaturation', new Uniform(0.18)],
       ]),
     });
   }
 
-  updateUniforms(palette: Texture | null, enbMix: number, reshadeMix: number, sss: number) {
+  updateUniforms(
+    palette: Texture | null,
+    enbMix: number,
+    reshadeMix: number,
+    sss: number,
+    dpxContrast: number,
+    dpxSaturation: number,
+  ) {
     const pTex = this.uniforms.get('paletteTex');
     if (pTex && palette) {
       pTex.value = palette;
@@ -103,6 +114,10 @@ export class EnbReshadeEffectImpl extends Effect {
     if (rM) rM.value = reshadeMix;
     const sM = this.uniforms.get('sssWarmth');
     if (sM) sM.value = sss;
+    const cM = this.uniforms.get('dpxContrast');
+    if (cM) cM.value = dpxContrast;
+    const satM = this.uniforms.get('dpxSaturation');
+    if (satM) satM.value = dpxSaturation;
   }
 }
 
@@ -133,15 +148,20 @@ export function EnbReshadeEffect({ mode }: EnbReshadeEffectProps) {
     };
   }, []);
 
-  const enbMix = mode === 'enb' || mode === 'all' ? 1.0 : 0.0;
-  const reshadeMix = mode === 'pure' || mode === 'all' ? 1.0 : 0.0;
-  const sssWarmth = mode === 'enb' || mode === 'all' ? 1.0 : 0.0;
+  const enbParams = useCharacter((s) => s.enbParams);
 
   useEffect(() => {
     if (effectRef.current) {
-      effectRef.current.updateUniforms(palette, enbMix, reshadeMix, sssWarmth);
+      effectRef.current.updateUniforms(
+        palette,
+        enbParams.enbMix,
+        enbParams.reshadeMix,
+        enbParams.sssWarmth,
+        enbParams.contrast,
+        enbParams.saturation,
+      );
     }
-  }, [palette, enbMix, reshadeMix, sssWarmth]);
+  }, [palette, enbParams, mode]);
 
   return <WrappedEffect ref={effectRef} />;
 }

@@ -63,8 +63,41 @@ export function GlbHairPart({
   /* Per-style overrides keyed by the GLB path; empty for every shipped style. */
   const tuning = useMemo(() => hairStyleTuning(url), [url]);
 
-  // Clone scene so multiple mounts or instances don't collide
-  const cloned = useMemo(() => scene.clone(true), [scene]);
+  // Clone scene so multiple mounts or instances don't collide, and add a
+  // sibling soft-alpha fringe mesh per hair-card mesh for 2-pass rendering at 100% opacity.
+  const cloned = useMemo(() => {
+    const root = scene.clone(true);
+    const meshes: THREE.Mesh[] = [];
+    root.traverse((child) => {
+      if (child instanceof THREE.Mesh) meshes.push(child);
+    });
+    for (const mesh of meshes) {
+      const matList = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      const clonedMats = matList.map((m) => (m ? m.clone() : m));
+      mesh.material = Array.isArray(mesh.material) ? clonedMats : clonedMats[0];
+
+      const isCapOrScalp =
+        mesh.name.toLowerCase().includes('cap') ||
+        mesh.name.toLowerCase().includes('scalp') ||
+        matList.some(
+          (m) => m?.name?.toLowerCase().includes('cap') || m?.name?.toLowerCase().includes('scalp'),
+        );
+      if (isCapOrScalp || !mesh.parent) continue;
+
+      const fringeMats = matList.map((m) => (m ? m.clone() : m));
+      const fringe = new THREE.Mesh(
+        mesh.geometry,
+        Array.isArray(mesh.material) ? fringeMats : fringeMats[0],
+      );
+      fringe.name = `${mesh.name}_fringe`;
+      fringe.position.copy(mesh.position);
+      fringe.quaternion.copy(mesh.quaternion);
+      fringe.scale.copy(mesh.scale);
+      fringe.userData._isHairFringePass = true;
+      mesh.parent.add(fringe);
+    }
+    return root;
+  }, [scene]);
 
   // One uniform set per hairstyle: every card swings in phase, which reads as
   // one head of hair rather than 40 independent sheets.
@@ -122,20 +155,24 @@ ${shader.vertexShader}`;
     const toneColor = hair?.tone ? new THREE.Color(hair.tone) : null;
     const alpha = hair?.alpha !== undefined ? Math.max(0.0, Math.min(1.0, hair.alpha)) : 1.0;
     let order = renderOrder;
+    let fringeOrder = renderOrder + 64;
+    const useTwoPass = alpha >= 0.99;
 
     cloned.traverse((child) => {
       if (!(child instanceof THREE.Mesh)) return;
+      const isFringePass = Boolean(child.userData?._isHairFringePass);
       const isCapOrScalp =
-        child.name.toLowerCase().includes('cap') ||
-        child.name.toLowerCase().includes('scalp') ||
-        (Array.isArray(child.material)
-          ? child.material.some(
-              (m) =>
-                m?.name?.toLowerCase().includes('cap') ||
-                m?.name?.toLowerCase().includes('scalp')
-            )
-          : child.material?.name?.toLowerCase().includes('cap') ||
-            child.material?.name?.toLowerCase().includes('scalp'));
+        !isFringePass &&
+        (child.name.toLowerCase().includes('cap') ||
+          child.name.toLowerCase().includes('scalp') ||
+          (Array.isArray(child.material)
+            ? child.material.some(
+                (m) =>
+                  m?.name?.toLowerCase().includes('cap') ||
+                  m?.name?.toLowerCase().includes('scalp')
+              )
+            : child.material?.name?.toLowerCase().includes('cap') ||
+              child.material?.name?.toLowerCase().includes('scalp')));
 
       if (isCapOrScalp) {
         /* One scalp, not two. The GLB's own cap competes with `HairlineUnderlay`
@@ -146,10 +183,13 @@ ${shader.vertexShader}`;
         if (!child.visible) return;
       }
 
+      if (isFringePass) {
+        child.visible = useTwoPass;
+        if (!child.visible) return;
+      }
+
       child.frustumCulled = false;
-      // Distinct render orders keep the transparent pass deterministic; in the
-      // opaque pass depth sorting already does the job.
-      child.renderOrder = order++;
+      child.renderOrder = isFringePass ? fringeOrder++ : order++;
 
       const mats = Array.isArray(child.material) ? child.material : [child.material];
       for (const mat of mats) {
@@ -169,29 +209,63 @@ ${shader.vertexShader}`;
         if (toneColor) mat.color.copy(toneColor);
         if (hair?.gloss !== undefined) mat.roughness = hairRoughness(hair.gloss, hair);
 
-        /* A hair card always wants a cutout; only a scalp/cap mesh has a reason
-           to blend. See `hairAuthoredBlend` for the exporter bug this covers. */
-        const state = hairMaterialState(alpha, hair, hairAuthoredBlend(authored, isCapOrScalp));
-        mat.opacity = state.opacity;
-        mat.alphaTest = state.alphaTest;
-        mat.depthWrite = state.depthWrite;
-        mat.side = THREE.DoubleSide;
+        if (isFringePass) {
+          // Pass 2: soft alpha-blended strand tips over the depth-written core
+          mat.opacity = 1.0;
+          mat.alphaTest = 0.02;
+          mat.depthWrite = false;
+          mat.depthTest = true;
+          mat.side = THREE.DoubleSide;
+          if (mat.normalScale) {
+            mat.normalScale.setScalar(hair?.matNormalFade ?? DEFAULT_HAIR.matNormalFade);
+          }
+          if (!mat.transparent) {
+            mat.transparent = true;
+            mat.needsUpdate = true;
+          }
+        } else if (useTwoPass && !isCapOrScalp) {
+          // Pass 1: solid depth-writing core prevents see-through head artifacts
+          mat.opacity = 1.0;
+          mat.alphaTest = 0.55;
+          mat.depthWrite = true;
+          mat.depthTest = true;
+          mat.side = THREE.DoubleSide;
+          if (mat.normalScale) {
+            mat.normalScale.setScalar(
+              !child.geometry.attributes.tangent
+                ? (hair?.matNormalFade ?? DEFAULT_HAIR.matNormalFade)
+                : 1,
+            );
+          }
+          if (mat.transparent) {
+            mat.transparent = false;
+            mat.needsUpdate = true;
+          }
+        } else {
+          /* A hair card always wants a cutout; only a scalp/cap mesh has a reason
+             to blend. See `hairAuthoredBlend` for the exporter bug this covers. */
+          const state = hairMaterialState(alpha, hair, hairAuthoredBlend(authored, isCapOrScalp));
+          mat.opacity = state.opacity;
+          mat.alphaTest = state.alphaTest;
+          mat.depthWrite = state.depthWrite;
+          mat.side = THREE.DoubleSide;
 
-        /* GLB cards ship with normal maps but no TANGENT attribute, so the
-           shader derives tangents per-fragment. Harmless, but the highlight
-           frame is noisy across a card; flatten the normal contribution when
-           the mesh has no tangents as well as when the hair is faded. */
-        if (mat.normalScale) {
-          mat.normalScale.setScalar(
-            state.transparent || !child.geometry.attributes.tangent
-              ? (hair?.matNormalFade ?? DEFAULT_HAIR.matNormalFade)
-              : 1,
-          );
-        }
+          /* GLB cards ship with normal maps but no TANGENT attribute, so the
+             shader derives tangents per-fragment. Harmless, but the highlight
+             frame is noisy across a card; flatten the normal contribution when
+             the mesh has no tangents as well as when the hair is faded. */
+          if (mat.normalScale) {
+            mat.normalScale.setScalar(
+              state.transparent || !child.geometry.attributes.tangent
+                ? (hair?.matNormalFade ?? DEFAULT_HAIR.matNormalFade)
+                : 1,
+            );
+          }
 
-        if (mat.transparent !== state.transparent) {
-          mat.transparent = state.transparent;
-          mat.needsUpdate = true;
+          if (mat.transparent !== state.transparent) {
+            mat.transparent = state.transparent;
+            mat.needsUpdate = true;
+          }
         }
       }
     });

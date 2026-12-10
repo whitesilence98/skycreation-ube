@@ -21,7 +21,7 @@ export type BodyTab =
   | 'necoco_specials'
   | 'hands_arms'
   | 'feet';
-export type ExportTab = 'pose' | 'expressions' | 'camera' | 'lighting' | 'export';
+export type ExportTab = 'pose' | 'expressions' | 'export';
 
 interface TopBarProps {
   manifest: Mo2Manifest | null;
@@ -72,8 +72,6 @@ const CUSTOMIZE_TABS: CustomizeTopTab[] = [
 const EXPORT_TABS: { id: ExportTab; label: string }[] = [
   { id: 'pose', label: 'Pose & Anim' },
   { id: 'expressions', label: 'Expressions' },
-  { id: 'camera', label: 'Camera' },
-  { id: 'lighting', label: 'Lighting & Cam' },
   { id: 'export', label: 'Export' },
 ];
 

@@ -1,7 +1,6 @@
 'use client';
 
 import { useCharacter } from '@/lib/store';
-import { WuxiaImportButton } from '@/components/hud/common/WuxiaImportButton';
 import type { Mo2Manifest } from '@/lib/head/faceTexture';
 
 /**
@@ -9,7 +8,7 @@ import type { Mo2Manifest } from '@/lib/head/faceTexture';
  * footer variant carries the same utility row. Same pill styling as before
  * (zero restyle) — only the location changed.
  */
-export function BottomBarUtilityActions({ manifest }: { manifest: Mo2Manifest | null }) {
+export function BottomBarUtilityActions({ manifest: _manifest }: { manifest: Mo2Manifest | null }) {
   const cameraLockMode = useCharacter((s) => s.cameraLockMode);
   const toggleCameraLockMode = useCharacter((s) => s.toggleCameraLockMode);
   const isCamLocked = cameraLockMode === 'locked';
@@ -37,7 +36,6 @@ export function BottomBarUtilityActions({ manifest }: { manifest: Mo2Manifest | 
         </span>
         <span className="hidden md:inline">{isCamLocked ? 'Cam Lock' : 'Free Cam'}</span>
       </button>
-      <WuxiaImportButton manifest={manifest} />
     </div>
   );
 }

@@ -28,7 +28,8 @@ import {
 import * as THREE from 'three';
 import { createEnvironmentScene, ENV_CONFIG } from '@/components/scene/environments';
 import { HeadModel, type SceneHandles } from '@/components/scene/HeadModel';
-import { EnbReshadeEffect } from '@/components/scene/EnbReshadeEffect';
+import { EnbEffect } from '@/components/scene/EnbEffect';
+import { ReShadeEffect } from '@/components/scene/ReShadeEffect';
 import { GradeEffect } from '@/components/scene/GradeEffect';
 import { BackgroundStage } from '@/components/scene/BackgroundStage';
 import type { BackgroundMode } from '@/lib/backgrounds';
@@ -707,10 +708,12 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
   const isFocusActive = useStudioRigStore((s) => s.focusActive);
   const characterGroupRef = useRef<THREE.Group>(null);
   const enbEnabled = useCharacter((s) => s.enbEnabled);
-  const enbPreset = useCharacter((s) => s.enbPreset);
+  const reshadeEnabled = useCharacter((s) => s.reshadeEnabled);
+  const reshade = useCharacter((s) => s.reshade);
   const toneMapping = useCharacter((s) => s.toneMapping);
   const exposure = useCharacter(s => s.exposure);
   const fx = useCharacter((s) => s.fx);
+  const postFxParams = useCharacter((s) => s.postFxParams);
   const cameraBokehScale = useCharacter((s) => s.cameraBokehScale);
   const grade = useCharacter((s) => s.grade);
   const lighting = useCharacter((s) => s.lighting);
@@ -792,9 +795,9 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
         shadow-bias={-0.0003}
         shadow-normalBias={0.012}
       />
-      <directionalLight position={dirs.fill} intensity={1.35 * lighting.fill * lighting.intensity} color="#dce6f2" />
-      <directionalLight position={dirs.rim} intensity={1.4 * lighting.rim * lighting.intensity} color="#f0dfbe" />
-      <directionalLight position={dirs.bounce} intensity={0.85 * lighting.intensity} color="#faeee4" />
+      <directionalLight position={dirs.fill} intensity={1.35 * lighting.fill * lighting.intensity} color={postFxParams.fillColor} />
+      <directionalLight position={dirs.rim} intensity={1.4 * lighting.rim * lighting.intensity} color={postFxParams.rimColor} />
+      <directionalLight position={dirs.bounce} intensity={0.85 * lighting.intensity} color={postFxParams.bounceColor} />
 
       {/* A white point source in front of the face, at eye height, 0.24 m off
           the nose (the head's front surface is at z ≈ +0.11). The directionals
@@ -857,30 +860,52 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
             `enableNormalPass`, so that goes too (it costs a full extra
             normal buffer). The socket/lip contact the AO would have given is
             replaced by the key/fill ratio below. */}
-        <Bloom
-          ref={focusBloomRef}
-          intensity={fx.bloom ? 0.16 : 0}
-          luminanceThreshold={0.9}
-          luminanceSmoothing={0.18}
-          mipmapBlur
-          radius={0.45}
-        />
-        <HueSaturation ref={focusHueRef} saturation={0} />
-        <BrightnessContrast ref={focusBCRef} brightness={0} contrast={0} />
-        {/* Unmounted while off: a pass with all mixes at 0 still costs a
-            full-screen shader run plus the enbpalette texture fetch. */}
-        {enbEnabled && <EnbReshadeEffect mode={enbPreset} />}
+        {(fx.bloom || isPropsMode) && (
+          <Bloom
+            ref={focusBloomRef}
+            intensity={fx.bloom ? postFxParams.bloomIntensity : 0}
+            luminanceThreshold={postFxParams.bloomThreshold}
+            luminanceSmoothing={0.18}
+            mipmapBlur
+            radius={postFxParams.bloomRadius}
+          />
+        )}
+        {isPropsMode && <HueSaturation ref={focusHueRef} saturation={0} />}
+        {isPropsMode && <BrightnessContrast ref={focusBCRef} brightness={0} contrast={0} />}
         {/* The grade pass is mounted only when it would change a pixel, so the
             neutral state costs nothing and the default frame is untouched. It
             sits before Vignette so the vignette darkens the graded image, as a
             camera overlay would. */}
         {!isGradeNeutral(grade) && <GradeEffect settings={grade} />}
-        <Vignette ref={focusVigRef} eskil={false} offset={0.34} darkness={fx.vignette ? 0.48 : 0} />
+        {(fx.vignette || (reshadeEnabled && reshade.vignette.enabled) || isPropsMode) && (
+          <Vignette
+            ref={focusVigRef}
+            eskil={false}
+            offset={reshadeEnabled && reshade.vignette.enabled ? reshade.vignette.offset : postFxParams.vignetteOffset}
+            darkness={
+              reshadeEnabled && reshade.vignette.enabled
+                ? reshade.vignette.darkness
+                : fx.vignette
+                  ? postFxParams.vignetteDarkness
+                  : 0
+            }
+          />
+        )}
         {exposure !== 1 && <ExposureEffect exposure={exposure} />}
         <ToneMapping mode={TONE_MAPPING_MODE[toneMapping]} />
+        {/* ENB Palette + Warmth (sRGB post-tonemap) */}
+        {enbEnabled && <EnbEffect />}
+        {/* ReShade Post-Processing Injector (runs on top of ENB) */}
+        {reshadeEnabled && <ReShadeEffect />}
         {/* SMAA runs on clean edges before film grain to prevent false edge noise detection */}
         {fx.smaa && <SMAA preset={SMAAPreset.HIGH} />}
-        {fx.grain && <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.045} />}
+        {(fx.grain || (reshadeEnabled && reshade.grain.enabled)) && (
+          <Noise
+            premultiply
+            blendFunction={BlendFunction.SOFT_LIGHT}
+            opacity={reshadeEnabled && reshade.grain.enabled ? reshade.grain.opacity : postFxParams.grainOpacity}
+          />
+        )}
       </EffectComposer>
 
     </>

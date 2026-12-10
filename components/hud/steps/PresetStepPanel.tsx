@@ -21,7 +21,7 @@ const BODY_PRESET_CARDS = BUILTIN_PRESETS.map((p) => ({
 }));
 
 export function PresetStepPanel({
-  manifest: _manifest,
+  manifest,
   tab = 'face',
 }: {
   manifest: Mo2Manifest | null;
@@ -43,7 +43,7 @@ export function PresetStepPanel({
   const router = useRouter();
   const name = useCharacter((s) => s.name);
   const heightCm = useCharacter((s) => s.anatomy['body.heightCm'] ?? 170);
-  const { fileRef, trigger, onChange, status } = usePresetImport();
+  const { inputRef, importing, openFilePicker, onFileChange } = usePresetImport(manifest);
 
   const populatedSlots = slots.map((slot, index) => ({ slot, index })).filter(({ slot }) => !slot.isEmpty);
 
@@ -55,10 +55,11 @@ export function PresetStepPanel({
   return (
     <>
       <input
-        ref={fileRef}
+        ref={inputRef}
         type="file"
-        accept=".json,.jslot,.nif,.glb,.gltf"
-        onChange={onChange}
+        multiple
+        accept=".json,.jslot,.nif"
+        onChange={onFileChange}
         className="hidden"
       />
 
@@ -213,8 +214,8 @@ export function PresetStepPanel({
 
         {/* Rail Footer: Save & Import Preset */}
         <div className="p-3 border-t border-outline-variant space-y-1.5">
-          {(presetStatusMessage || status) && (
-            <p className="font-mono text-[10px] text-primary truncate">{presetStatusMessage || status}</p>
+          {presetStatusMessage && (
+            <p className="font-mono text-[10px] text-primary truncate">{presetStatusMessage}</p>
           )}
           <div className="grid grid-cols-2 gap-1.5">
             <button
@@ -226,10 +227,11 @@ export function PresetStepPanel({
             </button>
             <button
               type="button"
-              onClick={trigger}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-2.5 rounded bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high active:scale-[0.98] transition-all"
+              onClick={openFilePicker}
+              disabled={importing}
+              className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-2.5 rounded bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high active:scale-[0.98] transition-all disabled:opacity-50"
             >
-              <span className="font-label text-[12px] font-medium">Import File</span>
+              <span className="font-label text-[12px] font-medium">{importing ? 'Importing…' : 'Import File'}</span>
             </button>
           </div>
         </div>

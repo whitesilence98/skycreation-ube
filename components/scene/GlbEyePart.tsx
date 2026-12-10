@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { createPortal, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
-import { EYE_LIMITS, eyePatternUrl, type EyeSettings } from '@/lib/eye/settings';
+import { EYE_LIMITS, eyePatternUrl, reikoAlbedoUrl, type EyeSettings } from '@/lib/eye/settings';
 import { loadSharedEyeCubemap } from '@/lib/eye/cubemap';
 
 const _invRigMat = new THREE.Matrix4();
@@ -369,7 +369,7 @@ ${shader.fragmentShader}`;
     return () => {
       cancelled = true;
     };
-  }, [isReiko, rig, onDirty]);
+  }, [isReiko, rig, eye.reikoVariantId, onDirty]);
 
   // Swap Davlet iris pattern texture when in Davlet mode
   const reikoMapsRef = useRef<THREE.Texture[]>([]);
@@ -395,8 +395,9 @@ ${shader.fragmentShader}`;
           reject,
         );
       });
+    const activeReikoAlbedoUrl = reikoAlbedoUrl(eye.reikoVariantId);
     Promise.all([
-      load(REIKO_EYE_MAPS.albedo, true),
+      load(activeReikoAlbedoUrl, true),
       load(REIKO_EYE_MAPS.normal, false),
       load(REIKO_EYE_MAPS.roughness, false),
       load(REIKO_EYE_MAPS.specular, false),
@@ -428,7 +429,7 @@ ${shader.fragmentShader}`;
     return () => {
       cancelled = true;
     };
-  }, [isReiko, rig, onDirty]);
+  }, [isReiko, rig, eye.reikoVariantId, onDirty]);
 
   // Swap Davlet iris pattern texture when in Davlet mode
   const patternUrl = eyePatternUrl(eye.patternId);

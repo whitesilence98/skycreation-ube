@@ -12,6 +12,7 @@ export type GlbEyeModelId = 'reiko' | 'davlet';
 export interface EyeSettings {
   useGlbEye: boolean;
   eyeModel: GlbEyeModelId;
+  reikoVariantId: string;
   patternId: string;
   irisColorL: string;
   irisColorR: string;
@@ -52,6 +53,19 @@ export interface EyePatternDef {
   precolored?: boolean;
 }
 
+export interface ReikoEyeVariantDef {
+  id: string;
+  label: string;
+  albedoUrl: string;
+}
+
+export const REIKO_EYE_VARIANTS: readonly ReikoEyeVariantDef[] = [
+  { id: 'reiko-default', label: 'Reiko Classic', albedoUrl: '/assets/eyes/reiko/reiko-eye-albedo.webp' },
+  { id: 'reiko-albedo1', label: 'Reiko Variant 1', albedoUrl: '/assets/eyes/reiko/reiko-eye-albedo1.webp' },
+  { id: 'reiko-albedo2', label: 'Reiko Variant 2', albedoUrl: '/assets/eyes/reiko/reiko-eye-albedo2.webp' },
+  { id: 'reiko-albedo3', label: 'Reiko Variant 3', albedoUrl: '/assets/eyes/reiko/reiko-eye-albedo3.webp' },
+] as const;
+
 export const EYE_PATTERNS: readonly EyePatternDef[] = [
   { id: 'davlet-05', label: 'Steel Blue', url: '/assets/eyes/davlet/davlet-05.webp', precolored: true },
   { id: 'davlet-10', label: 'Warm Amber', url: '/assets/eyes/davlet/davlet-10.webp', precolored: true },
@@ -78,6 +92,7 @@ export const EYE_SWATCHES: Array<{ name: string; hex: string }> = [
 export const DEFAULT_EYE: EyeSettings = {
   useGlbEye: true,
   eyeModel: 'reiko',
+  reikoVariantId: 'reiko-default',
   patternId: 'davlet-05',
   irisColorL: '#ffffff',
   irisColorR: '#ffffff',
@@ -86,7 +101,7 @@ export const DEFAULT_EYE: EyeSettings = {
   pupilSize: 1.0,
   gazePitch: 0,
   gazeYaw: 0,
-  corneaGloss: 0.9,
+  corneaGloss: 1.0,
   scleraTint: '#ffffff',
   irisGlow: 0,
   lookAtCamera: true,
@@ -108,9 +123,17 @@ export function eyePatternUrl(patternId: string): string {
   return (EYE_PATTERNS.find((p) => p.id === patternId) ?? EYE_PATTERNS[0]).url;
 }
 
+export function reikoAlbedoUrl(variantId?: string): string {
+  return (REIKO_EYE_VARIANTS.find((v) => v.id === variantId) ?? REIKO_EYE_VARIANTS[0]).albedoUrl;
+}
+
 export function coerceEye(raw: unknown): EyeSettings {
   if (!raw || typeof raw !== 'object') return { ...DEFAULT_EYE };
   const o = raw as Record<string, unknown>;
+  const reikoVariantId =
+    typeof o.reikoVariantId === 'string' && REIKO_EYE_VARIANTS.some((v) => v.id === o.reikoVariantId)
+      ? o.reikoVariantId
+      : DEFAULT_EYE.reikoVariantId;
   const patternId =
     typeof o.patternId === 'string' && EYE_PATTERNS.some((p) => p.id === o.patternId)
       ? o.patternId
@@ -124,6 +147,7 @@ export function coerceEye(raw: unknown): EyeSettings {
   return {
     useGlbEye: true,
     eyeModel: 'reiko',
+    reikoVariantId,
     patternId,
     irisColorL,
     irisColorR,
