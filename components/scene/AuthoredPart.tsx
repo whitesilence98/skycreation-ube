@@ -118,6 +118,7 @@ export function AuthoredPart({
   const skinGloss = useCharacter((s) => s.skinGloss);
   const skinSss = useCharacter((s) => s.skinSss);
   const skinSheen = useCharacter((s) => s.skinSheen);
+  const skinWetness = useCharacter((s) => s.skinWetness);
   const skinNormalStrength = useCharacter((s) => s.skinNormalStrength ?? 1.0);
 
   /* Two parallel material sets: the textured standard material each slot uses
@@ -148,7 +149,7 @@ export function AuthoredPart({
       });
       material.name = spec.name;
       if (skin) {
-        applySkinGloss(material, skinGloss, skinSss, skinSheen);
+        applySkinGloss(material, skinGloss, skinSss, skinSheen, skinWetness);
       } else if (isClothing && material instanceof THREE.MeshPhysicalMaterial) {
         applyFabricPbr(material, spec.name || name);
       }
@@ -177,7 +178,7 @@ export function AuthoredPart({
     slots.forEach((slot, i) => {
       const material = standardMaterials[i];
       if (material && slot.spec.role === 'skin') {
-        updateSkinGloss(material, skinGloss, skinSss, skinSheen);
+        updateSkinGloss(material, skinGloss, skinSss, skinSheen, skinWetness);
         updateSkinDetail(material, skinDetailMap ?? null, (skinDetail ?? 0.45) * 0.5, 32);
         material.normalScale.set(skinNormalStrength, skinNormalStrength);
         if (skinColor) {
@@ -186,7 +187,7 @@ export function AuthoredPart({
         material.needsUpdate = true;
       }
     });
-  }, [slots, standardMaterials, skinGloss, skinSss, skinSheen, skinDetailMap, skinDetail, skinColor, skinNormalStrength]);
+  }, [slots, standardMaterials, skinGloss, skinSss, skinSheen, skinWetness, skinDetailMap, skinDetail, skinColor, skinNormalStrength]);
 
   /* One-ring cavity for the skin shader; harmless for non-skin slots. */
   useEffect(() => {

@@ -1437,6 +1437,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
   const skinSss = useCharacter((s) => s.skinSss);
   const skinDetail = useCharacter((s) => s.skinDetail);
   const skinSheen = useCharacter((s) => s.skinSheen);
+  const skinWetness = useCharacter((s) => s.skinWetness);
   const skinNormalStrength = useCharacter((s) => s.skinNormalStrength ?? 1.0);
   const skinColor = useCharacter((s) => s.skinColor);
   const lashesColor = useCharacter((s) => s.lashesColor);
@@ -1478,8 +1479,8 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
   // rig's own material (owned by the head rig); neck is ours and must be
   // physical so the sheen/clearcoat half of `updateSkinGloss` applies.
   useEffect(() => {
-    applySkinGloss(headMaterial, skinGloss, skinSss, skinSheen);
-    applySkinGloss(neckMaterial, skinGloss, skinSss, skinSheen);
+    applySkinGloss(headMaterial, skinGloss, skinSss, skinSheen, skinWetness);
+    applySkinGloss(neckMaterial, skinGloss, skinSss, skinSheen, skinWetness);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- creation-time
     // only: the live effect further down pushes GLOSS/SSS without recompiling.
   }, [headMaterial, neckMaterial]);
@@ -1604,9 +1605,9 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
 
   // Live-update SSS/sheen uniforms when GLOSS, SSS or SHEEN changes (no recompile needed)
   useEffect(() => {
-    updateSkinGloss(headMaterial, skinGloss, skinSss, skinSheen);
-    updateSkinGloss(neckMaterial, skinGloss, skinSss, skinSheen);
-  }, [skinGloss, skinSss, skinSheen, headMaterial, neckMaterial]);
+    updateSkinGloss(headMaterial, skinGloss, skinSss, skinSheen, skinWetness);
+    updateSkinGloss(neckMaterial, skinGloss, skinSss, skinSheen, skinWetness);
+  }, [skinGloss, skinSss, skinSheen, skinWetness, headMaterial, neckMaterial]);
 
   const torsoMaterial = useMemo(
     () =>
@@ -1728,14 +1729,14 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
   );
 
   useEffect(() => {
-    applySkinGloss(mouthMaterial, skinGloss, skinSss, skinSheen);
+    applySkinGloss(mouthMaterial, skinGloss, skinSss, skinSheen, skinWetness);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- creation-time
     // only: the live effect below keeps the uniforms current.
   }, [mouthMaterial]);
 
   useEffect(() => {
-    updateSkinGloss(mouthMaterial, skinGloss, skinSss, skinSheen);
-  }, [mouthMaterial, skinGloss, skinSss, skinSheen]);
+    updateSkinGloss(mouthMaterial, skinGloss, skinSss, skinSheen, skinWetness);
+  }, [mouthMaterial, skinGloss, skinSss, skinSheen, skinWetness]);
 
   /* UBE's mouth UVs run u ≈ 4.0–5.0 and the brows span u ≈ −0.1–1.07, so both
      tile — with a clamp every out-of-range sample collapses to the atlas edge
@@ -1813,14 +1814,14 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
      neck in the live effect below — patching it here but updating it nowhere
      else would leave the chest on the first frame's gloss. */
   useEffect(() => {
-    applySkinGloss(bodyMaterial, skinGloss, skinSss, skinSheen);
+    applySkinGloss(bodyMaterial, skinGloss, skinSss, skinSheen, skinWetness);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- creation-time
     // only: the live effect below keeps the uniforms current.
   }, [bodyMaterial]);
 
   useEffect(() => {
-    updateSkinGloss(bodyMaterial, skinGloss, skinSss, skinSheen);
-  }, [bodyMaterial, skinGloss, skinSss, skinSheen]);
+    updateSkinGloss(bodyMaterial, skinGloss, skinSss, skinSheen, skinWetness);
+  }, [bodyMaterial, skinGloss, skinSss, skinSheen, skinWetness]);
 
   /* One shared pore tile, pushed into every skin material. Slider moves only
      rewrite strength/scale uniforms; the tile is keyed on the skin URL, so it

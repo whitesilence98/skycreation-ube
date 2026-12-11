@@ -308,6 +308,8 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
   const setSkinSss = useCharacter((s) => s.setSkinSss);
   const skinSheen = useCharacter((s) => s.skinSheen);
   const setSkinSheen = useCharacter((s) => s.setSkinSheen);
+  const skinWetness = useCharacter((s) => s.skinWetness);
+  const setSkinWetness = useCharacter((s) => s.setSkinWetness);
   const skinDetail = useCharacter((s) => s.skinDetail);
   const setSkinDetail = useCharacter((s) => s.setSkinDetail);
   const skinNormalStrength = useCharacter((s) => s.skinNormalStrength ?? 1.0);
@@ -1060,6 +1062,14 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
                       max={1}
                       step={0.01}
                       onChange={setSkinSheen}
+                    />
+                    <BracketSlider
+                      label="WETNESS"
+                      value={skinWetness}
+                      min={0}
+                      max={1}
+                      step={0.01}
+                      onChange={setSkinWetness}
                     />
                     <BracketSlider
                       label="MICRODETAIL PORES"

@@ -499,6 +499,11 @@ export interface CharacterState extends AnatomySnapshot {
   /** Specular sheen strength [0..1]. Independent of `skinGloss`, which drives
    *  roughness: this is the broad fabric-like highlight on top of it. */
   skinSheen: number;
+  /** Clearcoat-driven wet-skin look [0 = dry, 1 = soaked]. Scales the material's
+   *  clearcoat/clearcoatRoughness, same mechanism ENB's `[WETSURFACES]` scales
+   *  live — a second near-mirror lobe on top of the base skin lobe. */
+  skinWetness: number;
+  setSkinWetness: (v: number) => void;
   /** Normal map depth/scale multiplier [0.0 = flat/off, 1.0 = standard, 2.5 = punchy depth]. */
   skinNormalStrength: number;
   setSkinNormalStrength: (v: number) => void;
@@ -1391,6 +1396,7 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   skinSss: 0.45,
   skinDetail: 0.45,
   skinSheen: 0.2,
+  skinWetness: 0,
   skinNormalStrength: 1.0,
   skinColor: '#ffffff',
   browColor: PRESETS[0].browColor ?? '#110E0C',
@@ -1602,6 +1608,7 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
      so a NaN from a slider cannot silently zero a setting. */
   setSkinDetail: (v) => { if (Number.isFinite(v)) set({ skinDetail: Math.min(1, Math.max(0, v)) }); },
   setSkinSheen: (v) => { if (Number.isFinite(v)) set({ skinSheen: Math.min(1, Math.max(0, v)) }); },
+  setSkinWetness: (v) => { if (Number.isFinite(v)) set({ skinWetness: Math.min(1, Math.max(0, v)) }); },
   setSkinNormalStrength: (v) => { if (Number.isFinite(v)) set({ skinNormalStrength: Math.min(3, Math.max(0, v)) }); },
   setSkinColor: (skinColor) => set({ skinColor }),
   setToneMapping: (toneMapping) => {

@@ -290,22 +290,31 @@ export function applySkinGloss(
   skinGloss: number,
   sssStrength = 1,
   sheen = 0.35,
+  wetness = 0,
 ): void {
   const params = skinParamsFromGloss(skinGloss, sssStrength);
   applySkinShader(mat, params);
-  updateSkinGloss(mat, skinGloss, sssStrength, sheen);
+  updateSkinGloss(mat, skinGloss, sssStrength, sheen, wetness);
 }
 
 /** The live-update half of `applySkinGloss`: uniforms in place (no recompile)
- *  and the material's own roughness. */
+ *  and the material's own roughness.
+ *
+ *  `wetness` [0..1] reuses the material's own clearcoat lobe as the water
+ *  film ENB's `[WETSURFACES]` scales at runtime: a second, near-mirror GGX
+ *  lobe on top of the base skin lobe, whose Fresnel is already strongest at
+ *  grazing angles for free (three.js's clearcoat always carries its own
+ *  IOR-based Fresnel term) \u2014 no extra shader chunk or texture needed. */
 export function updateSkinGloss(
   mat: THREE.MeshStandardMaterial,
   skinGloss: number,
   sssStrength = 1,
   sheen = 0.35,
+  wetness = 0,
 ): void {
   updateSkinUniforms(mat, skinParamsFromGloss(skinGloss, sssStrength));
-  mat.roughness = skinRoughnessFromGloss(skinGloss);
+  const wet = Math.min(1, Math.max(0, wetness));
+  mat.roughness = skinRoughnessFromGloss(skinGloss) * (1 - 0.35 * wet);
   if (mat instanceof THREE.MeshPhysicalMaterial) {
     mat.ior = 1.45;
     mat.specularIntensity = 1.0;
@@ -313,8 +322,8 @@ export function updateSkinGloss(
     mat.sheen = Math.max(sheen, 0.35);
     mat.sheenColor.set('#ffd8c8');
     mat.sheenRoughness = 0.55;
-    mat.clearcoat = 0.08;
-    mat.clearcoatRoughness = 0.45;
+    mat.clearcoat = THREE.MathUtils.lerp(0.08, 0.95, wet);
+    mat.clearcoatRoughness = THREE.MathUtils.lerp(0.45, 0.04, wet);
   }
 }
 

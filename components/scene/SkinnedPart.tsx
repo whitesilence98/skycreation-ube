@@ -333,6 +333,7 @@ export function SkinnedPart({
   const skinGloss = useCharacter((s) => s.skinGloss);
   const skinSss = useCharacter((s) => s.skinSss);
   const skinSheen = useCharacter((s) => s.skinSheen);
+  const skinWetness = useCharacter((s) => s.skinWetness);
   const skinNormalStrength = useCharacter((s) => s.skinNormalStrength ?? 1.0);
 
   /* Two parallel material sets: the textured standard material each slot uses
@@ -364,7 +365,7 @@ export function SkinnedPart({
       });
       material.name = spec.name;
       if (skin) {
-        applySkinGloss(material, skinGloss, skinSss, skinSheen);
+        applySkinGloss(material, skinGloss, skinSss, skinSheen, skinWetness);
       } else if (isClothing && material instanceof THREE.MeshPhysicalMaterial) {
         applyFabricPbr(material, spec.name || name);
       }
@@ -395,9 +396,9 @@ export function SkinnedPart({
     slots.forEach((slot, i) => {
       if (slot.spec.role !== 'skin') return;
       const material = standardMaterials[i];
-      if (material) updateSkinGloss(material, skinGloss, skinSss, skinSheen);
+      if (material) updateSkinGloss(material, skinGloss, skinSss, skinSheen, skinWetness);
     });
-  }, [slots, standardMaterials, skinGloss, skinSss, skinSheen]);
+  }, [slots, standardMaterials, skinGloss, skinSss, skinSheen, skinWetness]);
 
   /* The shared pore tile from the head; a limb skin is the same character, so
      it takes the same map (attenuated, since the tile is a cheek crop). The

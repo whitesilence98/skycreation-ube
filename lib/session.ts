@@ -49,6 +49,7 @@ import type {
   ActiveCategory, BodyTab, ColorOverlay, EnbPreset, FilterPreset, GizmoPose, GradeSettings,
   OverlayLayer, ToneMappingId, UtilityToggles,
 } from '@/lib/store';
+import type { ReShadePresetId, ReShadeSettings } from '@/lib/reshadePresets';
 
 /**
  * Bumped when a stored shape stops being readable by the current build.
@@ -134,6 +135,8 @@ export interface PersistedSession extends AnatomySnapshot {
   lashesColor?: string;
   /** Eyelash opacity 0–1. */
   lashesOpacity?: number;
+  /** Clearcoat-driven wet-skin look [0 = dry, 1 = soaked]. */
+  skinWetness?: number;
   toneMapping: ToneMappingId;
   sliders: Record<RegionId, SliderValues>;
   poses: Record<RegionId, GizmoPose>;
@@ -153,6 +156,31 @@ export interface PersistedSession extends AnatomySnapshot {
   eye?: EyeSettings;
   cameraFov?: number;
   cameraLockMode?: 'locked' | 'free';
+  /** Live ENB shader uniform sliders (engine/HDR layer). */
+  enbParams: {
+    enbMix: number;
+    reshadeMix: number;
+    sssWarmth: number;
+    contrast: number;
+    saturation: number;
+  };
+  /** Whether the independent ReShade post-process injector draws at all. */
+  reshadeEnabled: boolean;
+  reshadePresetId: ReShadePresetId;
+  reshade: ReShadeSettings;
+  /** Fine-grained post-FX & reflection tuning. */
+  postFxParams: {
+    bloomIntensity: number;
+    bloomThreshold: number;
+    bloomRadius: number;
+    vignetteDarkness: number;
+    vignetteOffset: number;
+    grainOpacity: number;
+    floorReflection: number;
+    fillColor: string;
+    rimColor: string;
+    bounceColor: string;
+  };
 }
 
 /* ── the vocabularies a hand-edited payload can violate ─────────────────── */
@@ -164,6 +192,7 @@ const FILTER_PRESETS: readonly FilterPreset[] = ['vanilla', 'dramatic', 'cinemat
    these has no `ToneMappingMode` to map onto in the scene. */
 const TONE_MAPPINGS: readonly ToneMappingId[] = ['neutral', 'agx', 'aces', 'cineon'];
 const FX_KEYS = ['smaa', 'bloom', 'dof', 'vignette', 'grain'] as const;
+const RESHADE_PRESET_IDS: readonly ReShadePresetId[] = ['pure', 'pure-clean', 'nolvus', 'off', 'custom'];
 const UTIL_KEYS: Array<keyof UtilityToggles> = [
   'camPreset', 'beautyAlbum', 'poseEdit', 'viewOutfit', 'cameraFocus', 'historyRevert',
 ];
@@ -231,6 +260,99 @@ const coerceToggleSet = <K extends string>(
   for (const key of keys) out[key] = bool(o[key], fallback[key]);
   return out;
 };
+
+const hexColor = (v: unknown, fallback: string): string =>
+  typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : fallback;
+
+function coerceEnbParams(raw: unknown, fallback: PersistedSession['enbParams']): PersistedSession['enbParams'] {
+  if (!raw || typeof raw !== 'object') return { ...fallback };
+  const o = raw as Record<string, unknown>;
+  return {
+    enbMix: clamp(finite(o.enbMix, fallback.enbMix), 0, 1),
+    reshadeMix: clamp(finite(o.reshadeMix, fallback.reshadeMix), 0, 1),
+    sssWarmth: clamp(finite(o.sssWarmth, fallback.sssWarmth), 0, 1.5),
+    contrast: clamp(finite(o.contrast, fallback.contrast), -1, 1),
+    saturation: clamp(finite(o.saturation, fallback.saturation), -1, 1),
+  };
+}
+
+function coercePostFxParams(raw: unknown, fallback: PersistedSession['postFxParams']): PersistedSession['postFxParams'] {
+  if (!raw || typeof raw !== 'object') return { ...fallback };
+  const o = raw as Record<string, unknown>;
+  return {
+    bloomIntensity: clamp(finite(o.bloomIntensity, fallback.bloomIntensity), 0, 1.5),
+    bloomThreshold: clamp(finite(o.bloomThreshold, fallback.bloomThreshold), 0.1, 2.0),
+    bloomRadius: clamp(finite(o.bloomRadius, fallback.bloomRadius), 0.1, 1.0),
+    vignetteDarkness: clamp(finite(o.vignetteDarkness, fallback.vignetteDarkness), 0, 1.0),
+    vignetteOffset: clamp(finite(o.vignetteOffset, fallback.vignetteOffset), 0.05, 0.8),
+    grainOpacity: clamp(finite(o.grainOpacity, fallback.grainOpacity), 0, 0.2),
+    floorReflection: clamp(finite(o.floorReflection, fallback.floorReflection), 0, 2),
+    fillColor: hexColor(o.fillColor, fallback.fillColor),
+    rimColor: hexColor(o.rimColor, fallback.rimColor),
+    bounceColor: hexColor(o.bounceColor, fallback.bounceColor),
+  };
+}
+
+/** Each technique's own `enabled` + numeric/colour fields, repaired independently
+ *  so one stale technique never drops the rest of a stored ReShade preset. */
+function coerceReshade(raw: unknown, fallback: ReShadeSettings): ReShadeSettings {
+  const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const g = <K extends string>(key: K): Record<string, unknown> =>
+    (o[key] && typeof o[key] === 'object' ? o[key] : {}) as Record<string, unknown>;
+  const dpx = g('dpx');
+  const colorMatrix = g('colorMatrix');
+  const smh = g('smh');
+  const levels = g('levels');
+  const vibrance = g('vibrance');
+  const sharpen = g('sharpen');
+  const vignette = g('vignette');
+  const grain = g('grain');
+  return {
+    dpx: {
+      enabled: bool(dpx.enabled, fallback.dpx.enabled),
+      strength: clamp(finite(dpx.strength, fallback.dpx.strength), 0, 1),
+      contrast: clamp(finite(dpx.contrast, fallback.dpx.contrast), -1, 1),
+      colorfulness: clamp(finite(dpx.colorfulness, fallback.dpx.colorfulness), -1, 1),
+    },
+    colorMatrix: {
+      enabled: bool(colorMatrix.enabled, fallback.colorMatrix.enabled),
+      strength: clamp(finite(colorMatrix.strength, fallback.colorMatrix.strength), 0, 1),
+    },
+    smh: {
+      enabled: bool(smh.enabled, fallback.smh.enabled),
+      shadowColor: hexColor(smh.shadowColor, fallback.smh.shadowColor),
+      shadowStrength: clamp(finite(smh.shadowStrength, fallback.smh.shadowStrength), 0, 1),
+      midtoneColor: hexColor(smh.midtoneColor, fallback.smh.midtoneColor),
+      midtoneStrength: clamp(finite(smh.midtoneStrength, fallback.smh.midtoneStrength), 0, 1),
+      highlightColor: hexColor(smh.highlightColor, fallback.smh.highlightColor),
+      highlightStrength: clamp(finite(smh.highlightStrength, fallback.smh.highlightStrength), 0, 1),
+    },
+    levels: {
+      enabled: bool(levels.enabled, fallback.levels.enabled),
+      blackPoint: clamp(finite(levels.blackPoint, fallback.levels.blackPoint), 0, 1),
+      whitePoint: clamp(finite(levels.whitePoint, fallback.levels.whitePoint), 0, 1),
+      gamma: clamp(finite(levels.gamma, fallback.levels.gamma), 0.1, 3),
+    },
+    vibrance: {
+      enabled: bool(vibrance.enabled, fallback.vibrance.enabled),
+      amount: clamp(finite(vibrance.amount, fallback.vibrance.amount), -1, 1),
+    },
+    sharpen: {
+      enabled: bool(sharpen.enabled, fallback.sharpen.enabled),
+      strength: clamp(finite(sharpen.strength, fallback.sharpen.strength), 0, 1),
+      clamp: clamp(finite(sharpen.clamp, fallback.sharpen.clamp), 0, 1),
+    },
+    vignette: {
+      enabled: bool(vignette.enabled, fallback.vignette.enabled),
+      darkness: clamp(finite(vignette.darkness, fallback.vignette.darkness), 0, 1),
+      offset: clamp(finite(vignette.offset, fallback.vignette.offset), 0.05, 0.8),
+    },
+    grain: {
+      enabled: bool(grain.enabled, fallback.grain.enabled),
+      opacity: clamp(finite(grain.opacity, fallback.grain.opacity), 0, 0.2),
+    },
+  };
+}
 
 /**
  * A whole stored session, field by field, against `defaults`.
@@ -315,6 +437,7 @@ export function coerceSession(raw: unknown, defaults: PersistedSession): Persist
     browGlossy: clamp(finite(o.browGlossy, defaults.browGlossy ?? 0.15), 0, 1),
     lashesColor: typeof o.lashesColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(o.lashesColor) ? o.lashesColor : (defaults.lashesColor ?? '#1a1412'),
     lashesOpacity: clamp(finite(o.lashesOpacity, defaults.lashesOpacity ?? 1), 0, 1),
+    skinWetness: clamp(finite(o.skinWetness, defaults.skinWetness ?? 0), 0, 1),
     toneMapping: isOneOf(TONE_MAPPINGS, o.toneMapping) ? o.toneMapping : defaults.toneMapping,
     sliders,
     poses,
@@ -341,6 +464,11 @@ export function coerceSession(raw: unknown, defaults: PersistedSession): Persist
     overlayLayers: sanitizeOverlayLayers(o.overlayLayers) ?? defaults.overlayLayers,
     cameraFov: clamp(finite(o.cameraFov, defaults.cameraFov ?? 27), 15, 60),
     cameraLockMode: o.cameraLockMode === 'free' ? 'free' : 'locked',
+    enbParams: coerceEnbParams(o.enbParams, defaults.enbParams),
+    reshadeEnabled: bool(o.reshadeEnabled, defaults.reshadeEnabled),
+    reshadePresetId: isOneOf(RESHADE_PRESET_IDS, o.reshadePresetId) ? o.reshadePresetId : defaults.reshadePresetId,
+    reshade: coerceReshade(o.reshade, defaults.reshade),
+    postFxParams: coercePostFxParams(o.postFxParams, defaults.postFxParams),
   };
 }
 
@@ -402,6 +530,7 @@ export function pickSession(s: PersistedSession): PersistedSession {
     browGlossy: s.browGlossy ?? 0.15,
     lashesColor: s.lashesColor ?? '#1a1412',
     lashesOpacity: s.lashesOpacity ?? 1,
+    skinWetness: s.skinWetness ?? 0,
     toneMapping: s.toneMapping,
     sliders: Object.fromEntries(
       Object.entries(s.sliders).map(([id, values]) => [id, { ...values }]),
@@ -425,6 +554,20 @@ export function pickSession(s: PersistedSession): PersistedSession {
     overlayLayers: s.overlayLayers.map((l) => ({ ...l })),
     cameraFov: s.cameraFov ?? 27,
     cameraLockMode: s.cameraLockMode ?? 'locked',
+    enbParams: { ...s.enbParams },
+    reshadeEnabled: s.reshadeEnabled,
+    reshadePresetId: s.reshadePresetId,
+    reshade: {
+      dpx: { ...s.reshade.dpx },
+      colorMatrix: { ...s.reshade.colorMatrix },
+      smh: { ...s.reshade.smh },
+      levels: { ...s.reshade.levels },
+      vibrance: { ...s.reshade.vibrance },
+      sharpen: { ...s.reshade.sharpen },
+      vignette: { ...s.reshade.vignette },
+      grain: { ...s.reshade.grain },
+    },
+    postFxParams: { ...s.postFxParams },
   };
 }
 
