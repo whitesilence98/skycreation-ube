@@ -81,6 +81,7 @@ export function AnimationDirector({
   const lastPoseIdRef = useRef<string | null>(null);
   /** Blender-authored GLB clips, retargeted onto this registry. */
   const [glbClips, setGlbClips] = useState<Map<string, THREE.AnimationClip>>(new Map());
+  const [registryReady, setRegistryReady] = useState(() => registry.byName.size > 0);
   const playingRef = useRef(animationPlaying);
   playingRef.current = animationPlaying;
   const animationIdRef = useRef(animationId);
@@ -148,10 +149,11 @@ export function AnimationDirector({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mixer, poseClip, poseId, registry]);
 
-  /* Fetch any converted animations.glb once per registry. Missing file (404)
+  /* Fetch any converted animations.glb once the registry has bones. Missing file (404)
      is normal until the user drops a converted animation file in
      `public/assets/animations/animations.glb` — blink & static poses still run. */
   useEffect(() => {
+    if (!registryReady || registry.byName.size === 0) return;
     let cancelled = false;
     loadAllGlbClipsForRegistry(GLB_ANIMATIONS_URL, registry)
       .catch(() => null)
@@ -167,7 +169,7 @@ export function AnimationDirector({
     return () => {
       cancelled = true;
     };
-  }, [registry]);
+  }, [registry, registryReady]);
 
   useEffect(() => {
     const previous = locomotionActionRef.current;
@@ -238,6 +240,9 @@ export function AnimationDirector({
   }, [facialExpressions, rigRoot, registry]);
 
   useFrame((_, delta) => {
+    if (!registryReady && registry.byName.size > 0) {
+      setRegistryReady(true);
+    }
     if (!poseActionRef.current) return;
     /* One clamp for the whole rig: BodyPhysics and SecondaryPhysics both read
        this frame's world matrices, so a backgrounded-tab delta must not reach
