@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { useCharacter } from '@/lib/store';
 import { detectFabricProfile } from '@/components/scene/fabricPbr';
 import { applySkinAtlasToSkinnedMesh } from '@/lib/export/skinAtlasPacker';
+import { buildExportClips, filterClipToBones, getActiveAnimation, getAuthoredPose } from '@/lib/character/animation';
 
 function restInverses(
   bones: THREE.Bone[],
@@ -25,6 +26,8 @@ export interface ExportOptions {
   includeLighting?: boolean;
   /** Pack Head + Body + Hands + Feet UVs & textures into 1 unified Skin Atlas material. */
   mergeSkinAtlas?: boolean;
+  /** Embed the selected animation (or the pose + idle clips) instead of a static pose. */
+  animated?: boolean;
 }
 
 export interface ExportTransform {
@@ -596,7 +599,7 @@ export function patchGlbIor(
           name: 'Key Light',
           type: 'spot',
           color: [0.98, 0.95, 0.92],
-          intensity: 14000.0,
+          intensity: 21000.0,
           spot: {
             innerConeAngle: 0.45,
             outerConeAngle: 0.85,
@@ -606,7 +609,7 @@ export function patchGlbIor(
           name: 'Rim Light',
           type: 'spot',
           color: [0.88, 0.96, 1.0],
-          intensity: 5400.0,
+          intensity: 8100.0,
           spot: {
             innerConeAngle: 0.5,
             outerConeAngle: 0.9,
@@ -616,7 +619,7 @@ export function patchGlbIor(
           name: 'Fill Light',
           type: 'point',
           color: [1.0, 1.0, 1.0],
-          intensity: 3800.0,
+          intensity: 5700.0,
         },
       ],
     };
@@ -1490,6 +1493,7 @@ export async function exportCharacterScene(
     : null;
   packedTextureCache.clear();
 
+  const wantAnimated = options?.animated ?? Boolean(getActiveAnimation());
   exportInFlight = true;
   try {
     // 0. Enforce built-in A-pose for export while preserving Skeleton Scale (`bone.scale`).
@@ -1510,6 +1514,28 @@ export async function exportCharacterScene(
         bone.quaternion.copy(restPose.quaternion);
       }
     });
+    // 0.5 Apply the currently selected pose. A playing full-body animation keeps the live
+    //     frame (static) or is embedded as a clip (animated); a static pose is applied from
+    //     its authored snapshot so the breathing idle offset is not baked in.
+    const activeAnim = getActiveAnimation();
+    if (activeAnim && !wantAnimated) {
+      for (const saved of savedBoneTransforms) {
+        saved.bone.position.copy(saved.pos);
+        saved.bone.quaternion.copy(saved.quat);
+      }
+    } else {
+      const poseSource = activeAnim ? activeAnim.clip : getAuthoredPose()?.clip;
+      for (const track of poseSource?.tracks ?? []) {
+        const dot = track.name.lastIndexOf('.');
+        if (dot <= 0 || track.values.length === 0) continue;
+        const key = track.name.slice(0, dot);
+        const prop = track.name.slice(dot + 1);
+        const node = skeletonGroup.getObjectByProperty('uuid', key) ?? skeletonGroup.getObjectByName(key);
+        if (!node || !(node as any).isBone) continue;
+        if (prop === 'quaternion' && track.values.length >= 4) node.quaternion.fromArray(track.values as unknown as number[], 0);
+        else if (prop === 'position' && track.values.length >= 3) node.position.fromArray(track.values as unknown as number[], 0);
+      }
+    }
     if (headRoot) {
       headRoot.matrixAutoUpdate = true;
       headRoot.matrix.identity();
@@ -1628,7 +1654,7 @@ export async function exportCharacterScene(
       });
     }
 
-    // 4. Hide UI gizmos, overlay lines, and helper meshes.
+    // Include portal-mounted GLB eyes; they sit under rig.root, not SkyrimHeadRoot.\r\n    const glbEyes = character.getObjectByName('GlbEyes');\r\n    if (glbEyes) {\r\n      glbEyes.updateMatrixWorld(true);\r\n      const invCharacterWorld = character.matrixWorld.clone().invert();\r\n      glbEyes.traverse((child) => {\r\n        if (!(child as THREE.Mesh).isMesh) return;\r\n        const source = child as THREE.Mesh;\r\n        const copy = source.clone(true);\r\n        copy.name = source.name || 'Eyes';\r\n        copy.matrixAutoUpdate = false;\r\n        copy.matrix.copy(invCharacterWorld).multiply(source.matrixWorld);\r\n        copy.matrix.decompose(copy.position, copy.quaternion, copy.scale);\r\n        copy.matrixAutoUpdate = true;\r\n        if (Array.isArray(source.material)) copy.material = source.material.map((m) => m.clone());\r\n        else if (source.material) copy.material = source.material.clone();\r\n        tempFacialMeshes.push(copy as THREE.SkinnedMesh);\r\n        character.add(copy);\r\n      });\r\n    }\r\n\r\n    // 4. Hide UI gizmos, overlay lines, and helper meshes.
     character.traverse((child) => {
       if (
         child.name === 'face-gizmo' ||
@@ -1830,12 +1856,28 @@ export async function exportCharacterScene(
     /* 6. Export clean static A-pose GLB with zero embedded animation clips. */
     const includeLighting = options?.includeLighting !== false;
 
+    let exportClips: THREE.AnimationClip[] = [];
+    if (wantAnimated) {
+      const keep = new Set<string>();
+      for (const bone of essentialList) {
+        keep.add(bone.uuid);
+        keep.add(bone.name);
+      }
+      const live = getActiveAnimation();
+      if (live) {
+        const clip = filterClipToBones(live.clip, keep);
+        clip.name = live.id;
+        if (clip.tracks.length > 0) exportClips = [clip];
+      }
+      if (exportClips.length === 0) exportClips = buildExportClips(essentialList, keep);
+    }
+
     const exporter = new GLTFExporter();
     const gltf = await exporter.parseAsync(character, {
       binary: true,
       trs: true,
       onlyVisible: true,
-      animations: [],
+      animations: exportClips,
       maxTextureSize: 4096,
     });
 

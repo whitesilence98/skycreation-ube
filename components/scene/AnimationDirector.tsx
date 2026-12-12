@@ -5,7 +5,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useCharacter } from '@/lib/store';
 import type { SkeletonRegistry } from '@/lib/character/skeleton';
-import { stepMixer } from '@/lib/character/animation';
+import { setActiveAnimation, stepMixer } from '@/lib/character/animation';
 import { isFullBodyAnimation } from '@/lib/animations/authoredAnimation';
 import { loadAllGlbClipsForRegistry } from '@/lib/animations/glbClipRetarget';
 import { resolveArmCollisions } from '@/lib/character/armCollision';
@@ -175,6 +175,7 @@ export function AnimationDirector({
     if (isFullBodyAnimation(animationId)) {
       const clip = glbClips.get(animationId);
       if (clip) {
+        setActiveAnimation(animationId, clip);
         poseActionRef.current?.setEffectiveWeight(0);
         const action = mixer.clipAction(clip);
         action.setLoop(THREE.LoopRepeat, Infinity);
@@ -204,6 +205,7 @@ export function AnimationDirector({
       }
     }
 
+    setActiveAnimation(animationId, null);
     previous?.stop();
     locomotionActionRef.current = null;
     for (const stale of locomotionClipsRef.current) {

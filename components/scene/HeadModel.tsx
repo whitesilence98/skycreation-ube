@@ -1438,6 +1438,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
   const skinDetail = useCharacter((s) => s.skinDetail);
   const skinSheen = useCharacter((s) => s.skinSheen);
   const skinWetness = useCharacter((s) => s.skinWetness);
+  const lipWetness = useCharacter((s) => s.lipWetness);
   const skinNormalStrength = useCharacter((s) => s.skinNormalStrength ?? 1.0);
   const skinColor = useCharacter((s) => s.skinColor);
   const lashesColor = useCharacter((s) => s.lashesColor);
@@ -1552,7 +1553,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
         headMaterial.map = baseAtlasRef.current;
       }
       headMaterial.color.set(skinColor);
-      headMaterial.roughness = skinRoughness;
+      headMaterial.roughness = skinRoughness * (1 - 0.35 * Math.min(1, Math.max(0, skinWetness)));
       headMaterial.metalness = 0.0;
       headMaterial.normalScale.set(skinNormalStrength, skinNormalStrength);
       headMaterial.needsUpdate = true;
@@ -1561,17 +1562,17 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     if (!faceTex) return;
     headMaterial.map = faceTex.texture;
     headMaterial.color.set(skinColor);
-    headMaterial.roughness = skinRoughness;
+    headMaterial.roughness = skinRoughness * (1 - 0.35 * Math.min(1, Math.max(0, skinWetness)));
     headMaterial.metalness = 0.0;
     const normal = skinNormal ?? detailTex;
     headMaterial.normalMap = normal ?? null;
     const ns = (skinNormal ? 1.0 : 0.34) * skinNormalStrength;
     headMaterial.normalScale.set(ns, ns);
     headMaterial.needsUpdate = true;
-  }, [faceTex, detailTex, skinNormal, headMaterial, isReal, skinRoughness, realOverlayTex, baseAtlasRef, skinColor, skinNormalStrength]);
+  }, [faceTex, detailTex, skinNormal, headMaterial, isReal, skinRoughness, skinWetness, realOverlayTex, baseAtlasRef, skinColor, skinNormalStrength]);
 
   useEffect(() => {
-    neckMaterial.roughness = skinRoughness;
+    neckMaterial.roughness = skinRoughness * (1 - 0.35 * Math.min(1, Math.max(0, skinWetness)));
     if (isReal) {
       /* The neck borrows the head atlas the hook loaded; it is the same skin
          and the same draw, so it must never keep a stale legacy face bake.
@@ -1593,7 +1594,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     neckMaterial.normalMap = null;
     neckMaterial.color.set(skinColor);
     neckMaterial.needsUpdate = true;
-  }, [faceTex, neckMaterial, isReal, headMapState, headNormalState, headMaterial, realOverlayTex, skinRoughness, skinRoughnessSrc, skinColor, skinNormalStrength]);
+  }, [faceTex, neckMaterial, isReal, headMapState, headNormalState, headMaterial, realOverlayTex, skinRoughness, skinWetness, skinRoughnessSrc, skinColor, skinNormalStrength]);
 
   // Live-update normal scale across skin materials without texture reloads
   useEffect(() => {
@@ -1729,14 +1730,14 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
   );
 
   useEffect(() => {
-    applySkinGloss(mouthMaterial, skinGloss, skinSss, skinSheen, skinWetness);
+    applySkinGloss(mouthMaterial, skinGloss, skinSss, skinSheen, Math.max(skinWetness, lipWetness));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- creation-time
     // only: the live effect below keeps the uniforms current.
   }, [mouthMaterial]);
 
   useEffect(() => {
-    updateSkinGloss(mouthMaterial, skinGloss, skinSss, skinSheen, skinWetness);
-  }, [mouthMaterial, skinGloss, skinSss, skinSheen, skinWetness]);
+    updateSkinGloss(mouthMaterial, skinGloss, skinSss, skinSheen, Math.max(skinWetness, lipWetness));
+  }, [mouthMaterial, skinGloss, skinSss, skinSheen, skinWetness, lipWetness]);
 
   /* UBE's mouth UVs run u ≈ 4.0–5.0 and the brows span u ≈ −0.1–1.07, so both
      tile — with a clamp every out-of-range sample collapses to the atlas edge
@@ -1761,6 +1762,10 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
         depthWrite: false,
         forceSinglePass: true,
         side: THREE.DoubleSide,
+        /* Pull the brow cards toward the camera in depth so expression morphs that push skin forward do not swallow them. */
+        polygonOffset: true,
+        polygonOffsetFactor: -4,
+        polygonOffsetUnits: -4,
       }),
     [],
   );
@@ -1831,7 +1836,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
   useEffect(() => {
     // ponytail: atlas-density estimates; use authored texel density for exact pore size.
     updateSkinDetail(headMaterial, skinDetailTex, skinDetail, 8);
-    updateSkinDetail(neckMaterial, skinDetailTex, skinDetail, 32);
+    updateSkinDetail(neckMaterial, skinDetailTex, skinDetail * 0.5, 32);
     updateSkinDetail(mouthMaterial, skinDetailTex, skinDetail * 0.5, 8);
     updateSkinDetail(bodyMaterial, skinDetailTex, skinDetail * 0.5, 32);
   }, [skinDetailTex, skinDetail, headMaterial, neckMaterial, mouthMaterial, bodyMaterial]);
@@ -2331,7 +2336,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
           skinColor={skinColor}
           skinDetailMap={skinDetailTex}
           skinDetail={skinDetail}
-          renderOrder={0}
+          renderOrder={garment.slot === 'accessories' ? 6 : 0}
         />
       ))}
       {showScalp && <HairlineUnderlay rigRoot={rig?.root} hair={hair} renderOrder={5} />}

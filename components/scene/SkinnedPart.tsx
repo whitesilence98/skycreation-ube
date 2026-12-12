@@ -344,23 +344,34 @@ export function SkinnedPart({
       const skin = spec.role === 'skin';
       const isHair = spec.role === 'hair';
       const isClothing = spec.role === 'clothing' || spec.role === 'accessory';
+      const isLens =
+        isClothing &&
+        /lens|glass/i.test(spec.name || '') &&
+        !/frame|rim|metal|temple|bridge|nose|arm/i.test(spec.name || '');
       const hairAlpha = isHair && hair?.alpha !== undefined ? hair.alpha : 1.0;
       const Material = (skin || isClothing) ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
       const material = new Material({
         color: skin && skinColor ? skinColor : (isHair && hair ? hair.tone : '#ffffff'),
-        roughness: skin
-          ? skinRoughnessFromGloss(skinGloss)
-          : isHair && hair ? hairRoughness(hair.gloss, hair) : 0.55,
-        metalness: isHair ? 0.05 : 0.0,
-        opacity: isHair ? hairAlpha : 1.0,
+        roughness: isLens
+          ? 0.06
+          : skin
+            ? skinRoughnessFromGloss(skinGloss)
+            : isHair && hair ? hairRoughness(hair.gloss, hair) : 0.55,
+        metalness: isLens ? 0.1 : isHair ? 0.05 : 0.0,
+        opacity: isLens ? 0.45 : isHair ? hairAlpha : 1.0,
         /* Blend only once the user actually fades the hair; see AuthoredPart. */
-        transparent: isHair ? hairMaterialState(hairAlpha, hair).transparent : false,
+        transparent: isLens ? true : isHair ? hairMaterialState(hairAlpha, hair).transparent : false,
         /* The producer decodes the shader's authored cutout/2-sided flags;
            only fall back to the role defaults when it did not. */
-        alphaTest: spec.alphaTest ?? (isHair ? HAIR_ALPHA_CUTOFF : 0),
+        alphaTest: isLens ? 0 : (spec.alphaTest ?? (isHair ? HAIR_ALPHA_CUTOFF : 0)),
         alphaToCoverage: false,
-        depthWrite: isHair ? hairMaterialState(hairAlpha, hair).depthWrite : true,
-        side: (spec.doubleSided ?? spec.role === 'hair') ? THREE.DoubleSide : THREE.FrontSide,
+        depthWrite: isLens ? false : (isHair ? hairMaterialState(hairAlpha, hair).depthWrite : true),
+        side: (isLens || (spec.doubleSided ?? spec.role === 'hair')) ? THREE.DoubleSide : THREE.FrontSide,
+        /* Bias tight garments slightly closer in the depth buffer so underlying
+           body skin triangles don't micro-clip through bodysuits/leggings. */
+        polygonOffset: isClothing && !isLens,
+        polygonOffsetFactor: isClothing && !isLens ? -2 : 0,
+        polygonOffsetUnits: isClothing && !isLens ? -2 : 0,
         visible: true,
       });
       material.name = spec.name;

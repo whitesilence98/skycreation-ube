@@ -75,6 +75,9 @@ export interface PresetFile extends Partial<AnatomySnapshot> {
   /** Eyelash opacity 0–1. */
   lashesOpacity?: number;
   overlays?: OverlayLayer[];
+  /** Render/look settings (skin gloss & wetness, lighting, ENB, ReShade, PostFX, grade, graphics-facing
+   *  scene values). Validated on load by `coerceLook` in `lib/session.ts`. */
+  look?: Record<string, unknown>;
   /** Active BodySlide morph sliders. */
   bodySlide?: Record<string, number>;
   /** Active FaceGen CharGen .tri morph sliders (-100 .. 100). */
@@ -319,6 +322,8 @@ export interface PresetPayload extends Partial<AnatomySnapshot> {
   /** Eyelash opacity 0–1, when the file records it. */
   lashesOpacity?: number;
   overlays?: OverlayLayer[];
+  /** Render/look settings; see `PresetFile.look`. */
+  look?: Record<string, unknown>;
   /** Active BodySlide morph sliders. */
   bodySlide?: Record<string, number>;
   /** Active FaceGen CharGen .tri morph sliders (-100 .. 100). */
@@ -508,6 +513,7 @@ export function buildPresetFile(args: {
   lashesColor?: string;
   lashesOpacity?: number;
   overlays?: OverlayLayer[];
+  look?: Record<string, unknown>;
   bodySlide?: Record<string, number>;
   faceMorphs?: Record<string, number>;
   ubeMorphs?: Record<string, number>;
@@ -537,6 +543,7 @@ export function buildPresetFile(args: {
     lashesColor: args.lashesColor,
     lashesOpacity: args.lashesOpacity,
     overlays: args.overlays,
+    look: args.look,
     bodySlide: args.bodySlide,
     faceMorphs: args.faceMorphs && Object.keys(args.faceMorphs).length ? { ...args.faceMorphs } : undefined,
     ubeMorphs: args.ubeMorphs && Object.keys(args.ubeMorphs).length ? { ...args.ubeMorphs } : undefined,
@@ -760,6 +767,9 @@ export function parsePreset(text: string, fileName?: string): PresetPayload {
       lashesColor: typeof obj.lashesColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(obj.lashesColor) ? obj.lashesColor : undefined,
       lashesOpacity: typeof obj.lashesOpacity === 'number' && Number.isFinite(obj.lashesOpacity) ? Math.min(1, Math.max(0, obj.lashesOpacity)) : undefined,
       overlays: sanitizeOverlayLayers(obj.overlays),
+      look: obj.look && typeof obj.look === 'object' && !Array.isArray(obj.look)
+        ? (obj.look as Record<string, unknown>)
+        : undefined,
       bodySlide:
         obj.bodySlide && typeof obj.bodySlide === 'object' && !Array.isArray(obj.bodySlide)
           ? (obj.bodySlide as Record<string, number>)

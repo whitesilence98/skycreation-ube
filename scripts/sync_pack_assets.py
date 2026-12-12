@@ -699,6 +699,7 @@ _EQUIP_NEEDLES: tuple[tuple[str, str], ...] = (
     ("top", "top"), ("hat", "accessories"),
     ("stocking", "stockings"), ("sock", "stockings"), ("knee guard", "stockings"),
     ("undies", "panties"), ("panty", "panties"), ("panties", "panties"),
+    ("sunglasses", "accessories"), ("eyeglasses", "accessories"), ("glasses", "accessories"), ("glass", "accessories"),
 )
 # Longest first; ties keep their declared order.
 _EQUIP_NEEDLES = tuple(sorted(_EQUIP_NEEDLES, key=lambda pair: -len(pair[0])))

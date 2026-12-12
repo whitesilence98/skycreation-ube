@@ -43,7 +43,7 @@ export const DEFAULT_SLOT_1: PresetSlot = {
   id: 'preset-slot-default2',
   presetId: 'lyra',
   presetUrl: '/assets/preset-pack/presets/default2.json',
-  label: 'Default 2',
+  label: 'Ice Coffee',
   thumb: null,
   isEmpty: false,
   isBuiltIn: true,

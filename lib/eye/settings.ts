@@ -92,7 +92,7 @@ export const EYE_SWATCHES: Array<{ name: string; hex: string }> = [
 export const DEFAULT_EYE: EyeSettings = {
   useGlbEye: true,
   eyeModel: 'reiko',
-  reikoVariantId: 'reiko-default',
+  reikoVariantId: 'reiko-albedo3',
   patternId: 'davlet-05',
   irisColorL: '#ffffff',
   irisColorR: '#ffffff',

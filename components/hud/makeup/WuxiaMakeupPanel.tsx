@@ -310,6 +310,8 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
   const setSkinSheen = useCharacter((s) => s.setSkinSheen);
   const skinWetness = useCharacter((s) => s.skinWetness);
   const setSkinWetness = useCharacter((s) => s.setSkinWetness);
+  const lipWetness = useCharacter((s) => s.lipWetness);
+  const setLipWetness = useCharacter((s) => s.setLipWetness);
   const skinDetail = useCharacter((s) => s.skinDetail);
   const setSkinDetail = useCharacter((s) => s.setSkinDetail);
   const skinNormalStrength = useCharacter((s) => s.skinNormalStrength ?? 1.0);
@@ -1290,6 +1292,19 @@ export function WuxiaMakeupPanel({ manifest }: { manifest: Mo2Manifest | null })
                   onBlendChange={(b) => activeLipLayer && setOverlayBlend('makeup', activeLipLayer.id, b)}
                   onCoverageChange={(v) => activeLipLayer && setOverlayCoverage('makeup', activeLipLayer.id, v)}
                 />
+              )}
+
+              {currentSection?.id === 'lip_makeup' && (
+                <div className="flex flex-col gap-2 pt-1 border-t border-white/5">
+                  <BracketSlider
+                    label="LIP WETNESS"
+                    value={lipWetness}
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    onChange={setLipWetness}
+                  />
+                </div>
               )}
 
               {currentSection?.id === 'eye_makeup' && (

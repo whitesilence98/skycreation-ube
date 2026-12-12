@@ -101,6 +101,18 @@ SKIN_MOD_SPECS = [
         "body_n": r"textures\!UBE\Body\femalebody_1_n.dds",
     },
     {
+        "id": "skin-necoco-v173-8k",
+        "slug": "necoco_v173_8k",
+        "label": "Necoco Skin Recreation v17.3 (8K)",
+        "mod": "Necoco Skin Recreation v17.3 (8K)",
+        "head_d": r"textures\!UBE\Head\femalehead_d.dds",
+        "head_n": r"textures\!UBE\Head\femalehead_n.dds",
+        "head_s": r"textures\!UBE\Head\femalehead_sk.dds",
+        "body_d": r"textures\!UBE\Body\femalebody_1_d.dds",
+        "body_n": r"textures\!UBE\Body\femalebody_1_n.dds",
+        "body_s": r"textures\!UBE\Body\femalebody_1_sk.dds",
+    },
+    {
         "id": "skin-liska-ube",
         "slug": "liska",
         "label": "Liska's Skin (UBE 2.0)",

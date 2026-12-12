@@ -137,6 +137,8 @@ export interface PersistedSession extends AnatomySnapshot {
   lashesOpacity?: number;
   /** Clearcoat-driven wet-skin look [0 = dry, 1 = soaked]. */
   skinWetness?: number;
+  /** Lip-only wet/gloss boost on top of `skinWetness` [0..1]. */
+  lipWetness?: number;
   toneMapping: ToneMappingId;
   sliders: Record<RegionId, SliderValues>;
   poses: Record<RegionId, GizmoPose>;
@@ -438,6 +440,7 @@ export function coerceSession(raw: unknown, defaults: PersistedSession): Persist
     lashesColor: typeof o.lashesColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(o.lashesColor) ? o.lashesColor : (defaults.lashesColor ?? '#1a1412'),
     lashesOpacity: clamp(finite(o.lashesOpacity, defaults.lashesOpacity ?? 1), 0, 1),
     skinWetness: clamp(finite(o.skinWetness, defaults.skinWetness ?? 0), 0, 1),
+    lipWetness: clamp(finite(o.lipWetness, defaults.lipWetness ?? 0), 0, 1),
     toneMapping: isOneOf(TONE_MAPPINGS, o.toneMapping) ? o.toneMapping : defaults.toneMapping,
     sliders,
     poses,
@@ -531,6 +534,7 @@ export function pickSession(s: PersistedSession): PersistedSession {
     lashesColor: s.lashesColor ?? '#1a1412',
     lashesOpacity: s.lashesOpacity ?? 1,
     skinWetness: s.skinWetness ?? 0,
+    lipWetness: s.lipWetness ?? 0,
     toneMapping: s.toneMapping,
     sliders: Object.fromEntries(
       Object.entries(s.sliders).map(([id, values]) => [id, { ...values }]),
@@ -635,3 +639,40 @@ export const persistStorage: PersistStorage<PersistedSession, unknown> = {
   setItem: (name, value) => (writesEnabled ? baseStorage.setItem(name, value) : undefined),
   removeItem: (name) => baseStorage.removeItem(name),
 };
+
+/* ── preset "look" block ────────────────────────────────────────────────────
+   Everything that decides how the character is rendered rather than who they
+   are: skin gloss/wetness, lighting, ENB, ReShade, PostFX, colour grade and
+   the physics feel. Exported inside a preset file as `look`, so an export is
+   a complete, shareable snapshot. Import reuses `coerceSession`, so a
+   hand-edited or older file is repaired field by field exactly like a stored
+   session instead of needing a second set of validators. */
+export const LOOK_KEYS = [
+  'skinGloss', 'skinSss', 'skinDetail', 'skinSheen', 'skinWetness', 'lipWetness',
+  'skinNormalStrength', 'skinColor', 'bodyPhysicsEnabled', 'bodyPhysicsBounciness',
+  'bodyCollisionsEnabled',
+] as const satisfies readonly (keyof PersistedSession)[];
+
+type LookKey = (typeof LOOK_KEYS)[number];
+
+function pickLookKeys(src: PersistedSession): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const key of LOOK_KEYS) out[key] = src[key];
+  return out;
+}
+
+/** The look block for an export, copied (never aliased) out of a session. */
+export function pickLook(s: PersistedSession): Record<string, unknown> {
+  return pickLookKeys(pickSession(s));
+}
+
+/** A stored/imported look block, repaired against the live session and
+ *  reduced to the look fields. Anything unrecognised is ignored. */
+export function coerceLook(raw: unknown, current: PersistedSession): Partial<Pick<PersistedSession, LookKey>> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const o = raw as Record<string, unknown>;
+  const merged: Record<string, unknown> = { ...pickSession(current) };
+  for (const key of LOOK_KEYS) if (key in o) merged[key] = o[key];
+  const repaired = coerceSession(merged, pickSession(current));
+  return repaired ? (pickLookKeys(repaired) as Partial<Pick<PersistedSession, LookKey>>) : {};
+}

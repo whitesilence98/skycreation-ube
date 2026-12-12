@@ -246,29 +246,82 @@ function StudioRigStage() {
 
             // Surface tint & roughness for backdrop / floor / curtains
             if (state.interactType !== 'light') {
-              mat.color.set(state.color);
-              mat.roughness = state.roughness;
-              if (state.supportsImage) {
-                if (state.imageUrl) {
-                  let tex = texCacheRef.current.get(state.imageUrl);
-                  if (!tex) {
-                    tex = loader.load(state.imageUrl);
-                    tex.colorSpace = THREE.SRGBColorSpace;
-                    tex.flipY = false;
-                    texCacheRef.current.set(state.imageUrl, tex);
-                  }
-                  if (mat.map !== tex) {
-                    mat.map = tex;
-                    mat.needsUpdate = true;
-                  }
-                } else if (mat.map && mat.userData._customImageApplied) {
-                  mat.map = mat.userData._origMap ?? null;
-                  mat.userData._customImageApplied = false;
-                  mat.needsUpdate = true;
+              // PROP_Backdrop groups the cloth (`MAT_Studio_Backdrop`) with its
+              // crossbar and two side tripods — only tint/retexture the cloth.
+              const isBackdropCloth =
+                state.interactType !== 'backdrop' || mat.name === 'MAT_Studio_Backdrop';
+              if (isBackdropCloth) {
+                if (mat.userData._origMap === undefined) {
+                  mat.userData._origMap = mat.map ?? null;
                 }
-                if (state.imageUrl && !mat.userData._customImageApplied) {
-                  mat.userData._origMap = mat.map;
-                  mat.userData._customImageApplied = true;
+                mat.roughness = state.roughness;
+                if (state.supportsImage) {
+                  if (state.imageUrl) {
+                    // Build clean upright planar UVs once so uploaded images sit
+                    // centered and right-side-up instead of using the rotated bake atlas.
+                    const geo = child.geometry;
+                    if (geo && !geo.userData._planarUv) {
+                      geo.userData._origUv = geo.getAttribute('uv');
+                      child.updateWorldMatrix(true, false);
+                      const posAttr = geo.getAttribute('position');
+                      const vTmp = new THREE.Vector3();
+                      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+                      const worldPts: Array<[number, number]> = [];
+                      for (let i = 0; i < posAttr.count; i++) {
+                        vTmp.fromBufferAttribute(posAttr, i).applyMatrix4(child.matrixWorld);
+                        if (vTmp.x < minX) minX = vTmp.x;
+                        if (vTmp.x > maxX) maxX = vTmp.x;
+                        if (vTmp.y < minY) minY = vTmp.y;
+                        if (vTmp.y > maxY) maxY = vTmp.y;
+                        worldPts.push([vTmp.x, vTmp.y]);
+                      }
+                      const spanX = Math.max(0.001, maxX - minX);
+                      const spanY = Math.max(0.001, maxY - minY);
+                      const uvArr = new Float32Array(posAttr.count * 2);
+                      for (let i = 0; i < posAttr.count; i++) {
+                        uvArr[i * 2] = (worldPts[i][0] - minX) / spanX;
+                        uvArr[i * 2 + 1] = (worldPts[i][1] - minY) / spanY;
+                      }
+                      geo.userData._planarUv = new THREE.BufferAttribute(uvArr, 2);
+                    }
+                    if (geo?.userData._planarUv && geo.getAttribute('uv') !== geo.userData._planarUv) {
+                      geo.setAttribute('uv', geo.userData._planarUv);
+                    }
+
+                    let tex = texCacheRef.current.get(state.imageUrl);
+                    if (!tex) {
+                      tex = loader.load(state.imageUrl);
+                      tex.colorSpace = THREE.SRGBColorSpace;
+                      tex.flipY = true;
+                      texCacheRef.current.set(state.imageUrl, tex);
+                    }
+                    mat.color.set('#ffffff');
+                    if (mat.map !== tex) {
+                      mat.map = tex;
+                      mat.needsUpdate = true;
+                    }
+                  } else {
+                    const geo = child.geometry;
+                    if (geo?.userData._origUv && geo.getAttribute('uv') !== geo.userData._origUv) {
+                      geo.setAttribute('uv', geo.userData._origUv);
+                    }
+                    mat.color.set(state.color);
+                    if (
+                      state.interactType === 'backdrop' &&
+                      state.color.toLowerCase() !== state.defaultColor.toLowerCase()
+                    ) {
+                      // Bypass the dark baked backdrop map so solid color picks show cleanly
+                      if (mat.map !== null) {
+                        mat.map = null;
+                        mat.needsUpdate = true;
+                      }
+                    } else if (mat.map !== (mat.userData._origMap ?? null)) {
+                      mat.map = mat.userData._origMap ?? null;
+                      mat.needsUpdate = true;
+                    }
+                  }
+                } else {
+                  mat.color.set(state.color);
                 }
               }
             }

@@ -749,6 +749,8 @@ export function weldSeamNormals(geometry: THREE.BufferGeometry): void {
 interface DynamicNeckMap {
   collarHeadIndices: Uint32Array;
   collarBodyIndices: Uint32Array;
+  collarBodyIndicesB: Uint32Array;
+  collarBodyT: Float32Array;
   blendIndices: Uint32Array;
   blendWeights: Float32Array;
   /** For rings 1..6: raw vertex index, nearest collar slot index, and smooth falloff weight. */
@@ -834,10 +836,11 @@ function getDynamicNeckMap(
     }
   }
 
-  // 3. Collect valid body collar rest positions & bounding box
+  // 3. Collect valid body collar rest positions, bounding box, and angular loop order
   const bodyCollarVerts: number[] = [];
   let minX = Infinity, minY = Infinity, minZ = Infinity;
   let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  let sumX = 0, sumZ = 0;
   for (let i = 0; i < NECK_SEAM_BODY_INDICES.length; i++) {
     const bv = NECK_SEAM_BODY_INDICES[i];
     if (bv * 3 + 2 >= pBody.length) continue;
@@ -845,15 +848,24 @@ function getDynamicNeckMap(
     const bx = pBody[bv * 3];
     const by = pBody[bv * 3 + 1];
     const bz = pBody[bv * 3 + 2];
+    sumX += bx; sumZ += bz;
     if (bx < minX) minX = bx; if (bx > maxX) maxX = bx;
     if (by < minY) minY = by; if (by > maxY) maxY = by;
     if (bz < minZ) minZ = bz; if (bz > maxZ) maxZ = bz;
   }
+  const cx = bodyCollarVerts.length ? sumX / bodyCollarVerts.length : 0;
+  const cz = bodyCollarVerts.length ? sumZ / bodyCollarVerts.length : 0;
+  bodyCollarVerts.sort((a, b) =>
+    Math.atan2(pBody[a * 3 + 2] - cz, pBody[a * 3] - cx) -
+    Math.atan2(pBody[b * 3 + 2] - cz, pBody[b * 3] - cx)
+  );
 
-  const MAX_DIST = 0.025;
+  const MAX_DIST = 0.045;
   const MAX_DIST_SQ = MAX_DIST * MAX_DIST;
   const collarHead: number[] = [];
   const collarBody: number[] = [];
+  const collarBodyB: number[] = [];
+  const collarT: number[] = [];
   const ring = new Int8Array(nextWeld).fill(-1);
   const nearestSlot = new Int32Array(nextWeld).fill(-1);
   const queue: number[] = [];
@@ -872,23 +884,37 @@ function getDynamicNeckMap(
     ) {
       continue;
     }
-    let bestBv = -1;
+    let bestA = -1;
+    let bestB = -1;
+    let bestT = 0;
     let bestD2 = MAX_DIST_SQ;
-    for (let i = 0; i < bodyCollarVerts.length; i++) {
-      const bv = bodyCollarVerts[i];
-      const dx = vx - pBody[bv * 3];
-      const dy = vy - pBody[bv * 3 + 1];
-      const dz = vz - pBody[bv * 3 + 2];
+    const nCollar = bodyCollarVerts.length;
+    for (let i = 0; i < nCollar; i++) {
+      const ba = bodyCollarVerts[i];
+      const bb = bodyCollarVerts[(i + 1) % nCollar];
+      const ax = pBody[ba * 3], ay = pBody[ba * 3 + 1], az = pBody[ba * 3 + 2];
+      const abx = pBody[bb * 3] - ax, aby = pBody[bb * 3 + 1] - ay, abz = pBody[bb * 3 + 2] - az;
+      const abLen2 = abx * abx + aby * aby + abz * abz;
+      const t = abLen2 > 1e-10
+        ? Math.max(0, Math.min(1, ((vx - ax) * abx + (vy - ay) * aby + (vz - az) * abz) / abLen2))
+        : 0;
+      const dx = vx - (ax + abx * t);
+      const dy = vy - (ay + aby * t);
+      const dz = vz - (az + abz * t);
       const d2 = dx * dx + dy * dy + dz * dz;
       if (d2 < bestD2) {
         bestD2 = d2;
-        bestBv = bv;
+        bestA = ba;
+        bestB = bb;
+        bestT = t;
       }
     }
-    if (bestBv >= 0) {
+    if (bestA >= 0) {
       const slot = collarHead.length;
       collarHead.push(v);
-      collarBody.push(bestBv);
+      collarBody.push(bestA);
+      collarBodyB.push(bestB);
+      collarT.push(bestT);
       if (ring[wid] !== 0) {
         ring[wid] = 0;
         nearestSlot[wid] = slot;
@@ -937,6 +963,8 @@ function getDynamicNeckMap(
   const result: DynamicNeckMap = {
     collarHeadIndices: new Uint32Array(collarHead),
     collarBodyIndices: new Uint32Array(collarBody),
+    collarBodyIndicesB: new Uint32Array(collarBodyB),
+    collarBodyT: new Float32Array(collarT),
     blendIndices: new Uint32Array(blendIdx),
     blendWeights: new Float32Array(blendWgt),
     propIndices: new Uint32Array(propIdx),
@@ -963,6 +991,9 @@ function getDynamicNeckMap(
  *    coordinates (M_bone * v_rest mapped into head space via inv(followHead)), guaranteeing
  *    airtight 0.000 mm gap and seamless lighting across all built-in and external HKX poses.
  */
+/* Body-collar normals (head space) per seam slot, reused to taper normals up the neck rings. */
+let collarNormScratch = new Float32Array(0);
+
 export function applyNeckDelta(
   geometry: THREE.BufferGeometry,
   basePositions: Float32Array,
@@ -1002,7 +1033,7 @@ export function applyNeckDelta(
     enabled && bodyContext && bodyContext.bones.length > 0
       ? (bodyContext.bodyGeometry.getAttribute('position') as THREE.BufferAttribute | undefined)
       : undefined;
-  const dynNeck = bPosForDyn
+  const dynNeck = !isCanonical11761 && bPosForDyn
     ? getDynamicNeckMap(geometry, basePositions, bPosForDyn.array)
     : null;
 
@@ -1137,30 +1168,45 @@ export function applyNeckDelta(
 
         const seamHeadIndices = dynNeck ? dynNeck.collarHeadIndices : NECK_SEAM_HEAD_INDICES;
         const seamBodyIndices = dynNeck ? dynNeck.collarBodyIndices : NECK_SEAM_BODY_INDICES;
+        if (collarNormScratch.length < seamHeadIndices.length * 3) {
+          collarNormScratch = new Float32Array(seamHeadIndices.length * 3);
+        }
 
-        for (let i = 0; i < seamHeadIndices.length; i++) {
-          const hv = seamHeadIndices[i];
-          const bv = seamBodyIndices[i];
-
+        const evalBodyVert = (bv: number, outPos: THREE.Vector3, outNorm: THREE.Vector3 | null) => {
           scratchBLocal.set(pBody[bv * 3], pBody[bv * 3 + 1], pBody[bv * 3 + 2]);
-          scratchBWorld.set(0, 0, 0);
-
-          if (nBody && currentNorm) {
+          outPos.set(0, 0, 0);
+          if (outNorm && nBody) {
             scratchBNormLocal.set(nBody[bv * 3], nBody[bv * 3 + 1], nBody[bv * 3 + 2]);
-            scratchBNormWorld.set(0, 0, 0);
+            outNorm.set(0, 0, 0);
           }
-
           for (let k = 0; k < 4; k++) {
             const boneIndex = sIdx[bv * 4 + k];
             const skinWeight = sWgt[bv * 4 + k];
             if (skinWeight > 0 && boneIndex < bones.length) {
               scratchTempV.copy(scratchBLocal).applyMatrix4(scratchBoneMats[boneIndex]).multiplyScalar(skinWeight);
-              scratchBWorld.add(scratchTempV);
-
-              if (nBody && currentNorm) {
+              outPos.add(scratchTempV);
+              if (outNorm && nBody) {
                 scratchTempN.copy(scratchBNormLocal).applyMatrix3(scratchRotMats[boneIndex]).multiplyScalar(skinWeight);
-                scratchBNormWorld.add(scratchTempN);
+                outNorm.add(scratchTempN);
               }
+            }
+          }
+        };
+        const scratchBWorldB = new THREE.Vector3();
+        const scratchBNormWorldB = new THREE.Vector3();
+
+        for (let i = 0; i < seamHeadIndices.length; i++) {
+          const hv = seamHeadIndices[i];
+          const bv = seamBodyIndices[i];
+          const useEdge = Boolean(dynNeck && dynNeck.collarBodyT[i] > 1e-4 && dynNeck.collarBodyIndicesB[i] !== bv);
+          const tEdge = useEdge ? dynNeck!.collarBodyT[i] : 0;
+
+          evalBodyVert(bv, scratchBWorld, nBody && currentNorm ? scratchBNormWorld : null);
+          if (useEdge) {
+            evalBodyVert(dynNeck!.collarBodyIndicesB[i], scratchBWorldB, nBody && currentNorm ? scratchBNormWorldB : null);
+            scratchBWorld.lerp(scratchBWorldB, tEdge);
+            if (nBody && currentNorm) {
+              scratchBNormWorld.lerp(scratchBNormWorldB, tEdge);
             }
           }
 
@@ -1181,6 +1227,9 @@ export function applyNeckDelta(
             currentNorm[hv * 3] = scratchBNormWorld.x;
             currentNorm[hv * 3 + 1] = scratchBNormWorld.y;
             currentNorm[hv * 3 + 2] = scratchBNormWorld.z;
+            collarNormScratch[i * 3] = scratchBNormWorld.x;
+            collarNormScratch[i * 3 + 1] = scratchBNormWorld.y;
+            collarNormScratch[i * 3 + 2] = scratchBNormWorld.z;
           }
           if (hCavityAttr && bCavityAttr) {
             hCavityAttr.setX(hv, bCavityAttr.getX(bv));
@@ -1197,6 +1246,17 @@ export function applyNeckDelta(
             current[v * 3] += collarDeltaScratch[s] * w;
             current[v * 3 + 1] += collarDeltaScratch[s + 1] * w;
             current[v * 3 + 2] += collarDeltaScratch[s + 2] * w;
+            /* Taper the normal too: only the collar ring took the body's normal, so ring 1
+               jumped back to the head's own and a wet (clearcoat) highlight showed a step. */
+            if (currentNorm && nBody) {
+              const nx = currentNorm[v * 3] + (collarNormScratch[s] - currentNorm[v * 3]) * w;
+              const ny = currentNorm[v * 3 + 1] + (collarNormScratch[s + 1] - currentNorm[v * 3 + 1]) * w;
+              const nz = currentNorm[v * 3 + 2] + (collarNormScratch[s + 2] - currentNorm[v * 3 + 2]) * w;
+              const len = Math.hypot(nx, ny, nz) || 1;
+              currentNorm[v * 3] = nx / len;
+              currentNorm[v * 3 + 1] = ny / len;
+              currentNorm[v * 3 + 2] = nz / len;
+            }
           }
         }
         // Mirror every snapped collar vertex onto its coincident UV-seam twin(s)

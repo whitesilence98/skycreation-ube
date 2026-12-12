@@ -96,8 +96,9 @@ export interface GraphicsSettingsState extends GraphicsSettingsValues {
 export const useGraphicsSettings = create<GraphicsSettingsState>()(
   persist(
     (set) => ({
-      preset: 'medium',
+      preset: 'custom',
       ...GRAPHICS_PRESETS.medium,
+      glassBlur: true,
       applyPreset: (preset) =>
         set({
           preset,

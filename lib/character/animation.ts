@@ -268,6 +268,17 @@ export function getAuthoredPose(): { id: string; clip: THREE.AnimationClip } | n
   return authoredPose;
 }
 
+/** The full-body animation clip currently playing, or null when only a static pose is shown. */
+let activeAnimation: { id: string; clip: THREE.AnimationClip } | null = null;
+
+export function setActiveAnimation(id: string, clip: THREE.AnimationClip | null): void {
+  activeAnimation = clip ? { id, clip } : null;
+}
+
+export function getActiveAnimation(): { id: string; clip: THREE.AnimationClip } | null {
+  return activeAnimation;
+}
+
 /**
  * Clips to ship for an animated export, filtered to `keep` (bone uuids/names
  * that survived pruning).

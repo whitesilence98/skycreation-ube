@@ -59,9 +59,11 @@ import {
 import {
   SESSION_KEY,
   SESSION_VERSION,
+  coerceLook,
   coerceSession,
   enableSessionWrites,
   persistStorage,
+  pickLook,
   pickSession,
   type PersistedSession,
 } from '@/lib/session';
@@ -504,6 +506,10 @@ export interface CharacterState extends AnatomySnapshot {
    *  live — a second near-mirror lobe on top of the base skin lobe. */
   skinWetness: number;
   setSkinWetness: (v: number) => void;
+  /** Lip-only wet/gloss boost on top of `skinWetness` [0..1]; 0 = lips follow
+   *  body wetness exactly, 1 = full lip-gloss clearcoat regardless of body. */
+  lipWetness: number;
+  setLipWetness: (v: number) => void;
   /** Normal map depth/scale multiplier [0.0 = flat/off, 1.0 = standard, 2.5 = punchy depth]. */
   skinNormalStrength: number;
   setSkinNormalStrength: (v: number) => void;
@@ -1267,7 +1273,7 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   linkFaceToWeight: true,
   setLinkFaceToWeight: (linkFaceToWeight) => set({ linkFaceToWeight }),
   bodyPhysicsEnabled: true,
-  bodyPhysicsBounciness: 0.15,
+  bodyPhysicsBounciness: 0.22,
   bodyCollisionsEnabled: true,
   physicsImpulseNonce: 0,
   setBodyPhysicsEnabled: (bodyPhysicsEnabled) => set({ bodyPhysicsEnabled }),
@@ -1329,12 +1335,12 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   markDefaultOpened: () => set({ defaultOpened: true }),
   /* The stack starts off so the first frame is exactly the face this app has
      always drawn; the preset is remembered for when the user turns it on. */
-  enbPreset: 'pure',
+  enbPreset: 'enb',
   enbEnabled: true,
   enbParams: {
-    enbMix: 0,
+    enbMix: 0.57,
     reshadeMix: 1,
-    sssWarmth: 0.35,
+    sssWarmth: 1.35,
     contrast: 0.08,
     saturation: 0.18,
   },
@@ -1374,8 +1380,8 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   fx: { smaa: true, bloom: true, dof: true, vignette: true, grain: true },
   grade: {
     contrast: 0,
-    saturation: 0,
-    ambient: 0,
+    saturation: 1,
+    ambient: 2,
     filter: 'vanilla',
     overlays: [
       { color: '#e8a33d', amount: 0, enabled: false },
@@ -1383,23 +1389,24 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
       { color: '#d8c39c', amount: 0, enabled: false },
     ],
   },
-  envMode: 'off',
-  envRotation: 69,
-  envIntensity: 0.35,
-  exposure: 0.95,
+  envMode: 'studio',
+  envRotation: 0,
+  envIntensity: 0.5,
+  exposure: 1,
   setExposure: value => set(s => ({ exposure: bounded(value, s.exposure, 0.1, 4) })),
   backgroundMode: 'studio-rig',
   customBackgroundUrl: null,
-  lighting: { ...LIGHTING_DEFAULTS },
+  lighting: { intensity: 1.15, fill: 0.45, rim: 1, azimuth: 35, elevation: 20, keyColor: '#fff6ed' },
   cameraRotateSpeed: CAMERA_ROTATE_SPEED_DEFAULT,
-  skinGloss: 0.52,
-  skinSss: 0.45,
-  skinDetail: 0.45,
-  skinSheen: 0.2,
-  skinWetness: 0,
-  skinNormalStrength: 1.0,
+  skinGloss: 1,
+  skinSss: 0,
+  skinDetail: 1,
+  skinSheen: 0,
+  skinWetness: 1,
+  lipWetness: 0,
+  skinNormalStrength: 0,
   skinColor: '#ffffff',
-  browColor: PRESETS[0].browColor ?? '#110E0C',
+  browColor: '#000000',
   setBrowColor: (browColor) => set({ browColor }),
   showScalp: true,
   setShowScalp: (showScalp) => set({ showScalp }),
@@ -1418,7 +1425,7 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   setBrowOpacity: (browOpacity) => set({ browOpacity: Math.min(1, Math.max(0, browOpacity)) }),
   browGloss: PRESETS[0].browGloss ?? 0.15,
   setBrowGloss: (browGloss) => set({ browGloss: Math.min(1, Math.max(0, browGloss)) }),
-  browGlossy: PRESETS[0].browGlossy ?? 0.15,
+  browGlossy: 0,
   setBrowGlossy: (browGlossy) => set({ browGlossy: Math.min(1, Math.max(0, browGlossy)) }),
   lashesColor: '#1a1412',
   /* An invalid or non-string value is ignored rather than stored, so a bad
@@ -1440,7 +1447,7 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   workspace: 'edit',
   previewMode: false,
   characterHeight: 1.554,
-  cameraFov: CAMERA_FOV_DEFAULT,
+  cameraFov: 30,
   cameraFocusMode: 'auto',
   cameraFocusDistance: 0.72,
   cameraBokehScale: 0.55,
@@ -1609,6 +1616,7 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   setSkinDetail: (v) => { if (Number.isFinite(v)) set({ skinDetail: Math.min(1, Math.max(0, v)) }); },
   setSkinSheen: (v) => { if (Number.isFinite(v)) set({ skinSheen: Math.min(1, Math.max(0, v)) }); },
   setSkinWetness: (v) => { if (Number.isFinite(v)) set({ skinWetness: Math.min(1, Math.max(0, v)) }); },
+  setLipWetness: (v) => { if (Number.isFinite(v)) set({ lipWetness: Math.min(1, Math.max(0, v)) }); },
   setSkinNormalStrength: (v) => { if (Number.isFinite(v)) set({ skinNormalStrength: Math.min(3, Math.max(0, v)) }); },
   setSkinColor: (skinColor) => set({ skinColor }),
   setToneMapping: (toneMapping) => {
@@ -1929,6 +1937,10 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
         /* A replacement stack invalidates the panel's `kind:id` selection; a
            file that carries no overlays keeps both. */
         activeOverlay: payload.overlays ? null : s.activeOverlay,
+        /* A file that carries a look block restores the rendering setup with the
+           character; one that does not is a no-op, so `.jslot` imports keep the
+           staging the user is working in. */
+        ...coerceLook(payload.look, s as PersistedSession),
         presetNonce: s.presetNonce + 1,
       };
     });
@@ -1962,6 +1974,9 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
       lashesColor: s.lashesColor,
       lashesOpacity: s.lashesOpacity,
       overlays: s.overlayLayers,
+      /* The look travels with the character so an export round-trips the render
+         setup too, not just the mesh and sliders. */
+      look: pickLook(s as PersistedSession),
       bodySlide: useBodySlideStore.getState().sliders,
       faceMorphs: { ...s.faceMorphs },
       ubeMorphs: { ...s.ubeMorphs },

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T17:06:08.743146+00:00",
+  "generatedAt": "2026-12-11T17:15:24.219138+00:00",
   "schemaVersion": "1.1.0",
   "root": "/assets",
   "domains": {
@@ -44,17 +44,17 @@
           ]
         },
         "presets": {
-          "count": 8,
+          "count": 17,
           "samples": [
             "0NecocoSliders.xml",
             "1ube.xml",
-            "convertingOutfitsPreset.json",
-            "UBE Necoco for Converting Outfits.xml",
-            "UBE Necoco V1.xml"
+            "AlmuAlim_McDs' Mom.xml",
+            "AlmuAlim_Soft.xml",
+            "convertingOutfitsPreset.json"
           ]
         },
         "ShapeData": {
-          "count": 54,
+          "count": 64,
           "samples": [
             "Clothes Pack 6 UBE/Clothes Pack 6 Bodysuit V1 UBE.osd",
             "Clothes Pack 6 UBE/Clothes Pack 6 Bodysuit V2 UBE.osd",
@@ -72,17 +72,17 @@
           ]
         },
         "SliderSets": {
-          "count": 5,
+          "count": 6,
           "samples": [
             "Clothes Pack 6 UBE.osp",
+            "OffDutyUBE.osp",
             "ShatteredRoyalArmor_UBE.osp",
             "UBE SE 2.0 - Necoco Body.osp",
-            "UBE SE 2.0 - Necoco Feet.osp",
-            "UBE SE 2.0 - Necoco Hand.osp"
+            "UBE SE 2.0 - Necoco Feet.osp"
           ]
         }
       },
-      "itemCount": 80
+      "itemCount": 100
     },
     "wardrobe": {
       "available": true,
@@ -146,7 +146,7 @@
           "samples": []
         },
         "skin": {
-          "count": 54,
+          "count": 60,
           "samples": [
             "diamond/body.webp",
             "diamond/body_d.webp",
@@ -160,7 +160,7 @@
           "samples": []
         }
       },
-      "itemCount": 54
+      "itemCount": 60
     },
     "characters": {
       "available": true,
@@ -179,6 +179,12 @@
     "stage": {
       "available": true,
       "subcategories": {
+        "_root": {
+          "count": 1,
+          "samples": [
+            "studio.glb"
+          ]
+        },
         "hdr": {
           "count": 0,
           "samples": []
@@ -192,7 +198,7 @@
           "samples": []
         }
       },
-      "itemCount": 0
+      "itemCount": 1
     }
   }
 }

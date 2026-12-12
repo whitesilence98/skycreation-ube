@@ -91,7 +91,7 @@ export function inferEquipSlot(
   // Torso / armor
   if (/cuirass|corset|top|shirt|vest|blouse|jacket|tunic|bodice|chest/i.test(str)) return 'top';
   // Accessories / jewelry / accents
-  if (/crown|halo|necklace|choker|collar|cape|cloak|pauldron|spaulder|shoulder|gorget|ellbow|elbow|ring|amulet|belt|sash|ribbon|tiara|diadem|circlet|helmet|helm|mask|hood/i.test(str)) return 'accessories';
+  if (/crown|halo|necklace|choker|collar|cape|cloak|pauldron|spaulder|shoulder|gorget|ellbow|elbow|ring|amulet|belt|sash|ribbon|tiara|diadem|circlet|helmet|helm|mask|hood|glasses|sunglasses|eyeglasses/i.test(str)) return 'accessories';
   // Full outfit / dress / robe
   if (/outfit|dress|robe|suit|full|gown|uniform/i.test(str)) return 'outfit';
 
