@@ -7,7 +7,10 @@ import { useCharacter } from '@/lib/store';
 import type { SkeletonRegistry } from '@/lib/character/skeleton';
 import { setActiveAnimation, stepMixer } from '@/lib/character/animation';
 import { isFullBodyAnimation } from '@/lib/animations/authoredAnimation';
-import { loadAllGlbClipsForRegistry } from '@/lib/animations/glbClipRetarget';
+import {
+  loadAllGlbClipsForRegistry,
+  type GlbAnimationMeta,
+} from '@/lib/animations/glbClipRetarget';
 import { resolveArmCollisions } from '@/lib/character/armCollision';
 import { useBodySlideStore } from '@/lib/bodyslide/store';
 import { BlinkController, applyBlinkWeights } from '@/lib/morphs/blinkController';
@@ -35,8 +38,35 @@ export interface AnimationDirectorProps {
 const POSE_FADE_SECONDS = 0.35;
 const LOCOMOTION_FADE_SECONDS = 0.18;
 
-/** Blender-authored XP32 clips, retargeted at load via `glbClipRetarget`. */
-const GLB_ANIMATIONS_URL = '/assets/animations/animations.glb';
+/** Eagerly loaded core locomotion pack (small ~434 KB). */
+const CORE_ANIMATION_PACK = '/assets/animations/animations.glb';
+
+/** On-demand packs: metadata is shown immediately, GLB is fetched only when first selected. */
+const LAZY_ANIMATION_PACKS: readonly { url: string; metas: readonly GlbAnimationMeta[] }[] = [
+  {
+    url: '/assets/animations/workout.glb',
+    metas: Array.from({ length: 6 }, (_, i) => ({
+      id: `workout${i + 1}`,
+      glbName: `workout${i + 1}`,
+      label: `Workout ${i + 1}`,
+      category: 'other' as const,
+    })),
+  },
+  {
+    url: '/assets/animations/workout_crouching.glb',
+    metas: Array.from({ length: 11 }, (_, i) => ({
+      id: `workout_crouch${i + 1}`,
+      glbName: `workout_crouch${i + 1}`,
+      label: `Workout Crouch ${i + 1}`,
+      category: 'other' as const,
+    })),
+  },
+];
+
+const LAZY_PACK_BY_CLIP_ID = new Map<string, string>(
+  LAZY_ANIMATION_PACKS.flatMap((pack) => pack.metas.map((m) => [m.id, pack.url] as const)),
+);
+const LAZY_PACK_METAS: GlbAnimationMeta[] = LAZY_ANIMATION_PACKS.flatMap((pack) => [...pack.metas]);
 
 /**
  * Drives the shared XP32 skeleton with an `AnimationMixer`.
@@ -152,24 +182,55 @@ export function AnimationDirector({
   /* Fetch any converted animations.glb once the registry has bones. Missing file (404)
      is normal until the user drops a converted animation file in
      `public/assets/animations/animations.glb` — blink & static poses still run. */
+  const loadedPacksRef = useRef<Set<string>>(new Set());
+
   useEffect(() => {
     if (!registryReady || registry.byName.size === 0) return;
     let cancelled = false;
-    loadAllGlbClipsForRegistry(GLB_ANIMATIONS_URL, registry)
+    loadedPacksRef.current = new Set([CORE_ANIMATION_PACK]);
+    loadAllGlbClipsForRegistry(CORE_ANIMATION_PACK, registry)
       .catch(() => null)
       .then((result) => {
         if (cancelled) return;
-        if (!result || result.clips.size === 0) {
-          useCharacter.getState().setAvailableAnimations([]);
-          return;
+        const clips = new Map<string, THREE.AnimationClip>();
+        const metas: GlbAnimationMeta[] = [];
+        if (result) {
+          for (const [id, clip] of result.clips) clips.set(id, clip);
+          metas.push(...result.metas);
         }
-        setGlbClips(result.clips);
-        useCharacter.getState().setAvailableAnimations(result.metas);
+        metas.push(...LAZY_PACK_METAS);
+        setGlbClips(clips);
+        useCharacter.getState().setAvailableAnimations(metas);
       });
     return () => {
       cancelled = true;
     };
   }, [registry, registryReady]);
+
+  /* Lazy-load an on-demand animation pack the first time one of its clips is selected. */
+  useEffect(() => {
+    if (!registryReady || registry.byName.size === 0) return;
+    const packUrl = LAZY_PACK_BY_CLIP_ID.get(animationId);
+    if (!packUrl || loadedPacksRef.current.has(packUrl)) return;
+    let cancelled = false;
+    loadedPacksRef.current.add(packUrl);
+    loadAllGlbClipsForRegistry(packUrl, registry)
+      .catch(() => {
+        loadedPacksRef.current.delete(packUrl);
+        return null;
+      })
+      .then((result) => {
+        if (cancelled || !result) return;
+        setGlbClips((prev) => {
+          const next = new Map(prev);
+          for (const [id, clip] of result.clips) next.set(id, clip);
+          return next;
+        });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [animationId, registry, registryReady]);
 
   useEffect(() => {
     const previous = locomotionActionRef.current;

@@ -108,10 +108,10 @@ function registryRestWorldQuats(registry: SkeletonRegistry): Map<string, THREE.Q
  * Returns `null` when no bone name is shared, which is the signal for the
  * caller to fall back to the hand-authored clip.
  *
- * Translation tracks are intentionally not carried over: the clips here are
- * in-place, and a GLB hips offset is authored against a rig whose rest hips
- * height differs from the registry's. `ponytail:` add a hips translation
- * track (scaled by restHipsHeight ratio) when a clip actually needs root motion.
+ * Horizontal translation is intentionally not carried over so clips stay
+ * in-place, while vertical COM/Pelvis translation (`y`) IS carried over
+ * (scaled by rest hip height) so crouching, sitting, and lying clips stay
+ * grounded on the floor instead of floating at standing height.
  */
 export function retargetGlbClipToRegistry(
   sourceRoot: THREE.Object3D,
@@ -155,6 +155,58 @@ export function retargetGlbClipToRegistry(
 
   const values = new Map<string, Float32Array>();
   for (const { name } of targets) values.set(name, new Float32Array(count * 4));
+
+  /* Vertical root/COM height track so crouching/sitting/lying clips lower to
+     the ground while keeping `NPC Root [Root]` anchored at y = 0. */
+  const comTarget =
+    targets.find((t) => t.name === 'NPC COM [COM ]') ??
+    targets.find((t) => t.name === 'NPC Pelvis [Pelv]') ??
+    null;
+  const comPosValues = comTarget ? new Float32Array(count * 3) : null;
+  const glbComRestPos = new THREE.Vector3();
+  const glbRootRestPos = new THREE.Vector3();
+  let glbComRestHeight = 0;
+  let regComRestHeight = 0;
+  const regComRestLocalPos = new THREE.Vector3();
+  const regComParentInvQ = new THREE.Quaternion();
+  let regComParentInvScale = 1;
+
+  if (comTarget) {
+    comTarget.node.getWorldPosition(glbComRestPos);
+    const glbRootNode =
+      nodes.get('NPC Root [Root]') ??
+      nodes.get(THREE.PropertyBinding.sanitizeNodeName('NPC Root [Root]'));
+    if (glbRootNode) glbRootNode.getWorldPosition(glbRootRestPos);
+    glbComRestHeight = Math.abs(glbComRestPos.y - glbRootRestPos.y);
+
+    registry.group.updateMatrixWorld(true);
+    const regComWorld = new THREE.Vector3();
+    const regRootWorld = new THREE.Vector3();
+    comTarget.bone.getWorldPosition(regComWorld);
+    const regRootBone = registry.byName.get('NPC Root [Root]');
+    if (regRootBone) regRootBone.getWorldPosition(regRootWorld);
+    regComRestHeight = Math.abs(regComWorld.y - regRootWorld.y);
+
+    const rest = registry.restPose(comTarget.name);
+    if (rest) regComRestLocalPos.copy(rest.position);
+    else regComRestLocalPos.copy(comTarget.bone.position);
+
+    const comParent = comTarget.bone.parent;
+    if (comParent) {
+      const ps = new THREE.Vector3();
+      comParent.getWorldQuaternion(regComParentInvQ).invert();
+      comParent.getWorldScale(ps);
+      const avgS = (Math.abs(ps.x) + Math.abs(ps.y) + Math.abs(ps.z)) / 3;
+      if (avgS > 1e-5) regComParentInvScale = 1 / avgS;
+    }
+  }
+  const comHeightRatio =
+    glbComRestHeight > 0.05 && regComRestHeight > 0.05
+      ? regComRestHeight / glbComRestHeight
+      : 1;
+  const animComWorldPos = new THREE.Vector3();
+  const comLocalDelta = new THREE.Vector3();
+  let comMaxAbsDy = 0;
 
   const mixer = new THREE.AnimationMixer(sourceRoot);
   const action = mixer.clipAction(sourceClip);
@@ -203,14 +255,31 @@ export function retargetGlbClipToRegistry(
       out[o + 2] = localQ.z;
       out[o + 3] = localQ.w;
     }
+
+    if (comTarget && comPosValues) {
+      comTarget.node.getWorldPosition(animComWorldPos);
+      const dy = (animComWorldPos.y - glbComRestPos.y) * comHeightRatio;
+      if (Math.abs(dy) > comMaxAbsDy) comMaxAbsDy = Math.abs(dy);
+      comLocalDelta
+        .set(0, dy, 0)
+        .applyQuaternion(regComParentInvQ)
+        .multiplyScalar(regComParentInvScale);
+      const po = frame * 3;
+      comPosValues[po] = regComRestLocalPos.x + comLocalDelta.x;
+      comPosValues[po + 1] = regComRestLocalPos.y + comLocalDelta.y;
+      comPosValues[po + 2] = regComRestLocalPos.z + comLocalDelta.z;
+    }
   }
 
   mixer.stopAllAction();
   mixer.uncacheRoot(sourceRoot);
 
-  const tracks = targets.map(
+  const tracks: THREE.KeyframeTrack[] = targets.map(
     ({ name, bone }) => new THREE.QuaternionKeyframeTrack(`${bone.uuid}.quaternion`, times, values.get(name)!),
   );
+  if (comTarget && comPosValues && comMaxAbsDy > 0.005) {
+    tracks.push(new THREE.VectorKeyframeTrack(`${comTarget.bone.uuid}.position`, times, comPosValues));
+  }
   return new THREE.AnimationClip(`glb_${id}`, duration, tracks);
 }
 

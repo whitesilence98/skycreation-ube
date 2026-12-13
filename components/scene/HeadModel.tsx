@@ -928,6 +928,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
       force: true,
       ubeData: ubeBlinkData,
     });
+    const activeBrowsGeo = browsMesh?.geometry ?? browsGeo;
     const exprAttached = attachExpressionMorphTargets(
       headBuild.geometry,
       mouthGeo,
@@ -937,7 +938,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
       },
       eyeGeo,
       lashesGeo,
-      browsGeo,
+      activeBrowsGeo,
     );
     if (!blinkAttached && !exprAttached) return;
     rig.root.traverse((obj) => {
@@ -947,7 +948,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
           obj.geometry === eyeGeo ||
           obj.geometry === lashesGeo ||
           obj.geometry === mouthGeo ||
-          obj.geometry === browsGeo)
+          obj.geometry === activeBrowsGeo)
       ) {
         obj.updateMorphTargets();
         const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
@@ -956,6 +957,13 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
         }
       }
     });
+    if (browsMesh) {
+      browsMesh.updateMorphTargets();
+      const bmats = Array.isArray(browsMesh.material) ? browsMesh.material : [browsMesh.material];
+      for (const mat of bmats) {
+        if (mat) mat.needsUpdate = true;
+      }
+    }
     onDirty();
   }, [
     rig,
@@ -966,6 +974,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
     eyeSettings.useGlbEye,
     mouthGeo,
     browsGeo,
+    browsMesh,
     faceTriBundle,
     faceSliders,
     ubeMorphs,
@@ -1151,19 +1160,21 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
   }, [faceTriBundle, faceSliders, ubeMorphs, ubeLoadTick, sculptBrushVersion, bodyMorphTick, syncFollow, applyFollow, craniumShrinkOn, craniumShrinkMm, craniumBands, hairParts.length]);
 
   const lastFollowRef = useRef<Float32Array | null>(null);
-  const followScratchRef = useRef(new Float32Array(32));
+  const followScratchRef = useRef(new Float32Array(48));
   const followAnimatedFrame = useCallback(() => {
     if (skeletonRegistry.byName.size === 0) return;
     const head = skeletonRegistry.byName.get('NPC Head [Head]')?.matrixWorld.elements;
+    const neck = skeletonRegistry.byName.get('NPC Neck [Neck]')?.matrixWorld.elements;
     const spine2 = skeletonRegistry.byName.get('NPC Spine2 [Spn2]')?.matrixWorld.elements;
     const next = followScratchRef.current;
     if (head) next.set(head.slice(0, 16), 0);
-    if (spine2) next.set(spine2.slice(0, 16), 16);
+    if (neck) next.set(neck.slice(0, 16), 16);
+    if (spine2) next.set(spine2.slice(0, 16), 32);
 
     const prev = lastFollowRef.current;
     let changed = !prev;
     if (prev) {
-      for (let i = 0; i < 32; i++) {
+      for (let i = 0; i < 48; i++) {
         if (Math.abs(prev[i] - next[i]) > 1e-6) {
           changed = true;
           break;

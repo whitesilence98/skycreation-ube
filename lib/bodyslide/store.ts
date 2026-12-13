@@ -7,6 +7,7 @@
  */
 
 import { create, type StateCreator } from 'zustand';
+import { persist } from 'zustand/middleware';
 import {
   BUILTIN_PRESETS,
   loadPresetFromUrl,
@@ -573,7 +574,32 @@ export const createBodySlideSlice: StateCreator<BodySlideState> = (set, get) => 
   },
 });
 
-export const useBodySlideStore = create<BodySlideState>(createBodySlideSlice);
+export const useBodySlideStore = create<BodySlideState>()(
+  persist(createBodySlideSlice, {
+    name: 'cc-kit-bodyslide-v1',
+    partialize: (state) => ({
+      userSliders: state.userSliders,
+      activePresetId: state.activePresetId,
+      activePresetData: state.activePresetData,
+      presetWeightSize: state.presetWeightSize,
+      savedSliders: state.savedSliders,
+      savedAnatomy: state.savedAnatomy,
+    }),
+    merge: (persisted, current) => {
+      const p = (persisted as Partial<BodySlideState> | undefined) ?? {};
+      const userSliders = p.userSliders ?? current.userSliders;
+      const { nudeSliders, clothedSliders, sliders } = computeDualSliders(userSliders);
+      return {
+        ...current,
+        ...p,
+        userSliders,
+        nudeSliders,
+        clothedSliders,
+        sliders,
+      };
+    },
+  }),
+);
 
 /** Re-export alias for convenience */
 export const useBodySlide = useBodySlideStore;
