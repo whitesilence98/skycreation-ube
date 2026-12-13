@@ -28,6 +28,7 @@ import { StudioLeftRail } from '@/components/hud/common/StudioLeftRail';
 import { StudioSettingsModal } from '@/components/hud/StudioSettingsModal';
 import { StudioRigInspector } from '@/components/hud/StudioRigInspector';
 import { GizmoTooltip } from '@/components/hud/GizmoTooltip';
+import { FpsCounter } from '@/components/hud/FpsCounter';
 import { editorCategory, CATEGORY_LABELS, type EditorCategory, type FaceSectionId } from '@/lib/faceControls';
 import { useCharacter, type StudioPage } from '@/lib/store';
 import { useStudioRigStore } from '@/lib/studioRigStore';
@@ -248,6 +249,7 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
   ];
 
   return <div className="creator-shell pointer-events-none absolute inset-0 z-10" data-outfit={category === 'outfit' ? 'true' : undefined} data-hair={category === 'hair' ? 'true' : undefined} data-makeup={category === 'styling' ? 'true' : undefined} data-face={category === 'face' ? 'true' : undefined} data-body={category === 'body' ? 'true' : undefined} data-preset={category === 'preset' ? 'true' : undefined} data-smart={smart ? 'true' : undefined}>
+    <FpsCounter />
     {!preview && !studioPropsMode && (
       <div className="fixed inset-y-0 left-0 w-[400px] bg-gradient-to-r from-surface/80 via-surface/25 to-transparent pointer-events-none z-0" />
     )}
