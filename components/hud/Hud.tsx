@@ -27,11 +27,16 @@ import { PoseExportStepPanel } from '@/components/hud/steps/PoseExportStepPanel'
 import { StudioLeftRail } from '@/components/hud/common/StudioLeftRail';
 import { StudioSettingsModal } from '@/components/hud/StudioSettingsModal';
 import { StudioRigInspector } from '@/components/hud/StudioRigInspector';
+import { GymHub } from '@/components/hud/GymHub';
+import { DialogueOverlay } from '@/components/hud/DialogueOverlay';
 import { GizmoTooltip } from '@/components/hud/GizmoTooltip';
 import { FpsCounter } from '@/components/hud/FpsCounter';
 import { editorCategory, CATEGORY_LABELS, type EditorCategory, type FaceSectionId } from '@/lib/faceControls';
 import { useCharacter, type StudioPage } from '@/lib/store';
+import { useScene } from '@/lib/sceneStore';
 import { useStudioRigStore } from '@/lib/studioRigStore';
+import { useGymStore } from '@/lib/gymStore';
+import { useDialogueStore } from '@/lib/dialogue/dialogueStore';
 import { endPhysiqueCompare, endPhysiqueEdit, redoPhysique, undoPhysique } from '@/lib/bodyslide/physiqueHistory';
 import type { Mo2Manifest } from '@/lib/head/faceTexture';
 import { exitWardrobe, navigateCategory } from '@/lib/editorNav';
@@ -41,6 +46,20 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
   const workspace = useCharacter(s => s.workspace);
   const preview = useCharacter(s => s.previewMode);
   const studioPropsMode = useStudioRigStore(s => s.editMode);
+  const walkMode = useGymStore(s => s.walkMode);
+  const dialogueActive = useDialogueStore(s => s.active);
+  const hideCreatorHud = preview || studioPropsMode || walkMode;
+
+  useEffect(() => {
+    if (!walkMode || dialogueActive) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        useGymStore.getState().setWalkMode(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [walkMode, dialogueActive]);
   const compare = useCharacter(s => s.faceCompareStart !== null);
   const toast = useCharacter(s => s.toast);
   const category = editorCategory(primary);
@@ -250,10 +269,10 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
 
   return <div className="creator-shell pointer-events-none absolute inset-0 z-10" data-outfit={category === 'outfit' ? 'true' : undefined} data-hair={category === 'hair' ? 'true' : undefined} data-makeup={category === 'styling' ? 'true' : undefined} data-face={category === 'face' ? 'true' : undefined} data-body={category === 'body' ? 'true' : undefined} data-preset={category === 'preset' ? 'true' : undefined} data-smart={smart ? 'true' : undefined}>
     <FpsCounter />
-    {!preview && !studioPropsMode && (
-      <div className="fixed inset-y-0 left-0 w-[400px] bg-gradient-to-r from-surface/80 via-surface/25 to-transparent pointer-events-none z-0" />
+    {!hideCreatorHud && (
+      <div className="fixed inset-y-0 left-0 w-[400px] bg-gradient-to-r from-surface/80 via-surface/25 to-transparent pointer-events-none z-0 transition-opacity duration-300" />
     )}
-    {!studioPropsMode && (
+    {!studioPropsMode && !walkMode && (
       <TopBar
         manifest={manifest}
         presetTab={presetTab}
@@ -266,16 +285,16 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
         onAppearanceClick={returnToAppearanceRoot}
       />
     )}
-    {!preview && !studioPropsMode && studioStep === 'preset' && <PresetStepPanel manifest={manifest} tab={presetTab} />}
-    {!preview && !studioPropsMode && studioStep === 'body' && (
+    {!hideCreatorHud && studioStep === 'preset' && <PresetStepPanel manifest={manifest} tab={presetTab} />}
+    {!hideCreatorHud && studioStep === 'body' && (
       <StudioLeftRail id="creator-editor" ariaLabel="Body editor">
         <div className="flex-1 overflow-y-auto scrollbar-none px-1 py-2">
           <BodyPanel />
         </div>
       </StudioLeftRail>
     )}
-    {!preview && !studioPropsMode && studioStep === 'export' && <PoseExportStepPanel manifest={manifest} activeSection={exportTab} />}
-    {!preview && !studioPropsMode && studioStep === 'customize' && <>
+    {!hideCreatorHud && studioStep === 'export' && <PoseExportStepPanel manifest={manifest} activeSection={exportTab} />}
+    {!hideCreatorHud && studioStep === 'customize' && <>
       {smart ? (
         <SmartCustomization />
       ) : (
@@ -314,14 +333,14 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
       {!smart && (category === 'hair' || category === 'styling' || category === 'face') && <ImportCustomizationDrawer isOpen={importDrawerOpen} onClose={() => setImportDrawerOpen(false)} />}
       <GizmoTooltip />
     </>}
-    {!preview && !smart && <ToolStrip />}
-    {!preview && !smart && !studioPropsMode && toolOpen && (workspace === 'settings' || workspace === 'hdr' || workspace === 'graphics' || workspace === 'camera') && (
+    {!hideCreatorHud && !smart && <ToolStrip />}
+    {!hideCreatorHud && !smart && toolOpen && (workspace === 'settings' || workspace === 'hdr' || workspace === 'graphics' || workspace === 'camera') && (
       <StudioSettingsModal
         initialWorkspace={workspace}
         onClose={closeTool}
       />
     )}
-    {!preview && !smart && !studioPropsMode && toolOpen && workspace !== 'settings' && workspace !== 'hdr' && workspace !== 'graphics' && workspace !== 'camera' && (
+    {!hideCreatorHud && !smart && toolOpen && workspace !== 'settings' && workspace !== 'hdr' && workspace !== 'graphics' && workspace !== 'camera' && (
       <aside
         ref={tools}
         className="fixed top-[68px] right-[60px] z-30 w-[288px] max-h-[calc(100vh-140px)] overflow-y-auto scrollbar-none rounded-md bg-surface-container-low/85 backdrop-blur-[18px] border border-outline-variant p-3 pointer-events-auto"
@@ -333,8 +352,22 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
         {workspace === 'assets' && <AssetPanel manifest={manifest} active onClose={closeTool} />}
       </aside>
     )}
-    {!preview && !smart && <StudioRigInspector />}
-    {!preview && !studioPropsMode && (studioStep === 'body' || studioStep === 'customize' || studioStep === 'export') && (
+    {!preview && !smart && !walkMode && <StudioRigInspector />}
+    {!preview && <GymHub />}
+    {!preview && <DialogueOverlay />}
+    {!preview && walkMode && !dialogueActive && (
+      <div className="pointer-events-auto fixed bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 rounded-sm border border-white/10 bg-[#16171d]/85 px-4 py-2 text-xs text-white/85 backdrop-blur-md shadow-lg">
+        <span>WASD Move · Shift Run · Click Equipment</span>
+        <button
+          type="button"
+          onClick={() => useGymStore.getState().setWalkMode(false)}
+          className="min-h-[28px] rounded-sm bg-white/10 hover:bg-[#dfba73]/25 px-2.5 text-[11px] font-medium text-[#eac87f] transition-colors cursor-pointer"
+        >
+          Esc · Exit Walk
+        </button>
+      </div>
+    )}
+    {!hideCreatorHud && (studioStep === 'body' || studioStep === 'customize' || studioStep === 'export') && (
       <Footer manifest={manifest} onToggleCustomizationDrawer={() => setImportDrawerOpen(v => !v)} />
     )}
     {toast && <div role="status" aria-live="polite" className="creator-toast">{toast}</div>}

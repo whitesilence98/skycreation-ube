@@ -11,12 +11,44 @@ import {
   type StudioInteractType,
   type StudioItemState,
 } from '@/lib/studioRigStore';
+import { useGymStore, type GymStation } from '@/lib/gymStore';
+import { sceneTransient } from '@/lib/sceneStore';
+import { useGymAudio } from '@/lib/audio/useGymAudio';
+import { audioManager } from '@/lib/audio/audioManager';
+import { GymPhysics, GymStaticColliders } from '@/components/scene/GymPhysics';
+import { GymWalkController } from '@/components/scene/GymWalkController';
+import { createGymNpcManager } from '@/lib/npc/npcManager';
+import { useDialogueStore } from '@/lib/dialogue/dialogueStore';
+
+import type { GlbAnimationCategory, GlbAnimationMeta } from '@/lib/animations/authoredAnimation';
+
+function pickLocomotionClip(
+  clips: GlbAnimationMeta[],
+  preferred: GlbAnimationCategory[],
+): string | null {
+  for (const cat of preferred) {
+    const match = clips.find((c) => c.category === cat);
+    if (match) return match.id;
+  }
+  return null;
+}
+
+function applyLocomotionAnim(state: 'idle' | 'walk' | 'run'): void {
+  const s = useCharacter.getState();
+  const clips = s.availableAnimations;
+  const preferred: GlbAnimationCategory[] =
+    state === 'run' ? ['run', 'walk', 'idle'] : state === 'walk' ? ['walk', 'run', 'idle'] : ['idle'];
+  const clipId = pickLocomotionClip(clips, preferred);
+  if (clipId && (s.animationId !== clipId || !s.animationPlaying)) {
+    s.setAnimationId(clipId);
+    s.setAnimationPlaying(true);
+  }
+}
 
 const STUDIO_RIG_URL = '/assets/stage/studio.glb';
+const GYM_STAGE_URL = '/assets/stage/gym.glb';
 
-/** Shared across every effect run so THREE.Cache (lib/threeCache.ts) is
- *  actually hit instead of each run paying its own decode. */
-const sharedTextureLoader = new THREE.TextureLoader();
+import { sharedTextureLoader } from '@/lib/threeCache';
 
 /** Character foot level: matches LYRA's rest-pose foot level (-1.5545m). */
 const FLOOR_Y = -1.5545;
@@ -134,6 +166,10 @@ function StudioRigStage() {
   const registerItems = useStudioRigStore((s) => s.registerItems);
   const selectItem = useStudioRigStore((s) => s.selectItem);
   const toggleVisible = useStudioRigStore((s) => s.toggleVisible);
+  const walkMode = useGymStore((s) => s.walkMode);
+  const studioGroupRef = useRef<THREE.Group>(null);
+  const studioWalkPosRef = useRef<[number, number, number]>([0, 0, 0]);
+  const studioLastWalkPosRef = useRef<[number, number, number]>([0, 0, 0]);
 
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [focusMarkers, setFocusMarkers] = useState<
@@ -435,8 +471,9 @@ function StudioRigStage() {
   const floorColor = floorState ? floorState.color : '#8a8d94';
   const reflectionStrength = Math.max(0, (1 - floorRoughness) * 1.6 * floorReflection);
 
+  // Keep Photo Studio stationary when RoomCharacterController drives LYRA directly
   return (
-    <group>
+    <group ref={studioGroupRef} name="StudioRigStage">
       <primitive
         object={cloned}
         position={[0, FLOOR_Y, 0]}
@@ -543,7 +580,240 @@ function StudioRigStage() {
   );
 }
 
-export function BackgroundStage(_props: BackgroundStageProps) {
+function findStationOrDoor(obj: THREE.Object3D | null): { type: 'station'; id: string } | { type: 'door' } | null {
+  let cur: THREE.Object3D | null = obj;
+  while (cur) {
+    if (cur.name === 'PROP_Door' || cur.userData?.doorHinge) return { type: 'door' };
+    if (typeof cur.userData?.stationId === 'string') return { type: 'station', id: cur.userData.stationId };
+    cur = cur.parent;
+  }
+  return null;
+}
+
+const STATION_ORDER = ['door_spawn', 'workout', 'treadmill', 'bike', 'yoga_mat', 'dumbbells'];
+
+const STATION_POSE_MAP: Record<string, string> = {
+  door_spawn: 'idle',
+  workout: 'workout1',
+  treadmill: 'run',
+  bike: 'idle',
+  yoga_mat: 'workout_crouch1',
+  dumbbells: 'workout2',
+};
+
+/** Roaming Yuka-steered Gym Trainer NPC; clicking opens Inkjs DialogueOverlay. */
+function GymTrainerNpc() {
+  const npcRef = useRef<THREE.Group>(null);
+  const manager = useMemo(() => createGymNpcManager(), []);
+  const [hovered, setHovered] = useState(false);
+
+  useEffect(() => {
+    if (!hovered) return;
+    document.body.style.cursor = 'pointer';
+    return () => {
+      document.body.style.cursor = '';
+    };
+  }, [hovered]);
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.1);
+    manager.update(dt);
+    const t = manager.getNpcTransform('trainer_01');
+    if (t && npcRef.current) {
+      npcRef.current.position.set(t.position[0], t.position[1], t.position[2]);
+      npcRef.current.rotation.y = t.rotationY;
+    }
+  });
+
+  return (
+    <group
+      ref={npcRef}
+      name="NPC_GymTrainer"
+      onClick={(e) => {
+        e.stopPropagation();
+        audioManager.playSfx('ui_click');
+        useDialogueStore.getState().startDialogue('Gym Trainer');
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        setHovered(true);
+      }}
+      onPointerOut={() => setHovered(false)}
+    >
+      {/* Stylized trainer beacon + silhouette */}
+      <mesh position={[0, 0.9, 0]} castShadow>
+        <capsuleGeometry args={[0.18, 0.95, 8, 16]} />
+        <meshStandardMaterial
+          color={hovered ? '#eac87f' : '#2c2e38'}
+          emissive={hovered ? '#dfba73' : '#181a22'}
+          emissiveIntensity={hovered ? 0.45 : 0.15}
+          roughness={0.45}
+          metalness={0.25}
+        />
+      </mesh>
+      <mesh position={[0, 1.62, 0]} castShadow>
+        <sphereGeometry args={[0.14, 16, 16]} />
+        <meshStandardMaterial color={hovered ? '#f5dca4' : '#d6b69e'} roughness={0.5} />
+      </mesh>
+      <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.24, 0.31, 24]} />
+        <meshBasicMaterial color="#dfba73" transparent opacity={hovered ? 0.9 : 0.45} side={THREE.DoubleSide} />
+      </mesh>
+    </group>
+  );
+}
+
+function GymStage() {
+  const { scene: gym } = useGLTF(GYM_STAGE_URL);
+  const cloned = useMemo(() => gym.clone(true), [gym]);
+  const registerStations = useGymStore((s) => s.registerStations);
+  const setActiveStation = useGymStore((s) => s.setActiveStation);
+  const toggleDoor = useGymStore((s) => s.toggleDoor);
+
+  const stageGroupRef = useRef<THREE.Group>(null);
+  const doorRef = useRef<THREE.Object3D | null>(null);
+  const walkPosRef = useRef<[number, number, number]>([0, 0, 0]);
+  const lastWalkPosRef = useRef<[number, number, number]>([0, 0, 0]);
+  const walkMode = useGymStore((s) => s.walkMode);
+  const [hovered, setHovered] = useState(false);
+
+  useGymAudio(true);
+
+  // Auto-play matching workout animation when selecting a gym station
+  useEffect(() => {
+    return useGymStore.subscribe(
+      (s) => s.activeStationId,
+      (stationId) => {
+        const animId = STATION_POSE_MAP[stationId];
+        if (!animId) return;
+        const char = useCharacter.getState();
+        if (animId === 'idle' || animId === 'run' || animId === 'walk') {
+          applyLocomotionAnim(animId);
+        } else {
+          char.setAnimationId(animId);
+          char.setAnimationPlaying(true);
+        }
+      },
+    );
+  }, []);
+
+  useEffect(() => {
+    if (!hovered) return;
+    document.body.style.cursor = 'pointer';
+    return () => {
+      document.body.style.cursor = '';
+    };
+  }, [hovered]);
+
+  useEffect(() => {
+    cloned.updateMatrixWorld(true);
+    const found: GymStation[] = [];
+    const seen = new Set<string>();
+    const pos = new THREE.Vector3();
+    const quat = new THREE.Quaternion();
+    const euler = new THREE.Euler(0, 0, 0, 'YXZ');
+
+    cloned.traverse((o) => {
+      if (o instanceof THREE.Light) {
+        o.visible = false;
+      }
+      if (o.name === 'PROP_Door' || o.userData?.doorHinge) {
+        doorRef.current = o;
+      }
+      if (o.userData?.interactType === 'station' && typeof o.userData.stationId === 'string') {
+        const id = o.userData.stationId;
+        if (seen.has(id)) return;
+        seen.add(id);
+        o.getWorldPosition(pos);
+        cloned.worldToLocal(pos);
+        o.getWorldQuaternion(quat);
+        euler.setFromQuaternion(quat, 'YXZ');
+        found.push({
+          id,
+          label: typeof o.userData.label === 'string' ? o.userData.label : o.name,
+          position: [pos.x, pos.y, pos.z],
+          rotationY: euler.y,
+        });
+      }
+    });
+
+    found.sort((a, b) => {
+      const ia = STATION_ORDER.indexOf(a.id);
+      const ib = STATION_ORDER.indexOf(b.id);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
+    registerStations(found);
+  }, [cloned, registerStations]);
+
+  // Smoothly glide the gym so the active equipment anchor (or live WASD walk position)
+  // sits under LYRA at (0, FLOOR_Y, 0), and animate PROP_Door open/closed with zero React re-renders.
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.1);
+    const k = 1 - Math.exp(-8 * dt);
+    const { doorOpen, stations, activeStationId, walkMode: walking } = useGymStore.getState();
+
+    if (doorRef.current) {
+      const targetAngle = doorOpen ? THREE.MathUtils.degToRad(65) : 0;
+      doorRef.current.rotation.y = THREE.MathUtils.lerp(doorRef.current.rotation.y, targetAngle, k);
+      sceneTransient.doorAngleRad = doorRef.current.rotation.y;
+    }
+
+    if (stageGroupRef.current && !walking) {
+      const activeStation = stations.find((s) => s.id === activeStationId) ?? stations[0];
+      if (activeStation) {
+        const tx = -activeStation.position[0];
+        const ty = FLOOR_Y - activeStation.position[1];
+        const tz = -activeStation.position[2];
+        stageGroupRef.current.position.x = THREE.MathUtils.lerp(stageGroupRef.current.position.x, tx, k);
+        stageGroupRef.current.position.y = THREE.MathUtils.lerp(stageGroupRef.current.position.y, ty, k);
+        stageGroupRef.current.position.z = THREE.MathUtils.lerp(stageGroupRef.current.position.z, tz, k);
+      }
+      sceneTransient.stageOffset[0] = stageGroupRef.current.position.x;
+      sceneTransient.stageOffset[1] = stageGroupRef.current.position.y;
+      sceneTransient.stageOffset[2] = stageGroupRef.current.position.z;
+    }
+  });
+
+  const handleClick = useCallback(
+    (e: ThreeEvent<MouseEvent>) => {
+      const hit = findStationOrDoor(e.object);
+      if (!hit) return;
+      e.stopPropagation();
+      if (hit.type === 'door') {
+        toggleDoor();
+      } else {
+        setActiveStation(hit.id);
+      }
+    },
+    [setActiveStation, toggleDoor],
+  );
+
+  const handlePointerMove = useCallback((e: ThreeEvent<PointerEvent>) => {
+    const hit = findStationOrDoor(e.object);
+    setHovered(Boolean(hit));
+  }, []);
+
+  const handlePointerOut = useCallback(() => setHovered(false), []);
+
+  return (
+    <GymPhysics enabled={false}>
+      <GymStaticColliders floorY={FLOOR_Y} />
+      <group
+        ref={stageGroupRef}
+        name="GymStage"
+        position={[0, FLOOR_Y, 0]}
+        onClick={handleClick}
+        onPointerMove={handlePointerMove}
+        onPointerOut={handlePointerOut}
+      >
+        <primitive object={cloned} />
+        <GymTrainerNpc />
+      </group>
+    </GymPhysics>
+  );
+}
+
+export function BackgroundStage({ mode }: BackgroundStageProps) {
   const { scene } = useThree();
 
   useEffect(() => {
@@ -556,7 +826,7 @@ export function BackgroundStage(_props: BackgroundStageProps) {
 
   return (
     <Suspense fallback={<StudioPool />}>
-      <StudioRigStage />
+      {mode === 'gym' ? <GymStage /> : <StudioRigStage />}
     </Suspense>
   );
 }

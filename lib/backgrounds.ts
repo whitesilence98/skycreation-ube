@@ -7,6 +7,7 @@
 
 export const BACKGROUND_MODES = [
   'studio-rig',
+  'gym',
 ] as const;
 
 export type BackgroundMode = (typeof BACKGROUND_MODES)[number];
@@ -26,5 +27,12 @@ export const BACKGROUND_PRESETS: readonly BackgroundPresetSpec[] = [
     sub: 'DEFAULT',
     description: 'Interactive softbox-and-backdrop photo studio rig (AO-baked GLB)',
     swatch: 'linear-gradient(135deg, #3a3528 0%, #121110 100%)',
+  },
+  {
+    id: 'gym',
+    label: 'Workout Gym',
+    sub: 'INTERACTIVE',
+    description: 'Interactive fitness studio with clickable equipment stations and animated door',
+    swatch: 'linear-gradient(135deg, #5e4736 0%, #1d1a18 100%)',
   },
 ] as const;

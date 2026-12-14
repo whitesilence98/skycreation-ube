@@ -59,7 +59,10 @@
     "@react-three/drei": "10.7.9",
     "@react-three/fiber": "9.8.2",
     "@react-three/postprocessing": "3.2.2",
+    "@react-three/rapier": "^2.2.0",
     "camera-controls": "^3.1.2",
+    "howler": "^2.2.4",
+    "inkjs": "^2.4.0",
     "next": "16.4.6",
     "postprocessing": "6.39.6",
     "react": "19.3.1",
@@ -67,10 +70,12 @@
     "three": "0.187.0",
     "wiggle": "^0.0.17",
     "xstate": "^5.33.5",
+    "yuka": "^0.7.8",
     "zustand": "5.0.16"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.4",
+    "@types/howler": "^2.2.13",
     "@types/node": "24.10.1",
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",

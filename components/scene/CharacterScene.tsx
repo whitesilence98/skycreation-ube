@@ -32,7 +32,9 @@ import { HeadModel, type SceneHandles } from '@/components/scene/HeadModel';
 import { EnbEffect } from '@/components/scene/EnbEffect';
 import { ReShadeEffect } from '@/components/scene/ReShadeEffect';
 import { GradeEffect } from '@/components/scene/GradeEffect';
-import { BackgroundStage } from '@/components/scene/BackgroundStage';
+import { Room } from '@/components/scene/Room';
+import { sceneTransient } from '@/lib/sceneStore';
+import { useGymStore } from '@/lib/gymStore';
 import type { BackgroundMode } from '@/lib/backgrounds';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader.js';
@@ -59,6 +61,7 @@ import { usePresetUiStore } from '@/lib/presets/presetUiStore';
 import { useScene } from '@/lib/sceneStore';
 import { RoomCameraRig } from '@/components/scene/RoomCameraRig';
 import { PlaceholderRoom } from '@/components/scene/PlaceholderRoom';
+import { RoomCharacterController } from '@/components/scene/RoomCharacterController';
 import type { Mo2Manifest } from '@/lib/head/faceTexture';
 import { GlbExportBridge } from '@/lib/exportGlb';
 import { PresetCaptureBridge } from '@/components/scene/PresetCaptureBridge';
@@ -750,35 +753,37 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
 
   const isBody = bodyFraming;
   const packMode = manifest?.sourceLayout === 'pack';
-  const activeRoomId = useScene((s) => s.activeRoomId);
-
-  if (activeRoomId) {
-    // Room navigation mode: separate camera rig + placeholder scene, entirely
-    // apart from the character-creator studio tree below. See
-    // docs/ (room-camera plan) for why these two trees never mix.
-    return (
-      <>
-        <RoomCameraRig />
-        <PlaceholderRoom />
-      </>
-    );
-  }
+  const walkMode = useGymStore((s) => s.walkMode);
+  const roomPlayerPosRef = useRef(new THREE.Vector3());
 
   return (
     <>
-      <BackgroundStage mode={stageMode} customUrl={customBackgroundUrl} />
-      <CameraRig bodyFraming={bodyFraming} packMode={packMode} />
-      <PipelineRig dof={dof} packMode={packMode} />
-      <FocusModeRig
-        active={isPropsMode && isFocusActive}
-        baseBloom={fx.bloom}
-        baseVignette={fx.vignette}
-        hueRef={focusHueRef}
-        bcRef={focusBCRef}
-        vigRef={focusVigRef}
-        bloomRef={focusBloomRef}
-      />
-      <FocusPlayerOverlay active={isPropsMode && isFocusActive} characterGroupRef={characterGroupRef} />
+      <Room id={stageMode} customUrl={customBackgroundUrl} />
+      {walkMode ? (
+        <>
+          <RoomCameraRig followTargetRef={roomPlayerPosRef} />
+          <RoomCharacterController
+            characterGroupRef={characterGroupRef}
+            playerPosRef={roomPlayerPosRef}
+            groundY={0}
+          />
+        </>
+      ) : (
+        <>
+          <CameraRig bodyFraming={bodyFraming} packMode={packMode} />
+          <PipelineRig dof={dof} packMode={packMode} />
+          <FocusModeRig
+            active={isPropsMode && isFocusActive}
+            baseBloom={fx.bloom}
+            baseVignette={fx.vignette}
+            hueRef={focusHueRef}
+            bcRef={focusBCRef}
+            vigRef={focusVigRef}
+            bloomRef={focusBloomRef}
+          />
+          <FocusPlayerOverlay active={isPropsMode && isFocusActive} characterGroupRef={characterGroupRef} />
+        </>
+      )}
       <StatsProbe />
 
       {/* Key from screen-right, fill from screen-left — the reference's cheeks
@@ -792,48 +797,50 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
           cool fill three stops down, a rim to separate the hair, and a low
           ambient so the shadows keep shape. The environment map carries the
           specular. */}
-      <ambientLight intensity={0.75 * (1 + grade.ambient / 10)} color="#fff2e6" />
-      {/* The key is the one shadow caster. A directional light's shadow camera
-          is an orthographic box around its target, calibrated for both tight
-          head framing and full-body silhouette framing. */}
-      <directionalLight
-        ref={keyLightRef}
-        position={dirs.key}
-        intensity={2.8 * lighting.intensity}
-        color={lighting.keyColor}
-        castShadow={shadowSpec.enabled}
-        shadow-mapSize={[shadowSpec.mapSize, shadowSpec.mapSize]}
-        shadow-camera-left={isBody ? -1.1 : -0.55}
-        shadow-camera-right={isBody ? 1.1 : 0.55}
-        shadow-camera-top={isBody ? 0.95 : 0.75}
-        shadow-camera-bottom={isBody ? -1.65 : -0.75}
-        shadow-camera-near={0.1}
-        shadow-camera-far={isBody ? 6.0 : 3.0}
-        shadow-bias={-0.0003}
-        shadow-normalBias={0.012}
-      />
-      <directionalLight position={dirs.fill} intensity={1.35 * lighting.fill * lighting.intensity} color={postFxParams.fillColor} />
-      <directionalLight position={dirs.rim} intensity={1.4 * lighting.rim * lighting.intensity} color={postFxParams.rimColor} />
-      <directionalLight position={dirs.bounce} intensity={0.85 * lighting.intensity} color={postFxParams.bounceColor} />
+      <group name="CharacterStudioLights" visible={stageMode !== 'gym'}>
+        <ambientLight intensity={0.75 * (1 + grade.ambient / 10)} color="#fff2e6" />
+        {/* The key is the one shadow caster. A directional light's shadow camera
+            is an orthographic box around its target, calibrated for both tight
+            head framing and full-body silhouette framing. */}
+        <directionalLight
+          ref={keyLightRef}
+          position={dirs.key}
+          intensity={2.8 * lighting.intensity}
+          color={lighting.keyColor}
+          castShadow={shadowSpec.enabled}
+          shadow-mapSize={[shadowSpec.mapSize, shadowSpec.mapSize]}
+          shadow-camera-left={isBody ? -1.1 : -0.55}
+          shadow-camera-right={isBody ? 1.1 : 0.55}
+          shadow-camera-top={isBody ? 0.95 : 0.75}
+          shadow-camera-bottom={isBody ? -1.65 : -0.75}
+          shadow-camera-near={0.1}
+          shadow-camera-far={isBody ? 6.0 : 3.0}
+          shadow-bias={-0.0003}
+          shadow-normalBias={0.012}
+        />
+        <directionalLight position={dirs.fill} intensity={1.35 * lighting.fill * lighting.intensity} color={postFxParams.fillColor} />
+        <directionalLight position={dirs.rim} intensity={1.4 * lighting.rim * lighting.intensity} color={postFxParams.rimColor} />
+        <directionalLight position={dirs.bounce} intensity={0.85 * lighting.intensity} color={postFxParams.bounceColor} />
 
-      {/* A white point source in front of the face, at eye height, 0.24 m off
-          the nose (the head's front surface is at z ≈ +0.11). The directionals
-          above are all directional — parallel rays that ignore distance, so
-          they shade the whole body evenly. This one falls off, so it lifts the
-          eyes, nose and cheeks while the neck and shoulders stay with the
-          key/fill and the rim keeps the jaw edge.
+        {/* A white point source in front of the face, at eye height, 0.24 m off
+            the nose (the head's front surface is at z ≈ +0.11). The directionals
+            above are all directional — parallel rays that ignore distance, so
+            they shade the whole body evenly. This one falls off, so it lifts the
+            eyes, nose and cheeks while the neck and shoulders stay with the
+            key/fill and the rim keeps the jaw edge.
 
-          Intensity is candela under three's physical units: irradiance is
-          intensity / distance², so 0.14 cd at 0.24 m ≈ 2.4, roughly the key's
-          strength at the face. Measured, not guessed: 0.035 changed the cheek
-          by +7/255 and was invisible; 0.5 changed it by +56 and flattened the
-          freckles out of the skin. 0.14 gives +23 and keeps the texture.
+            Intensity is candela under three's physical units: irradiance is
+            intensity / distance², so 0.14 cd at 0.24 m ≈ 2.4, roughly the key's
+            strength at the face. Measured, not guessed: 0.035 changed the cheek
+            by +7/255 and was invisible; 0.5 changed it by +56 and flattened the
+            freckles out of the skin. 0.14 gives +23 and keeps the texture.
 
-          Offset to screen-right (x +0.06) so it reinforces the key's side
-          rather than cancelling it — centred, it pulled the lit and shadow
-          cheek within 2/255 of each other and the face went symmetrical.
-          `distance={0}` means no cutoff: the falloff is the shaping. */}
-      <pointLight position={[0.05, 0.05, 0.38]} intensity={0.38 * lighting.intensity} color="#ffffff" distance={0} decay={2} />
+            Offset to screen-right (x +0.06) so it reinforces the key's side
+            rather than cancelling it — centred, it pulled the lit and shadow
+            cheek within 2/255 of each other and the face went symmetrical.
+            `distance={0}` means no cutoff: the falloff is the shaping. */}
+        <pointLight position={[0.05, 0.05, 0.38]} intensity={0.38 * lighting.intensity} color="#ffffff" distance={0} decay={2} />
+      </group>
 
 
 
@@ -979,6 +986,22 @@ function DevRoomToggle() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+  return null;
+}
+
+/** Smoothly rotates LYRA toward camera-relative WASD facing in Walk Mode, and returns to 0 on exit. */
+function WalkFacingRig({ characterGroupRef }: { characterGroupRef: React.RefObject<THREE.Group | null> }) {
+  useFrame((_, delta) => {
+    const grp = characterGroupRef.current;
+    if (!grp) return;
+    const walking = useGymStore.getState().walkMode;
+    const targetYaw = walking ? sceneTransient.walkYaw : 0;
+    let diff = targetYaw - grp.rotation.y;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    const k = 1 - Math.exp(-12 * Math.min(delta, 0.1));
+    grp.rotation.y += diff * k;
+  });
   return null;
 }
 

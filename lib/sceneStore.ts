@@ -13,15 +13,49 @@
  * `RoomState` and actions when the first room is actually built.
  */
 import { create } from 'zustand';
+import { subscribeWithSelector } from 'zustand/middleware';
+import type { BackgroundMode } from '@/lib/backgrounds';
 
-export type RoomId = string;
+export type RoomId = BackgroundMode | (string & {});
+
+/**
+ * High-frequency per-frame values read/written directly inside R3F `useFrame`
+ * loops without triggering React re-renders.
+ */
+export interface SceneTransient {
+  cameraBlend: number;
+  doorAngleRad: number;
+  walkYaw: number;
+  locomotion: 'idle' | 'walk' | 'run';
+  stageOffset: [number, number, number];
+}
+
+export const sceneTransient: SceneTransient = {
+  cameraBlend: 0,
+  doorAngleRad: 0,
+  walkYaw: 0,
+  locomotion: 'idle',
+  stageOffset: [0, 0, 0],
+};
+
+export function resetSceneTransient(): void {
+  sceneTransient.cameraBlend = 0;
+  sceneTransient.doorAngleRad = 0;
+  sceneTransient.walkYaw = 0;
+  sceneTransient.locomotion = 'idle';
+  sceneTransient.stageOffset[0] = 0;
+  sceneTransient.stageOffset[1] = 0;
+  sceneTransient.stageOffset[2] = 0;
+}
 
 export interface SceneState {
   activeRoomId: RoomId | null;
   setActiveRoom: (id: RoomId | null) => void;
 }
 
-export const useScene = create<SceneState>((set) => ({
-  activeRoomId: null,
-  setActiveRoom: (id) => set({ activeRoomId: id }),
-}));
+export const useScene = create<SceneState>()(
+  subscribeWithSelector((set) => ({
+    activeRoomId: null,
+    setActiveRoom: (id) => set({ activeRoomId: id }),
+  })),
+);
