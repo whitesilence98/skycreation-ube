@@ -27,6 +27,11 @@ export type MaterialRole = 'skin' | 'hair' | 'clothing' | 'accessory';
 
 const MATERIAL_ROLES: readonly MaterialRole[] = ['skin', 'hair', 'clothing', 'accessory'];
 
+/** Shared across every effect run so THREE.Cache (lib/threeCache.ts) is
+ *  actually hit instead of each run paying its own decode. */
+const sharedTextureLoader = new THREE.TextureLoader();
+sharedTextureLoader.setCrossOrigin('anonymous');
+
 /**
  * One bone of a pack mesh's embedded skeleton, in NIF space.
  *
@@ -507,8 +512,7 @@ export function useMaterialTexture(
     let cancelled = false;
     setState('pending');
     const prevTex = material[slot];
-    const loader = new THREE.TextureLoader();
-    loader.setCrossOrigin('anonymous');
+    const loader = sharedTextureLoader;
     const tex = loader.load(
       src,
       () => {

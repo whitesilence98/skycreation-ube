@@ -15,6 +15,11 @@ import { HAIR_ALPHA_CUTOFF, hairMaterialState, hairRoughness } from '@/lib/hair/
 import { applyFabricPbr } from '@/components/scene/fabricPbr';
 import type { HairSettings } from '@/lib/hair/settings';
 
+/** Shared across every mount/effect run so THREE.Cache (lib/threeCache.ts)
+ *  actually gets reused instead of each instance paying its own decode. */
+const sharedTextureLoader = new THREE.TextureLoader();
+sharedTextureLoader.setCrossOrigin('anonymous');
+
 /**
  * Renders one authored hair/outfit mesh with its per-shape materials.
  *
@@ -230,8 +235,7 @@ export function AuthoredPart({
   }, [standardMaterials]);
 
   useEffect(() => {
-    const loader = new THREE.TextureLoader();
-    loader.setCrossOrigin('anonymous');
+    const loader = sharedTextureLoader;
     let cancelled = false;
 
     /** Release whatever this run attached to a slot. */

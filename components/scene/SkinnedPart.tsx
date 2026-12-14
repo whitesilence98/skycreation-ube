@@ -21,6 +21,11 @@ import {
   type AutoRigResult,
 } from '@/lib/character/autoRig';
 
+/** Shared across every mount/effect run so THREE.Cache (lib/threeCache.ts)
+ *  actually gets reused instead of each instance paying its own decode. */
+const sharedTextureLoader = new THREE.TextureLoader();
+sharedTextureLoader.setCrossOrigin('anonymous');
+
 /**
  * Renders one authored pack mesh, skinned to the character's shared skeleton.
  *
@@ -475,8 +480,7 @@ export function SkinnedPart({
   }, [standardMaterials]);
 
   useEffect(() => {
-    const loader = new THREE.TextureLoader();
-    loader.setCrossOrigin('anonymous');
+    const loader = sharedTextureLoader;
     let cancelled = false;
 
     /** Release whatever this run attached to a slot. */

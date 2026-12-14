@@ -14,6 +14,10 @@ import {
 
 const STUDIO_RIG_URL = '/assets/stage/studio.glb';
 
+/** Shared across every effect run so THREE.Cache (lib/threeCache.ts) is
+ *  actually hit instead of each run paying its own decode. */
+const sharedTextureLoader = new THREE.TextureLoader();
+
 /** Character foot level: matches LYRA's rest-pose foot level (-1.5545m). */
 const FLOOR_Y = -1.5545;
 
@@ -224,7 +228,7 @@ function StudioRigStage() {
 
   // 2. Apply live visibility, light emitter params, surface colors/textures, and selection highlight
   useEffect(() => {
-    const loader = new THREE.TextureLoader();
+    const loader = sharedTextureLoader;
     for (const [id, rootObj] of rootMapRef.current.entries()) {
       const state = items[id];
       if (!state) continue;

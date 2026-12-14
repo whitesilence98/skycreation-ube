@@ -22,6 +22,10 @@ export const GLB_EYE_URLS = {
 
 const REIKO_BUMP_URL = '/assets/eyes/reiko/g8f-eye-bump.webp';
 
+/** Shared across every effect run so THREE.Cache (lib/threeCache.ts) is
+ *  actually hit instead of each run paying its own decode. */
+const sharedTextureLoader = new THREE.TextureLoader();
+
 /** Blender-baked Lost Judgment eye maps (scripts/build_reiko_eye_textures.cjs). */
 const REIKO_EYE_MAPS = {
   albedo: '/assets/eyes/reiko/reiko-eye-albedo.webp',
@@ -342,7 +346,7 @@ ${shader.fragmentShader}`;
   useEffect(() => {
     if (!isReiko || rig.scleraMats.some((m) => m === rig.irisMatL)) return;
     let cancelled = false;
-    const loader = new THREE.TextureLoader();
+    const loader = sharedTextureLoader;
     loader.load(REIKO_BUMP_URL, (tex) => {
       if (cancelled) {
         tex.dispose();
@@ -379,7 +383,7 @@ ${shader.fragmentShader}`;
     );
     if (!isReiko || eyeMats.length === 0) return;
     let cancelled = false;
-    const loader = new THREE.TextureLoader();
+    const loader = sharedTextureLoader;
     const load = (url: string, srgb: boolean) =>
       new Promise<THREE.Texture>((resolve, reject) => {
         loader.load(
@@ -437,7 +441,7 @@ ${shader.fragmentShader}`;
   useEffect(() => {
     if (isReiko) return;
     let cancelled = false;
-    const loader = new THREE.TextureLoader();
+    const loader = sharedTextureLoader;
     loader.load(
       patternUrl,
       (tex) => {

@@ -1,5 +1,6 @@
 'use client';
 
+import '@/lib/threeCache';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
@@ -55,6 +56,9 @@ import { useViewState } from '@/lib/viewState';
 import { useCharacter, type ToneMappingId } from '@/lib/store';
 import { useStudioRigStore } from '@/lib/studioRigStore';
 import { usePresetUiStore } from '@/lib/presets/presetUiStore';
+import { useScene } from '@/lib/sceneStore';
+import { RoomCameraRig } from '@/components/scene/RoomCameraRig';
+import { PlaceholderRoom } from '@/components/scene/PlaceholderRoom';
 import type { Mo2Manifest } from '@/lib/head/faceTexture';
 import { GlbExportBridge } from '@/lib/exportGlb';
 import { PresetCaptureBridge } from '@/components/scene/PresetCaptureBridge';
@@ -746,6 +750,19 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
 
   const isBody = bodyFraming;
   const packMode = manifest?.sourceLayout === 'pack';
+  const activeRoomId = useScene((s) => s.activeRoomId);
+
+  if (activeRoomId) {
+    // Room navigation mode: separate camera rig + placeholder scene, entirely
+    // apart from the character-creator studio tree below. See
+    // docs/ (room-camera plan) for why these two trees never mix.
+    return (
+      <>
+        <RoomCameraRig />
+        <PlaceholderRoom />
+      </>
+    );
+  }
 
   return (
     <>
@@ -946,9 +963,30 @@ function createCustomRenderer(canvas: HTMLCanvasElement): THREE.WebGLRenderer {
   }
 }
 
+/** Dev-only: no "enter room" UI exists yet, so `0` toggles the placeholder
+ *  room on/off for manual verification. Remove once a real room-entry
+ *  feature sets `useScene.activeRoomId` itself. */
+function DevRoomToggle() {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target;
+      if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (e.key !== '0') return;
+      const { activeRoomId, setActiveRoom } = useScene.getState();
+      setActiveRoom(activeRoomId ? null : 'placeholder-room');
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+  return null;
+}
+
 export function CharacterScene({ manifest, onAssetsReady, onIssue, backgroundModeOverride }: CharacterSceneProps) {
   return (
-    <Canvas
+    <>
+      <DevRoomToggle />
+      <Canvas
       frameloop="never"
       dpr={[1, 1.5]}
       /* One shadow-casting key light (see the light block above). This is the
@@ -980,5 +1018,6 @@ export function CharacterScene({ manifest, onAssetsReady, onIssue, backgroundMod
         backgroundModeOverride={backgroundModeOverride}
       />
     </Canvas>
+    </>
   );
 }
