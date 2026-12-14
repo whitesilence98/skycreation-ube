@@ -46,3 +46,23 @@ See [references/blender_rigging_scripts.py](./references/blender_rigging_scripts
 - `clean_non_deforming_bones()`: Removes or hides dummy collision bones with zero vertex weights.
 - `set_clean_armature_display()`: Sets armature display to Wire/Stick and enables In Front.
 - `normalize_all_vertex_groups()`: Normalizes all vertex weights to 1.0 and cleans tiny weights (< 0.001).
+
+
+## HKX Preview & Hand Retargeting Note (`workout_XP32.blend`)
+- **Never bind `FemaleBodyVanilla` directly to `Workout_Preview_Rig`**: `FemaleBodyVanilla` is skinned to `Armature` (longer/differently-positioned finger bones + 90° rotated local axes), while `Workout_Preview_Rig` uses vanilla Skyrim `skeleton_female.hkx` finger rest positions (5–6 cm offset from `FemaleBodyVanilla`'s knuckles). Direct binding shears/shatters the fingers whenever wrists or fingers rotate.
+- **Permanent preview fix**: Play all `.hkx` actions (`hkx_*`) on `Workout_Preview_Rig`, and bind `FemaleBodyVanilla` to **`Preview_Rig_Match`** (exact rest pose of `Armature`'s 93 deform bones), driven live by `Workout_Preview_Rig` via rest-matched `PVH_*` child helper bones (`COPY_ROTATION` WORLD→WORLD + root `COPY_LOCATION`). Wired into `anim_switcher_ui.py` for all `WORKOUT` and `CROUCH` clips.
+
+## Porting `.hkx` Clips to the Premade `Armature` Control Rig (`ctrl_*` @ 60fps)
+When converting a 30fps `hkx_*` action on `Workout_Preview_Rig` to a 60fps `ctrl_*` action on `Armature` (`f_dst = (f_src - 1) * 2`):
+1. **Arm IK Chain (`IK_Forearm_L/R`, `IK_Elbow_L/R`, `IK_Hand_L/R`) — Constraint-Space Solve**:
+   - **Gotcha**: `IK_Forearm_L/R` has a `Child Of Spine` constraint (`NPC Spine2 [Spn2]`, `influence = 1.0`). Never key its location in raw world/armature space—doing so double-applies spine motion and makes the arms swing wildly.
+   - **Exact Solve**: On each frame, zero the bone's local `location` (or `rotation_quaternion`), call `bpy.context.view_layer.update()`, read the evaluated bone's world head (`base_world_head`) and world 3×3 basis (`basis_3x3 = (ae.matrix_world @ pb_e.matrix).to_3x3()`), then set `pb.location = basis_3x3.inverted() @ (target_world_head - base_world_head)` and keyframe it.
+   - Target **`IK_Forearm_L/R`** head → `Workout_Preview_Rig`'s `NPC L/R Hand [LHnd/RHnd]` world head (keep `IK_Forearm_L/R` rotation at identity).
+   - Target **`IK_Elbow_L/R`** (parented to `IK_Forearm_L/R`, drives `IK_UpperArm_L/R` IK) head → `Workout_Preview_Rig`'s `NPC L/R Forearm [LLar/RLar]` world head.
+   - Target **`IK_Hand_L/R`** (parented to `IK_Forearm_L/R`, drives `NPC L/R Hand` via `COPY_ROTATION`) rotation → `wpr_hand_world_quat @ (wpr_hand_rest_q.inverted() @ arm_hand_rest_q)` using the same evaluated-space solve.
+   - **Verification**: Check `NPC L/R Hand` world head delta against `Workout_Preview_Rig` (should be `0.00 cm`) and `NPC L/R Forearm` elbow delta (`~0.5–1.1 cm`, matching shoulder offset).
+2. **Fingers (`NPC L/R Finger*`, 30 bones)**:
+   - Direct local-quaternion copy from `hkx_*` to `ctrl_*` with 30fps→60fps time remap (`f_dst = (f_src - 1) * 2`). No L/R swap and no world-space retargeting needed.
+3. **Blender 5.3 Action API & Hidden Bone Layers**:
+   - Access F-curves via `action.layers[0].strips[0].channelbags[0].fcurves` (not `action.fcurves`).
+   - Deform/twist bones on hidden collections (e.g., `Layer 1`) silently ignore `pose.bones[n].select = True`; temporarily set `arm.data.collections['Layer 1'].is_visible = True` before any selection/bake, then restore.

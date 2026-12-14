@@ -377,6 +377,132 @@ export class SkeletonRegistry {
     }
     this.updateWorld();
   }
+
+  /**
+   * Re-seat the 30 finger bone rest pivots (`NPC L/R Finger00..42`) onto the
+   * actual knuckle / phalanx joint centroids of the (possibly BodySlide-morphed)
+   * `Hands` mesh.
+   *
+   * UBE hand NIFs (`femalehands_tangent_*.nif`) and BodySlide hand sliders
+   * (`BiggerHands_CBBE-like`, `Longer_fingers`, `Necoco_Hand`) place the finger
+   * mesh 3.5–4.5 cm distal to the XP32 bone rest positions. Without aligning
+   * the pivots to the mesh joints, curling a fist (~140°) swings the fingertips
+   * in a 4 cm arc straight past the wrist.
+   */
+  alignFingerPivotsToHandsMesh(
+    geometry: THREE.BufferGeometry,
+    meshBones: readonly { name: string }[],
+  ): void {
+    const posAttr = geometry.getAttribute('position') as THREE.BufferAttribute | undefined;
+    const idxAttr = geometry.getAttribute('skinIndex') as THREE.BufferAttribute | undefined;
+    const wgtAttr = geometry.getAttribute('skinWeight') as THREE.BufferAttribute | undefined;
+    if (!posAttr || !idxAttr || !wgtAttr || meshBones.length === 0) return;
+
+    const indexByName = new Map<string, number>();
+    for (let i = 0; i < meshBones.length; i++) {
+      indexByName.set(meshBones[i].name, i);
+    }
+
+    // Build the 30 (parentIdx, childIdx, childName) joint pairs
+    const pairs: Array<{ pi: number; ci: number; childName: string; sx: number; sy: number; sz: number; sw: number }> = [];
+    for (const side of ['L', 'R'] as const) {
+      const handName = `NPC ${side} Hand [${side}Hnd]`;
+      for (let f = 0; f < 5; f++) {
+        const f0 = `NPC ${side} Finger${f}0 [${side}F${f}0]`;
+        const f1 = `NPC ${side} Finger${f}1 [${side}F${f}1]`;
+        const f2 = `NPC ${side} Finger${f}2 [${side}F${f}2]`;
+        for (const [pName, cName] of [[handName, f0], [f0, f1], [f1, f2]] as const) {
+          const pi = indexByName.get(pName);
+          const ci = indexByName.get(cName);
+          if (pi !== undefined && ci !== undefined && this.byName.has(cName)) {
+            pairs.push({ pi, ci, childName: cName, sx: 0, sy: 0, sz: 0, sw: 0 });
+          }
+        }
+      }
+    }
+    if (pairs.length === 0) return;
+
+    // Fast lookup from child bone index -> pair entry
+    const pairByChild = new Map<number, (typeof pairs)[number]>();
+    for (const p of pairs) pairByChild.set(p.ci, p);
+
+    const vCount = posAttr.count;
+    const pos = posAttr.array;
+    const sIdx = idxAttr.array;
+    const sWgt = wgtAttr.array;
+
+    for (let v = 0; v < vCount; v++) {
+      const i4 = v * 4;
+      for (let k = 0; k < 4; k++) {
+        const wc = sWgt[i4 + k];
+        if (wc <= 0.05) continue;
+        const ci = sIdx[i4 + k];
+        const pair = pairByChild.get(ci);
+        if (!pair) continue;
+        // Find parent bone weight on this same vertex
+        for (let m = 0; m < 4; m++) {
+          if (sIdx[i4 + m] === pair.pi) {
+            const wp = sWgt[i4 + m];
+            if (wp > 0.05) {
+              const w = wp * wc;
+              const i3 = v * 3;
+              pair.sx += pos[i3] * w;
+              pair.sy += pos[i3 + 1] * w;
+              pair.sz += pos[i3 + 2] * w;
+              pair.sw += w;
+            }
+            break;
+          }
+        }
+      }
+    }
+
+    const updatedBones = new Set<string>();
+    for (const p of pairs) {
+      if (p.sw <= 1e-6) continue;
+      const bone = this.byName.get(p.childName);
+      if (!bone) continue;
+      const rest = this.restOf(bone);
+      if (!rest) continue;
+      const e = rest.world.elements;
+      e[12] = p.sx / p.sw;
+      e[13] = p.sy / p.sw;
+      e[14] = p.sz / p.sw;
+      updatedBones.add(p.childName);
+    }
+    if (updatedBones.size === 0) return;
+
+    // Recompute local rest.pose and live bone.position (preserving live rotation/scale)
+    const parentInverse = new THREE.Matrix4();
+    for (const childName of updatedBones) {
+      const bone = this.byName.get(childName)!;
+      const rest = this.restOf(bone);
+      const parent = rest.parentName ? this.byName.get(rest.parentName) : undefined;
+      if (parent) {
+        parentInverse.copy(this.restOf(parent).world).invert().multiply(rest.world);
+      } else {
+        parentInverse.copy(rest.world);
+      }
+      parentInverse.decompose(rest.pose.position, rest.pose.quaternion, rest.pose.scale);
+      bone.position.copy(rest.pose.position);
+    }
+
+    // Refresh boneInverses on all bound SkinnedMeshes for the moved finger bones
+    for (const mesh of this.skinnedMeshes) {
+      const skel = mesh.skeleton;
+      if (!skel) continue;
+      for (let i = 0; i < skel.bones.length; i++) {
+        const b = skel.bones[i];
+        if (!updatedBones.has(b.name)) continue;
+        const rest = this.restOf(b);
+        if (rest && skel.boneInverses[i]) {
+          skel.boneInverses[i].copy(rest.world).invert();
+        }
+      }
+    }
+
+    this.updateWorld();
+  }
 }
 
 export interface BoneScaleFactors {

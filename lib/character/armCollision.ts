@@ -54,34 +54,41 @@ interface LocalCollider {
 interface MeasuredCache {
   slidersRef: Record<string, number> | undefined;
   weight: number;
-  meshCount: number;
+  meshSig: string;
   lBreast: LocalCollider;
   rBreast: LocalCollider;
   lButt: LocalCollider;
   rButt: LocalCollider;
+  waist: LocalCollider;
+  midTorso: LocalCollider;
 }
 
 const measuredCache: MeasuredCache = {
   slidersRef: undefined,
   weight: -1,
-  meshCount: -1,
+  meshSig: '',
   lBreast: { localCenter: new THREE.Vector3(), localRadius: 0.082, valid: false },
   rBreast: { localCenter: new THREE.Vector3(), localRadius: 0.082, valid: false },
   lButt: { localCenter: new THREE.Vector3(), localRadius: 0.125, valid: false },
   rButt: { localCenter: new THREE.Vector3(), localRadius: 0.125, valid: false },
+  waist: { localCenter: new THREE.Vector3(), localRadius: 0.115, valid: false },
+  midTorso: { localCenter: new THREE.Vector3(), localRadius: 0.12, valid: false },
 };
 
 interface WorldCollider {
   center: THREE.Vector3;
   radius: number;
   isChest: boolean;
+  active: boolean;
 }
 
 const worldColliders: WorldCollider[] = [
-  { center: new THREE.Vector3(), radius: 0.082, isChest: true },
-  { center: new THREE.Vector3(), radius: 0.082, isChest: true },
-  { center: new THREE.Vector3(), radius: 0.125, isChest: false },
-  { center: new THREE.Vector3(), radius: 0.125, isChest: false },
+  { center: new THREE.Vector3(), radius: 0.082, isChest: true, active: true },  // 0: L Breast
+  { center: new THREE.Vector3(), radius: 0.082, isChest: true, active: true },  // 1: R Breast
+  { center: new THREE.Vector3(), radius: 0.125, isChest: false, active: true }, // 2: L Butt
+  { center: new THREE.Vector3(), radius: 0.125, isChest: false, active: true }, // 3: R Butt
+  { center: new THREE.Vector3(), radius: 0.115, isChest: false, active: true }, // 4: Waist (Spn0)
+  { center: new THREE.Vector3(), radius: 0.12, isChest: false, active: true },  // 5: MidTorso (Spn1)
 ];
 
 const scratch = {
@@ -90,15 +97,19 @@ const scratch = {
   spineWorldQuat: new THREE.Quaternion(),
   spineScale: new THREE.Vector3(),
   pelvisScale: new THREE.Vector3(),
+  spine0Scale: new THREE.Vector3(),
+  spine1Scale: new THREE.Vector3(),
   torsoForward: new THREE.Vector3(),
   leftThighWorldPos: new THREE.Vector3(),
   rightThighWorldPos: new THREE.Vector3(),
   handWorldPos: new THREE.Vector3(),
+  fingerTipWorldPos: new THREE.Vector3(),
   forearmWorldPos: new THREE.Vector3(),
   upperArmWorldPos: new THREE.Vector3(),
   segAB: new THREE.Vector3(),
   segAS: new THREE.Vector3(),
   closestPt: new THREE.Vector3(),
+  bestClosestPt: new THREE.Vector3(),
   pushVector: new THREE.Vector3(),
   targetHand: new THREE.Vector3(),
   vecS2E: new THREE.Vector3(),
@@ -120,6 +131,9 @@ const L_BREAST_RE = /^L Breast0[1-3]$|^NPC L Breast$/i;
 const R_BREAST_RE = /^R Breast0[1-3]$|^NPC R Breast$/i;
 const L_BUTT_RE = /^NPC L Butt$/i;
 const R_BUTT_RE = /^NPC R Butt$/i;
+const WAIST_RE = /^NPC Spine \[Spn0\]$|^CME Spine \[Spn0\]$/i;
+const MID_TORSO_RE = /^NPC Spine1 \[Spn1\]$|^CME Spine1 \[Spn1\]$|^NPC Belly$|^Belly$/i;
+const NON_TORSO_MESH_RE = /^(Hands|Feet|Face|Head|Hair|Brows|Lashes|Mouth|Eye_)/i;
 
 function measureGroup(
   posAttr: THREE.BufferAttribute,
@@ -155,16 +169,145 @@ function measureGroup(
   out.valid = true;
 }
 
+function expandColliderForOutfit(
+  posAttr: THREE.BufferAttribute,
+  indices: number[],
+  invMat: THREE.Matrix4,
+  col: LocalCollider,
+  clothMargin = 0.006,
+): void {
+  if (!col.valid || indices.length < 8) return;
+  let sumDist = 0;
+  let maxDist = 0;
+  for (let i = 0; i < indices.length; i++) {
+    const idx = indices[i];
+    scratch.vBind.set(posAttr.getX(idx), posAttr.getY(idx), posAttr.getZ(idx));
+    scratch.vLocal.copy(scratch.vBind).applyMatrix4(invMat);
+    const d = scratch.vLocal.distanceTo(col.localCenter);
+    sumDist += d;
+    if (d > maxDist) maxDist = d;
+  }
+  const avgDist = sumDist / indices.length;
+  const outfitRadius = Math.min(0.24, Math.min(maxDist, avgDist * 1.25) + clothMargin);
+  if (outfitRadius > col.localRadius) {
+    col.localRadius = outfitRadius;
+  }
+}
+
+function collectRegionVerts(
+  mesh: THREE.SkinnedMesh,
+): {
+  posAttr: THREE.BufferAttribute;
+  invs: THREE.Matrix4[];
+  spine2Idx: number;
+  spine1Idx: number;
+  spine0Idx: number;
+  pelvisIdx: number;
+  lbVerts: number[];
+  rbVerts: number[];
+  lbuVerts: number[];
+  rbuVerts: number[];
+  waistVerts: number[];
+  midTorsoVerts: number[];
+} | null {
+  if (!mesh.parent || !mesh.skeleton) return null;
+  const bones = mesh.skeleton.bones;
+  const invs = mesh.skeleton.boneInverses;
+  if (!invs || invs.length !== bones.length) return null;
+  const posAttr = mesh.geometry.getAttribute('position') as THREE.BufferAttribute | undefined;
+  const skinIndex = mesh.geometry.getAttribute('skinIndex') as THREE.BufferAttribute | undefined;
+  const skinWeight = mesh.geometry.getAttribute('skinWeight') as THREE.BufferAttribute | undefined;
+  if (!posAttr || !skinIndex || !skinWeight) return null;
+
+  const spine2Idx = bones.findIndex((b) => b.name === 'NPC Spine2 [Spn2]');
+  const spine1Idx = bones.findIndex((b) => b.name === 'NPC Spine1 [Spn1]');
+  const spine0Idx = bones.findIndex((b) => b.name === 'NPC Spine [Spn0]');
+  const pelvisIdx = bones.findIndex((b) => b.name === 'NPC Pelvis [Pelv]');
+
+  const lbSet = new Set<number>();
+  const rbSet = new Set<number>();
+  const lbuSet = new Set<number>();
+  const rbuSet = new Set<number>();
+  const waistSet = new Set<number>();
+  const midTorsoSet = new Set<number>();
+  for (let b = 0; b < bones.length; b++) {
+    const n = bones[b].name;
+    if (L_BREAST_RE.test(n)) lbSet.add(b);
+    else if (R_BREAST_RE.test(n)) rbSet.add(b);
+    else if (L_BUTT_RE.test(n)) lbuSet.add(b);
+    else if (R_BUTT_RE.test(n)) rbuSet.add(b);
+    else if (WAIST_RE.test(n)) waistSet.add(b);
+    else if (MID_TORSO_RE.test(n)) midTorsoSet.add(b);
+  }
+
+  const lbVerts: number[] = [];
+  const rbVerts: number[] = [];
+  const lbuVerts: number[] = [];
+  const rbuVerts: number[] = [];
+  const waistVerts: number[] = [];
+  const midTorsoVerts: number[] = [];
+
+  for (let i = 0; i < skinIndex.count; i++) {
+    let lbW = 0;
+    let rbW = 0;
+    let lbuW = 0;
+    let rbuW = 0;
+    let waistW = 0;
+    let midW = 0;
+    for (let k = 0; k < 4; k++) {
+      const w = skinWeight.getComponent(i, k);
+      if (w < 0.05) continue;
+      const bIdx = skinIndex.getComponent(i, k);
+      if (lbSet.has(bIdx)) lbW += w;
+      else if (rbSet.has(bIdx)) rbW += w;
+      else if (lbuSet.has(bIdx)) lbuW += w;
+      else if (rbuSet.has(bIdx)) rbuW += w;
+      else if (waistSet.has(bIdx)) waistW += w;
+      else if (midTorsoSet.has(bIdx)) midW += w;
+    }
+    if (lbW >= 0.15) lbVerts.push(i);
+    if (rbW >= 0.15) rbVerts.push(i);
+    if (lbuW >= 0.15) lbuVerts.push(i);
+    if (rbuW >= 0.15) rbuVerts.push(i);
+    if (waistW >= 0.3) waistVerts.push(i);
+    if (midW >= 0.3) midTorsoVerts.push(i);
+  }
+
+  return {
+    posAttr,
+    invs,
+    spine2Idx,
+    spine1Idx,
+    spine0Idx,
+    pelvisIdx,
+    lbVerts,
+    rbVerts,
+    lbuVerts,
+    rbuVerts,
+    waistVerts,
+    midTorsoVerts,
+  };
+}
+
 function ensureMeasuredColliders(
   registry: SkeletonRegistry,
   weight: number,
   sliders?: Record<string, number>,
 ): void {
-  const meshCount = registry.skinnedMeshes.length;
+  // Build a lightweight signature over active visible torso/outfit SkinnedMeshes (Set.size, not .length)
+  const activeMeshes: THREE.SkinnedMesh[] = [];
+  let sig = `${registry.skinnedMeshes.size}:`;
+  for (const mesh of registry.skinnedMeshes) {
+    if (!mesh.parent || !mesh.visible || !mesh.skeleton) continue;
+    if (NON_TORSO_MESH_RE.test(mesh.name)) continue;
+    activeMeshes.push(mesh);
+    sig += `${mesh.geometry.id},`;
+  }
+
   if (
     measuredCache.slidersRef === sliders &&
     measuredCache.weight === weight &&
-    measuredCache.meshCount === meshCount
+    measuredCache.meshSig === sig
   ) {
     return;
   }
@@ -173,13 +316,14 @@ function ensureMeasuredColliders(
   measuredCache.rBreast.valid = false;
   measuredCache.lButt.valid = false;
   measuredCache.rButt.valid = false;
+  measuredCache.waist.valid = false;
+  measuredCache.midTorso.valid = false;
 
-  // Pick the skinned mesh with the most breast-weighted vertices (typically the body mesh).
+  // Pick the primary body mesh (most breast-weighted bones + highest vertex count).
   let bestMesh: THREE.SkinnedMesh | null = null;
   let bestScore = 0;
 
-  for (const mesh of registry.skinnedMeshes) {
-    if (!mesh.parent || !mesh.skeleton) continue;
+  for (const mesh of activeMeshes) {
     const bones = mesh.skeleton.bones;
     const invs = mesh.skeleton.boneInverses;
     if (!invs || invs.length !== bones.length) continue;
@@ -204,64 +348,46 @@ function ensureMeasuredColliders(
 
   if (!bestMesh) return;
 
-  const bones = bestMesh.skeleton.bones;
-  const invs = bestMesh.skeleton.boneInverses;
-  const spine2Idx = bones.findIndex((b) => b.name === 'NPC Spine2 [Spn2]');
-  const pelvisIdx = bones.findIndex((b) => b.name === 'NPC Pelvis [Pelv]');
-  if (spine2Idx < 0) return;
+  const base = collectRegionVerts(bestMesh);
+  if (!base || base.spine2Idx < 0) return;
 
-  const posAttr = bestMesh.geometry.getAttribute('position') as THREE.BufferAttribute | undefined;
-  const skinIndex = bestMesh.geometry.getAttribute('skinIndex') as THREE.BufferAttribute | undefined;
-  const skinWeight = bestMesh.geometry.getAttribute('skinWeight') as THREE.BufferAttribute | undefined;
-  if (!posAttr || !skinIndex || !skinWeight) return;
-
-  const lbSet = new Set<number>();
-  const rbSet = new Set<number>();
-  const lbuSet = new Set<number>();
-  const rbuSet = new Set<number>();
-  for (let b = 0; b < bones.length; b++) {
-    const n = bones[b].name;
-    if (L_BREAST_RE.test(n)) lbSet.add(b);
-    else if (R_BREAST_RE.test(n)) rbSet.add(b);
-    else if (L_BUTT_RE.test(n)) lbuSet.add(b);
-    else if (R_BUTT_RE.test(n)) rbuSet.add(b);
+  measureGroup(base.posAttr, base.lbVerts, base.invs[base.spine2Idx], measuredCache.lBreast);
+  measureGroup(base.posAttr, base.rbVerts, base.invs[base.spine2Idx], measuredCache.rBreast);
+  if (base.pelvisIdx >= 0) {
+    measureGroup(base.posAttr, base.lbuVerts, base.invs[base.pelvisIdx], measuredCache.lButt);
+    measureGroup(base.posAttr, base.rbuVerts, base.invs[base.pelvisIdx], measuredCache.rButt);
+  }
+  if (base.spine0Idx >= 0) {
+    measureGroup(base.posAttr, base.waistVerts, base.invs[base.spine0Idx], measuredCache.waist);
+  }
+  if (base.spine1Idx >= 0) {
+    measureGroup(base.posAttr, base.midTorsoVerts, base.invs[base.spine1Idx], measuredCache.midTorso);
   }
 
-  const lbVerts: number[] = [];
-  const rbVerts: number[] = [];
-  const lbuVerts: number[] = [];
-  const rbuVerts: number[] = [];
-
-  for (let i = 0; i < skinIndex.count; i++) {
-    let lbW = 0;
-    let rbW = 0;
-    let lbuW = 0;
-    let rbuW = 0;
-    for (let k = 0; k < 4; k++) {
-      const w = skinWeight.getComponent(i, k);
-      if (w < 0.05) continue;
-      const bIdx = skinIndex.getComponent(i, k);
-      if (lbSet.has(bIdx)) lbW += w;
-      else if (rbSet.has(bIdx)) rbW += w;
-      else if (lbuSet.has(bIdx)) lbuW += w;
-      else if (rbuSet.has(bIdx)) rbuW += w;
+  // Expand colliders to include equipped outfit outer surfaces (skirts, waistbands, corsets, tops)
+  for (const mesh of activeMeshes) {
+    if (mesh === bestMesh) continue;
+    const outfit = collectRegionVerts(mesh);
+    if (!outfit) continue;
+    if (outfit.spine2Idx >= 0) {
+      expandColliderForOutfit(outfit.posAttr, outfit.lbVerts, outfit.invs[outfit.spine2Idx], measuredCache.lBreast);
+      expandColliderForOutfit(outfit.posAttr, outfit.rbVerts, outfit.invs[outfit.spine2Idx], measuredCache.rBreast);
     }
-    if (lbW >= 0.15) lbVerts.push(i);
-    if (rbW >= 0.15) rbVerts.push(i);
-    if (lbuW >= 0.15) lbuVerts.push(i);
-    if (rbuW >= 0.15) rbuVerts.push(i);
-  }
-
-  measureGroup(posAttr, lbVerts, invs[spine2Idx], measuredCache.lBreast);
-  measureGroup(posAttr, rbVerts, invs[spine2Idx], measuredCache.rBreast);
-  if (pelvisIdx >= 0) {
-    measureGroup(posAttr, lbuVerts, invs[pelvisIdx], measuredCache.lButt);
-    measureGroup(posAttr, rbuVerts, invs[pelvisIdx], measuredCache.rButt);
+    if (outfit.pelvisIdx >= 0) {
+      expandColliderForOutfit(outfit.posAttr, outfit.lbuVerts, outfit.invs[outfit.pelvisIdx], measuredCache.lButt);
+      expandColliderForOutfit(outfit.posAttr, outfit.rbuVerts, outfit.invs[outfit.pelvisIdx], measuredCache.rButt);
+    }
+    if (outfit.spine0Idx >= 0) {
+      expandColliderForOutfit(outfit.posAttr, outfit.waistVerts, outfit.invs[outfit.spine0Idx], measuredCache.waist);
+    }
+    if (outfit.spine1Idx >= 0) {
+      expandColliderForOutfit(outfit.posAttr, outfit.midTorsoVerts, outfit.invs[outfit.spine1Idx], measuredCache.midTorso);
+    }
   }
 
   measuredCache.slidersRef = sliders;
   measuredCache.weight = weight;
-  measuredCache.meshCount = meshCount;
+  measuredCache.meshSig = sig;
 }
 
 /**
@@ -359,8 +485,55 @@ export function resolveArmCollisions(
     worldColliders[3].radius = fallbackButtRadius;
   }
 
-  resolveSingleArmIK(registry, 'NPC L UpperArm [LUar]', 'NPC L Forearm [LLar]', 'NPC L Hand [LHnd]', -1);
-  resolveSingleArmIK(registry, 'NPC R UpperArm [RUar]', 'NPC R Forearm [RLar]', 'NPC R Hand [RHnd]', 1);
+  // 3. Waist / Lower-Back (Spine0) & Mid-Torso (Spine1) colliders
+  const spine0 = registry.byName.get('NPC Spine [Spn0]');
+  if (spine0 && measuredCache.waist.valid) {
+    spine0.getWorldScale(scratch.spine0Scale);
+    const s0Avg = (scratch.spine0Scale.x + scratch.spine0Scale.y + scratch.spine0Scale.z) / 3;
+    worldColliders[4].center.copy(measuredCache.waist.localCenter).applyMatrix4(spine0.matrixWorld);
+    worldColliders[4].radius = measuredCache.waist.localRadius * s0Avg;
+    worldColliders[4].active = true;
+  } else if (spine0) {
+    spine0.getWorldPosition(worldColliders[4].center);
+    worldColliders[4].radius = Math.max(0.095, 0.11 + (clampedWeight / 100) * 0.015 + hipBoost * 0.018);
+    worldColliders[4].active = true;
+  } else {
+    worldColliders[4].active = false;
+  }
+
+  const spine1 = registry.byName.get('NPC Spine1 [Spn1]');
+  if (spine1 && measuredCache.midTorso.valid) {
+    spine1.getWorldScale(scratch.spine1Scale);
+    const s1Avg = (scratch.spine1Scale.x + scratch.spine1Scale.y + scratch.spine1Scale.z) / 3;
+    worldColliders[5].center.copy(measuredCache.midTorso.localCenter).applyMatrix4(spine1.matrixWorld);
+    worldColliders[5].radius = measuredCache.midTorso.localRadius * s1Avg;
+    worldColliders[5].active = true;
+  } else if (spine1) {
+    spine1.getWorldPosition(worldColliders[5].center);
+    worldColliders[5].radius = Math.max(0.095, 0.115 + (clampedWeight / 100) * 0.015);
+    worldColliders[5].active = true;
+  } else {
+    worldColliders[5].active = false;
+  }
+
+  resolveSingleArmIK(
+    registry,
+    'NPC L UpperArm [LUar]',
+    'NPC L Forearm [LLar]',
+    'NPC L Hand [LHnd]',
+    'NPC L Finger22 [LF22]',
+    'NPC L Finger20 [LF20]',
+    -1,
+  );
+  resolveSingleArmIK(
+    registry,
+    'NPC R UpperArm [RUar]',
+    'NPC R Forearm [RLar]',
+    'NPC R Hand [RHnd]',
+    'NPC R Finger22 [RF22]',
+    'NPC R Finger20 [RF20]',
+    1,
+  );
 }
 
 function applyWorldDeltaToBone(bone: THREE.Object3D, worldDelta: THREE.Quaternion): void {
@@ -441,6 +614,8 @@ function resolveSingleArmIK(
   upperArmName: string,
   forearmName: string,
   handName: string,
+  fingerTipName: string,
+  fingerBaseName: string,
   sideSign: number,
 ): void {
   const upperArm = registry.byName.get(upperArmName);
@@ -448,21 +623,29 @@ function resolveSingleArmIK(
   const hand = registry.byName.get(handName);
   if (!upperArm || !forearm || !hand || !upperArm.parent || !forearm.parent) return;
 
+  const fingerTip = registry.byName.get(fingerTipName) ?? registry.byName.get(fingerBaseName);
   const limbRadius = 0.036;
+  const palmRadius = 0.022;
+  const maxPushPerPass = 0.055;
 
-  for (let pass = 0; pass < 2; pass++) {
+  for (let pass = 0; pass < 3; pass++) {
     forearm.getWorldPosition(scratch.forearmWorldPos);
     hand.getWorldPosition(scratch.handWorldPos);
-
-    scratch.segAB.subVectors(scratch.handWorldPos, scratch.forearmWorldPos);
-    const abLenSq = scratch.segAB.lengthSq();
+    if (fingerTip) {
+      fingerTip.getWorldPosition(scratch.fingerTipWorldPos);
+    }
 
     let deepestPen = 0;
     let bestCollider: WorldCollider | null = null;
     let bestT = 1;
+    let bestIsPalm = false;
 
+    // Segment 1: Forearm -> Wrist (Hand)
+    scratch.segAB.subVectors(scratch.handWorldPos, scratch.forearmWorldPos);
+    const abLenSq = scratch.segAB.lengthSq();
     for (let i = 0; i < worldColliders.length; i++) {
       const col = worldColliders[i];
+      if (!col.active) continue;
       let t = 1;
       if (abLenSq > 1e-6) {
         scratch.segAS.subVectors(col.center, scratch.forearmWorldPos);
@@ -475,13 +658,39 @@ function resolveSingleArmIK(
         deepestPen = pen;
         bestCollider = col;
         bestT = t;
+        bestIsPalm = false;
+        scratch.bestClosestPt.copy(scratch.closestPt);
+      }
+    }
+
+    // Segment 2: Wrist (Hand) -> Middle Fingertip (Palm & Fingers)
+    if (fingerTip) {
+      scratch.segAB.subVectors(scratch.fingerTipWorldPos, scratch.handWorldPos);
+      const palmLenSq = scratch.segAB.lengthSq();
+      for (let i = 0; i < worldColliders.length; i++) {
+        const col = worldColliders[i];
+        if (!col.active) continue;
+        let t = 1;
+        if (palmLenSq > 1e-6) {
+          scratch.segAS.subVectors(col.center, scratch.handWorldPos);
+          t = Math.max(0, Math.min(1, scratch.segAS.dot(scratch.segAB) / palmLenSq));
+        }
+        scratch.closestPt.copy(scratch.handWorldPos).addScaledVector(scratch.segAB, t);
+        const dist = scratch.closestPt.distanceTo(col.center);
+        const pen = col.radius + palmRadius - dist;
+        if (pen > deepestPen) {
+          deepestPen = pen;
+          bestCollider = col;
+          bestT = t;
+          bestIsPalm = true;
+          scratch.bestClosestPt.copy(scratch.closestPt);
+        }
       }
     }
 
     if (!bestCollider || deepestPen <= 0) break;
 
-    scratch.closestPt.copy(scratch.forearmWorldPos).addScaledVector(scratch.segAB, bestT);
-    scratch.pushVector.subVectors(scratch.closestPt, bestCollider.center);
+    scratch.pushVector.subVectors(scratch.bestClosestPt, bestCollider.center);
     if (scratch.pushVector.lengthSq() < 1e-6) {
       scratch.pushVector.set(sideSign * 0.5, 0.2, bestCollider.isChest ? 0.8 : -0.5);
     }
@@ -491,10 +700,11 @@ function resolveSingleArmIK(
       scratch.pushVector.addScaledVector(scratch.torsoForward, 0.55).normalize();
     }
 
-    const shiftScale = bestT < 0.95 ? 1.0 + (1.0 - bestT) * 0.35 : 1.0;
+    const shiftScale = !bestIsPalm && bestT < 0.95 ? 1.0 + (1.0 - bestT) * 0.35 : 1.0;
+    const pushMag = Math.min(maxPushPerPass, deepestPen * shiftScale);
     scratch.targetHand
       .copy(scratch.handWorldPos)
-      .addScaledVector(scratch.pushVector, deepestPen * shiftScale);
+      .addScaledVector(scratch.pushVector, pushMag);
 
     solveTwoBoneArmIK(upperArm, forearm, hand, scratch.targetHand, sideSign);
   }

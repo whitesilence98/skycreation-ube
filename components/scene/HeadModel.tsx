@@ -7,6 +7,7 @@ import {
   buildNeckGeometry,
   buildTorsoGeometry,
   applyNeckDelta,
+  invalidateDynamicNeckMap,
   weldSeamNormals,
   type HeadBuild,
 } from '@/lib/head/geometry';
@@ -994,6 +995,11 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
      all resolve their weights to the same `THREE.Bone` objects — a pose must
      move them together, and separate bone sets would drift apart. */
   const skeletonRegistry = useMemo(() => new SkeletonRegistry('head'), []);
+  // Keep finger bone pivots aligned with the (possibly BodySlide-morphed) Hands mesh joints
+  useEffect(() => {
+    if (!handsMesh?.geometry || !handsMesh.bones?.length) return;
+    skeletonRegistry.alignFingerPivotsToHandsMesh(handsMesh.geometry, handsMesh.bones);
+  }, [handsMesh, nudeSliders, handData, weight, skeletonRegistry]);
   const characterRef = useRef<THREE.Group>(null);
   const applyBodyScale = useCallback(() => {
     const result = applySkeletonWeight(skeletonRegistry, weight, bodyScaleFactors(useCharacter.getState().anatomy));
@@ -1153,13 +1159,17 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
       craniumShrinkOn, craniumShrinkMm, craniumBands],
   );
 
-  // Re-compose head geometry cleanly whenever .tri morphs, sculpt brush strokes, or body morphs update
+  const lastFollowRef = useRef<Float32Array | null>(null);
+  // Re-compose head geometry cleanly whenever .tri morphs, sculpt brush strokes, or body morphs update.
+  // Also invalidate `lastFollowRef` so `followAnimatedFrame` re-snaps the neck seam once `skeletonRegistry`
+  // and `bodyMesh` are both ready (prevents the F5 load-order race leaving 2 corner seam dots).
   useEffect(() => {
+    lastFollowRef.current = null;
+    invalidateDynamicNeckMap(headBuild.geometry);
     const { relTransform, followHead } = syncFollow();
     applyFollow(relTransform, followHead);
-  }, [faceTriBundle, faceSliders, ubeMorphs, ubeLoadTick, sculptBrushVersion, bodyMorphTick, syncFollow, applyFollow, craniumShrinkOn, craniumShrinkMm, craniumBands, hairParts.length]);
+  }, [faceTriBundle, faceSliders, ubeMorphs, ubeLoadTick, sculptBrushVersion, bodyMorphTick, bodyMesh, headBuild.geometry, syncFollow, applyFollow, craniumShrinkOn, craniumShrinkMm, craniumBands, hairParts.length]);
 
-  const lastFollowRef = useRef<Float32Array | null>(null);
   const followScratchRef = useRef(new Float32Array(48));
   const followAnimatedFrame = useCallback(() => {
     if (skeletonRegistry.byName.size === 0) return;
@@ -1589,11 +1599,15 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
          and the same draw, so it must never keep a stale legacy face bake.
          It also borrows the gloss mask, which is authored for the same UVs. */
       /* The head effect runs first, so this reads the atlas/overlay it just
-         committed. Both the overlay identity and the normal's load state are
-         in the key, or a later normal arrival would never reach the neck. */
-      neckMaterial.map = headMapState === 'loaded' ? headMaterial.map : null;
-      neckMaterial.roughnessMap = skinRoughnessSrc ? headMaterial.roughnessMap : null;
-      neckMaterial.normalMap = headNormalState === 'loaded' ? headMaterial.normalMap : null;
+         committed. `useMaterialTexture` never nulls `headMaterial.map` while a
+         new one is loading (it keeps the previous texture attached), so
+         mirroring the material directly — not gating on `headMapState`,
+         which flips to 'pending' the instant a new skin is picked, before the
+         old texture is replaced — is what stops the neck/mask from flashing
+         blank for the frames it takes the new (often large) atlas to decode. */
+      neckMaterial.map = headMaterial.map ?? null;
+      neckMaterial.roughnessMap = headMaterial.roughnessMap ?? null;
+      neckMaterial.normalMap = headMaterial.normalMap ?? null;
       neckMaterial.normalScale.set(skinNormalStrength, skinNormalStrength);
       neckMaterial.color.set(skinColor);
       neckMaterial.needsUpdate = true;
@@ -2331,9 +2345,9 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
           is hidden whenever the standalone body is drawn: several armour sets
           repeat that shape in every piece, and drawing them all would stack
           three bodies inside one another. */}
-      {equipped.map((garment) => (
+      {equipped.map((garment, index) => (
         <EquippedGarment
-          key={`equip:${garment.slot || garment.label || garment.rel}`}
+          key={`equip:${garment.slot || `slot-${index}`}`}
           part={garment}
           registry={skeletonRegistry}
           rigDonor={bodyMesh ?? undefined}
@@ -2354,7 +2368,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
       {hairParts.map((part, index) => {
         if (part.meshUrl?.endsWith('.glb')) {
           return (
-            <Suspense key={`hair:glb:${part.id || part.meshUrl || index}`} fallback={null}>
+            <Suspense key={`hair:glb:slot-${index}`} fallback={null}>
               <GlbHairPart
                 url={part.meshUrl}
                 rigRoot={rig?.root}
@@ -2367,7 +2381,7 @@ export function HeadModel({ manifest, onReady, onDirty, onAssetsReady, onIssue }
         }
         return (
           <EquippedHairPart
-            key={`hair:${part.id || part.meshUrl || index}`}
+            key={`hair:slot-${index}`}
             part={part}
             registry={skeletonRegistry}
             rigDonor={bodyMesh ?? undefined}

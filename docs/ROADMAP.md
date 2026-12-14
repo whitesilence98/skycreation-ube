@@ -11,36 +11,27 @@ Replace the all-in-one editor feel with an interactive room where each station c
 | :--- | :--- | :--- | :--- |
 | **1. Salon Chair** | `Anchor_Salon`, `CAM_Salon_Hair` | Seated / mirror idle | Hairstyles, bangs/extensions, 2D Hair Dye (base/roots/tips), eyebrows & color sync |
 | **2. Vanity Mirror** | `Anchor_Vanity`, `CAM_Vanity_Face` | Seated close-up | Facial sculpt sliders, eyes/irises, lashes, multi-layer makeup (lip, eye, blush, liner) |
-| **3. Full-Length Mirror** | `Anchor_Body`, `CAM_FullBody` | Neutral / idle pose | Physique (0NecocoSliders grouped by Upper / Torso / Lower / Details + Skeleton Scale) |
-| **4. Spa / Skincare Corner** | `Anchor_Spa`, `CAM_Spa_Skin` | Relaxed / standing | Skin tone, pores/complexion, wetness/gloss, SSS, freckles, scars, tattoos & body overlays |
-| **5. Walk-In Wardrobe** | `Anchor_Wardrobe`, `CAM_FullBody` | Standing / turn idle | Outfit sets, modular clothing slots, accessories, material/color tinting, visibility toggles |
-| **6. Center Stage** | `Anchor_Stage`, `CAM_Stage_Orbit` | Custom clips | Poses, animations (idle/sit/lie/action), facial expressions, eye-gaze target, playback speed |
-| **7. Camera & Lighting Rig** | `Anchor_Stage`, `CAM_Portrait` / Free | Active pose | Key/fill/rim lights, HDRI/backdrop, ENB & ReShade (DoF, bloom, LUT, vignette), focal length |
-| **8. Studio Desk / Terminal** | `Anchor_Desk`, `CAM_Desk` | Overview / preview | Lookbook preset slots, `.jslot` / BodySlide `.xml` import/export, before/after compare, GLB/FBX export |
+| **3. Full-Length Mirror** | `Anchor_Body`, `CAM_FullBody` | Neutral / idle pose | Body Preset selector (BodySlide `.xml` presets, quick silhouettes, before/after compare) |
+| **4. Gym / Fitness Stage** | `Anchor_Gym`, `CAM_Gym_Body` | Workout / fitness animations | Fine Physique sliders (0NecocoSliders grouped by Upper / Torso / Lower / Details + Skeleton Scale) |
+| **5. Spa / Skincare Corner** | `Anchor_Spa`, `CAM_Spa_Skin` | Relaxed / standing | Skin tone, pores/complexion, wetness/gloss, SSS, freckles, scars, tattoos & body overlays |
+| **6. Walk-In Wardrobe** | `Anchor_Wardrobe`, `CAM_FullBody` | Standing / turn idle | Outfit sets, modular clothing slots, accessories, material/color tinting, visibility toggles |
+| **7. Center Stage** | `Anchor_Stage`, `CAM_Stage_Orbit` | Custom clips | Poses, animations (idle/sit/lie/action), facial expressions, eye-gaze target, playback speed |
+| **8. Camera & Lighting Rig** | `Anchor_Stage`, `CAM_Portrait` / Free | Active pose | Key/fill/rim lights, HDRI/backdrop, ENB & ReShade (DoF, bloom, LUT, vignette), focal length |
+| **9. Studio Desk / Terminal** | `Anchor_Desk`, `CAM_Desk` | Overview / preview | Full Lookbook slots, `.jslot` import/export, session save/load, GLB/FBX export |
 
 - **Interaction Flow**:
-  - Room overview / free camera (or clickable station markers in 3D space).
-  - Clicking a station snaps/transitions the character to `Anchor_*`, plays the station pose, glides the camera to `CAM_*`, and opens only that station's Wuxia panel.
-  - Pressing `Escape` (or Back) smoothly exits the station back to the room view.
+  - Room overview / station selector (clickable markers or station bar).
+  - Clicking a station lazy-loads/mounts only that station's `.glb` (with a smooth camera/fade transition), snaps the character to `Anchor_*`, plays the station pose, glides the camera to `CAM_*`, and opens only that station's Wuxia panel.
+  - Pressing `Escape` (or Back) smoothly exits the station back to the overview.
+- **Performance Strategy (60 FPS WebGL)**:
+  - **Swap / Lazy-Load per Station**: Keep a lightweight shared room shell and mount only the active station's `.glb` at a time (unmounting inactive stations) to minimize VRAM, draw calls, and initial load time.
+  - **Shared Material Palette**: Normalize station props in Blender with shared PBR materials and baked AO so quality stays consistent across all 9 stations.
 
 ### 2. Repo Cleanup & Long-Term Stability
 - **Declutter `scripts/`**: Remove/archive the 27 unreferenced one-off `check_*` / `test_*` / `verify_*` / `diag_*` scripts not wired into `package.json`.
 - **Save/Load & Session Reliability**: Ensure session persistence, `.jslot` presets, BodySlide `.xml` presets, and default settings load cleanly with zero broken paths.
 - **GLB Export Bridge**: Keep character/pose/animation GLB export clean and reliable so any character built here can be dropped into UE5 anytime.
 
----
-
-## Part 2: New Native UE5 Project (`CCKitUE5`)
-
-Goal: Build a completely fresh, native Unreal Engine 5 project on `D:\` without Skyrim `.nif`/`.osd` runtime dependencies.
-
-### 1. Environment & Project Setup
-- Install **UE 5.5** (or 5.4) and **Visual Studio 2022 Community** on `D:\`.
-- Create a blank **C++** UE5 project (`D:\Projects\CCKitUE5`) with Maximum Quality / Lumen enabled.
-- Initialize studio workflow via the installed `claude-game-studio` plugin (`/setup-engine` → Unreal, `/start`).
-
-### 2. Core Architecture
-- **Base Character & Customization**: Native **UE5 Manny/Quinn + MetaHuman** with the built-in **Mutable** plugin for runtime sliders, outfit/hair swapping, color pickers, and texture overlays.
-- **Rendering**: Lumen lighting, Subsurface Profile skin shaders, Groom (`.abc`) hair, and native Post Process Volumes.
-- **UI**: **CommonUI** / UMG recreation of the Wuxia two-level HUD (or interactive station flow).
-- **Optional Bridge**: Import exported `.glb`/`.fbx` characters or props from `cc-kit-react` via Interchange / `glTFRuntime` whenever needed.
+### 3. Animation & Outfit Collision Polish (TODO)
+- **Thick-Outfit Hand/Palm Clipping (`lib/character/armCollision.ts`)**: Hands/palms can still clip slightly into bulky skirts/waistbands during close-contact poses (e.g., `Workout Crouch 11`). Future polish: replace/supplement spherical waist/hip colliders with directional capsules or per-outfit surface-offset / contact-socket anchors.
+- **Locomotion `animations.glb` Finger Re-Export**: Re-bake and re-export `public/assets/animations/animations.glb` (`Idle` / `Walk` / `Run` / `Sprint`) from `workout_XP32.blend` once ready so locomotion clips also use the fixed `+X` relaxed finger poses in the web app.
