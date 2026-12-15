@@ -23,6 +23,13 @@ export type RoomId = BackgroundMode | (string & {});
  * High-frequency per-frame values read/written directly inside R3F `useFrame`
  * loops without triggering React re-renders.
  */
+export interface WalkBox2D {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+}
+
 export interface SceneTransient {
   cameraBlend: number;
   doorAngleRad: number;
@@ -41,6 +48,10 @@ export interface SceneTransient {
    *  RoomCameraRig's `colliderMeshes` wall-clip avoidance. Written once by
    *  the room, read every frame by the camera rig. */
   roomColliderRoot: THREE.Object3D | null;
+  /** Full floor walkable XZ bounds measured from the active room's floor mesh. */
+  walkBounds: WalkBox2D | null;
+  /** Obstacle XZ AABBs (e.g. Studio curtains) that push the player out cleanly. */
+  walkObstacles: WalkBox2D[];
 }
 
 export const sceneTransient: SceneTransient = {
@@ -52,6 +63,8 @@ export const sceneTransient: SceneTransient = {
   interactPoint: null,
   nearInteractable: false,
   roomColliderRoot: null,
+  walkBounds: null,
+  walkObstacles: [],
 };
 
 export function resetSceneTransient(): void {
@@ -65,6 +78,8 @@ export function resetSceneTransient(): void {
   sceneTransient.interactPoint = null;
   sceneTransient.nearInteractable = false;
   sceneTransient.roomColliderRoot = null;
+  sceneTransient.walkBounds = null;
+  sceneTransient.walkObstacles = [];
 }
 
 export interface SceneState {

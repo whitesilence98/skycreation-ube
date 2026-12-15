@@ -15,10 +15,7 @@ import { HAIR_ALPHA_CUTOFF, hairMaterialState, hairRoughness } from '@/lib/hair/
 import { applyFabricPbr } from '@/components/scene/fabricPbr';
 import type { HairSettings } from '@/lib/hair/settings';
 
-/** Shared across every mount/effect run so THREE.Cache (lib/threeCache.ts)
- *  actually gets reused instead of each instance paying its own decode. */
-const sharedTextureLoader = new THREE.TextureLoader();
-sharedTextureLoader.setCrossOrigin('anonymous');
+import { getCachedTexture } from '@/lib/threeCache';
 
 /**
  * Renders one authored hair/outfit mesh with its per-shape materials.
@@ -235,17 +232,14 @@ export function AuthoredPart({
   }, [standardMaterials]);
 
   useEffect(() => {
-    const loader = sharedTextureLoader;
     let cancelled = false;
 
-    /** Release whatever this run attached to a slot. */
+    /** Detach whatever this run attached to a slot (cached textures are owned by threeCache). */
     const clearSlot = (i: number) => {
       const material = standardMaterials[i];
       if (!material) return;
       for (const slotName of ['map', 'normalMap', 'roughnessMap'] as const) {
-        const tex = material[slotName];
-        if (tex) {
-          tex.dispose();
+        if (material[slotName]) {
           material[slotName] = null;
         }
       }
@@ -253,7 +247,6 @@ export function AuthoredPart({
       material.needsUpdate = true;
     };
 
-    setLoaded(new Set());
     setFailed(new Set());
     slots.forEach((slot, i) => {
       const material = standardMaterials[i];
@@ -264,25 +257,41 @@ export function AuthoredPart({
         return;
       }
       if (!slot.texture) {
-        material.visible = false;
+        clearSlot(i);
         return;
       }
-      material.visible = true;
 
-      const tex = loader.load(
+      const ns = slot.spec.role === 'skin' ? skinNormalStrength : 1.0;
+      /* Load map/normal/roughness together and commit them to the material in
+         one pass, so a slow normal/roughness map can never lag behind an
+         already-swapped diffuse (or vice versa) mid-transition. */
+      let pendingMap: THREE.Texture | null | undefined;
+      let pendingNormal: THREE.Texture | null | undefined;
+      let pendingRough: THREE.Texture | null | undefined;
+      const tryCommit = () => {
+        if (cancelled) return;
+        if (pendingMap === undefined || pendingNormal === undefined || pendingRough === undefined) return;
+        material.map = pendingMap;
+        material.normalMap = pendingNormal;
+        material.roughnessMap = pendingRough;
+        if (pendingNormal) material.normalScale.set(ns, ns);
+        material.visible = true;
+        material.needsUpdate = true;
+        setLoaded((prev) => {
+          if (prev.has(i)) return prev;
+          const next = new Set(prev);
+          next.add(i);
+          return next;
+        });
+      };
+
+      getCachedTexture(
         slot.texture,
-        () => {
-          if (cancelled || material.map !== tex) return;
-          material.visible = true;
-          material.needsUpdate = true;
-          setLoaded((prev) => {
-            if (prev.has(i)) return prev;
-            const next = new Set(prev);
-            next.add(i);
-            return next;
-          });
+        { colorSpace: THREE.SRGBColorSpace, flipY: true, wrap: true, anisotropy: 8 },
+        (tex) => {
+          pendingMap = tex;
+          tryCommit();
         },
-        undefined,
         // The producer promised this URL; a failure means the pack is
         // incomplete. That slot greys rather than painting white.
         () => {
@@ -297,54 +306,48 @@ export function AuthoredPart({
           }
         },
       );
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.flipY = true;
-      tex.wrapS = THREE.RepeatWrapping;
-      tex.wrapT = THREE.RepeatWrapping;
-      tex.anisotropy = 8;
-      material.map = tex;
 
       if (slot.normalTexture) {
-        const normal = loader.load(slot.normalTexture, undefined, undefined, () => {
-          if (cancelled || material.normalMap !== normal) return;
-          material.normalMap = null;
-          normal.dispose();
-          material.needsUpdate = true;
-        });
-        normal.flipY = true;
-        normal.wrapS = THREE.RepeatWrapping;
-        normal.wrapT = THREE.RepeatWrapping;
-        normal.anisotropy = 8;
-        material.normalMap = normal;
-        const ns = slot.spec.role === 'skin' ? skinNormalStrength : 1.0;
-        material.normalScale.set(ns, ns);
+        getCachedTexture(
+          slot.normalTexture,
+          { flipY: true, wrap: true, anisotropy: 8 },
+          (normal) => {
+            pendingNormal = normal;
+            tryCommit();
+          },
+          () => {
+            pendingNormal = null;
+            tryCommit();
+          },
+        );
+      } else {
+        pendingNormal = null;
       }
 
       /* Skyrim's `_n.dds` alpha as a gloss mask: a linear multiplier, so no
          colour space. Only the skin role receives one. */
       if (slot.roughnessTexture) {
-        const rough = loader.load(slot.roughnessTexture, undefined, undefined, () => {
-          if (cancelled || material.roughnessMap !== rough) return;
-          material.roughnessMap = null;
-          rough.dispose();
-          material.needsUpdate = true;
-        });
-        rough.flipY = true;
-        rough.wrapS = THREE.RepeatWrapping;
-        rough.wrapT = THREE.RepeatWrapping;
-        rough.anisotropy = 8;
-        material.roughnessMap = rough;
+        getCachedTexture(
+          slot.roughnessTexture,
+          { flipY: true, wrap: true, anisotropy: 8 },
+          (rough) => {
+            pendingRough = rough;
+            tryCommit();
+          },
+          () => {
+            pendingRough = null;
+            tryCommit();
+          },
+        );
+      } else {
+        pendingRough = null;
       }
-
-      material.needsUpdate = true;
     });
 
     return () => {
-      /* Invalidate late loader callbacks before releasing their textures, so a
-         slow map cannot re-show a material whose slot has already been torn
-         down and whose texture the renderer would no longer own. */
+      /* Invalidate late loader callbacks; keep previous textures attached until
+         the next run's textures finish decoding so swaps never flash blank. */
       cancelled = true;
-      for (let i = 0; i < slots.length; i++) clearSlot(i);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [standardMaterials, slots, hiddenKey]);

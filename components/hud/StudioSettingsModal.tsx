@@ -25,7 +25,7 @@ import { DEFAULT_HAIR } from '@/lib/hair/settings';
 import { RESHADE_PRESETS, type ReShadePresetId } from '@/lib/reshadePresets';
 import { cn } from '@/lib/cn';
 
-export type SettingsTabId = 'graphics' | 'lighting' | 'enb' | 'reshade' | 'camera' | 'hairs' | 'physic' | 'viewport' | 'keybinds';
+export type SettingsTabId = 'graphics' | 'lighting' | 'enb' | 'reshade' | 'camera' | 'hairs' | 'physic' | 'skin_physic' | 'viewport' | 'keybinds';
 
 interface StudioSettingsModalProps {
   initialWorkspace: Workspace;
@@ -40,6 +40,7 @@ const NAV_TABS: ReadonlyArray<{ id: SettingsTabId; label: string }> = [
   { id: 'camera', label: 'Camera & Orbit' },
   { id: 'hairs', label: 'Hairs' },
   { id: 'physic', label: 'Physic' },
+  { id: 'skin_physic', label: 'Skin Physic' },
   { id: 'viewport', label: 'Viewport & UI' },
   { id: 'keybinds', label: 'Keybinds' },
 ];
@@ -51,6 +52,7 @@ const PRESET_OPTIONS: ReadonlyArray<{ id: Exclude<GraphicsPreset, 'custom'>; lab
 ];
 
 const RENDER_SCALE_OPTIONS: ReadonlyArray<{ val: RenderScaleOption; label: string }> = [
+  { val: 0.75, label: '75%' },
   { val: 0.85, label: '85%' },
   { val: 1.0, label: '100%' },
   { val: 1.25, label: '125%' },
@@ -168,6 +170,27 @@ export function StudioSettingsModal({ initialWorkspace, onClose }: StudioSetting
   const secondaryWindIntensity = useCharacter((s) => s.secondaryWindIntensity);
   const setSecondaryWindIntensity = useCharacter((s) => s.setSecondaryWindIntensity);
   const triggerSecondaryImpulse = useCharacter((s) => s.triggerSecondaryImpulse);
+  const skinPhysicsEnabled = useCharacter((s) => s.skinPhysicsEnabled);
+  const setSkinPhysicsEnabled = useCharacter((s) => s.setSkinPhysicsEnabled);
+  const skinRippleStrength = useCharacter((s) => s.skinRippleStrength);
+  const setSkinRippleStrength = useCharacter((s) => s.setSkinRippleStrength);
+  const skinTrailingStrength = useCharacter((s) => s.skinTrailingStrength);
+  const setSkinTrailingStrength = useCharacter((s) => s.setSkinTrailingStrength);
+  const skinWaveShape = useCharacter((s) => s.skinWaveShape);
+  const setSkinWaveShape = useCharacter((s) => s.setSkinWaveShape);
+  const skinWaveSpeed = useCharacter((s) => s.skinWaveSpeed);
+  const setSkinWaveSpeed = useCharacter((s) => s.setSkinWaveSpeed);
+  const skinWavelength = useCharacter((s) => s.skinWavelength);
+  const setSkinWavelength = useCharacter((s) => s.setSkinWavelength);
+  const skinDecay = useCharacter((s) => s.skinDecay);
+  const setSkinDecay = useCharacter((s) => s.setSkinDecay);
+  const skinHandTouchEnabled = useCharacter((s) => s.skinHandTouchEnabled);
+  const setSkinHandTouchEnabled = useCharacter((s) => s.setSkinHandTouchEnabled);
+  const skinHandTouchStrength = useCharacter((s) => s.skinHandTouchStrength);
+  const setSkinHandTouchStrength = useCharacter((s) => s.setSkinHandTouchStrength);
+  const skinRelightDents = useCharacter((s) => s.skinRelightDents);
+  const setSkinRelightDents = useCharacter((s) => s.setSkinRelightDents);
+  const triggerSkinRipple = useCharacter((s) => s.triggerSkinRipple);
 
   // Graphics settings store
   const preset = useGraphicsSettings((s) => s.preset);
@@ -316,6 +339,12 @@ export function StudioSettingsModal({ initialWorkspace, onClose }: StudioSetting
                       <>
                         <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" strokeLinejoin="round" />
                         <circle cx="12" cy="13" r="4" />
+                      </>
+                    )}
+                    {tab.id === 'skin_physic' && (
+                      <>
+                        <path d="M2 12c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2.5 5-1" strokeLinecap="round" />
+                        <path d="M2 17c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2.5 5-1" strokeLinecap="round" opacity="0.6" />
                       </>
                     )}
                     {tab.id === 'viewport' && (
@@ -677,7 +706,7 @@ export function StudioSettingsModal({ initialWorkspace, onClose }: StudioSetting
                           vignetteDarkness: 0.48,
                           vignetteOffset: 0.34,
                           grainOpacity: 0.045,
-                          floorReflection: 1.0,
+                          floorReflection: 0,
                           fillColor: '#dce6f2',
                           rimColor: '#f0dfbe',
                           bounceColor: '#faeee4',
@@ -1335,6 +1364,154 @@ export function StudioSettingsModal({ initialWorkspace, onClose }: StudioSetting
                   >
                     Test HDT Sway Impulse
                   </button>
+                </div>
+              </div>
+            )}
+
+            {/* Tab 6: Skin Physic (GPU Ripples, Trailing Flesh & HandTouch Dents) */}
+            {activeTab === 'skin_physic' && (
+              <div className="space-y-4">
+                <div className="space-y-2.5 rounded bg-surface-container border border-outline-variant p-3">
+                  <span className="block font-mono text-[10px] uppercase tracking-wider text-on-surface-variant">
+                    Skin Physics — GPU Surface Ripples &amp; Trailing Flesh
+                  </span>
+                  <div className="flex items-center justify-between py-1">
+                    <span className="font-label text-[12px] text-on-surface">Skin Physics Enabled</span>
+                    <ModalToggle
+                      checked={skinPhysicsEnabled}
+                      onChange={setSkinPhysicsEnabled}
+                      label="Skin Physics Enabled"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between py-1">
+                    <span className="font-label text-[12px] text-on-surface">Relight Dents (Normal Perturbation)</span>
+                    <ModalToggle
+                      checked={skinRelightDents}
+                      onChange={setSkinRelightDents}
+                      label="Relight Dents"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <span className="block font-mono text-[10px] uppercase tracking-wider text-on-surface-variant">
+                      Wave Shape
+                    </span>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {(['slap', 'train'] as const).map((shape) => (
+                        <button
+                          key={shape}
+                          type="button"
+                          onClick={() => setSkinWaveShape(shape)}
+                          className={cn(
+                            'min-h-8 rounded border font-mono text-[10px] uppercase tracking-wider transition-colors',
+                            skinWaveShape === shape
+                              ? 'border-primary bg-primary/15 text-primary'
+                              : 'border-outline-variant bg-surface text-on-surface-variant hover:text-on-surface',
+                          )}
+                        >
+                          {shape === 'slap' ? 'Slap (Dent + Ring)' : 'Wave Train'}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <HudSlider
+                    label="Ripple Strength"
+                    min={0}
+                    max={2}
+                    step={0.05}
+                    value={skinRippleStrength}
+                    display={`${Math.round(skinRippleStrength * 100)}%`}
+                    onChange={setSkinRippleStrength}
+                  />
+                  <HudSlider
+                    label="Trailing Flesh Lag"
+                    min={0}
+                    max={1.5}
+                    step={0.05}
+                    value={skinTrailingStrength}
+                    display={`${Math.round(skinTrailingStrength * 100)}%`}
+                    onChange={setSkinTrailingStrength}
+                  />
+                  <HudSlider
+                    label="Wave Speed"
+                    min={0.3}
+                    max={2.0}
+                    step={0.05}
+                    value={skinWaveSpeed}
+                    display={`${skinWaveSpeed.toFixed(2)} m/s`}
+                    onChange={setSkinWaveSpeed}
+                  />
+                  <HudSlider
+                    label="Wavelength"
+                    min={0.025}
+                    max={0.12}
+                    step={0.005}
+                    value={skinWavelength}
+                    display={`${(skinWavelength * 100).toFixed(1)} cm`}
+                    onChange={setSkinWavelength}
+                  />
+                  <HudSlider
+                    label="Wave Decay"
+                    min={0.12}
+                    max={0.9}
+                    step={0.02}
+                    value={skinDecay}
+                    display={`${skinDecay.toFixed(2)} s`}
+                    onChange={setSkinDecay}
+                  />
+
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={triggerSkinRipple}
+                      disabled={!skinPhysicsEnabled}
+                      className="min-h-8 rounded bg-surface border border-outline-variant font-mono text-[10px] uppercase tracking-wider text-on-surface hover:border-primary disabled:opacity-40"
+                    >
+                      Test Skin Ripple
+                    </button>
+                    <button
+                      type="button"
+                      onClick={triggerPhysicsImpulse}
+                      disabled={!bodyPhysicsEnabled}
+                      className="min-h-8 rounded bg-surface border border-outline-variant font-mono text-[10px] uppercase tracking-wider text-on-surface hover:border-primary disabled:opacity-40"
+                    >
+                      Test CBPC + Skin
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-2.5 rounded bg-surface-container border border-outline-variant p-3">
+                  <span className="block font-mono text-[10px] uppercase tracking-wider text-on-surface-variant">
+                    HandTouch — Local Contact Indentation
+                  </span>
+                  <div className="flex items-center justify-between py-1">
+                    <span className="font-label text-[12px] text-on-surface">Hand / Forearm Squish</span>
+                    <ModalToggle
+                      checked={skinHandTouchEnabled}
+                      onChange={setSkinHandTouchEnabled}
+                      label="Hand and Forearm Squish"
+                    />
+                  </div>
+                  <HudSlider
+                    label="Squish Strength"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={skinHandTouchStrength}
+                    display={`${Math.round(skinHandTouchStrength * 100)}%`}
+                    onChange={setSkinHandTouchStrength}
+                  />
+                  <div className="flex items-center justify-between pt-1 border-t border-outline-variant/60">
+                    <span className="font-label text-[11px] text-on-surface-variant">
+                      CBPC Bone Physics (Compare)
+                    </span>
+                    <ModalToggle
+                      checked={bodyPhysicsEnabled}
+                      onChange={setBodyPhysicsEnabled}
+                      label="CBPC Bone Physics Compare Toggle"
+                    />
+                  </div>
                 </div>
               </div>
             )}

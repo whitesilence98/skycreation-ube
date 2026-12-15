@@ -20,7 +20,6 @@ export function GymHub() {
   const doorOpen = useGymStore((s) => s.doorOpen);
   const toggleDoor = useGymStore((s) => s.toggleDoor);
   const walkMode = useGymStore((s) => s.walkMode);
-  const toggleWalkMode = useGymStore((s) => s.toggleWalkMode);
 
   const [open, setOpen] = useState(false);
   const [muted, setMuted] = useState(() => audioManager.isMuted());
@@ -46,7 +45,9 @@ export function GymHub() {
 
   const isGym = backgroundMode === 'gym';
   const activeLabel = walkMode
-    ? 'Free Walk (WASD)'
+    ? isGym
+      ? 'Workout Gym'
+      : 'Photo Studio'
     : isGym
       ? stations.find((s) => s.id === activeStationId)?.label ?? 'Door Spawn'
       : 'Photo Studio';
@@ -54,7 +55,11 @@ export function GymHub() {
   return (
     <div
       ref={rootRef}
-      className="pointer-events-auto fixed top-16 left-1/2 -translate-x-1/2 z-[60]"
+      className={
+        walkMode
+          ? 'pointer-events-auto fixed top-3 left-3 z-[60]'
+          : 'pointer-events-auto fixed top-16 left-1/2 -translate-x-1/2 z-[60]'
+      }
     >
       <button
         type="button"
@@ -64,12 +69,20 @@ export function GymHub() {
         }}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="h-9 px-3.5 rounded-sm bg-[#16171d]/85 hover:bg-[#22232c]/95 backdrop-blur-md border border-white/10 hover:border-[#dfba73]/50 text-xs tracking-wide text-white/95 flex items-center gap-2.5 shadow-lg transition-all cursor-pointer"
+        className={
+          walkMode
+            ? 'h-8 px-2.5 rounded-sm bg-[#16171d]/80 hover:bg-[#22232c]/95 backdrop-blur-md border border-white/10 hover:border-[#dfba73]/50 text-[11px] tracking-wide text-white/95 flex items-center gap-2 shadow-lg transition-all cursor-pointer'
+            : 'h-9 px-3.5 rounded-sm bg-[#16171d]/85 hover:bg-[#22232c]/95 backdrop-blur-md border border-white/10 hover:border-[#dfba73]/50 text-xs tracking-wide text-white/95 flex items-center gap-2.5 shadow-lg transition-all cursor-pointer'
+        }
       >
-        <span className="text-[11px] uppercase tracking-wider text-[#dfba73] font-semibold">
-          {isGym ? 'Gym' : 'Room'}
-        </span>
-        <span className="text-white/30">·</span>
+        {!walkMode && (
+          <>
+            <span className="text-[11px] uppercase tracking-wider text-[#dfba73] font-semibold">
+              {isGym ? 'Gym' : 'Room'}
+            </span>
+            <span className="text-white/30">·</span>
+          </>
+        )}
         <span className="font-medium">{activeLabel}</span>
         <span
           className={`text-[11px] text-white/60 transition-transform ${open ? 'rotate-180' : ''}`}
@@ -115,24 +128,6 @@ export function GymHub() {
               </button>
             );
           })}
-
-          <div className="my-1.5 border-t border-white/10" />
-
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              toggleWalkMode();
-              setOpen(false);
-              (document.activeElement as HTMLElement | null)?.blur?.();
-            }}
-            className="w-full min-h-[34px] px-3 py-1.5 text-left text-xs text-white/85 hover:bg-white/5 hover:text-white flex items-center justify-between transition-colors cursor-pointer"
-          >
-            <span>Free Walk (WASD)</span>
-            <span className="text-[11px] text-[#dfba73]">
-              {walkMode ? 'On' : 'Off'}
-            </span>
-          </button>
 
           {isGym && (
             <>

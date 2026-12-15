@@ -382,6 +382,29 @@ export interface CharacterState extends AnatomySnapshot {
   /** Impulse nonce bumped by "Jiggle Test" button to trigger a dynamic bounce. */
   physicsImpulseNonce: number;
   triggerPhysicsImpulse: () => void;
+  /** GPU SkinPhysics (ripples, trailing flesh, HandTouch dents) enabled. */
+  skinPhysicsEnabled: boolean;
+  setSkinPhysicsEnabled: (v: boolean) => void;
+  skinRippleStrength: number;
+  setSkinRippleStrength: (v: number) => void;
+  skinTrailingStrength: number;
+  setSkinTrailingStrength: (v: number) => void;
+  skinWaveShape: 'slap' | 'train';
+  setSkinWaveShape: (v: 'slap' | 'train') => void;
+  skinWaveSpeed: number;
+  setSkinWaveSpeed: (v: number) => void;
+  skinWavelength: number;
+  setSkinWavelength: (v: number) => void;
+  skinDecay: number;
+  setSkinDecay: (v: number) => void;
+  skinHandTouchEnabled: boolean;
+  setSkinHandTouchEnabled: (v: boolean) => void;
+  skinHandTouchStrength: number;
+  setSkinHandTouchStrength: (v: number) => void;
+  skinRelightDents: boolean;
+  setSkinRelightDents: (v: boolean) => void;
+  skinRippleNonce: number;
+  triggerSkinRipple: () => void;
   /** Universal secondary spring physics enabled (Hair, Outfits, Accessories). */
   secondaryPhysicsEnabled: boolean;
   setSecondaryPhysicsEnabled: (v: boolean) => void;
@@ -1272,14 +1295,36 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   },
   linkFaceToWeight: true,
   setLinkFaceToWeight: (linkFaceToWeight) => set({ linkFaceToWeight }),
-  bodyPhysicsEnabled: true,
+  bodyPhysicsEnabled: false,
   bodyPhysicsBounciness: 0.22,
-  bodyCollisionsEnabled: true,
+  bodyCollisionsEnabled: false,
   physicsImpulseNonce: 0,
   setBodyPhysicsEnabled: (bodyPhysicsEnabled) => set({ bodyPhysicsEnabled }),
   setBodyPhysicsBounciness: (bodyPhysicsBounciness) => set({ bodyPhysicsBounciness }),
   setBodyCollisionsEnabled: (bodyCollisionsEnabled) => set({ bodyCollisionsEnabled }),
   triggerPhysicsImpulse: () => set((s) => ({ physicsImpulseNonce: s.physicsImpulseNonce + 1 })),
+  skinPhysicsEnabled: false,
+  skinRippleStrength: 0.75,
+  skinTrailingStrength: 0.55,
+  skinWaveShape: 'slap',
+  skinWaveSpeed: 0.85,
+  skinWavelength: 0.055,
+  skinDecay: 0.35,
+  skinHandTouchEnabled: true,
+  skinHandTouchStrength: 0.85,
+  skinRelightDents: true,
+  skinRippleNonce: 0,
+  setSkinPhysicsEnabled: (skinPhysicsEnabled) => set({ skinPhysicsEnabled }),
+  setSkinRippleStrength: (skinRippleStrength) => set({ skinRippleStrength }),
+  setSkinTrailingStrength: (skinTrailingStrength) => set({ skinTrailingStrength }),
+  setSkinWaveShape: (skinWaveShape) => set({ skinWaveShape }),
+  setSkinWaveSpeed: (skinWaveSpeed) => set({ skinWaveSpeed }),
+  setSkinWavelength: (skinWavelength) => set({ skinWavelength }),
+  setSkinDecay: (skinDecay) => set({ skinDecay }),
+  setSkinHandTouchEnabled: (skinHandTouchEnabled) => set({ skinHandTouchEnabled }),
+  setSkinHandTouchStrength: (skinHandTouchStrength) => set({ skinHandTouchStrength }),
+  setSkinRelightDents: (skinRelightDents) => set({ skinRelightDents }),
+  triggerSkinRipple: () => set((s) => ({ skinRippleNonce: s.skinRippleNonce + 1 })),
   secondaryPhysicsEnabled: true,
   hairPhysicsEnabled: true,
   clothPhysicsEnabled: true,
@@ -1370,14 +1415,14 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
     vignetteDarkness: 0.48,
     vignetteOffset: 0.34,
     grainOpacity: 0.045,
-    floorReflection: 1.0,
+    floorReflection: 0,
     fillColor: '#dce6f2',
     rimColor: '#f0dfbe',
     bounceColor: '#faeee4',
   },
   setPostFxParams: (patch) =>
     set((s) => ({ postFxParams: { ...s.postFxParams, ...patch } })),
-  fx: { smaa: true, bloom: true, dof: true, vignette: true, grain: true },
+  fx: { smaa: true, bloom: true, dof: false, vignette: true, grain: true },
   grade: {
     contrast: 0,
     saturation: 1,
@@ -1408,7 +1453,7 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   skinColor: '#ffffff',
   browColor: '#000000',
   setBrowColor: (browColor) => set({ browColor }),
-  showScalp: true,
+  showScalp: false,
   setShowScalp: (showScalp) => set({ showScalp }),
   craniumShrink: true,
   setCraniumShrink: (craniumShrink) => set({ craniumShrink }),

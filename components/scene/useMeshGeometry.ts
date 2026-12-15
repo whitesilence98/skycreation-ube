@@ -27,10 +27,7 @@ export type MaterialRole = 'skin' | 'hair' | 'clothing' | 'accessory';
 
 const MATERIAL_ROLES: readonly MaterialRole[] = ['skin', 'hair', 'clothing', 'accessory'];
 
-/** Shared across every effect run so THREE.Cache (lib/threeCache.ts) is
- *  actually hit instead of each run paying its own decode. */
-const sharedTextureLoader = new THREE.TextureLoader();
-sharedTextureLoader.setCrossOrigin('anonymous');
+import { getCachedTexture } from '@/lib/threeCache';
 
 /**
  * One bone of a pack mesh's embedded skeleton, in NIF space.
@@ -511,34 +508,15 @@ export function useMaterialTexture(
 
     let cancelled = false;
     setState('pending');
-    const prevTex = material[slot];
-    const loader = sharedTextureLoader;
-    const tex = loader.load(
+    getCachedTexture(
       src,
-      () => {
-        if (cancelled) {
-          tex.dispose();
-          return;
-        }
-        if (colorSpace) tex.colorSpace = colorSpace;
-        tex.flipY = true;
-        /* Atlas UVs run straight across the head, so at the grazing angles the
-           cheeks and jaw are always seen at, isotropic filtering blurs the pores
-           into a smear. 8 is what the generated canvases already use; the renderer
-           clamps it to `capabilities.getMaxAnisotropy()`. */
-        tex.anisotropy = 8;
-        if (wrap) {
-          tex.wrapS = THREE.RepeatWrapping;
-          tex.wrapT = THREE.RepeatWrapping;
-        }
-        if (prevTex && prevTex !== tex) {
-          prevTex.dispose();
-        }
+      { colorSpace, flipY: true, wrap, anisotropy: 8 },
+      (tex) => {
+        if (cancelled) return;
         material[slot] = tex;
         material.needsUpdate = true;
         setState('loaded');
       },
-      undefined,
       (err) => {
         console.error(`[HeadModel] Failed to load texture ${src}:`, err);
         if (cancelled) return;

@@ -44,6 +44,12 @@
  */
 
 import * as THREE from 'three';
+import {
+  getSharedSkinPhysicsUniforms,
+  MAX_SKIN_CAPSULES,
+  MAX_SKIN_RIPPLES,
+  MAX_SKIN_TRAILS,
+} from '@/lib/character/skinPhysics';
 
 export interface SkinShaderParams {
   /** SSS overall amount – ENB Amount=0.4 */
@@ -157,10 +163,11 @@ export function applySkinShader(
      pushed since. `updateSkinUniforms` keeps this object current. */
   skin.__skinParams = { ...params, sssColor: params.sssColor.clone() };
   skin.__skinUniforms = null;
-  mat.customProgramCacheKey = () => 'enb_skin_v2';
+  mat.customProgramCacheKey = () => 'enb_skin_v3';
 
   mat.onBeforeCompile = (shader) => {
     const live = skin.__skinParams ?? params;
+    const phys = getSharedSkinPhysicsUniforms();
     shader.uniforms.uSSSAmount       = { value: live.sssAmount };
     shader.uniforms.uSkinTranslucency = { value: live.translucency };
     shader.uniforms.uSSSColor        = { value: live.sssColor.clone() };
@@ -168,8 +175,149 @@ export function applySkinShader(
     shader.uniforms.uSkinDetailStrength = { value: skin.__skinDetail?.texture ? skin.__skinDetail.strength : 0 };
     shader.uniforms.uSkinDetailScale = { value: skin.__skinDetail?.scale ?? 8 };
 
-    shader.vertexShader = 'attribute float skinCavity; varying float vSkinCavity; varying vec2 vSkinUv;\n' + shader.vertexShader;
+    // Shared GPU SkinPhysics uniforms (ripples, trailing flesh, HandTouch capsules)
+    shader.uniforms.uSkinPhysEnabled = phys.uSkinPhysEnabled;
+    shader.uniforms.uSkinWaveShape = phys.uSkinWaveShape;
+    shader.uniforms.uSkinRippleStrength = phys.uSkinRippleStrength;
+    shader.uniforms.uSkinTrailingStrength = phys.uSkinTrailingStrength;
+    shader.uniforms.uSkinHandTouchStrength = phys.uSkinHandTouchStrength;
+    shader.uniforms.uSkinHandTouchSoftness = phys.uSkinHandTouchSoftness;
+    shader.uniforms.uSkinHandTouchMaxDepth = phys.uSkinHandTouchMaxDepth;
+    shader.uniforms.uSkinRelightStrength = phys.uSkinRelightStrength;
+    shader.uniforms.uRippleOriginAge = phys.uRippleOriginAge;
+    shader.uniforms.uRippleParams = phys.uRippleParams;
+    shader.uniforms.uTrailAnchorRadius = phys.uTrailAnchorRadius;
+    shader.uniforms.uTrailOffset = phys.uTrailOffset;
+    shader.uniforms.uCapsuleA = phys.uCapsuleA;
+    shader.uniforms.uCapsuleB = phys.uCapsuleB;
+
+    const skinPhysVertDecls = /* glsl */`
+attribute float skinCavity;
+attribute vec4 aSkinPhysicsMask;
+varying float vSkinCavity;
+varying vec2 vSkinUv;
+uniform float uSkinPhysEnabled;
+uniform float uSkinWaveShape;
+uniform float uSkinRippleStrength;
+uniform float uSkinTrailingStrength;
+uniform float uSkinHandTouchStrength;
+uniform float uSkinHandTouchSoftness;
+uniform float uSkinHandTouchMaxDepth;
+uniform float uSkinRelightStrength;
+uniform vec4 uRippleOriginAge[${MAX_SKIN_RIPPLES}];
+uniform vec4 uRippleParams[${MAX_SKIN_RIPPLES}];
+uniform vec4 uTrailAnchorRadius[${MAX_SKIN_TRAILS}];
+uniform vec4 uTrailOffset[${MAX_SKIN_TRAILS}];
+uniform vec4 uCapsuleA[${MAX_SKIN_CAPSULES}];
+uniform vec4 uCapsuleB[${MAX_SKIN_CAPSULES}];
+`;
+    shader.vertexShader = skinPhysVertDecls + shader.vertexShader;
     shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkinCavity = skinCavity; vSkinUv = uv;');
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <skinning_vertex>',
+      /* glsl */`#include <skinning_vertex>
+if (uSkinPhysEnabled > 0.5) {
+  float spMask = max(max(aSkinPhysicsMask.x, aSkinPhysicsMask.y), aSkinPhysicsMask.z);
+  if (spMask > 0.01) {
+    vec3 spWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+    vec3 spWorldNormal = normalize(mat3(modelMatrix) * objectNormal);
+    vec3 spWorldDisp = vec3(0.0);
+    vec3 spNormalTilt = vec3(0.0);
+
+    // 1. Impact Ripples (WaveShape 1 = slap dent + single ring, 0 = wave train)
+    if (uSkinRippleStrength > 0.001) {
+      for (int i = 0; i < ${MAX_SKIN_RIPPLES}; i++) {
+        float age = uRippleOriginAge[i].w;
+        if (age <= 0.0) continue;
+        vec3 origin = uRippleOriginAge[i].xyz;
+        float amp = uRippleParams[i].x * uSkinRippleStrength;
+        float speed = uRippleParams[i].y;
+        float wavelength = max(0.015, uRippleParams[i].z);
+        float decay = max(0.08, uRippleParams[i].w);
+
+        vec3 toV = spWorldPos - origin;
+        float r = length(toV);
+        float front = speed * age;
+        float timeEnv = exp(-age / decay);
+        float distEnv = exp(-r * 2.4);
+        float h = 0.0;
+        float dhdr = 0.0;
+
+        if (uSkinWaveShape > 0.5) {
+          // Slap: local Gaussian dent + single expanding ring
+          float dentEnv = exp(-age / 0.22) * exp(-(r * r) / 0.012);
+          float ringDist = r - front;
+          float sigma = wavelength * 0.75;
+          float ringEnv = exp(-(ringDist * ringDist) / (2.0 * sigma * sigma));
+          h = (-amp * 1.35 * dentEnv) + (amp * 1.15 * timeEnv * distEnv * ringEnv * cos(ringDist / max(0.01, sigma) * 1.6));
+          dhdr = (amp * 1.35 * dentEnv * (2.0 * r / 0.012)) - (amp * 1.15 * timeEnv * distEnv * ringEnv * (ringDist / (sigma * sigma)));
+        } else {
+          // Wave train
+          float phase = (r - front) * (6.2831853 / wavelength);
+          float packet = exp(-pow((r - front) / (wavelength * 2.2), 2.0));
+          h = amp * 1.2 * timeEnv * distEnv * packet * sin(phase);
+          dhdr = amp * 1.2 * timeEnv * distEnv * packet * cos(phase) * (6.2831853 / wavelength);
+        }
+
+        spWorldDisp += spWorldNormal * (h * spMask);
+        if (r > 0.002) {
+          vec3 radDir = toV / r;
+          spNormalTilt -= radDir * (dhdr * spMask * 0.65);
+        }
+      }
+    }
+
+    // 2. Trailing Flesh Spring (inertia lag per soft region)
+    if (uSkinTrailingStrength > 0.001) {
+      for (int i = 0; i < ${MAX_SKIN_TRAILS}; i++) {
+        vec3 off = uTrailOffset[i].xyz;
+        if (dot(off, off) < 1e-10) continue;
+        float reg = uTrailOffset[i].w;
+        float rMask = reg < 0.5 ? aSkinPhysicsMask.x : (reg < 1.5 ? aSkinPhysicsMask.y : aSkinPhysicsMask.z);
+        if (rMask <= 0.01) continue;
+        vec3 anchor = uTrailAnchorRadius[i].xyz;
+        float rad = max(0.05, uTrailAnchorRadius[i].w);
+        float d = length(spWorldPos - anchor);
+        float falloff = smoothstep(rad, 0.0, d);
+        spWorldDisp += off * (falloff * rMask * uSkinTrailingStrength);
+      }
+    }
+
+    // 3. Phase 2: HandTouch Local Contact Indentation (capsule squish)
+    if (uSkinHandTouchStrength > 0.001) {
+      for (int i = 0; i < ${MAX_SKIN_CAPSULES}; i++) {
+        if (uCapsuleB[i].w < 0.5) continue;
+        vec3 ca = uCapsuleA[i].xyz;
+        vec3 cb = uCapsuleB[i].xyz;
+        float capRad = uCapsuleA[i].w;
+        vec3 ab = cb - ca;
+        float abLenSq = max(1e-6, dot(ab, ab));
+        float t = clamp(dot(spWorldPos - ca, ab) / abLenSq, 0.0, 1.0);
+        vec3 closest = ca + ab * t;
+        vec3 diff = spWorldPos - closest;
+        float dist = length(diff);
+        float shell = capRad + uSkinHandTouchSoftness;
+        if (dist < shell && dist > 1e-4) {
+          float pen = clamp((shell - dist) * uSkinHandTouchStrength, 0.0, uSkinHandTouchMaxDepth);
+          float s = smoothstep(shell, capRad * 0.5, dist);
+          float indent = pen * s * spMask;
+          spWorldDisp -= spWorldNormal * indent;
+          spNormalTilt += (diff / dist) * (indent * 18.0);
+        }
+      }
+    }
+
+    // Transform world-space displacement back to mesh-local space
+    transformed += (inverse(modelMatrix) * vec4(spWorldDisp, 0.0)).xyz;
+    #ifndef FLAT_SHADED
+      if (uSkinRelightStrength > 0.01 && dot(spNormalTilt, spNormalTilt) > 1e-10) {
+        vNormal = normalize(vNormal + mat3(viewMatrix) * (spNormalTilt * uSkinRelightStrength));
+      }
+    #endif
+  }
+}
+`,
+    );
 
     skin.__skinUniforms = shader.uniforms;
 

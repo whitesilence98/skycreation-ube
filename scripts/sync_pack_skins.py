@@ -122,6 +122,16 @@ SKIN_MOD_SPECS = [
         "body_d": r"textures\!UBE\Body\femalebody_1_d.dds",
         "body_n": r"textures\!UBE\Body\femalebody_1_n.dds",
     },
+    {
+        "id": "skin-sunkissed-ube",
+        "slug": "sunkissed",
+        "label": "Sunkissed Skin (UBE)",
+        "mod": "Sunkissed Skin (UBE)",
+        "head_d": r"textures\!UBE\Head\femalehead_d.dds",
+        "head_n": r"textures\!UBE\Head\femalehead_n.dds",
+        "body_d": r"textures\!UBE\Body\femalebody_1_d.dds",
+        "body_n": r"textures\!UBE\Body\femalebody_1_n.dds",
+    },
 ]
 
 

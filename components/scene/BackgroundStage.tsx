@@ -263,6 +263,39 @@ function StudioRigStage() {
     // Free Walk's "Press E to Customize" prompt anchors to the Backdrop prop.
     const backdropMarker = markers.find((m) => m.interactType === 'backdrop');
     sceneTransient.interactPoint = backdropMarker ? [backdropMarker.pos[0], backdropMarker.pos[2]] : null;
+
+    // Measure full Studio floor bounds + curtain collision boxes for Free Walk
+    const PLAYER_R = 0.3;
+    const floorObj = map.get('PROP_Floor');
+    if (floorObj) {
+      box.setFromObject(floorObj);
+      if (!box.isEmpty()) {
+        sceneTransient.walkBounds = {
+          minX: box.min.x + PLAYER_R,
+          maxX: box.max.x - PLAYER_R,
+          minZ: box.min.z + PLAYER_R,
+          maxZ: box.max.z - PLAYER_R,
+        };
+      }
+    }
+    const obstacles: Array<{ minX: number; maxX: number; minZ: number; maxZ: number }> = [];
+    const curtainsObj = map.get('PROP_Curtains');
+    if (curtainsObj) {
+      curtainsObj.traverse((ch) => {
+        if (ch instanceof THREE.Mesh) {
+          box.setFromObject(ch);
+          if (!box.isEmpty()) {
+            obstacles.push({
+              minX: box.min.x - PLAYER_R,
+              maxX: box.max.x + PLAYER_R,
+              minZ: box.min.z - PLAYER_R,
+              maxZ: box.max.z + PLAYER_R,
+            });
+          }
+        }
+      });
+    }
+    sceneTransient.walkObstacles = obstacles;
   }, [cloned, registerItems]);
 
   // Publish the studio mesh root for RoomCameraRig's wall-clip avoidance (colliderMeshes).
@@ -453,6 +486,10 @@ function StudioRigStage() {
       const target = findInteractableRoot(e.object);
       if (!target) return;
       e.stopPropagation();
+      if (useGymStore.getState().walkMode && target.userData?.interactType === 'backdrop') {
+        useGymStore.getState().setWalkMode(false);
+        return;
+      }
       if (!useStudioRigStore.getState().editMode) return;
       selectItem(target.name);
     },

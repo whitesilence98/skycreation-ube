@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { sharedTextureLoader } from '@/lib/threeCache';
 import type { MeshData, MeshGroup, MeshMaterialSpec } from '@/components/scene/useMeshGeometry';
 import { meshDataToGeometry } from '@/components/scene/useMeshGeometry';
 
@@ -124,7 +125,7 @@ function loadTextureWithTimeout(url: string, timeoutMs = 800): Promise<THREE.Tex
       }
     }, timeoutMs);
 
-    new THREE.TextureLoader().load(
+    sharedTextureLoader.load(
       url,
       (tex) => {
         if (settled) return;

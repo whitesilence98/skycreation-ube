@@ -763,11 +763,13 @@ interface DynamicNeckMap {
 
 const dynamicNeckMapCache = new WeakMap<THREE.BufferGeometry, DynamicNeckMap>();
 
-/** Drops `geometry`'s memoized neck collar/ring map so the next `applyNeckDelta`
- *  rebuilds it from the geometry's current (possibly just-recomposed) vertex
- *  layout instead of reusing stale indices from before a morph/sculpt edit. */
-export function invalidateDynamicNeckMap(geometry: THREE.BufferGeometry): void {
-  dynamicNeckMapCache.delete(geometry);
+/**
+ * Drop the cached collar-to-body mapping for `geometry` so the next
+ * `applyNeckDelta` call rebuilds it against the current morphed head/body
+ * vertex positions (prevents stale seam mappings after async BodySlide/.tri loads).
+ */
+export function invalidateDynamicNeckMap(geometry: THREE.BufferGeometry | null | undefined): void {
+  if (geometry) dynamicNeckMapCache.delete(geometry);
 }
 
 /**
@@ -930,8 +932,8 @@ function getDynamicNeckMap(
     }
   }
 
-  // 4. BFS 6 rings up the neck from the collar boundary
-  const MAX_RING = 6;
+  // 4. BFS 8 rings up the neck from the collar boundary
+  const MAX_RING = 8;
   for (let qi = 0; qi < queue.length; qi++) {
     const w = queue[qi];
     const r = ring[w];
@@ -1000,6 +1002,9 @@ function getDynamicNeckMap(
  */
 /* Body-collar normals (head space) per seam slot, reused to taper normals up the neck rings. */
 let collarNormScratch = new Float32Array(0);
+/* Per-collar-slot XP32 skinning matrices mapped into head-local space: inv(followHead) * M_collarSkin. */
+const collarSkinMatScratch: THREE.Matrix4[] = [];
+const scratchSlotMat = new THREE.Matrix4();
 
 export function applyNeckDelta(
   geometry: THREE.BufferGeometry,
@@ -1040,7 +1045,7 @@ export function applyNeckDelta(
     enabled && bodyContext && bodyContext.bones.length > 0
       ? (bodyContext.bodyGeometry.getAttribute('position') as THREE.BufferAttribute | undefined)
       : undefined;
-  const dynNeck = !isCanonical11761 && bPosForDyn
+  const dynNeck = bPosForDyn
     ? getDynamicNeckMap(geometry, basePositions, bPosForDyn.array)
     : null;
 
@@ -1057,100 +1062,55 @@ export function applyNeckDelta(
     const targetWeight = Math.max(0, Math.min(1, weight));
     const factor = baseWeight - targetWeight;
     const hasWeightDelta = isCanonical11761 && Math.abs(factor) > 0.0001;
-    const hasPosingBlend = Boolean(relativeTransform);
 
-    if (hasWeightDelta || hasPosingBlend) {
-      const deltaIndices = isCanonical11761 ? NECK_DELTA_INDICES : dynNeck!.blendIndices;
-      const spine2Weights = isCanonical11761 ? NECK_SPINE2_WEIGHTS : dynNeck!.blendWeights;
-      for (let i = 0; i < deltaIndices.length; i++) {
-        const idx = deltaIndices[i];
-        let vx = current[idx * 3];
-        let vy = current[idx * 3 + 1];
-        let vz = current[idx * 3 + 2];
+    // 1. Weight delta (FaceGen — 11761 canonical UBE head only)
+    if (hasWeightDelta) {
+      for (let i = 0; i < NECK_DELTA_INDICES.length; i++) {
+        const idx = NECK_DELTA_INDICES[i];
+        current[idx * 3] += factor * NECK_DELTA_POSITIONS[i * 3];
+        current[idx * 3 + 1] += factor * NECK_DELTA_POSITIONS[i * 3 + 1];
+        current[idx * 3 + 2] += factor * NECK_DELTA_POSITIONS[i * 3 + 2];
 
-        // 1. Weight delta (FaceGen — 11761 canonical UBE head only)
-        if (hasWeightDelta) {
-          vx += factor * NECK_DELTA_POSITIONS[i * 3];
-          vy += factor * NECK_DELTA_POSITIONS[i * 3 + 1];
-          vz += factor * NECK_DELTA_POSITIONS[i * 3 + 2];
-
-          if (currentNorm) {
-            currentNorm[idx * 3] += factor * NECK_DELTA_NORMALS[i * 3];
-            currentNorm[idx * 3 + 1] += factor * NECK_DELTA_NORMALS[i * 3 + 1];
-            currentNorm[idx * 3 + 2] += factor * NECK_DELTA_NORMALS[i * 3 + 2];
-          }
+        if (currentNorm) {
+          currentNorm[idx * 3] += factor * NECK_DELTA_NORMALS[i * 3];
+          currentNorm[idx * 3 + 1] += factor * NECK_DELTA_NORMALS[i * 3 + 1];
+          currentNorm[idx * 3 + 2] += factor * NECK_DELTA_NORMALS[i * 3 + 2];
         }
-
-        // 2. Posing dual-bone blend (BSFaceGenNiNodeSkinned)
-        if (hasPosingBlend && relativeTransform) {
-          const alpha = spine2Weights[i];
-          if (alpha > 0.001) {
-            scratchV.set(vx, vy, vz);
-            scratchVSpine.copy(scratchV).applyMatrix4(relativeTransform);
-            vx = (1 - alpha) * scratchV.x + alpha * scratchVSpine.x;
-            vy = (1 - alpha) * scratchV.y + alpha * scratchVSpine.y;
-            vz = (1 - alpha) * scratchV.z + alpha * scratchVSpine.z;
-          }
-        }
-
-        current[idx * 3] = vx;
-        current[idx * 3 + 1] = vy;
-        current[idx * 3 + 2] = vz;
-      }
-      // Keep all coincident UV-seam pairs welded (back centerline + left/right lateral neck)
-      // so asymmetric Laplacian deltas never open vertical/lateral slits.
-      const seamPairs = getUvSeamPairs(geometry, basePositions);
-      for (let k = 0; k < seamPairs.length; k += 2) {
-        const a = seamPairs[k];
-        const b = seamPairs[k + 1];
-        if (a >= posAttr.count || b >= posAttr.count) continue;
-        if (basePositions[a * 3 + 1] > -0.05) continue;
-        const ia = a * 3;
-        const ib = b * 3;
-        const mx = (current[ia] + current[ib]) * 0.5;
-        const my = (current[ia + 1] + current[ib + 1]) * 0.5;
-        const mz = (current[ia + 2] + current[ib + 2]) * 0.5;
-        current[ia] = current[ib] = mx;
-        current[ia + 1] = current[ib + 1] = my;
-        current[ia + 2] = current[ib + 2] = mz;
       }
     }
 
-    if (recomputeNormals || hasWeightDelta) {
-      geometry.computeVertexNormals();
-      weldSeamNormals(geometry);
-      const recomputed = geometry.getAttribute('normal') as THREE.BufferAttribute | undefined;
-      if (recomputed) {
-        currentNorm = recomputed.array as Float32Array;
-      }
-    }
+    // 2. Multi-Bone XP32 Neck Skinning (replaces 2-bone Spine2-only approximation).
+    // Precompute rig-local bone matrices once if bodyContext is available, then deform
+    // neck rings 0..MAX_RING using the body collar's exact 4-bone XP32 skinning weights
+    // smoothly blended toward 100% NPC Head [Head] up the neck column.
+    let hasBodySkinContext = false;
+    let pBody: ArrayLike<number> | null = null;
+    let sIdx: ArrayLike<number> | null = null;
+    let sWgt: ArrayLike<number> | null = null;
+    let nBody: ArrayLike<number> | null = null;
+    let bodyBones: { name: string }[] = [];
 
-    // 3. Exact 1:1 Boundary Collar Closure (Airtight 0.000 mm gap under any pose)
     if (bodyContext && bodyContext.bones.length > 0) {
       const { bodyGeometry, bones, skeletonRegistry, followHead } = bodyContext;
       const bPosAttr = bodyGeometry.getAttribute('position') as THREE.BufferAttribute | undefined;
       const bSkinIdxAttr = bodyGeometry.getAttribute('skinIndex') as THREE.BufferAttribute | undefined;
       const bSkinWgtAttr = bodyGeometry.getAttribute('skinWeight') as THREE.BufferAttribute | undefined;
       const bNormAttr = bodyGeometry.getAttribute('normal') as THREE.BufferAttribute | undefined;
-      const hCavityAttr = geometry.getAttribute('skinCavity') as THREE.BufferAttribute | undefined;
-      const bCavityAttr = bodyGeometry.getAttribute('skinCavity') as THREE.BufferAttribute | undefined;
 
       if (bPosAttr && bSkinIdxAttr && bSkinWgtAttr) {
-        const pBody = bPosAttr.array;
-        const sIdx = bSkinIdxAttr.array;
-        const sWgt = bSkinWgtAttr.array;
-        const nBody = bNormAttr ? bNormAttr.array : null;
+        hasBodySkinContext = true;
+        pBody = bPosAttr.array;
+        sIdx = bSkinIdxAttr.array;
+        sWgt = bSkinWgtAttr.array;
+        nBody = bNormAttr ? bNormAttr.array : null;
+        bodyBones = bones;
 
-        // Ensure scratch bone matrices capacity
         while (scratchBoneMats.length < bones.length) {
           scratchBoneMats.push(new THREE.Matrix4());
           scratchRotMats.push(new THREE.Matrix3());
         }
 
-        // Precompute rig-local skin matrix for each bone:
         // M_b = inv(group.matrixWorld) * bone.matrixWorld * inv(restWorld)
-        // Must match `followHead` (which is also in `skeletonRegistry.group` local space)
-        // so moving/rotating the character in a scene never stretches the neck seam.
         scratchInvFollowHead.copy(skeletonRegistry.group.matrixWorld).invert();
         for (let b = 0; b < bones.length; b++) {
           const boneName = bones[b].name;
@@ -1172,6 +1132,117 @@ export function applyNeckDelta(
 
         scratchInvFollowHead.copy(followHead).invert();
         scratchInvFollowRot.setFromMatrix4(scratchInvFollowHead);
+
+        // Build per-collar-slot blended XP32 skin matrix in head-local space:
+        // slotMat[s] = inv(followHead) * sum_k (w_k * M_bone_k)
+        if (dynNeck) {
+          const nSlots = dynNeck.collarHeadIndices.length;
+          while (collarSkinMatScratch.length < nSlots) {
+            collarSkinMatScratch.push(new THREE.Matrix4());
+          }
+          const addVertSkinMat = (bv: number, scale: number, out: Float32Array | number[]) => {
+            for (let k = 0; k < 4; k++) {
+              const boneIndex = sIdx![bv * 4 + k];
+              const skinWeight = sWgt![bv * 4 + k] * scale;
+              if (skinWeight > 0 && boneIndex < bones.length) {
+                const me = scratchBoneMats[boneIndex].elements;
+                for (let m = 0; m < 16; m++) out[m] += me[m] * skinWeight;
+              }
+            }
+          };
+          for (let s = 0; s < nSlots; s++) {
+            const bvA = dynNeck.collarBodyIndices[s];
+            const bvB = dynNeck.collarBodyIndicesB[s];
+            const tEdge = dynNeck.collarBodyT[s];
+            const useEdge = tEdge > 1e-4 && bvB !== bvA;
+            const outE = scratchSlotMat.elements;
+            for (let m = 0; m < 16; m++) outE[m] = 0;
+            if (useEdge) {
+              addVertSkinMat(bvA, 1 - tEdge, outE);
+              addVertSkinMat(bvB, tEdge, outE);
+            } else {
+              addVertSkinMat(bvA, 1, outE);
+            }
+            collarSkinMatScratch[s].copy(scratchInvFollowHead).multiply(scratchSlotMat);
+          }
+
+          // Apply exact XP32 multi-bone skinning to ring 0 (w = 1) and smoothly blend
+          // toward 100% NPC Head [Head] (identity in head space) up rings 1..MAX_RING.
+          for (let s = 0; s < nSlots; s++) {
+            const hv = dynNeck.collarHeadIndices[s];
+            scratchV.set(current[hv * 3], current[hv * 3 + 1], current[hv * 3 + 2]);
+            scratchV.applyMatrix4(collarSkinMatScratch[s]);
+            current[hv * 3] = scratchV.x;
+            current[hv * 3 + 1] = scratchV.y;
+            current[hv * 3 + 2] = scratchV.z;
+          }
+          const { propIndices, propCollarSlot, propWeights } = dynNeck;
+          for (let i = 0; i < propIndices.length; i++) {
+            const v = propIndices[i];
+            const s = propCollarSlot[i];
+            const w = propWeights[i];
+            scratchV.set(current[v * 3], current[v * 3 + 1], current[v * 3 + 2]);
+            scratchVSpine.copy(scratchV).applyMatrix4(collarSkinMatScratch[s]);
+            current[v * 3] = (1 - w) * scratchV.x + w * scratchVSpine.x;
+            current[v * 3 + 1] = (1 - w) * scratchV.y + w * scratchVSpine.y;
+            current[v * 3 + 2] = (1 - w) * scratchV.z + w * scratchVSpine.z;
+          }
+        }
+      }
+    } else if (relativeTransform) {
+      // Fallback when no body skeleton context is present: 2-bone Head <-> Spine2 blend
+      const deltaIndices = isCanonical11761 ? NECK_DELTA_INDICES : dynNeck!.blendIndices;
+      const spine2Weights = isCanonical11761 ? NECK_SPINE2_WEIGHTS : dynNeck!.blendWeights;
+      for (let i = 0; i < deltaIndices.length; i++) {
+        const idx = deltaIndices[i];
+        const alpha = spine2Weights[i];
+        if (alpha > 0.001) {
+          scratchV.set(current[idx * 3], current[idx * 3 + 1], current[idx * 3 + 2]);
+          scratchVSpine.copy(scratchV).applyMatrix4(relativeTransform);
+          current[idx * 3] = (1 - alpha) * scratchV.x + alpha * scratchVSpine.x;
+          current[idx * 3 + 1] = (1 - alpha) * scratchV.y + alpha * scratchVSpine.y;
+          current[idx * 3 + 2] = (1 - alpha) * scratchV.z + alpha * scratchVSpine.z;
+        }
+      }
+    }
+
+    if (hasWeightDelta || hasBodySkinContext || relativeTransform) {
+      // Keep all coincident UV-seam pairs welded (back centerline + left/right lateral neck)
+      // so asymmetric Laplacian deltas never open vertical/lateral slits.
+      const seamPairs = getUvSeamPairs(geometry, basePositions);
+      for (let k = 0; k < seamPairs.length; k += 2) {
+        const a = seamPairs[k];
+        const b = seamPairs[k + 1];
+        if (a >= posAttr.count || b >= posAttr.count) continue;
+        if (basePositions[a * 3 + 1] > -0.05) continue;
+        const ia = a * 3;
+        const ib = b * 3;
+        const mx = (current[ia] + current[ib]) * 0.5;
+        const my = (current[ia + 1] + current[ib + 1]) * 0.5;
+        const mz = (current[ia + 2] + current[ib + 2]) * 0.5;
+        current[ia] = current[ib] = mx;
+        current[ia + 1] = current[ib + 1] = my;
+        current[ia + 2] = current[ib + 2] = mz;
+      }
+    }
+
+    if (recomputeNormals || hasWeightDelta || hasBodySkinContext) {
+      geometry.computeVertexNormals();
+      weldSeamNormals(geometry);
+      const recomputed = geometry.getAttribute('normal') as THREE.BufferAttribute | undefined;
+      if (recomputed) {
+        currentNorm = recomputed.array as Float32Array;
+      }
+    }
+
+    // 3. Exact 1:1 Boundary Collar Closure (Airtight 0.000 mm gap under any pose)
+    if (hasBodySkinContext && bodyContext && pBody && sIdx && sWgt) {
+      const { bodyGeometry } = bodyContext;
+      const hCavityAttr = geometry.getAttribute('skinCavity') as THREE.BufferAttribute | undefined;
+      const bCavityAttr = bodyGeometry.getAttribute('skinCavity') as THREE.BufferAttribute | undefined;
+      const bones = bodyBones;
+
+      {
 
         const seamHeadIndices = dynNeck ? dynNeck.collarHeadIndices : NECK_SEAM_HEAD_INDICES;
         const seamBodyIndices = dynNeck ? dynNeck.collarBodyIndices : NECK_SEAM_BODY_INDICES;
@@ -1224,9 +1295,6 @@ export function applyNeckDelta(
             dynNeck.collarDeltaScratch[i * 3 + 1] = scratchBWorld.y - current[hv * 3 + 1];
             dynNeck.collarDeltaScratch[i * 3 + 2] = scratchBWorld.z - current[hv * 3 + 2];
           }
-          current[hv * 3] = scratchBWorld.x;
-          current[hv * 3 + 1] = scratchBWorld.y;
-          current[hv * 3 + 2] = scratchBWorld.z;
 
           // Seamless normal & cavity continuity across the boundary seam
           if (currentNorm && nBody) {
@@ -1238,6 +1306,9 @@ export function applyNeckDelta(
             collarNormScratch[i * 3 + 1] = scratchBNormWorld.y;
             collarNormScratch[i * 3 + 2] = scratchBNormWorld.z;
           }
+          current[hv * 3] = scratchBWorld.x;
+          current[hv * 3 + 1] = scratchBWorld.y;
+          current[hv * 3 + 2] = scratchBWorld.z;
           if (hCavityAttr && bCavityAttr) {
             hCavityAttr.setX(hv, bCavityAttr.getX(bv));
           }

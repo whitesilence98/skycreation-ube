@@ -766,6 +766,7 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
             characterGroupRef={characterGroupRef}
             playerPosRef={roomPlayerPosRef}
             groundY={0}
+            halfExtent={stageMode === 'gym' ? 2.75 : 4.7}
           />
         </>
       ) : (

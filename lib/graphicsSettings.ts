@@ -31,7 +31,7 @@ const graphicsStorage: StateStorage = {
 };
 
 export type GraphicsPreset = 'low' | 'medium' | 'high' | 'custom';
-export type RenderScaleOption = 0.85 | 1.0 | 1.25 | 1.5;
+export type RenderScaleOption = 0.75 | 0.85 | 1.0 | 1.25 | 1.5;
 export type ShadowQualityOption = 'off' | 'low' | 'medium' | 'high';
 export type AnisotropyOption = 1 | 4 | 8;
 export type RoomPostFxOption = 'off' | 'station' | 'always';
@@ -98,7 +98,9 @@ export const useGraphicsSettings = create<GraphicsSettingsState>()(
     (set) => ({
       preset: 'custom',
       ...GRAPHICS_PRESETS.medium,
-      glassBlur: true,
+      renderScale: 0.75,
+      shadowQuality: 'off',
+      glassBlur: false,
       applyPreset: (preset) =>
         set({
           preset,
@@ -112,7 +114,7 @@ export const useGraphicsSettings = create<GraphicsSettingsState>()(
         })),
     }),
     {
-      name: 'cc-kit-graphics-v1',
+      name: 'cc-kit-graphics-v2',
       storage: createJSONStorage(() => graphicsStorage),
     },
   ),

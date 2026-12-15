@@ -10,6 +10,7 @@ import { computeBodySlideBoosts } from '@/lib/character/armCollision';
 import type { SkeletonRegistry } from '@/lib/character/skeleton';
 import { createDriver, stepDriver, resetDriver, disposeDriver } from '@/lib/character/wiggleDriver';
 import type { DrivenBone, TargetedImpulse } from '@/lib/character/wiggleDriver';
+import { bakeSkinPhysicsMask, SkinPhysicsController } from '@/lib/character/skinPhysics';
 
 interface BodyPhysicsProps {
   registry: SkeletonRegistry;
@@ -20,12 +21,16 @@ export function BodyPhysics({ registry }: BodyPhysicsProps) {
   const bounciness = useCharacter((s) => s.bodyPhysicsBounciness);
   const collisionsEnabled = useCharacter((s) => s.bodyCollisionsEnabled);
   const impulseNonce = useCharacter((s) => s.physicsImpulseNonce);
+  const skinPhysicsEnabled = useCharacter((s) => s.skinPhysicsEnabled);
+  const skinRippleNonce = useCharacter((s) => s.skinRippleNonce);
   const bodyPoseId = useCharacter((s) => s.bodyPoseId);
   const weight = useCharacter((s) => s.weight);
 
   const { gl, camera } = useThree();
   const driverRef = useRef<DrivenBone[]>([]);
+  const skinCtrlRef = useRef(new SkinPhysicsController());
   const nonceRef = useRef(impulseNonce);
+  const skinNonceRef = useRef(skinRippleNonce);
   const poseRef = useRef(bodyPoseId);
   const weightRef = useRef(weight);
   const lastCamRef = useRef(new THREE.Vector3());
@@ -47,6 +52,7 @@ export function BodyPhysics({ registry }: BodyPhysicsProps) {
     const rebuild = () => {
       disposeDriver(driverRef.current);
       driverRef.current = createDriver(registry, bounciness);
+      bakeSkinPhysicsMask(registry);
       camReadyRef.current = false;
     };
     rebuild();
@@ -65,12 +71,19 @@ export function BodyPhysics({ registry }: BodyPhysicsProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [registry]);
 
-  useEffect(() => () => disposeDriver(driverRef.current), []);
+  useEffect(() => () => {
+    disposeDriver(driverRef.current);
+    skinCtrlRef.current.reset();
+  }, []);
 
   /* Disabling must land exactly on rest, not "wherever the spring was". */
   useEffect(() => {
     if (!enabled) resetDriver(driverRef.current);
   }, [enabled, bodyPoseId]);
+
+  useEffect(() => {
+    if (!skinPhysicsEnabled) skinCtrlRef.current.reset();
+  }, [skinPhysicsEnabled, bodyPoseId]);
 
   /* Click-to-bounce on breasts, glutes, and belly. */
   useEffect(() => {
@@ -87,7 +100,7 @@ export function BodyPhysics({ registry }: BodyPhysicsProps) {
     };
 
     const onPointerUp = (e: PointerEvent) => {
-      if (e.button !== 0 || !enabled || driverRef.current.length === 0) return;
+      if (e.button !== 0 || (!enabled && !skinPhysicsEnabled) || driverRef.current.length === 0) return;
       if (useStudioRigStore.getState().editMode) return;
       if (Math.hypot(e.clientX - downX, e.clientY - downY) >= 6) return;
 
@@ -113,18 +126,34 @@ export function BodyPhysics({ registry }: BodyPhysicsProps) {
       }
 
       if (best) {
-        const strength = 0.18 + bounciness * 0.34;
-        const vector = new THREE.Vector3(
-          raycaster.ray.direction.x * strength * 0.45,
-          strength,
-          raycaster.ray.direction.z * strength * 0.45,
-        );
-        pendingClickRef.current = {
-          group: best.group,
-          side: best.side,
-          vector,
-          sympathetic: 0.28,
-        };
+        if (enabled) {
+          const strength = 0.18 + bounciness * 0.34;
+          const vector = new THREE.Vector3(
+            raycaster.ray.direction.x * strength * 0.45,
+            strength,
+            raycaster.ray.direction.z * strength * 0.45,
+          );
+          pendingClickRef.current = {
+            group: best.group,
+            side: best.side,
+            vector,
+            sympathetic: 0.28,
+          };
+        }
+        if (skinPhysicsEnabled) {
+          const st = useCharacter.getState();
+          // Offset origin toward camera by bone radius so the slap starts on the skin surface
+          const surfaceOrigin = best.simPos
+            .clone()
+            .addScaledVector(raycaster.ray.direction, -best.radius * 0.85);
+          skinCtrlRef.current.spawnRipple(
+            surfaceOrigin,
+            0.022,
+            st.skinWaveSpeed,
+            st.skinWavelength,
+            st.skinDecay,
+          );
+        }
       }
     };
 
@@ -134,11 +163,11 @@ export function BodyPhysics({ registry }: BodyPhysicsProps) {
       dom.removeEventListener('pointerdown', onPointerDown);
       dom.removeEventListener('pointerup', onPointerUp);
     };
-  }, [gl, camera, enabled, bounciness]);
+  }, [gl, camera, enabled, skinPhysicsEnabled, bounciness]);
 
   useFrame(({ camera }, delta) => {
     const list = driverRef.current;
-    if (!enabled || list.length === 0) return;
+    if ((!enabled && !skinPhysicsEnabled) || list.length === 0) return;
 
     /* AAA convention: secondary motion degrades before frame rate does. Past
        20 m the character is a silhouette; hold pose and stop simulating. */
@@ -151,57 +180,110 @@ export function BodyPhysics({ registry }: BodyPhysicsProps) {
        ceiling is the backgrounded-tab guard. */
     const dt = Math.min(Math.max(delta, 0.012), 0.033);
 
-    scratch.impulse.set(0, 0, 0);
+    if (enabled) {
+      scratch.impulse.set(0, 0, 0);
 
-    /* Camera orbit is the cheapest source of parent motion at runtime. */
-    if (!camReadyRef.current) {
-      lastCamRef.current.copy(camera.position);
-      camReadyRef.current = true;
+      /* Camera orbit is the cheapest source of parent motion at runtime. */
+      if (!camReadyRef.current) {
+        lastCamRef.current.copy(camera.position);
+        camReadyRef.current = true;
+      } else {
+        scratch.camVel
+          .copy(camera.position)
+          .sub(lastCamRef.current)
+          .divideScalar(Math.max(dt, 0.001));
+        lastCamRef.current.copy(camera.position);
+        const speed = scratch.camVel.length();
+        if (speed > 0.02 && speed < 8) {
+          const k = 0.055 * (0.25 + bounciness * 0.75);
+          const horiz = Math.hypot(scratch.camVel.x, scratch.camVel.z);
+          scratch.impulse.set(
+            -scratch.camVel.x * k * 0.75,
+            -scratch.camVel.y * k * 1.4 - horiz * k * 0.45,
+            -scratch.camVel.z * k * 0.75,
+          );
+        }
+      }
+
+      if (impulseNonce !== nonceRef.current) {
+        nonceRef.current = impulseNonce;
+        const k = 0.16 + bounciness * 0.30;
+        scratch.impulse.y += k;
+        scratch.impulse.z += k * 0.45;
+        scratch.impulse.x += (Math.random() - 0.5) * k * 0.2;
+      }
+
+      const posed = bodyPoseId !== poseRef.current || Math.abs(weight - weightRef.current) > 0.02;
+      if (posed) {
+        poseRef.current = bodyPoseId;
+        weightRef.current = weight;
+        scratch.rand.set((Math.random() - 0.5) * 0.06, 0.12, (Math.random() - 0.5) * 0.06);
+        scratch.impulse.add(scratch.rand);
+      }
+
+      const targetedImpulse = pendingClickRef.current;
+      pendingClickRef.current = null;
+      const { breastBoost } = computeBodySlideBoosts(useBodySlideStore.getState().sliders);
+
+      stepDriver(list, dt, {
+        u: bounciness,
+        collisions: collisionsEnabled,
+        impulse: scratch.impulse.lengthSq() > 0 ? scratch.impulse : null,
+        targetedImpulse,
+        chestRadiusBoost: breastBoost * 0.03,
+        registry,
+      });
     } else {
-      scratch.camVel
-        .copy(camera.position)
-        .sub(lastCamRef.current)
-        .divideScalar(Math.max(dt, 0.001));
-      lastCamRef.current.copy(camera.position);
-      const speed = scratch.camVel.length();
-      if (speed > 0.02 && speed < 8) {
-        const k = 0.055 * (0.25 + bounciness * 0.75);
-        const horiz = Math.hypot(scratch.camVel.x, scratch.camVel.z);
-        scratch.impulse.set(
-          -scratch.camVel.x * k * 0.75,
-          -scratch.camVel.y * k * 1.4 - horiz * k * 0.45,
-          -scratch.camVel.z * k * 0.75,
-        );
+      // Keep simPos & real world velocity synced from animated bones for SkinPhysics-only mode
+      for (const d of list) {
+        const prevX = d.simPos.x;
+        const prevY = d.simPos.y;
+        const prevZ = d.simPos.z;
+        d.bone.getWorldPosition(d.simPos);
+        const invDt = 1 / Math.max(dt, 0.008);
+        const vx = (d.simPos.x - prevX) * invDt;
+        const vy = (d.simPos.y - prevY) * invDt;
+        const vz = (d.simPos.z - prevZ) * invDt;
+        // Clamp teleport spikes (e.g. first frame / pose snap)
+        if (vx * vx + vy * vy + vz * vz < 64) {
+          d.simVel.set(vx, vy, vz);
+        } else {
+          d.simVel.set(0, 0, 0);
+        }
       }
     }
 
-    if (impulseNonce !== nonceRef.current) {
-      nonceRef.current = impulseNonce;
-      const k = 0.16 + bounciness * 0.30;
-      scratch.impulse.y += k;
-      scratch.impulse.z += k * 0.45;
-      scratch.impulse.x += (Math.random() - 0.5) * k * 0.2;
+    const st = useCharacter.getState();
+    if (skinRippleNonce !== skinNonceRef.current) {
+      skinNonceRef.current = skinRippleNonce;
+      if (st.skinPhysicsEnabled) {
+        const seenGroups = new Set<string>();
+        for (const d of list) {
+          const key = `${d.group}_${d.side}`;
+          if (seenGroups.has(key)) continue;
+          seenGroups.add(key);
+          skinCtrlRef.current.spawnRipple(
+            d.simPos,
+            0.024,
+            st.skinWaveSpeed,
+            st.skinWavelength,
+            st.skinDecay,
+          );
+        }
+      }
     }
 
-    const posed = bodyPoseId !== poseRef.current || Math.abs(weight - weightRef.current) > 0.02;
-    if (posed) {
-      poseRef.current = bodyPoseId;
-      weightRef.current = weight;
-      scratch.rand.set((Math.random() - 0.5) * 0.06, 0.12, (Math.random() - 0.5) * 0.06);
-      scratch.impulse.add(scratch.rand);
-    }
-
-    const targetedImpulse = pendingClickRef.current;
-    pendingClickRef.current = null;
-    const { breastBoost } = computeBodySlideBoosts(useBodySlideStore.getState().sliders);
-
-    stepDriver(list, dt, {
-      u: bounciness,
-      collisions: collisionsEnabled,
-      impulse: scratch.impulse.lengthSq() > 0 ? scratch.impulse : null,
-      targetedImpulse,
-      chestRadiusBoost: breastBoost * 0.03,
-      registry,
+    skinCtrlRef.current.step(dt, list, registry, {
+      enabled: st.skinPhysicsEnabled,
+      rippleStrength: st.skinRippleStrength,
+      trailingStrength: st.skinTrailingStrength,
+      waveShape: st.skinWaveShape,
+      waveSpeed: st.skinWaveSpeed,
+      wavelength: st.skinWavelength,
+      decay: st.skinDecay,
+      handTouchEnabled: st.skinHandTouchEnabled,
+      handTouchStrength: st.skinHandTouchStrength,
+      relightDents: st.skinRelightDents,
     });
   });
 

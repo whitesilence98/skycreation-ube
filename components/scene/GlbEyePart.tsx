@@ -22,9 +22,7 @@ export const GLB_EYE_URLS = {
 
 const REIKO_BUMP_URL = '/assets/eyes/reiko/g8f-eye-bump.webp';
 
-/** Shared across every effect run so THREE.Cache (lib/threeCache.ts) is
- *  actually hit instead of each run paying its own decode. */
-const sharedTextureLoader = new THREE.TextureLoader();
+import { sharedTextureLoader } from '@/lib/threeCache';
 
 /** Blender-baked Lost Judgment eye maps (scripts/build_reiko_eye_textures.cjs). */
 const REIKO_EYE_MAPS = {

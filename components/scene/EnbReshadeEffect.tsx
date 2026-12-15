@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Effect } from 'postprocessing';
-import { Uniform, Texture, TextureLoader } from 'three';
+import { Uniform, Texture } from 'three';
+import { getCachedTexture } from '@/lib/threeCache';
 import { wrapEffect } from '@react-three/postprocessing';
 import { useCharacter, type EnbPreset } from '@/lib/store';
 
@@ -133,14 +134,13 @@ export function EnbReshadeEffect({ mode }: EnbReshadeEffectProps) {
 
   useEffect(() => {
     let cancelled = false;
-    const loader = new TextureLoader();
-    loader.load(
+    getCachedTexture(
       '/assets/enb/enbpalette.png',
+      undefined,
       (tex) => {
         if (cancelled) return;
         setPalette(tex);
       },
-      undefined,
       (err) => console.warn('[EnbReshadeEffect] enbpalette.png not found, continuing without palette LUT:', err),
     );
     return () => {

@@ -37,12 +37,15 @@ export interface RoomCharacterControllerProps {
   playerPosRef: React.MutableRefObject<THREE.Vector3>;
   /** World Y offset for characterGroupRef so feet sit on the active room floor (0 for Studio/Gym). */
   groundY?: number;
+  /** Walkable half-extent in meters from room center (default 4.7m for Studio). */
+  halfExtent?: number;
 }
 
 export function RoomCharacterController({
   characterGroupRef,
   playerPosRef,
   groundY = 0,
+  halfExtent = 4.7,
 }: RoomCharacterControllerProps) {
   const { camera } = useThree();
   const keysRef = useRef({
@@ -151,16 +154,33 @@ export function RoomCharacterController({
         .normalize();
 
       const speed = k.shift ? RUN_SPEED : WALK_SPEED;
-      const nextX = THREE.MathUtils.clamp(
+      const bounds = sceneTransient.walkBounds;
+      let nextX = THREE.MathUtils.clamp(
         group.position.x + moveVec.current.x * speed * dt,
-        -ROOM_HALF_EXTENT,
-        ROOM_HALF_EXTENT,
+        bounds ? bounds.minX : -halfExtent,
+        bounds ? bounds.maxX : halfExtent,
       );
-      const nextZ = THREE.MathUtils.clamp(
+      let nextZ = THREE.MathUtils.clamp(
         group.position.z + moveVec.current.z * speed * dt,
-        -ROOM_HALF_EXTENT,
-        ROOM_HALF_EXTENT,
+        bounds ? bounds.minZ : -halfExtent,
+        bounds ? bounds.maxZ : halfExtent,
       );
+
+      // Push out of curtain / prop collision boxes along shortest XZ axis
+      for (const obs of sceneTransient.walkObstacles) {
+        if (nextX > obs.minX && nextX < obs.maxX && nextZ > obs.minZ && nextZ < obs.maxZ) {
+          const penLeft = nextX - obs.minX;
+          const penRight = obs.maxX - nextX;
+          const penFront = nextZ - obs.minZ;
+          const penBack = obs.maxZ - nextZ;
+          const minPen = Math.min(penLeft, penRight, penFront, penBack);
+          if (minPen === penLeft) nextX = obs.minX;
+          else if (minPen === penRight) nextX = obs.maxX;
+          else if (minPen === penFront) nextZ = obs.minZ;
+          else nextZ = obs.maxZ;
+        }
+      }
+
       group.position.x = nextX;
       group.position.z = nextZ;
 
