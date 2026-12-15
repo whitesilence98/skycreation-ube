@@ -33,7 +33,7 @@ import { GizmoTooltip } from '@/components/hud/GizmoTooltip';
 import { FpsCounter } from '@/components/hud/FpsCounter';
 import { editorCategory, CATEGORY_LABELS, type EditorCategory, type FaceSectionId } from '@/lib/faceControls';
 import { useCharacter, type StudioPage } from '@/lib/store';
-import { useScene } from '@/lib/sceneStore';
+import { useScene, useInteractPrompt } from '@/lib/sceneStore';
 import { useStudioRigStore } from '@/lib/studioRigStore';
 import { useGymStore } from '@/lib/gymStore';
 import { useDialogueStore } from '@/lib/dialogue/dialogueStore';
@@ -48,13 +48,16 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
   const studioPropsMode = useStudioRigStore(s => s.editMode);
   const walkMode = useGymStore(s => s.walkMode);
   const dialogueActive = useDialogueStore(s => s.active);
+  const nearInteract = useInteractPrompt(s => s.near);
   const hideCreatorHud = preview || studioPropsMode || walkMode;
 
+  // Escape only matters while the Customize Hub is open (walk is the default now) —
+  // it sends you back to Free Walk, mirroring the E-interact entry point.
   useEffect(() => {
-    if (!walkMode || dialogueActive) return;
+    if (walkMode || dialogueActive) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        useGymStore.getState().setWalkMode(false);
+        useGymStore.getState().setWalkMode(true);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -355,6 +358,11 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
     {!preview && !smart && !walkMode && <StudioRigInspector />}
     {!preview && <GymHub />}
     {!preview && <DialogueOverlay />}
+    {!preview && walkMode && !dialogueActive && nearInteract && (
+      <div className="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 z-30 rounded-sm border border-[#dfba73]/50 bg-[#16171d]/90 px-4 py-2 text-xs text-[#eac87f] backdrop-blur-md shadow-lg">
+        Press <kbd className="mx-1 rounded-sm bg-white/15 px-1.5 py-0.5 font-mono">E</kbd> to Customize
+      </div>
+    )}
     {!preview && walkMode && !dialogueActive && (
       <div className="pointer-events-auto fixed bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 rounded-sm border border-white/10 bg-[#16171d]/85 px-4 py-2 text-xs text-white/85 backdrop-blur-md shadow-lg">
         <span>WASD Move · Shift Run · Click Equipment</span>
@@ -363,7 +371,7 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
           onClick={() => useGymStore.getState().setWalkMode(false)}
           className="min-h-[28px] rounded-sm bg-white/10 hover:bg-[#dfba73]/25 px-2.5 text-[11px] font-medium text-[#eac87f] transition-colors cursor-pointer"
         >
-          Esc · Exit Walk
+          Open Customize Hub
         </button>
       </div>
     )}

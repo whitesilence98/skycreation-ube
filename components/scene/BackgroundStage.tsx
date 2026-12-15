@@ -260,7 +260,18 @@ function StudioRigStage() {
     });
     registerItems(discovered);
     setFocusMarkers(markers);
+    // Free Walk's "Press E to Customize" prompt anchors to the Backdrop prop.
+    const backdropMarker = markers.find((m) => m.interactType === 'backdrop');
+    sceneTransient.interactPoint = backdropMarker ? [backdropMarker.pos[0], backdropMarker.pos[2]] : null;
   }, [cloned, registerItems]);
+
+  // Publish the studio mesh root for RoomCameraRig's wall-clip avoidance (colliderMeshes).
+  useEffect(() => {
+    sceneTransient.roomColliderRoot = studioGroupRef.current;
+    return () => {
+      sceneTransient.roomColliderRoot = null;
+    };
+  }, [cloned]);
 
   // 2. Apply live visibility, light emitter params, surface colors/textures, and selection highlight
   useEffect(() => {
@@ -743,7 +754,18 @@ function GymStage() {
       return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
     });
     registerStations(found);
+    // Gym has no Backdrop prop; reuse the door-spawn station as its Customize anchor.
+    const doorSpawn = found.find((s) => s.id === 'door_spawn');
+    sceneTransient.interactPoint = doorSpawn ? [doorSpawn.position[0], doorSpawn.position[2]] : null;
   }, [cloned, registerStations]);
+
+  // Publish the gym mesh root for RoomCameraRig's wall-clip avoidance (colliderMeshes).
+  useEffect(() => {
+    sceneTransient.roomColliderRoot = stageGroupRef.current;
+    return () => {
+      sceneTransient.roomColliderRoot = null;
+    };
+  }, [cloned]);
 
   // Smoothly glide the gym so the active equipment anchor (or live WASD walk position)
   // sits under LYRA at (0, FLOOR_Y, 0), and animate PROP_Door open/closed with zero React re-renders.

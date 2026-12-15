@@ -4,6 +4,8 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useCharacter } from '@/lib/store';
+import { useGymStore } from '@/lib/gymStore';
+import { sceneTransient, useInteractPrompt } from '@/lib/sceneStore';
 import type { GlbAnimationCategory, GlbAnimationMeta } from '@/lib/animations/authoredAnimation';
 
 /** Matches LYRA's rest-pose foot level (-1.5545m) so feet sit on y = 0. */
@@ -11,6 +13,9 @@ const CHARACTER_GROUND_Y = 1.5545;
 const ROOM_HALF_EXTENT = 3.1;
 const WALK_SPEED = 1.4;
 const RUN_SPEED = 3.4;
+/** Distance (room units, same as ROOM_HALF_EXTENT) within which "Press E to
+ *  Customize" shows and E actually opens the Hub. */
+const INTERACT_RADIUS = 1.5;
 
 type LocomotionState = 'idle' | 'walk' | 'run';
 
@@ -76,6 +81,8 @@ export function RoomCharacterController({
       const s = useCharacter.getState();
       s.setAnimationId(prevAnimId);
       s.setAnimationPlaying(prevPlaying);
+      sceneTransient.nearInteractable = false;
+      useInteractPrompt.getState().setNear(false);
     };
   }, [characterGroupRef, playerPosRef, groundY]);
 
@@ -94,6 +101,11 @@ export function RoomCharacterController({
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const target = e.target;
       if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]')) return;
+      // Press E near an interactable (e.g. the Studio Backdrop) to open the Customize Hub.
+      if (e.code === 'KeyE' && sceneTransient.nearInteractable) {
+        useGymStore.getState().setWalkMode(false);
+        return;
+      }
       setKey(e.code, true);
     };
     const onKeyUp = (e: KeyboardEvent) => setKey(e.code, false);
@@ -162,6 +174,20 @@ export function RoomCharacterController({
     }
 
     playerPosRef.current.set(group.position.x, 0, group.position.z);
+
+    // Proximity check against the active room's Customize interact point
+    // (e.g. Studio Backdrop). Null when the room has none (e.g. Gym today).
+    const point = sceneTransient.interactPoint;
+    let near = false;
+    if (point) {
+      const dx = group.position.x - point[0];
+      const dz = group.position.z - point[1];
+      near = dx * dx + dz * dz <= INTERACT_RADIUS * INTERACT_RADIUS;
+    }
+    if (sceneTransient.nearInteractable !== near) {
+      sceneTransient.nearInteractable = near;
+      useInteractPrompt.getState().setNear(near);
+    }
 
     // Transition animation clip only when locomotion state changes.
     const nextLoco: LocomotionState = !moving ? 'idle' : k.shift ? 'run' : 'walk';

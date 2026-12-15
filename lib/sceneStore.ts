@@ -14,6 +14,7 @@
  */
 import { create } from 'zustand';
 import { subscribeWithSelector } from 'zustand/middleware';
+import type * as THREE from 'three';
 import type { BackgroundMode } from '@/lib/backgrounds';
 
 export type RoomId = BackgroundMode | (string & {});
@@ -28,6 +29,18 @@ export interface SceneTransient {
   walkYaw: number;
   locomotion: 'idle' | 'walk' | 'run';
   stageOffset: [number, number, number];
+  /** World-space XZ position of the active room's Customize interact point
+   *  (e.g. the Studio Backdrop prop), or null when the room has none.
+   *  Written once by the room (BackgroundStage), read every frame by
+   *  RoomCharacterController's proximity check. */
+  interactPoint: [number, number] | null;
+  /** True while the player is within E-interact range of `interactPoint`.
+   *  Drives the "Press E to Customize" prompt and the E-key handler. */
+  nearInteractable: boolean;
+  /** Active room's mesh root (Studio rig / Gym stage group), for
+   *  RoomCameraRig's `colliderMeshes` wall-clip avoidance. Written once by
+   *  the room, read every frame by the camera rig. */
+  roomColliderRoot: THREE.Object3D | null;
 }
 
 export const sceneTransient: SceneTransient = {
@@ -36,6 +49,9 @@ export const sceneTransient: SceneTransient = {
   walkYaw: 0,
   locomotion: 'idle',
   stageOffset: [0, 0, 0],
+  interactPoint: null,
+  nearInteractable: false,
+  roomColliderRoot: null,
 };
 
 export function resetSceneTransient(): void {
@@ -46,6 +62,9 @@ export function resetSceneTransient(): void {
   sceneTransient.stageOffset[0] = 0;
   sceneTransient.stageOffset[1] = 0;
   sceneTransient.stageOffset[2] = 0;
+  sceneTransient.interactPoint = null;
+  sceneTransient.nearInteractable = false;
+  sceneTransient.roomColliderRoot = null;
 }
 
 export interface SceneState {
@@ -59,3 +78,18 @@ export const useScene = create<SceneState>()(
     setActiveRoom: (id) => set({ activeRoomId: id }),
   })),
 );
+
+/**
+ * Reactive mirror of `sceneTransient.nearInteractable`, updated only on
+ * change (not every frame) so the "Press E to Customize" prompt can
+ * subscribe cheaply without the whole HUD re-rendering per frame.
+ */
+interface InteractPromptState {
+  near: boolean;
+  setNear: (near: boolean) => void;
+}
+
+export const useInteractPrompt = create<InteractPromptState>((set) => ({
+  near: false,
+  setNear: (near) => set((s) => (s.near === near ? s : { near })),
+}));

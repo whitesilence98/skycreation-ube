@@ -763,6 +763,13 @@ interface DynamicNeckMap {
 
 const dynamicNeckMapCache = new WeakMap<THREE.BufferGeometry, DynamicNeckMap>();
 
+/** Drops `geometry`'s memoized neck collar/ring map so the next `applyNeckDelta`
+ *  rebuilds it from the geometry's current (possibly just-recomposed) vertex
+ *  layout instead of reusing stale indices from before a morph/sculpt edit. */
+export function invalidateDynamicNeckMap(geometry: THREE.BufferGeometry): void {
+  dynamicNeckMapCache.delete(geometry);
+}
+
 /**
  * Topology-independent neck collar & 6-ring posing blend map for non-11761 head
  * meshes (e.g. 11,498-vertex RaceMenu preset exports). Matches open boundary

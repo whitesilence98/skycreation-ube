@@ -31,7 +31,9 @@ export const useGymStore = create<GymStore>()(
     stations: [],
     activeStationId: 'door_spawn',
     doorOpen: false,
-    walkMode: false,
+    // Free Walk is the default gameplay mode (HUB_GAME_MIGRATION_PLAN): the
+    // creator HUD is now reached via the Backdrop E-interact, not shown on load.
+    walkMode: true,
     savedCameraFov: null,
 
     registerStations: (stations) =>

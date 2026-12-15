@@ -11,3 +11,9 @@
 import * as THREE from 'three';
 
 THREE.Cache.enabled = true;
+
+/** Shared across every effect run that doesn't declare its own local copy,
+ *  so THREE.Cache above actually gets reused instead of each instance
+ *  paying its own decode. */
+export const sharedTextureLoader = new THREE.TextureLoader();
+sharedTextureLoader.setCrossOrigin('anonymous');
