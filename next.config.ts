@@ -13,10 +13,25 @@ const nextConfig: NextConfig = {
   // explicit revalidate the browser keeps serving the previous district after a
   // swap. Conditional revalidation is cheap: unchanged files still answer 304
   // off the ETag.
+  //
+  // Texture/preset assets (mo2, hair, bodyslide, eyes, animations, enb,
+  // morphs, preset-pack) never get rebuilt under the same filename, so they
+  // can be cached forever — this is what makes textures survive an F5 reload
+  // without a re-fetch (THREE.Cache alone is in-memory only and resets on
+  // every page load). Listed first so the more-specific stage/*.glb rule
+  // below (matched afterward) wins for that one path — Next.js applies the
+  // last matching rule's value when two rules set the same header key.
   async headers() {
     return [
       {
-        source: '/assets/rooms/:file*.glb',
+        source: '/assets/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
+        // Actual URL is /assets/stage/studio.glb + gym.glb (rebuilt in place,
+        // same filename) — the old /assets/rooms/* rule below never matched
+        // anything; fixed to the real path.
+        source: '/assets/stage/:file*.glb',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' }],
       },
     ];

@@ -39,7 +39,6 @@ Checked against `package.json` deps (`three@0.187.0`, `@react-three/fiber@9.8.2`
 | `inkjs` | **[Missing]** | No dialogue/story engine; not applicable (no NPC dialogue system exists). |
 | `xstate` | **[Missing]** | No finite state machine library. Mode switching (`studioStep`, `primaryTab`, `editMode`) is plain Zustand string/enum state, not an explicit FSM. |
 | `tunnel-rat` | **[Missing]** | Not installed. `FaceGizmo.tsx` uses drei's `Html`/`createPortal` directly to inject DOM from inside the Canvas — a different, more manual mechanism for the same Canvas→DOM problem `tunnel-rat` solves. |
-| `motion` / Framer Motion | **[Missing]** | Not installed. HUD transitions, if animated, are CSS/Tailwind-driven, not JS-animation-library-driven. |
 | `IndexedDB` | **[Implemented]** | Real usage: `lib/head/dynamicStorage.ts` opens a DB directly via `window.indexedDB`, and `lib/outfits/library.ts` / `lib/presets/library.ts` persist preset/outfit data through it (confirmed by their own check scripts `check_preset_library.cjs`, `check_outfit_sets.cjs`). This is the one fully-built item on the list. |
 
 ## Summary

@@ -36,7 +36,6 @@ These plug in at the point you actually build the feature, without touching the 
 - **`rhubarb-lip-sync` / Web Audio FFT visemes** — the morph-target plumbing for this already exists (`facialExpressions` in the store, `facialExpressionMorphs.ts`); only the audio-driven *input* is missing, so this is a thin adapter to add later, not a core change.
 - **`three-mesh-bvh`** — accelerated raycasting. Matters once you have raycasts against high-poly room geometry (click-to-interact props); not a problem yet with the current simple gizmo interactions.
 - **`comlink` / Web Workers** — offload `.nif`/`.osd`/`.glb` parsing. Worth doing once asset volume grows with more rooms/props, but doesn't block any architecture decision above — can be added incrementally per hot path.
-- **`motion` (Framer Motion)** — HUD transitions. Purely additive UI polish, no architectural dependency.
 - **`tunnel-rat`** — Canvas→DOM injection. The existing `Html`/`createPortal` pattern in `FaceGizmo.tsx` works; swap only if/when its "caveats" (noted in that file's own comments) actually cause a bug in a new interaction prompt.
 
 ---

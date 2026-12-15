@@ -475,6 +475,21 @@ def main():
 
     registry_entries = []
 
+    migrated_path = out_dir / "dint_hair_migrated.json"
+    migrated_ids = set()
+    migrated_files = set()
+    if migrated_path.exists():
+        try:
+            with open(migrated_path, "r", encoding="utf-8") as f:
+                for entry in json.load(f):
+                    if isinstance(entry, dict):
+                        if entry.get("id"):
+                            migrated_ids.add(entry["id"])
+                        if entry.get("file"):
+                            migrated_files.add(entry["file"])
+        except Exception as e:
+            print(f"Warning: could not read {migrated_path}: {e}")
+
     for idx, folder in enumerate(folders):
         folder_name = folder.name
         # Generate clean ID and filename
@@ -483,6 +498,9 @@ def main():
         clean_name = folder_name.replace("Dint999_Hair_", "").replace("Hair_", "").lower()
         glb_id = f"dint_hair_{clean_name}"
         glb_filename = f"{glb_id}.glb"
+        if glb_id in migrated_ids or glb_filename in migrated_files:
+            print(f"[{idx+1}/{len(folders)}] Skipping migrated hair: {glb_filename}")
+            continue
         out_glb = out_dir / glb_filename
 
         # Clean display label
