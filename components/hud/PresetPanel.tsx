@@ -86,6 +86,8 @@ function IconBodySilhouette({ className }: { className?: string }) {
 
 export function PresetPanel({ manifest: _manifest }: PresetPanelProps) {
   const [activeTab, setActiveTab] = useState<'face' | 'body'>('face');
+  const nsfwEnabled = useCharacter((s) => s.nsfwEnabled);
+  const effectiveTab = nsfwEnabled ? activeTab : 'face';
 
   // Shared Wuxia Preset UI Store
   const selectedIndex = usePresetUiStore((s) => s.selectedIndex);
@@ -141,7 +143,7 @@ export function PresetPanel({ manifest: _manifest }: PresetPanelProps) {
               PRESETS
             </span>
             <span className="font-mono text-[10px] text-[#cfc7b6]">
-              {activeTab === 'face' ? `${slots.length} SLOTS` : `${BODY_PRESET_CARDS.length} CANONICAL`}
+              {effectiveTab === 'face' ? `${slots.length} SLOTS` : `${BODY_PRESET_CARDS.length} CANONICAL`}
             </span>
           </div>
 
@@ -151,33 +153,35 @@ export function PresetPanel({ manifest: _manifest }: PresetPanelProps) {
               type="button"
               onClick={() => setActiveTab('face')}
               aria-label="Face Presets"
-              aria-pressed={activeTab === 'face'}
+              aria-pressed={effectiveTab === 'face'}
               className={cn(
                 'flex-1 min-h-[26px] rounded-[3px] border px-2 py-1 text-center font-mono text-[10px] tracking-wider uppercase transition-all',
-                activeTab === 'face'
+                effectiveTab === 'face'
                   ? 'border-[#fff8ea] bg-[#f2dcae]/25 font-bold text-[#fffdf6] shadow-[0_0_8px_rgba(255,248,234,0.25)]'
                   : 'border-[#f2dcae]/20 bg-black/40 text-[#a9a192] hover:border-[#f2dcae]/40 hover:text-[#d5ccbb]',
               )}
             >
               [FACE PRESETS]
             </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('body')}
-              aria-label="Body Presets"
-              aria-pressed={activeTab === 'body'}
-              className={cn(
-                'flex-1 min-h-[26px] rounded-[3px] border px-2 py-1 text-center font-mono text-[10px] tracking-wider uppercase transition-all',
-                activeTab === 'body'
-                  ? 'border-[#fff8ea] bg-[#f2dcae]/25 font-bold text-[#fffdf6] shadow-[0_0_8px_rgba(255,248,234,0.25)]'
-                  : 'border-[#f2dcae]/20 bg-black/40 text-[#a9a192] hover:border-[#f2dcae]/40 hover:text-[#d5ccbb]',
-              )}
-            >
-              [BODY PRESETS]
-            </button>
+            {nsfwEnabled && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('body')}
+                aria-label="Body Presets"
+                aria-pressed={effectiveTab === 'body'}
+                className={cn(
+                  'flex-1 min-h-[26px] rounded-[3px] border px-2 py-1 text-center font-mono text-[10px] tracking-wider uppercase transition-all',
+                  effectiveTab === 'body'
+                    ? 'border-[#fff8ea] bg-[#f2dcae]/25 font-bold text-[#fffdf6] shadow-[0_0_8px_rgba(255,248,234,0.25)]'
+                    : 'border-[#f2dcae]/20 bg-black/40 text-[#a9a192] hover:border-[#f2dcae]/40 hover:text-[#d5ccbb]',
+                )}
+              >
+                [BODY PRESETS]
+              </button>
+            )}
           </div>
 
-          {activeTab === 'face' ? (
+          {effectiveTab === 'face' ? (
             <>
               {/* ── SINGLE-COLUMN VERTICAL STACK OF WIDE BANNER CARDS (~260px wide, ~64px tall, ~4:1 ratio) ── */}
               <div className="flex flex-col gap-2 w-full max-w-[260px]" role="listbox" aria-label="Face Presets">

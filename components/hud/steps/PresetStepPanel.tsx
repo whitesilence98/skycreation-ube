@@ -42,6 +42,8 @@ export function PresetStepPanel({
 
   const router = useRouter();
   const name = useCharacter((s) => s.name);
+  const nsfwEnabled = useCharacter((s) => s.nsfwEnabled);
+  const effectiveTab = nsfwEnabled ? tab : 'face';
   const heightCm = useCharacter((s) => s.anatomy['body.heightCm'] ?? 170);
   const { inputRef, importing, openFilePicker, onFileChange } = usePresetImport(manifest);
 
@@ -70,13 +72,13 @@ export function PresetStepPanel({
             Starting Preset
           </h1>
           <span className="font-mono text-[10px] text-on-surface-variant tabular-nums">
-            {tab === 'face' ? `${populatedSlots.length} SAVED` : `${BODY_PRESET_CARDS.length} BODIES`}
+            {effectiveTab === 'face' ? `${populatedSlots.length} SAVED` : `${BODY_PRESET_CARDS.length} BODIES`}
           </span>
         </div>
 
         {/* Scrollable Preset Cards (Zero Visible Scrollbar) */}
         <div className="flex-1 overflow-y-auto scrollbar-none p-3 space-y-2">
-          {tab === 'face' ? (
+          {effectiveTab === 'face' ? (
             <>
               <button
                 type="button"

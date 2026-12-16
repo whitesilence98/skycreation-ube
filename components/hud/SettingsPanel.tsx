@@ -149,6 +149,8 @@ export interface SettingsPanelProps {
 export function SettingsPanel({ onClose }: SettingsPanelProps = {}) {
   const unrestrictedSlots = useCharacter((s) => s.unrestrictedSlots);
   const setUnrestrictedSlots = useCharacter((s) => s.setUnrestrictedSlots);
+  const nsfwEnabled = useCharacter((s) => s.nsfwEnabled);
+  const setNsfwEnabled = useCharacter((s) => s.setNsfwEnabled);
 
   const showMesh = useCharacter((s) => s.showMesh);
   const setShowMesh = useCharacter((s) => s.setShowMesh);
@@ -304,6 +306,25 @@ export function SettingsPanel({ onClose }: SettingsPanelProps = {}) {
           <h3 className="text-[10px] font-medium tracking-[0.12em] text-[#fffdfa] uppercase">
             EQUIPMENT &amp; MOD RULES
           </h3>
+        </div>
+
+        {/* Setting 0: Enable NSFW (0Necoco Sliders + BodySlide Presets) */}
+        <div className="flex flex-col gap-1.5 pt-1 pb-2 border-b border-[#f2dcae]/10">
+          <div className="flex items-center justify-between">
+            <div className="flex flex-col">
+              <span className="text-[10px] font-medium tracking-wide text-[#e8c98e]">
+                ENABLE NSFW
+              </span>
+              <span className="text-[10px] tracking-wide text-[#a99e8c]/80">
+                Show 0Necoco BodySlide sliders &amp; BodySlide presets
+              </span>
+            </div>
+            <ToggleSwitch
+              checked={nsfwEnabled}
+              onChange={setNsfwEnabled}
+              label="Enable NSFW 0Necoco sliders and BodySlide presets"
+            />
+          </div>
         </div>
 
         {/* Setting 1: Unrestricted Slots / Ignore Naming */}

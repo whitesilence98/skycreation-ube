@@ -126,16 +126,38 @@ const BODY_REGION_RED_TABS = new Set([
 
 const BODY_RACEMENU_GREEN_TABS = new Set(['quick']);
 
+  const nsfwEnabled = useCharacter((s) => s.nsfwEnabled);
+
+  React.useEffect(() => {
+    try {
+      if (window.localStorage.getItem('skycreation:nsfwEnabled') === 'true') {
+        useCharacter.setState({ nsfwEnabled: true });
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  React.useEffect(() => {
+    if (!nsfwEnabled) {
+      if (presetTab === 'body') onPresetTabChange?.('face');
+      if (bodyTab !== 'quick') onBodyTabChange?.('quick');
+    }
+  }, [nsfwEnabled, presetTab, bodyTab, onPresetTabChange, onBodyTabChange]);
+
+  const visiblePresetTabs = nsfwEnabled ? PRESET_TABS : PRESET_TABS.filter((t) => t.id === 'face');
+  const visibleBodyTabs = nsfwEnabled ? BODY_TABS : BODY_TABS.filter((t) => t.id === 'quick');
+
   const tabs: { id: string; label: string; active: boolean; tone?: 'red' | 'green'; onSelect: () => void }[] =
     studioStep === 'preset'
-      ? PRESET_TABS.map((t) => ({
+      ? visiblePresetTabs.map((t) => ({
           id: t.id,
           label: t.label,
           active: presetTab === t.id,
           onSelect: () => onPresetTabChange?.(t.id),
         }))
       : studioStep === 'body'
-        ? BODY_TABS.map((t) => ({
+        ? visibleBodyTabs.map((t) => ({
             id: t.id,
             label: t.label,
             active: bodyTab === t.id,

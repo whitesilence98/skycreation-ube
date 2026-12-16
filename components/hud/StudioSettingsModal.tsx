@@ -227,6 +227,8 @@ export function StudioSettingsModal({ initialWorkspace, onClose }: StudioSetting
   const setToneMapping = useCharacter((s) => s.setToneMapping);
   const unrestrictedSlots = useCharacter((s) => s.unrestrictedSlots);
   const setUnrestrictedSlots = useCharacter((s) => s.setUnrestrictedSlots);
+  const nsfwEnabled = useCharacter((s) => s.nsfwEnabled);
+  const setNsfwEnabled = useCharacter((s) => s.setNsfwEnabled);
   const autoBlink = useCharacter((s) => s.autoBlink);
   const setAutoBlink = useCharacter((s) => s.setAutoBlink);
   const showMesh = useCharacter((s) => s.showMesh);
@@ -1519,6 +1521,22 @@ export function StudioSettingsModal({ initialWorkspace, onClose }: StudioSetting
             {/* Tab 4: Viewport & UI */}
             {activeTab === 'viewport' && (
               <div className="space-y-3">
+                <div className="min-h-[44px] px-3 py-2.5 rounded bg-surface-container border border-outline-variant flex items-center justify-between gap-3">
+                  <div>
+                    <p className="font-label text-[12px] text-on-surface">
+                      Enable NSFW
+                    </p>
+                    <p className="font-body text-[11px] text-on-surface-variant">
+                      Show 0Necoco BodySlide sliders and BodySlide presets
+                    </p>
+                  </div>
+                  <ModalToggle
+                    checked={nsfwEnabled}
+                    onChange={setNsfwEnabled}
+                    label="Enable NSFW 0Necoco sliders and BodySlide presets"
+                  />
+                </div>
+
                 <div className="min-h-[44px] px-3 py-2.5 rounded bg-surface-container border border-outline-variant flex items-center justify-between gap-3">
                   <div>
                     <p className="font-label text-[12px] text-on-surface">

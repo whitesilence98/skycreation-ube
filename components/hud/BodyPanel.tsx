@@ -109,8 +109,10 @@ export function BodyPanel({ manifest: _manifest = null }: BodyPanelProps) {
   const setPhysiqueSection = useCharacter((s) => s.setPhysiqueSection);
   const isDirty = usePhysiqueDirty();
   const isBatchBuilding = useBodySlideStore((s) => s.isBatchBuilding);
+  const nsfwEnabled = useCharacter((s) => s.nsfwEnabled);
 
   const [mode, setMode] = useState<'bodyslide' | 'skeleton'>('bodyslide');
+  const effectiveMode = nsfwEnabled ? mode : 'skeleton';
   const [query, setQuery] = useState('');
 
   useEffect(() => {
@@ -141,18 +143,18 @@ export function BodyPanel({ manifest: _manifest = null }: BodyPanelProps) {
 
   const q = query.trim().toLowerCase();
   const filteredProportions = useMemo(() => {
-    const base = mode === 'bodyslide' ? PROPORTION_SLIDERS.slice(0, 4) : PROPORTION_SLIDERS;
+    const base = effectiveMode === 'bodyslide' ? PROPORTION_SLIDERS.slice(0, 4) : PROPORTION_SLIDERS;
     if (!q) return base;
     return PROPORTION_SLIDERS.filter((s) => s.customLabel.toLowerCase().includes(q));
-  }, [mode, q]);
+  }, [effectiveMode, q]);
 
   const filteredContour = useMemo(() => {
-    const base = mode === 'bodyslide' ? CONTOUR_SLIDERS.slice(0, 2) : CONTOUR_SLIDERS;
+    const base = effectiveMode === 'bodyslide' ? CONTOUR_SLIDERS.slice(0, 2) : CONTOUR_SLIDERS;
     if (!q) return base;
     return CONTOUR_SLIDERS.filter((s) => s.customLabel.toLowerCase().includes(q));
-  }, [mode, q]);
+  }, [effectiveMode, q]);
 
-  if (activeSection !== null) {
+  if (nsfwEnabled && activeSection !== null) {
     const secLabel = PHYSIQUE_SECTIONS.find((s) => s.id === activeSection)?.label ?? activeSection;
     return (
       <div className="flex flex-col space-y-3 select-none text-on-surface">
@@ -193,6 +195,7 @@ export function BodyPanel({ manifest: _manifest = null }: BodyPanelProps) {
   return (
     <div className="flex flex-col space-y-4 select-none text-on-surface">
       {/* 50/50 Segmented Toggle: BODYSLIDE (0NECOCO) vs SKELETON SCALE (matches Stitch 02b) */}
+      {nsfwEnabled && (
       <div
         role="tablist"
         aria-label="Physique slider mode"
@@ -227,6 +230,7 @@ export function BodyPanel({ manifest: _manifest = null }: BodyPanelProps) {
           SKELETON SCALE
         </button>
       </div>
+      )}
 
       {/* Search Filter Input */}
       <label className="flex items-center gap-2 px-2.5 min-h-8 rounded bg-surface border border-outline-variant focus-within:border-primary transition-colors">

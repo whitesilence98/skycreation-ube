@@ -1,5 +1,6 @@
 'use client';
 
+import { useBodySlideStore } from '@/lib/bodyslide/store';
 import { create } from 'zustand';
 import {
   RESHADE_PRESETS,
@@ -641,6 +642,9 @@ export interface CharacterState extends AnatomySnapshot {
   unrestrictedSlots: boolean;
   setUnrestrictedSlots: (val: boolean) => void;
   toggleUnrestrictedSlots: () => void;
+  /** When true, 0Necoco BodySlide sliders and BodySlide presets are shown. Defaults to false. */
+  nsfwEnabled: boolean;
+  setNsfwEnabled: (val: boolean) => void;
   /** Scene stage groups hidden by the ceiling toggle. Transient; never persisted. */
   hiddenStageGroups: string[];
   toggleStageGroup: (group: string) => void;
@@ -1502,6 +1506,23 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   unrestrictedSlots: true,
   setUnrestrictedSlots: (unrestrictedSlots) => set({ unrestrictedSlots }),
   toggleUnrestrictedSlots: () => set((s) => ({ unrestrictedSlots: !s.unrestrictedSlots })),
+  nsfwEnabled: false,
+  setNsfwEnabled: (nsfwEnabled) => {
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem('skycreation:nsfwEnabled', String(nsfwEnabled));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    set((s) => ({
+      nsfwEnabled,
+      physiqueSection: nsfwEnabled ? s.physiqueSection : null,
+    }));
+    if (!nsfwEnabled) {
+      void useBodySlideStore.getState().applyPreset('default-slim');
+    }
+  },
   hiddenStageGroups: [],
   toggleStageGroup: (group) =>
     set((s) => ({
