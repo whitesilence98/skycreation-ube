@@ -139,14 +139,15 @@ const BODY_RACEMENU_GREEN_TABS = new Set(['quick']);
   }, []);
 
   React.useEffect(() => {
-    if (!nsfwEnabled) {
-      if (presetTab === 'body') onPresetTabChange?.('face');
-      if (bodyTab !== 'quick') onBodyTabChange?.('quick');
+    if (!nsfwEnabled && bodyTab === 'necoco_specials') {
+      onBodyTabChange?.('quick');
     }
-  }, [nsfwEnabled, presetTab, bodyTab, onPresetTabChange, onBodyTabChange]);
+  }, [nsfwEnabled, bodyTab, onBodyTabChange]);
 
-  const visiblePresetTabs = nsfwEnabled ? PRESET_TABS : PRESET_TABS.filter((t) => t.id === 'face');
-  const visibleBodyTabs = nsfwEnabled ? BODY_TABS : BODY_TABS.filter((t) => t.id === 'quick');
+  // ponytail: only the "Specials" (necoco_specials) body tab and the shared BODY PRESETS
+  // tab's Necoco cards are NSFW-gated; everything else (UBE-labeled) stays visible.
+  const visiblePresetTabs = PRESET_TABS;
+  const visibleBodyTabs = nsfwEnabled ? BODY_TABS : BODY_TABS.filter((t) => t.id !== 'necoco_specials');
 
   const tabs: { id: string; label: string; active: boolean; tone?: 'red' | 'green'; onSelect: () => void }[] =
     studioStep === 'preset'

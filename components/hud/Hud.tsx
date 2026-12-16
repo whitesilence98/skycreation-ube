@@ -298,6 +298,11 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
         )}
         <GymHub />
         <DialogueOverlay />
+        {!preview && !dialogueActive && nearInteract && (
+          <div className="pointer-events-none fixed bottom-8 left-1/2 -translate-x-1/2 z-30 rounded-sm border border-[#dfba73]/50 bg-[#16171d]/90 px-4 py-2 text-xs text-[#eac87f] backdrop-blur-md shadow-lg">
+            Press <kbd className="mx-1 rounded-sm bg-white/15 px-1.5 py-0.5 font-mono">E</kbd> to Customize
+          </div>
+        )}
       </div>
     );
   }
@@ -390,23 +395,6 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
     {!preview && !smart && !walkMode && <StudioRigInspector />}
     {!preview && <GymHub />}
     {!preview && <DialogueOverlay />}
-    {!preview && walkMode && !dialogueActive && nearInteract && (
-      <div className="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 z-30 rounded-sm border border-[#dfba73]/50 bg-[#16171d]/90 px-4 py-2 text-xs text-[#eac87f] backdrop-blur-md shadow-lg">
-        Press <kbd className="mx-1 rounded-sm bg-white/15 px-1.5 py-0.5 font-mono">E</kbd> to Customize
-      </div>
-    )}
-    {!preview && walkMode && !dialogueActive && (
-      <div className="pointer-events-auto fixed bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 rounded-sm border border-white/10 bg-[#16171d]/85 px-4 py-2 text-xs text-white/85 backdrop-blur-md shadow-lg">
-        <span>WASD Move · Shift Run · Click Equipment</span>
-        <button
-          type="button"
-          onClick={() => useGymStore.getState().setWalkMode(false)}
-          className="min-h-[28px] rounded-sm bg-white/10 hover:bg-[#dfba73]/25 px-2.5 text-[11px] font-medium text-[#eac87f] transition-colors cursor-pointer"
-        >
-          Open Customize Hub
-        </button>
-      </div>
-    )}
     {!hideCreatorHud && (studioStep === 'body' || studioStep === 'customize' || studioStep === 'export') && (
       <Footer manifest={manifest} onToggleCustomizationDrawer={() => setImportDrawerOpen(v => !v)} />
     )}

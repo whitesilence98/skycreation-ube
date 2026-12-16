@@ -43,7 +43,11 @@ export function PresetStepPanel({
   const router = useRouter();
   const name = useCharacter((s) => s.name);
   const nsfwEnabled = useCharacter((s) => s.nsfwEnabled);
-  const effectiveTab = nsfwEnabled ? tab : 'face';
+  const effectiveTab = tab;
+  // ponytail: only Necoco-branded presets are NSFW-gated; non-Necoco presets always show.
+  const visibleBodyPresetCards = nsfwEnabled
+    ? BODY_PRESET_CARDS
+    : BODY_PRESET_CARDS.filter((card) => !card.id.includes('necoco'));
   const heightCm = useCharacter((s) => s.anatomy['body.heightCm'] ?? 170);
   const { inputRef, importing, openFilePicker, onFileChange } = usePresetImport(manifest);
 
@@ -72,7 +76,7 @@ export function PresetStepPanel({
             Starting Preset
           </h1>
           <span className="font-mono text-[10px] text-on-surface-variant tabular-nums">
-            {effectiveTab === 'face' ? `${populatedSlots.length} SAVED` : `${BODY_PRESET_CARDS.length} BODIES`}
+            {effectiveTab === 'face' ? `${populatedSlots.length} SAVED` : `${visibleBodyPresetCards.length} BODIES`}
           </span>
         </div>
 
@@ -187,7 +191,7 @@ export function PresetStepPanel({
               )}
             </>
           ) : (
-            BODY_PRESET_CARDS.map((card) => {
+            visibleBodyPresetCards.map((card) => {
               const active = activeBodyPresetId === card.id;
               return (
                 <button

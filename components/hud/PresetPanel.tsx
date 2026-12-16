@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useCharacter } from '@/lib/store';
 import { PresetLibrary } from '@/components/hud/PresetLibrary';
 import { useBodySlideStore } from '@/lib/bodyslide/store';
 import { WuxiaSubCategoryRail } from '@/components/hud/common/WuxiaSubCategoryRail';
@@ -87,7 +88,11 @@ function IconBodySilhouette({ className }: { className?: string }) {
 export function PresetPanel({ manifest: _manifest }: PresetPanelProps) {
   const [activeTab, setActiveTab] = useState<'face' | 'body'>('face');
   const nsfwEnabled = useCharacter((s) => s.nsfwEnabled);
-  const effectiveTab = nsfwEnabled ? activeTab : 'face';
+  const effectiveTab = activeTab;
+  // ponytail: only Necoco-branded cards are NSFW-gated; non-Necoco cards always show.
+  const visibleBodyPresetCards = nsfwEnabled
+    ? BODY_PRESET_CARDS
+    : BODY_PRESET_CARDS.filter((card) => !card.id.includes('necoco'));
 
   // Shared Wuxia Preset UI Store
   const selectedIndex = usePresetUiStore((s) => s.selectedIndex);
@@ -143,7 +148,7 @@ export function PresetPanel({ manifest: _manifest }: PresetPanelProps) {
               PRESETS
             </span>
             <span className="font-mono text-[10px] text-[#cfc7b6]">
-              {effectiveTab === 'face' ? `${slots.length} SLOTS` : `${BODY_PRESET_CARDS.length} CANONICAL`}
+              {effectiveTab === 'face' ? `${slots.length} SLOTS` : `${visibleBodyPresetCards.length} CANONICAL`}
             </span>
           </div>
 
@@ -163,22 +168,20 @@ export function PresetPanel({ manifest: _manifest }: PresetPanelProps) {
             >
               [FACE PRESETS]
             </button>
-            {nsfwEnabled && (
-              <button
-                type="button"
-                onClick={() => setActiveTab('body')}
-                aria-label="Body Presets"
-                aria-pressed={effectiveTab === 'body'}
-                className={cn(
-                  'flex-1 min-h-[26px] rounded-[3px] border px-2 py-1 text-center font-mono text-[10px] tracking-wider uppercase transition-all',
-                  effectiveTab === 'body'
-                    ? 'border-[#fff8ea] bg-[#f2dcae]/25 font-bold text-[#fffdf6] shadow-[0_0_8px_rgba(255,248,234,0.25)]'
-                    : 'border-[#f2dcae]/20 bg-black/40 text-[#a9a192] hover:border-[#f2dcae]/40 hover:text-[#d5ccbb]',
-                )}
-              >
-                [BODY PRESETS]
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setActiveTab('body')}
+              aria-label="Body Presets"
+              aria-pressed={effectiveTab === 'body'}
+              className={cn(
+                'flex-1 min-h-[26px] rounded-[3px] border px-2 py-1 text-center font-mono text-[10px] tracking-wider uppercase transition-all',
+                effectiveTab === 'body'
+                  ? 'border-[#fff8ea] bg-[#f2dcae]/25 font-bold text-[#fffdf6] shadow-[0_0_8px_rgba(255,248,234,0.25)]'
+                  : 'border-[#f2dcae]/20 bg-black/40 text-[#a9a192] hover:border-[#f2dcae]/40 hover:text-[#d5ccbb]',
+              )}
+            >
+              [BODY PRESETS]
+            </button>
           </div>
 
           {effectiveTab === 'face' ? (
@@ -330,7 +333,7 @@ export function PresetPanel({ manifest: _manifest }: PresetPanelProps) {
               </div>
 
               <div className="flex flex-col gap-2">
-                {BODY_PRESET_CARDS.map((card) => {
+                {visibleBodyPresetCards.map((card) => {
                   const isSelected = activeBodyPresetId === card.id;
                   return (
                     <button

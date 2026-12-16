@@ -47,6 +47,7 @@ function applyLocomotionAnim(state: 'idle' | 'walk' | 'run'): void {
 
 const STUDIO_RIG_URL = '/assets/stage/studio.glb';
 const GYM_STAGE_URL = '/assets/stage/gym.glb';
+const SNOWBERRY_STAGE_URL = '/assets/stage/snowberry_hall.glb';
 
 import { sharedTextureLoader } from '@/lib/threeCache';
 
@@ -486,10 +487,7 @@ function StudioRigStage() {
       const target = findInteractableRoot(e.object);
       if (!target) return;
       e.stopPropagation();
-      if (useGymStore.getState().walkMode && target.userData?.interactType === 'backdrop') {
-        useGymStore.getState().setWalkMode(false);
-        return;
-      }
+      if (useGymStore.getState().walkMode) return;
       if (!useStudioRigStore.getState().editMode) return;
       selectItem(target.name);
     },
@@ -872,6 +870,47 @@ function GymStage() {
   );
 }
 
+function SnowberryHallStage() {
+  const { scene: hall } = useGLTF(SNOWBERRY_STAGE_URL);
+  const cloned = useMemo(() => hall.clone(true), [hall]);
+  const stageGroupRef = useRef<THREE.Group>(null);
+
+  useEffect(() => {
+    cloned.updateMatrixWorld(true);
+    const box = new THREE.Box3();
+    cloned.traverse((o) => {
+      if (o instanceof THREE.Light) {
+        o.visible = false;
+      }
+    });
+    box.setFromObject(cloned);
+    if (!box.isEmpty()) {
+      const margin = 0.6;
+      sceneTransient.walkBounds = {
+        minX: box.min.x + margin,
+        maxX: box.max.x - margin,
+        minZ: box.min.z + margin,
+        maxZ: box.max.z - margin,
+      };
+    }
+    sceneTransient.walkObstacles = [];
+    sceneTransient.interactPoint = null;
+    sceneTransient.roomColliderRoot = stageGroupRef.current;
+    return () => {
+      sceneTransient.roomColliderRoot = null;
+      sceneTransient.walkBounds = null;
+      sceneTransient.walkObstacles = [];
+    };
+  }, [cloned]);
+
+  // Floor surface at spawn (0, -0.95) sits at +0.054m in the exported GLB.
+  return (
+    <group ref={stageGroupRef} name="SnowberryHallStage" position={[0, FLOOR_Y - 0.054, 0]}>
+      <primitive object={cloned} />
+    </group>
+  );
+}
+
 export function BackgroundStage({ mode }: BackgroundStageProps) {
   const { scene } = useThree();
 
@@ -885,7 +924,13 @@ export function BackgroundStage({ mode }: BackgroundStageProps) {
 
   return (
     <Suspense fallback={<StudioPool />}>
-      {mode === 'gym' ? <GymStage /> : <StudioRigStage />}
+      {mode === 'gym' ? (
+        <GymStage />
+      ) : mode === 'snowberry-hall' ? (
+        <SnowberryHallStage />
+      ) : (
+        <StudioRigStage />
+      )}
     </Suspense>
   );
 }

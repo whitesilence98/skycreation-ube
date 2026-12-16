@@ -731,7 +731,8 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
   const primaryTab = useCharacter((s) => s.primaryTab);
   const studioStep = useCharacter((s) => s.studioStep);
   const hasAnyPreset = usePresetUiStore((s) => s.slots.some((slot) => !slot.isEmpty));
-  const showCharacterModel = studioStep !== 'preset' || hasAnyPreset;
+  const walkMode = useGymStore((s) => s.walkMode);
+  const showCharacterModel = walkMode || studioStep !== 'preset' || hasAnyPreset;
   const bodyFraming = (manifest?.sourceLayout === 'pack' && (primaryTab === 'BODY' || primaryTab === 'EQUIPMENT')) || primaryTab === 'PRESET';
   const backgroundMode = useCharacter((s) => s.backgroundMode);
   const stageMode = backgroundModeOverride ?? backgroundMode;
@@ -753,7 +754,6 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
 
   const isBody = bodyFraming;
   const packMode = manifest?.sourceLayout === 'pack';
-  const walkMode = useGymStore((s) => s.walkMode);
   const roomPlayerPosRef = useRef(new THREE.Vector3());
 
   return (
@@ -766,7 +766,7 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
             characterGroupRef={characterGroupRef}
             playerPosRef={roomPlayerPosRef}
             groundY={0}
-            halfExtent={stageMode === 'gym' ? 2.75 : 4.7}
+            halfExtent={stageMode === 'gym' ? 2.75 : stageMode === 'snowberry-hall' ? 10 : 4.7}
           />
         </>
       ) : (
@@ -798,7 +798,7 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
           cool fill three stops down, a rim to separate the hair, and a low
           ambient so the shadows keep shape. The environment map carries the
           specular. */}
-      <group name="CharacterStudioLights" visible={stageMode !== 'gym'}>
+      <group name="CharacterStudioLights">
         <ambientLight intensity={0.75 * (1 + grade.ambient / 10)} color="#fff2e6" />
         {/* The key is the one shadow caster. A directional light's shadow camera
             is an orthographic box around its target, calibrated for both tight

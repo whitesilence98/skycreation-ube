@@ -8,6 +8,7 @@
 export const BACKGROUND_MODES = [
   'studio-rig',
   'gym',
+  'snowberry-hall',
 ] as const;
 
 export type BackgroundMode = (typeof BACKGROUND_MODES)[number];
@@ -34,5 +35,12 @@ export const BACKGROUND_PRESETS: readonly BackgroundPresetSpec[] = [
     sub: 'INTERACTIVE',
     description: 'Interactive fitness studio with clickable equipment stations and animated door',
     swatch: 'linear-gradient(135deg, #5e4736 0%, #1d1a18 100%)',
+  },
+  {
+    id: 'snowberry-hall',
+    label: 'Snowberry Hall',
+    sub: 'BAKED',
+    description: 'Lighter baked salon & gallery hall for free-walk exploration',
+    swatch: 'linear-gradient(135deg, #4b5663 0%, #171b21 100%)',
   },
 ] as const;

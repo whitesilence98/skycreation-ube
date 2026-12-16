@@ -80,7 +80,7 @@ import { type EnvMode } from '@/lib/envModes';
 import { type BackgroundMode } from '@/lib/backgrounds';
 import { type CameraFraming, type CameraLockMode, type CameraPoseRequest, CAMERA_FOV_DEFAULT, CAMERA_FOV_MIN, CAMERA_FOV_MAX, CAMERA_ROTATE_SPEED_DEFAULT, CAMERA_ROTATE_SPEED_MIN, CAMERA_ROTATE_SPEED_MAX } from '@/lib/camera';
 import { LIGHTING_DEFAULTS, coerceLighting, bounded, wrapDegrees, type LightingSettings } from '@/lib/lighting';
-import { useBodySlideStore, LEGACY_SILHOUETTE_MAPPING } from '@/lib/bodyslide/store';
+import { LEGACY_SILHOUETTE_MAPPING } from '@/lib/bodyslide/store';
 
 /** Body weight is permanently locked to 0 (`_0` neutral mesh + BodySlide OSD morphs). */
 export const BODY_WEIGHT_ENABLED = false;

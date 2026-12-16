@@ -3,35 +3,30 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
-import { sceneTransient } from '@/lib/sceneStore';
+import { useCharacter } from '@/lib/store';
 
 /**
- * GTA-style 3rd-person follow camera with spring-arm wall/prop collision.
+ * Consistent 3rd-person follow camera for Free Walk gameplay.
  *
  * Coordinate notes:
- * - In Studio/Gym, LYRA's feet sit at y = -1.5545 and her head at y ≈ 0.0
+ * - LYRA's feet sit at y = -1.5545 and her head at y ≈ 0.0
  *   (characterGroupRef.position.y = 0).
- * - Pivot is placed at upper-chest / shoulder height (y = -0.28) with a subtle
- *   over-the-right-shoulder offset so the full body stays cleanly framed and
- *   zooming in keeps her head/face in view.
- * - Left/right mouse drag orbits yaw & pitch; wheel zooms distance.
- * - A spring-arm raycast from the pivot to the desired camera position pulls
- *   the camera forward whenever a wall, backdrop, or studio prop is in the way.
+ * - Pivot sits at upper-chest / shoulder height (y = -0.28) with a subtle
+ *   over-the-right-shoulder offset for clear forward sightlines.
+ * - Left/right mouse drag orbits yaw & pitch; wheel zoom is disabled so
+ *   gameplay framing stays consistent.
+ * - Never clips/stops on pillars or room-center XZ limits — always follows
+ *   the character smoothly across the full room.
  */
 const PIVOT_Y_OFFSET = -0.28;
 const SHOULDER_RIGHT_OFFSET = 0.08;
 const DEFAULT_YAW = 0; // +Z looking toward -Z
-const DEFAULT_PITCH = 0.18; // slight downward angle (~10.3°)
-const DEFAULT_DISTANCE = 2.65;
-const MIN_DISTANCE = 1.1;
-const MAX_DISTANCE = 4.4;
-const MIN_PITCH = -0.22;
-const MAX_PITCH = 1.05;
-const ROOM_LIMIT_XZ = 3.35;
-const FLOOR_MIN_Y = -1.3;
-const CEILING_MAX_Y = 2.4;
-const COLLISION_PADDING = 0.22;
-const MIN_COLLISION_DIST = 0.65;
+const DEFAULT_PITCH = 0.2; // slight downward angle (~11.5°)
+const FIXED_DISTANCE = 2.85;
+const GAMEPLAY_FOV = 50;
+const MIN_PITCH = -0.15;
+const MAX_PITCH = 0.95;
+const FLOOR_MIN_Y = -1.25;
 
 export interface RoomCameraRigProps {
   /** World-space position the camera follows every frame (X/Z from RoomCharacterController). */
@@ -40,15 +35,13 @@ export interface RoomCameraRigProps {
 
 export function RoomCameraRig({ followTargetRef }: RoomCameraRigProps) {
   const { camera, gl } = useThree();
+  const cameraFov = useCharacter((s) => s.cameraFov);
 
   const targetYawRef = useRef(DEFAULT_YAW);
   const targetPitchRef = useRef(DEFAULT_PITCH);
-  const targetDistRef = useRef(DEFAULT_DISTANCE);
 
   const yawRef = useRef(DEFAULT_YAW);
   const pitchRef = useRef(DEFAULT_PITCH);
-  const distRef = useRef(DEFAULT_DISTANCE);
-  const effectiveDistRef = useRef(DEFAULT_DISTANCE);
 
   const smoothedPivotRef = useRef(new THREE.Vector3(0, PIVOT_Y_OFFSET, 0));
   const initializedRef = useRef(false);
@@ -62,7 +55,33 @@ export function RoomCameraRig({ followTargetRef }: RoomCameraRigProps) {
   const lookAtVec = useRef(new THREE.Vector3());
   const rayDirVec = useRef(new THREE.Vector3());
   const camPosVec = useRef(new THREE.Vector3());
-  const raycasterRef = useRef(new THREE.Raycaster());
+
+  // Enforce centered viewport, generous far plane, and initialize Settings FOV to gameplay FOV.
+  useEffect(() => {
+    if (!(camera instanceof THREE.PerspectiveCamera)) return;
+    const prevFar = camera.far;
+    camera.far = Math.max(prevFar, 80);
+    camera.clearViewOffset();
+    const store = useCharacter.getState();
+    if (store.cameraFov < 45) {
+      store.setCameraFov(GAMEPLAY_FOV);
+    }
+    camera.fov = useCharacter.getState().cameraFov;
+    camera.updateProjectionMatrix();
+    return () => {
+      camera.far = prevFar;
+      camera.updateProjectionMatrix();
+    };
+  }, [camera]);
+
+  // Live-sync walk-mode camera FOV with the Settings FOV slider.
+  useEffect(() => {
+    if (!(camera instanceof THREE.PerspectiveCamera)) return;
+    if (camera.fov !== cameraFov) {
+      camera.fov = cameraFov;
+      camera.updateProjectionMatrix();
+    }
+  }, [camera, cameraFov]);
 
   useEffect(() => {
     const dom = gl.domElement;
@@ -93,12 +112,8 @@ export function RoomCameraRig({ followTargetRef }: RoomCameraRigProps) {
     };
 
     const onWheel = (e: WheelEvent) => {
+      // Zoom disabled in Free Walk to keep gameplay framing consistent.
       e.preventDefault();
-      targetDistRef.current = THREE.MathUtils.clamp(
-        targetDistRef.current + e.deltaY * 0.0022,
-        MIN_DISTANCE,
-        MAX_DISTANCE,
-      );
     };
 
     const onContextMenu = (e: MouseEvent) => e.preventDefault();
@@ -131,22 +146,19 @@ export function RoomCameraRig({ followTargetRef }: RoomCameraRigProps) {
       smoothedPivotRef.current.copy(desiredPivot.current);
       yawRef.current = targetYawRef.current;
       pitchRef.current = targetPitchRef.current;
-      distRef.current = targetDistRef.current;
       initializedRef.current = true;
     } else {
-      const followAlpha = 1 - Math.exp(-10 * dt);
+      const followAlpha = 1 - Math.exp(-14 * dt);
       const orbitAlpha = 1 - Math.exp(-16 * dt);
       smoothedPivotRef.current.lerp(desiredPivot.current, followAlpha);
       yawRef.current += (targetYawRef.current - yawRef.current) * orbitAlpha;
       pitchRef.current += (targetPitchRef.current - pitchRef.current) * orbitAlpha;
-      distRef.current += (targetDistRef.current - distRef.current) * orbitAlpha;
     }
 
     const yaw = yawRef.current;
     const pitch = pitchRef.current;
-    const dist = distRef.current;
 
-    // Camera right vector on XZ plane for subtle GTA over-the-shoulder offset.
+    // Camera right vector on XZ plane for subtle over-the-shoulder offset.
     rightVec.current.set(Math.cos(yaw), 0, -Math.sin(yaw));
 
     lookAtVec.current
@@ -158,48 +170,10 @@ export function RoomCameraRig({ followTargetRef }: RoomCameraRigProps) {
       .set(Math.sin(yaw) * cosPitch, Math.sin(pitch), Math.cos(yaw) * cosPitch)
       .normalize();
 
-    // GTA spring-arm collision: raycast from lookAtVec toward desired camera pos.
-    let targetEffectiveDist = dist;
-    const colliderRoot = sceneTransient.roomColliderRoot;
-    if (colliderRoot) {
-      const raycaster = raycasterRef.current;
-      raycaster.set(lookAtVec.current, rayDirVec.current);
-      raycaster.near = 0.05;
-      raycaster.far = dist + COLLISION_PADDING;
-      const hits = raycaster.intersectObject(colliderRoot, true);
-      if (hits.length > 0) {
-        targetEffectiveDist = Math.max(
-          MIN_COLLISION_DIST,
-          hits[0].distance - COLLISION_PADDING,
-        );
-      }
-    }
-
-    // Snap in fast when blocked, ease out smoothly when clear.
-    const distAlpha =
-      targetEffectiveDist < effectiveDistRef.current
-        ? 1 - Math.exp(-28 * dt)
-        : 1 - Math.exp(-8 * dt);
-    effectiveDistRef.current +=
-      (targetEffectiveDist - effectiveDistRef.current) * distAlpha;
-
-    const finalDist = effectiveDistRef.current;
     camPosVec.current.set(
-      THREE.MathUtils.clamp(
-        lookAtVec.current.x + rayDirVec.current.x * finalDist,
-        -ROOM_LIMIT_XZ,
-        ROOM_LIMIT_XZ,
-      ),
-      THREE.MathUtils.clamp(
-        lookAtVec.current.y + rayDirVec.current.y * finalDist,
-        FLOOR_MIN_Y,
-        CEILING_MAX_Y,
-      ),
-      THREE.MathUtils.clamp(
-        lookAtVec.current.z + rayDirVec.current.z * finalDist,
-        -ROOM_LIMIT_XZ,
-        ROOM_LIMIT_XZ,
-      ),
+      lookAtVec.current.x + rayDirVec.current.x * FIXED_DISTANCE,
+      Math.max(FLOOR_MIN_Y, lookAtVec.current.y + rayDirVec.current.y * FIXED_DISTANCE),
+      lookAtVec.current.z + rayDirVec.current.z * FIXED_DISTANCE,
     );
 
     camera.position.copy(camPosVec.current);

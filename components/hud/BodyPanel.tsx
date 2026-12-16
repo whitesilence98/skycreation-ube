@@ -154,7 +154,7 @@ export function BodyPanel({ manifest: _manifest = null }: BodyPanelProps) {
     return CONTOUR_SLIDERS.filter((s) => s.customLabel.toLowerCase().includes(q));
   }, [effectiveMode, q]);
 
-  if (nsfwEnabled && activeSection !== null) {
+  if (activeSection !== null && (nsfwEnabled || activeSection !== 'necoco_specials')) {
     const secLabel = PHYSIQUE_SECTIONS.find((s) => s.id === activeSection)?.label ?? activeSection;
     return (
       <div className="flex flex-col space-y-3 select-none text-on-surface">
@@ -195,7 +195,6 @@ export function BodyPanel({ manifest: _manifest = null }: BodyPanelProps) {
   return (
     <div className="flex flex-col space-y-4 select-none text-on-surface">
       {/* 50/50 Segmented Toggle: BODYSLIDE (0NECOCO) vs SKELETON SCALE (matches Stitch 02b) */}
-      {nsfwEnabled && (
       <div
         role="tablist"
         aria-label="Physique slider mode"
@@ -230,7 +229,6 @@ export function BodyPanel({ manifest: _manifest = null }: BodyPanelProps) {
           SKELETON SCALE
         </button>
       </div>
-      )}
 
       {/* Search Filter Input */}
       <label className="flex items-center gap-2 px-2.5 min-h-8 rounded bg-surface border border-outline-variant focus-within:border-primary transition-colors">

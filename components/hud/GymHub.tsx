@@ -44,13 +44,18 @@ export function GymHub() {
   }, [open]);
 
   const isGym = backgroundMode === 'gym';
+  const isSnowberry = backgroundMode === 'snowberry-hall';
   const activeLabel = walkMode
     ? isGym
       ? 'Workout Gym'
-      : 'Photo Studio'
+      : isSnowberry
+        ? 'Snowberry Hall'
+        : 'Photo Studio'
     : isGym
       ? stations.find((s) => s.id === activeStationId)?.label ?? 'Door Spawn'
-      : 'Photo Studio';
+      : isSnowberry
+        ? 'Snowberry Hall'
+        : 'Photo Studio';
 
   return (
     <div
@@ -104,6 +109,7 @@ export function GymHub() {
             [
               { id: 'studio-rig', label: 'Photo Studio' },
               { id: 'gym', label: 'Workout Gym' },
+              { id: 'snowberry-hall', label: 'Snowberry Hall' },
             ] as const
           ).map((room) => {
             const active = backgroundMode === room.id;
@@ -115,6 +121,9 @@ export function GymHub() {
                 onClick={() => {
                   audioManager.playSfx('ui_click');
                   setBackgroundMode(room.id);
+                  if (!useGymStore.getState().walkMode) {
+                    useGymStore.getState().setWalkMode(true);
+                  }
                   setOpen(false);
                 }}
                 className={`w-full min-h-[34px] px-3 py-1.5 text-left text-xs flex items-center justify-between transition-colors cursor-pointer ${
