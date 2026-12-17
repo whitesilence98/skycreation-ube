@@ -1,5 +1,5 @@
-import { CharacterCreation } from '@/components/CharacterCreation';
+import { redirect } from 'next/navigation';
 
-export default function SnowberryHallPage() {
-  return <CharacterCreation backgroundMode="snowberry-hall" />;
+export default function SnowberryRedirectPage() {
+  redirect('/rooms/snowberry');
 }

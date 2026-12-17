@@ -1,24 +1,17 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useCharacter } from '@/lib/store';
 import { useGymStore } from '@/lib/gymStore';
-import { useDialogueStore } from '@/lib/dialogue/dialogueStore';
 import { audioManager } from '@/lib/audio/audioManager';
 
 /**
- * Minimal dropdown-only floating hub for the interactive Workout Gym stage.
- * Lets the user jump LYRA onto any tagged gym equipment (matching 3D click
- * behavior) and toggle the animated gym door.
+ * Minimal dropdown-only floating hub for switching 3D rooms & toggling audio.
  */
 export function GymHub() {
+  const router = useRouter();
   const backgroundMode = useCharacter((s) => s.backgroundMode);
-  const setBackgroundMode = useCharacter((s) => s.setBackgroundMode);
-  const stations = useGymStore((s) => s.stations);
-  const activeStationId = useGymStore((s) => s.activeStationId);
-  const setActiveStation = useGymStore((s) => s.setActiveStation);
-  const doorOpen = useGymStore((s) => s.doorOpen);
-  const toggleDoor = useGymStore((s) => s.toggleDoor);
   const walkMode = useGymStore((s) => s.walkMode);
 
   const [open, setOpen] = useState(false);
@@ -43,24 +36,8 @@ export function GymHub() {
     };
   }, [open]);
 
-  const isGym = backgroundMode === 'gym';
   const isSnowberry = backgroundMode === 'snowberry-hall';
-  const isLoft = backgroundMode === 'loft';
-  const activeLabel = walkMode
-    ? isLoft
-      ? 'Loft Apartment'
-      : isGym
-        ? 'Workout Gym'
-        : isSnowberry
-          ? 'Snowberry Hall'
-          : 'Photo Studio'
-    : isLoft
-      ? 'Loft Apartment'
-      : isGym
-        ? stations.find((s) => s.id === activeStationId)?.label ?? 'Door Spawn'
-        : isSnowberry
-          ? 'Snowberry Hall'
-          : 'Photo Studio';
+  const activeLabel = isSnowberry ? 'Snowberry Hall' : 'Loft Apartment';
 
   return (
     <div
@@ -88,7 +65,7 @@ export function GymHub() {
         {!walkMode && (
           <>
             <span className="text-[11px] uppercase tracking-wider text-[#dfba73] font-semibold">
-              {isGym ? 'Gym' : 'Room'}
+              Room
             </span>
             <span className="text-white/30">·</span>
           </>
@@ -112,10 +89,8 @@ export function GymHub() {
           </div>
           {(
             [
-              { id: 'loft', label: 'Loft Apartment' },
-              { id: 'studio-rig', label: 'Photo Studio' },
-              { id: 'gym', label: 'Workout Gym' },
-              { id: 'snowberry-hall', label: 'Snowberry Hall' },
+              { id: 'loft', label: 'Loft Apartment', href: '/loft' },
+              { id: 'snowberry-hall', label: 'Snowberry Hall', href: '/rooms/snowberry' },
             ] as const
           ).map((room) => {
             const active = backgroundMode === room.id;
@@ -126,10 +101,7 @@ export function GymHub() {
                 role="menuitem"
                 onClick={() => {
                   audioManager.playSfx('ui_click');
-                  setBackgroundMode(room.id);
-                  if (!useGymStore.getState().walkMode) {
-                    useGymStore.getState().setWalkMode(true);
-                  }
+                  router.push(room.href);
                   setOpen(false);
                 }}
                 className={`w-full min-h-[34px] px-3 py-1.5 text-left text-xs flex items-center justify-between transition-colors cursor-pointer ${
@@ -143,65 +115,6 @@ export function GymHub() {
               </button>
             );
           })}
-
-          {isGym && (
-            <>
-              <div className="my-1.5 border-t border-white/10" />
-              <div className="px-3 py-1 text-[10px] uppercase tracking-wider text-white/45">
-                Stand On Equipment
-              </div>
-              {stations.map((st) => {
-                const active = !walkMode && st.id === activeStationId;
-                return (
-                  <button
-                    key={st.id}
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setActiveStation(st.id);
-                      setOpen(false);
-                    }}
-                    className={`w-full min-h-[34px] px-3 py-1.5 text-left text-xs flex items-center justify-between transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-[#dfba73]/15 text-[#eac87f] font-medium'
-                        : 'text-white/85 hover:bg-white/5 hover:text-white'
-                    }`}
-                  >
-                    <span>{st.label}</span>
-                    {active && <span className="text-[10px] text-[#eac87f]">●</span>}
-                  </button>
-                );
-              })}
-
-              <div className="my-1.5 border-t border-white/10" />
-
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => toggleDoor()}
-                className="w-full min-h-[34px] px-3 py-1.5 text-left text-xs text-white/85 hover:bg-white/5 hover:text-white flex items-center justify-between transition-colors cursor-pointer"
-              >
-                <span>Gym Door</span>
-                <span className="text-[11px] text-[#dfba73]">
-                  {doorOpen ? 'Close' : 'Open'}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  audioManager.playSfx('ui_click');
-                  useDialogueStore.getState().startDialogue('Gym Trainer');
-                  setOpen(false);
-                }}
-                className="w-full min-h-[34px] px-3 py-1.5 text-left text-xs text-white/85 hover:bg-white/5 hover:text-white flex items-center justify-between transition-colors cursor-pointer"
-              >
-                <span>Talk to Trainer</span>
-                <span className="text-[11px] text-[#dfba73]">Ink</span>
-              </button>
-            </>
-          )}
 
           <div className="my-1.5 border-t border-white/10" />
 

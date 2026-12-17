@@ -766,7 +766,7 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
             characterGroupRef={characterGroupRef}
             playerPosRef={roomPlayerPosRef}
             groundY={0}
-            halfExtent={stageMode === 'gym' ? 2.75 : stageMode === 'snowberry-hall' ? 10 : stageMode === 'loft' ? 6 : 4.7}
+            halfExtent={stageMode === 'snowberry-hall' ? 10 : 11}
           />
         </>
       ) : (

@@ -925,7 +925,7 @@ interface LoftManifest {
     shell?: { file: string; recommendedIntensity: number; meshes: string[] };
     props?: { file: string; recommendedIntensity: number; meshes: string[] };
   };
-  colliders?: Array<{ id: string; min: [number, number, number]; max: [number, number, number] }>;
+  colliders?: Array<{ id?: string; name?: string; min: [number, number, number]; max: [number, number, number] }>;
 }
 
 function loadLinearUv1Tex(url: string): THREE.Texture {
@@ -940,22 +940,35 @@ function loadLinearUv1Tex(url: string): THREE.Texture {
 function LoftApartmentStage() {
   const { gl, scene } = useThree();
   const { scene: loft } = useGLTF(LOFT_STAGE_URL);
-  const cloned = useMemo(() => {
+  const { cloned, clonedMaterials } = useMemo(() => {
     const c = loft.clone(true);
+    const mats: THREE.Material[] = [];
     const noShadow = new Set(['Window_Glass', 'SM_Arch_Gym_PartitionGlass', 'SM_Arch_Exterior_Horizon', 'SM_Arch_Cove_LED']);
     c.traverse((o) => {
       if (o instanceof THREE.Mesh && o.material) {
-        o.material = Array.isArray(o.material)
-          ? o.material.map((m) => m.clone())
-          : o.material.clone();
+        if (Array.isArray(o.material)) {
+          const clonedArr = o.material.map((m) => m.clone());
+          mats.push(...clonedArr);
+          o.material = clonedArr;
+        } else {
+          const clonedMat = o.material.clone();
+          mats.push(clonedMat);
+          o.material = clonedMat;
+        }
         if (!noShadow.has(o.name)) {
           o.castShadow = true;
           o.receiveShadow = true;
         }
       }
     });
-    return c;
+    return { cloned: c, clonedMaterials: mats };
   }, [loft]);
+
+  useEffect(() => {
+    return () => {
+      for (const m of clonedMaterials) m.dispose();
+    };
+  }, [clonedMaterials]);
   const stageGroupRef = useRef<THREE.Group>(null);
 
   // Soft daylight sky background + room-accurate HDR IBL (environmentIntensity = 0.8)
@@ -1003,8 +1016,8 @@ function LoftApartmentStage() {
     let cancelled = false;
     const loadedTextures: THREE.Texture[] = [];
 
-    // Default walkable bounds & Studio Backdrop interact point while manifest loads
-    sceneTransient.walkBounds = { minX: -4.65, maxX: 6.65, minZ: -3.15, maxZ: 5.15 };
+    // Default walkable bounds (22x12m expanded loft) & Studio Backdrop interact point while manifest loads
+    sceneTransient.walkBounds = { minX: -4.65, maxX: 16.55, minZ: -3.10, maxZ: 8.10 };
     sceneTransient.interactPoint = [0, -1.38];
     sceneTransient.roomColliderRoot = stageGroupRef.current;
 
@@ -1026,7 +1039,7 @@ function LoftApartmentStage() {
         if (manifest.colliders) {
           const PLAYER_R = 0.28;
           sceneTransient.walkObstacles = manifest.colliders
-            .filter((c) => !c.id.startsWith('SM_Arch_Wall_'))
+            .filter((c) => !(c.id ?? c.name ?? '').startsWith('SM_Arch_Wall_'))
             .map((c) => ({
               minX: c.min[0] - PLAYER_R,
               maxX: c.max[0] + PLAYER_R,
@@ -1130,14 +1143,10 @@ export function BackgroundStage({ mode }: BackgroundStageProps) {
 
   return (
     <Suspense fallback={<StudioPool />}>
-      {mode === 'loft' ? (
-        <LoftApartmentStage />
-      ) : mode === 'gym' ? (
-        <GymStage />
-      ) : mode === 'snowberry-hall' ? (
+      {mode === 'snowberry-hall' ? (
         <SnowberryHallStage />
       ) : (
-        <StudioRigStage />
+        <LoftApartmentStage />
       )}
     </Suspense>
   );

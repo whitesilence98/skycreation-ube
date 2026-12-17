@@ -180,10 +180,8 @@
       "available": true,
       "subcategories": {
         "_root": {
-          "count": 1,
-          "samples": [
-            "studio.glb"
-          ]
+          "count": 0,
+          "samples": []
         },
         "hdr": {
           "count": 0,

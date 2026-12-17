@@ -195,7 +195,7 @@ const BODY_RACEMENU_GREEN_TABS = new Set(['quick']);
               active: isActive,
               onSelect: () => {
                 if (t.kind === 'page') {
-                  router.push(routeForStudioPage(t.id, primaryTab));
+                  router.replace(routeForStudioPage(t.id, primaryTab), { scroll: false });
                   return;
                 }
                 const st = useCharacter.getState();
@@ -203,20 +203,20 @@ const BODY_RACEMENU_GREEN_TABS = new Set(['quick']);
                   st.setWorkspace('edit');
                 }
                 if (t.id === 'hairstyle') {
-                  router.push(routeForCategory('hair'));
+                  router.replace(routeForCategory('hair'), { scroll: false });
                   if (st.cameraLockMode === 'locked') st.setCameraFraming('hair');
                 } else if (t.id === 'makeup') {
                   st.setSubTab('MAKEUP');
                   if (st.makeupSection === 'skin_texture') st.setMakeupSection('pupils');
-                  router.push(routeForCategory('styling'));
+                  router.replace(routeForCategory('styling'), { scroll: false });
                   if (st.cameraLockMode === 'locked') st.setCameraFraming('face');
                 } else if (t.id === 'skin') {
                   st.setSubTab('SKIN');
                   st.setMakeupSection('skin_texture');
-                  router.push(routeForCategory('styling'));
+                  router.replace(routeForCategory('styling'), { scroll: false });
                   if (st.cameraLockMode === 'locked') st.setCameraFraming('body');
                 } else if (t.id === 'outfit') {
-                  router.push(routeForCategory('outfit'));
+                  router.replace(routeForCategory('outfit'), { scroll: false });
                   if (st.cameraLockMode === 'locked') st.setCameraFraming('body');
                 }
               },
