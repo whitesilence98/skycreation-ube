@@ -45,17 +45,22 @@ export function GymHub() {
 
   const isGym = backgroundMode === 'gym';
   const isSnowberry = backgroundMode === 'snowberry-hall';
+  const isLoft = backgroundMode === 'loft';
   const activeLabel = walkMode
-    ? isGym
-      ? 'Workout Gym'
-      : isSnowberry
-        ? 'Snowberry Hall'
-        : 'Photo Studio'
-    : isGym
-      ? stations.find((s) => s.id === activeStationId)?.label ?? 'Door Spawn'
-      : isSnowberry
-        ? 'Snowberry Hall'
-        : 'Photo Studio';
+    ? isLoft
+      ? 'Loft Apartment'
+      : isGym
+        ? 'Workout Gym'
+        : isSnowberry
+          ? 'Snowberry Hall'
+          : 'Photo Studio'
+    : isLoft
+      ? 'Loft Apartment'
+      : isGym
+        ? stations.find((s) => s.id === activeStationId)?.label ?? 'Door Spawn'
+        : isSnowberry
+          ? 'Snowberry Hall'
+          : 'Photo Studio';
 
   return (
     <div
@@ -107,6 +112,7 @@ export function GymHub() {
           </div>
           {(
             [
+              { id: 'loft', label: 'Loft Apartment' },
               { id: 'studio-rig', label: 'Photo Studio' },
               { id: 'gym', label: 'Workout Gym' },
               { id: 'snowberry-hall', label: 'Snowberry Hall' },

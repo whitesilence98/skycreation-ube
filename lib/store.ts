@@ -1443,7 +1443,7 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   envIntensity: 0.5,
   exposure: 1,
   setExposure: value => set(s => ({ exposure: bounded(value, s.exposure, 0.1, 4) })),
-  backgroundMode: 'studio-rig',
+  backgroundMode: 'loft',
   customBackgroundUrl: null,
   lighting: { intensity: 1.15, fill: 0.45, rim: 1, azimuth: 35, elevation: 20, keyColor: '#fff6ed' },
   cameraRotateSpeed: CAMERA_ROTATE_SPEED_DEFAULT,

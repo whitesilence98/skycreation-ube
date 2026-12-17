@@ -766,7 +766,7 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
             characterGroupRef={characterGroupRef}
             playerPosRef={roomPlayerPosRef}
             groundY={0}
-            halfExtent={stageMode === 'gym' ? 2.75 : stageMode === 'snowberry-hall' ? 10 : 4.7}
+            halfExtent={stageMode === 'gym' ? 2.75 : stageMode === 'snowberry-hall' ? 10 : stageMode === 'loft' ? 6 : 4.7}
           />
         </>
       ) : (
@@ -799,16 +799,16 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
           ambient so the shadows keep shape. The environment map carries the
           specular. */}
       <group name="CharacterStudioLights">
-        <ambientLight intensity={0.75 * (1 + grade.ambient / 10)} color="#fff2e6" />
+        <ambientLight intensity={(stageMode === 'loft' ? 0.25 : 0.75) * (1 + grade.ambient / 10)} color="#fff2e6" />
         {/* The key is the one shadow caster. A directional light's shadow camera
             is an orthographic box around its target, calibrated for both tight
             head framing and full-body silhouette framing. */}
         <directionalLight
           ref={keyLightRef}
           position={dirs.key}
-          intensity={2.8 * lighting.intensity}
+          intensity={(stageMode === 'loft' ? 0.65 : 2.8) * lighting.intensity}
           color={lighting.keyColor}
-          castShadow={shadowSpec.enabled}
+          castShadow={stageMode === 'loft' ? false : shadowSpec.enabled}
           shadow-mapSize={[shadowSpec.mapSize, shadowSpec.mapSize]}
           shadow-camera-left={isBody ? -1.1 : -0.55}
           shadow-camera-right={isBody ? 1.1 : 0.55}
@@ -819,9 +819,9 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
           shadow-bias={-0.0003}
           shadow-normalBias={0.012}
         />
-        <directionalLight position={dirs.fill} intensity={1.35 * lighting.fill * lighting.intensity} color={postFxParams.fillColor} />
-        <directionalLight position={dirs.rim} intensity={1.4 * lighting.rim * lighting.intensity} color={postFxParams.rimColor} />
-        <directionalLight position={dirs.bounce} intensity={0.85 * lighting.intensity} color={postFxParams.bounceColor} />
+        <directionalLight position={dirs.fill} intensity={(stageMode === 'loft' ? 0.35 : 1.35) * lighting.fill * lighting.intensity} color={postFxParams.fillColor} />
+        <directionalLight position={dirs.rim} intensity={(stageMode === 'loft' ? 0.4 : 1.4) * lighting.rim * lighting.intensity} color={postFxParams.rimColor} />
+        <directionalLight position={dirs.bounce} intensity={(stageMode === 'loft' ? 0.25 : 0.85) * lighting.intensity} color={postFxParams.bounceColor} />
 
         {/* A white point source in front of the face, at eye height, 0.24 m off
             the nose (the head's front surface is at z ≈ +0.11). The directionals
@@ -840,7 +840,7 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
             rather than cancelling it — centred, it pulled the lit and shadow
             cheek within 2/255 of each other and the face went symmetrical.
             `distance={0}` means no cutoff: the falloff is the shaping. */}
-        <pointLight position={[0.05, 0.05, 0.38]} intensity={0.38 * lighting.intensity} color="#ffffff" distance={0} decay={2} />
+        <pointLight position={[0.05, 0.05, 0.38]} intensity={(stageMode === 'loft' ? 0.14 : 0.38) * lighting.intensity} color="#ffffff" distance={0} decay={2} />
       </group>
 
 
@@ -871,7 +871,7 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
           Canvas's own `toneMapping` option is therefore inert while this is
           mounted — do not "fix" exposure by touching it. */}
       {/* SMAA replaces MSAA when enabled; hair alpha-to-coverage needs MSAA. */}
-      <EffectComposer multisampling={fx.smaa ? 0 : 4}>
+      <EffectComposer multisampling={stageMode === 'loft' ? 4 : fx.smaa ? 0 : 4}>
         {/* World units, not normalised depth. `focusDistance`/`focusRange` are
             overwritten every frame by PipelineRig; these are only the values
             used on the first frame. Unmounting is safe: PipelineRig guards on
@@ -885,17 +885,19 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
             `enableNormalPass`, so that goes too (it costs a full extra
             normal buffer). The socket/lip contact the AO would have given is
             replaced by the key/fill ratio below. */}
-        {(fx.bloom || isPropsMode) && (
+        {(stageMode === 'loft' || fx.bloom || isPropsMode) && (
           <Bloom
             ref={focusBloomRef}
-            intensity={fx.bloom ? postFxParams.bloomIntensity : 0}
-            luminanceThreshold={postFxParams.bloomThreshold}
+            intensity={stageMode === 'loft' ? 0.2 : fx.bloom ? postFxParams.bloomIntensity : 0}
+            luminanceThreshold={stageMode === 'loft' ? 1.2 : postFxParams.bloomThreshold}
             luminanceSmoothing={0.18}
             mipmapBlur
             radius={postFxParams.bloomRadius}
           />
         )}
-        {isPropsMode && <HueSaturation ref={focusHueRef} saturation={0} />}
+        {(isPropsMode || stageMode === 'loft') && (
+          <HueSaturation ref={focusHueRef} saturation={isPropsMode ? 0 : -0.12} />
+        )}
         {isPropsMode && <BrightnessContrast ref={focusBCRef} brightness={0} contrast={0} />}
         {/* The grade pass is mounted only when it would change a pixel, so the
             neutral state costs nothing and the default frame is untouched. It
@@ -917,7 +919,7 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
           />
         )}
         {exposure !== 1 && <ExposureEffect exposure={exposure} />}
-        <ToneMapping mode={TONE_MAPPING_MODE[toneMapping]} />
+        <ToneMapping mode={stageMode === 'loft' ? ToneMappingMode.AGX : TONE_MAPPING_MODE[toneMapping]} />
         {/* ENB Palette + Warmth (sRGB post-tonemap) */}
         {enbEnabled && <EnbEffect />}
         {/* ReShade Post-Processing Injector (runs on top of ENB) */}
@@ -946,7 +948,9 @@ function createCustomRenderer(canvas: HTMLCanvasElement): THREE.WebGLRenderer {
       powerPreference: 'high-performance',
       failIfMajorPerformanceCaveat: false,
     });
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     return renderer;
   } catch (err) {
     console.warn('[CharacterScene] Primary WebGL renderer creation failed, attempting fallback...', err);
@@ -960,7 +964,9 @@ function createCustomRenderer(canvas: HTMLCanvasElement): THREE.WebGLRenderer {
       powerPreference: 'default',
       failIfMajorPerformanceCaveat: false,
     });
-    fallbackRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+    fallbackRenderer.toneMapping = THREE.NoToneMapping;
+    fallbackRenderer.shadowMap.enabled = true;
+    fallbackRenderer.shadowMap.type = THREE.PCFShadowMap;
     return fallbackRenderer;
   } catch (fatalErr) {
     console.error('[CharacterScene] Fatal WebGL context creation failure:', fatalErr);

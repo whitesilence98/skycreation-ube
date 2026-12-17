@@ -1,0 +1,529 @@
+{
+  "version": 2,
+  "glbFile": "loft_apartment_baked.glb",
+  "coordinateSystem": "Three.js +Y up, right-handed, meters",
+  "roomBounds": {
+    "min": [
+      -5.05,
+      0.0,
+      -3.5
+    ],
+    "max": [
+      16.95,
+      3.9,
+      8.5
+    ]
+  },
+  "sun": {
+    "direction": [
+      -0.2952,
+      0.6157,
+      0.7306
+    ],
+    "colorHex": "#FFF2E0",
+    "kelvinApprox": 4800,
+    "blenderEnergy": 2.4
+  },
+  "iblEnv": {
+    "file": "loft_env_ibl.hdr"
+  },
+  "lightmaps": {
+    "shell": {
+      "file": "loft_lightmap_shell.png",
+      "uvChannel": 1,
+      "flipY": false,
+      "colorSpace": "NoColorSpace",
+      "intensityScale": 3.1849,
+      "meshes": [
+        "SM_Arch_Floor_Oak",
+        "SM_Arch_Ceiling",
+        "SM_Arch_Wall_West",
+        "SM_Arch_Wall_East",
+        "SM_Arch_Wall_North",
+        "SM_Arch_Wall_South",
+        "SM_Arch_Window_Frames",
+        "SM_Arch_Window_Sills",
+        "SM_Arch_Baseboards",
+        "SM_Arch_Ceiling_Beams",
+        "SM_Arch_Ceiling_Cove",
+        "SM_Arch_Studio_Bulkhead",
+        "SM_Arch_Studio_DropRods",
+        "SM_Arch_Floor_GymRubber",
+        "SM_Arch_Gym_ThresholdTrim"
+      ]
+    },
+    "props": {
+      "file": "loft_lightmap_props.png",
+      "uvChannel": 1,
+      "flipY": false,
+      "colorSpace": "NoColorSpace",
+      "intensityScale": 2.85,
+      "meshes": [
+        "SM_Gym_Treadmill",
+        "SM_Gym_WeightBench",
+        "SM_Prop_Plant_Monstera",
+        "SM_Prop_Plant_Monstera_02",
+        "SM_Gym_WorkoutMat",
+        "PROP_Backdrop",
+        "PROP_Curtains",
+        "PROP_Sockets",
+        "SM_Prop_Sofa_Hallie",
+        "SM_Prop_GamingDesk",
+        "SM_Prop_GamingChair",
+        "SM_Prop_VanityTable.001",
+        "SM_Prop_Bed",
+        "SM_Prop_Sofa_Moby",
+        "SM_Prop_CoffeeTable.001",
+        "SM_Prop_FloorLamp.001",
+        "SM_Prop_Rug_Lounge",
+        "SM_Prop_Rug_Bed",
+        "SM_Prop_Rug_Desk",
+        "SM_Prop_Rug_Wardrobe",
+        "SM_Prop_VanityStool.001",
+        "SM_Prop_Clothes_Hanging",
+        "SM_Prop_Wardrobe_Baskets",
+        "SM_Prop_WallArt_01",
+        "SM_Prop_WallArt_02",
+        "SM_Prop_WallArt_03",
+        "SM_Prop_WallArt_04",
+        "SM_Prop_Wardrobe_Unit"
+      ]
+    }
+  },
+  "aoMaps": {
+    "shell": {
+      "file": "loft_ao_shell.png",
+      "uvChannel": 1,
+      "flipY": false,
+      "recommendedIntensity": 0.9,
+      "meshes": [
+        "SM_Arch_Floor_Oak",
+        "SM_Arch_Ceiling",
+        "SM_Arch_Wall_West",
+        "SM_Arch_Wall_East",
+        "SM_Arch_Wall_North",
+        "SM_Arch_Wall_South",
+        "SM_Arch_Window_Frames",
+        "SM_Arch_Window_Sills",
+        "SM_Arch_Baseboards",
+        "SM_Arch_Ceiling_Beams",
+        "SM_Arch_Ceiling_Cove",
+        "SM_Arch_Studio_Bulkhead",
+        "SM_Arch_Studio_DropRods",
+        "SM_Arch_Floor_GymRubber",
+        "SM_Arch_Gym_ThresholdTrim"
+      ]
+    },
+    "props": {
+      "file": "loft_ao_props.png",
+      "uvChannel": 1,
+      "flipY": false,
+      "recommendedIntensity": 0.85,
+      "meshes": [
+        "SM_Gym_Treadmill",
+        "SM_Gym_WeightBench",
+        "SM_Prop_Plant_Monstera",
+        "SM_Prop_Plant_Monstera_02",
+        "SM_Gym_WorkoutMat",
+        "PROP_Backdrop",
+        "PROP_Curtains",
+        "PROP_Sockets",
+        "SM_Prop_Sofa_Hallie",
+        "SM_Prop_GamingDesk",
+        "SM_Prop_GamingChair",
+        "SM_Prop_VanityTable.001",
+        "SM_Prop_Bed",
+        "SM_Prop_Sofa_Moby",
+        "SM_Prop_CoffeeTable.001",
+        "SM_Prop_FloorLamp.001",
+        "SM_Prop_Rug_Lounge",
+        "SM_Prop_Rug_Bed",
+        "SM_Prop_Rug_Desk",
+        "SM_Prop_Rug_Wardrobe",
+        "SM_Prop_VanityStool.001",
+        "SM_Prop_Clothes_Hanging",
+        "SM_Prop_Wardrobe_Baskets",
+        "SM_Prop_WallArt_01",
+        "SM_Prop_WallArt_02",
+        "SM_Prop_WallArt_03",
+        "SM_Prop_WallArt_04",
+        "SM_Prop_Wardrobe_Unit"
+      ]
+    }
+  },
+  "mirrors": [
+    {
+      "mesh": "Mirror_Gym",
+      "zone": "gym",
+      "normal": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "mesh": "Mirror_Wardrobe",
+      "zone": "wardrobe",
+      "normal": [
+        -0.95,
+        0,
+        -0.31
+      ]
+    },
+    {
+      "mesh": "Mirror_Vanity",
+      "zone": "desk_vanity",
+      "normal": [
+        0,
+        0,
+        -1
+      ]
+    }
+  ],
+  "windowGlass": {
+    "mesh": "Window_Glass",
+    "suggestedEmissiveIntensity": 0.25
+  },
+  "cameras": {
+    "CAM_Overview": {
+      "position": [
+        15.6,
+        2.7,
+        7.2
+      ],
+      "target": [
+        12.3334,
+        2.2586,
+        4.934
+      ],
+      "fov": 67.38
+    },
+    "CAM_Studio": {
+      "position": [
+        0.0,
+        1.45,
+        4.0
+      ],
+      "target": [
+        0.0,
+        1.2502,
+        0.005
+      ],
+      "fov": 49.55
+    },
+    "CAM_DeskVanity": {
+      "position": [
+        7.4,
+        1.65,
+        3.0
+      ],
+      "target": [
+        7.4,
+        1.068,
+        6.9574
+      ],
+      "fov": 61.93
+    },
+    "CAM_Lounge": {
+      "position": [
+        7.4,
+        1.8,
+        4.6
+      ],
+      "target": [
+        9.5827,
+        1.3842,
+        1.2739
+      ],
+      "fov": 64.55
+    },
+    "CAM_Wardrobe": {
+      "position": [
+        11.6,
+        1.65,
+        4.6
+      ],
+      "target": [
+        15.5731,
+        1.2527,
+        4.3616
+      ],
+      "fov": 59.49
+    },
+    "CAM_Gym": {
+      "position": [
+        3.4,
+        1.85,
+        5.8
+      ],
+      "target": [
+        -0.5638,
+        1.3695,
+        5.5598
+      ],
+      "fov": 64.55
+    }
+  },
+  "anchors": {
+    "Spawn_Default": {
+      "position": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "yawRad": 0.0
+    },
+    "Anchor_Studio": {
+      "position": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "yawRad": 0.0
+    },
+    "Anchor_Gym": {
+      "position": [
+        -2.95,
+        0.007,
+        5.45
+      ],
+      "yawRad": 1.5708
+    },
+    "Anchor_Bench": {
+      "position": [
+        -0.25,
+        0.007,
+        4.15
+      ],
+      "yawRad": 1.5708
+    },
+    "Anchor_Desk": {
+      "position": [
+        5.2,
+        0.008,
+        6.5
+      ],
+      "yawRad": 3.1416
+    },
+    "Anchor_Vanity": {
+      "position": [
+        9.6,
+        0.0,
+        6.95
+      ],
+      "yawRad": 3.1416
+    },
+    "Anchor_Lounge": {
+      "position": [
+        9.1,
+        0.008,
+        0.8
+      ],
+      "yawRad": 0.0
+    },
+    "Anchor_Sofa": {
+      "position": [
+        9.1,
+        0.008,
+        -2.05
+      ],
+      "yawRad": 3.1416
+    },
+    "Anchor_Bed": {
+      "position": [
+        14.5,
+        0.008,
+        -1.95
+      ],
+      "yawRad": 3.1416
+    },
+    "Anchor_Wardrobe": {
+      "position": [
+        14.7,
+        0.008,
+        3.1
+      ],
+      "yawRad": -1.5708
+    }
+  },
+  "colliders": [
+    {
+      "name": "SM_Prop_Sofa_Hallie",
+      "min": [
+        7.925,
+        0.008,
+        -2.8771
+      ],
+      "max": [
+        10.275,
+        1.0495,
+        -1.6229
+      ]
+    },
+    {
+      "name": "SM_Prop_Sofa_Moby",
+      "min": [
+        6.1848,
+        0.008,
+        -1.0
+      ],
+      "max": [
+        7.3152,
+        1.2409,
+        0.7
+      ]
+    },
+    {
+      "name": "SM_Prop_CoffeeTable.001",
+      "min": [
+        8.8395,
+        0.008,
+        -0.6118
+      ],
+      "max": [
+        9.3605,
+        0.448,
+        -0.0882
+      ]
+    },
+    {
+      "name": "SM_Prop_Bed",
+      "min": [
+        13.4875,
+        -0.072,
+        -3.125
+      ],
+      "max": [
+        15.5125,
+        1.1405,
+        -0.975
+      ]
+    },
+    {
+      "name": "SM_Prop_Wardrobe_Unit",
+      "min": [
+        16.2251,
+        0.0,
+        3.5588
+      ],
+      "max": [
+        16.92,
+        2.35,
+        5.7212
+      ]
+    },
+    {
+      "name": "SM_Prop_GamingDesk",
+      "min": [
+        4.325,
+        0.008,
+        7.4848
+      ],
+      "max": [
+        6.075,
+        1.1026,
+        8.0152
+      ]
+    },
+    {
+      "name": "SM_Prop_GamingChair",
+      "min": [
+        4.7484,
+        0.008,
+        6.2423
+      ],
+      "max": [
+        5.6516,
+        1.248,
+        7.1577
+      ]
+    },
+    {
+      "name": "SM_Prop_VanityTable.001",
+      "min": [
+        9.0,
+        0.0,
+        7.86
+      ],
+      "max": [
+        10.2,
+        1.48,
+        8.34
+      ]
+    },
+    {
+      "name": "SM_Gym_Treadmill",
+      "min": [
+        -0.7051,
+        0.007,
+        5.9738
+      ],
+      "max": [
+        0.3051,
+        1.4426,
+        7.8263
+      ]
+    },
+    {
+      "name": "SM_Gym_WeightBench",
+      "min": [
+        -0.8913,
+        0.007,
+        3.6087
+      ],
+      "max": [
+        0.3913,
+        0.8722,
+        4.6913
+      ]
+    },
+    {
+      "name": "SM_Gym_DumbbellRack",
+      "min": [
+        -3.575,
+        0.007,
+        2.5255
+      ],
+      "max": [
+        -2.325,
+        0.7314,
+        3.6745
+      ]
+    },
+    {
+      "name": "SM_Prop_Plant_Monstera",
+      "min": [
+        15.5235,
+        0.0,
+        -3.1991
+      ],
+      "max": [
+        16.5765,
+        1.5225,
+        -2.3009
+      ]
+    },
+    {
+      "name": "SM_Prop_Plant_Monstera_02",
+      "min": [
+        2.6645,
+        0.0,
+        7.3558
+      ],
+      "max": [
+        3.4355,
+        1.3398,
+        8.1442
+      ]
+    }
+  ],
+  "stats": {
+    "meshes": 63,
+    "triangles": 181200,
+    "materials": 47,
+    "drawCalls": 104,
+    "glbMB": 4.2,
+    "lightmapsAndAoMB": 9.85,
+    "iblMB": 1.36
+  }
+}

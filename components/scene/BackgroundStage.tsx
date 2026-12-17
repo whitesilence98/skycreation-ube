@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import * as THREE from 'three';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { useGLTF, MeshReflectorMaterial, Html } from '@react-three/drei';
+import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import type { BackgroundMode } from '@/lib/backgrounds';
 import { useCharacter } from '@/lib/store';
 import {
@@ -48,6 +49,8 @@ function applyLocomotionAnim(state: 'idle' | 'walk' | 'run'): void {
 const STUDIO_RIG_URL = '/assets/stage/studio.glb';
 const GYM_STAGE_URL = '/assets/stage/gym.glb';
 const SNOWBERRY_STAGE_URL = '/assets/stage/snowberry_hall.glb';
+const LOFT_BASE_URL = '/assets/stage/loft_apartment_v2';
+const LOFT_STAGE_URL = `${LOFT_BASE_URL}/loft_apartment_baked.glb?v=3`;
 
 import { sharedTextureLoader } from '@/lib/threeCache';
 
@@ -911,6 +914,209 @@ function SnowberryHallStage() {
   );
 }
 
+interface LoftManifest {
+  roomBounds?: { min: [number, number, number]; max: [number, number, number] };
+  sun?: { direction: [number, number, number]; colorHex?: string };
+  lightmaps?: {
+    shell?: { file: string; intensityScale: number; meshes: string[] };
+    props?: { file: string; intensityScale: number; meshes: string[] };
+  };
+  aoMaps?: {
+    shell?: { file: string; recommendedIntensity: number; meshes: string[] };
+    props?: { file: string; recommendedIntensity: number; meshes: string[] };
+  };
+  colliders?: Array<{ id: string; min: [number, number, number]; max: [number, number, number] }>;
+}
+
+function loadLinearUv1Tex(url: string): THREE.Texture {
+  const tex = sharedTextureLoader.load(url);
+  tex.flipY = false;
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.channel = 1;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function LoftApartmentStage() {
+  const { gl, scene } = useThree();
+  const { scene: loft } = useGLTF(LOFT_STAGE_URL);
+  const cloned = useMemo(() => {
+    const c = loft.clone(true);
+    const noShadow = new Set(['Window_Glass', 'SM_Arch_Gym_PartitionGlass', 'SM_Arch_Exterior_Horizon', 'SM_Arch_Cove_LED']);
+    c.traverse((o) => {
+      if (o instanceof THREE.Mesh && o.material) {
+        o.material = Array.isArray(o.material)
+          ? o.material.map((m) => m.clone())
+          : o.material.clone();
+        if (!noShadow.has(o.name)) {
+          o.castShadow = true;
+          o.receiveShadow = true;
+        }
+      }
+    });
+    return c;
+  }, [loft]);
+  const stageGroupRef = useRef<THREE.Group>(null);
+
+  // Soft daylight sky background + room-accurate HDR IBL (environmentIntensity = 0.8)
+  useEffect(() => {
+    let cancelled = false;
+    const prevBg = scene.background;
+    const prevEnv = scene.environment;
+    const prevEnvInt = scene.environmentIntensity;
+    scene.background = new THREE.Color('#d8e6f5');
+
+    let envRT: THREE.WebGLRenderTarget | null = null;
+    new HDRLoader().load(
+      `${LOFT_BASE_URL}/loft_env_ibl.hdr`,
+      (hdrTex) => {
+        if (cancelled) {
+          hdrTex.dispose();
+          return;
+        }
+        hdrTex.mapping = THREE.EquirectangularReflectionMapping;
+        const pmrem = new THREE.PMREMGenerator(gl);
+        envRT = pmrem.fromEquirectangular(hdrTex);
+        pmrem.dispose();
+        hdrTex.dispose();
+        scene.environment = envRT.texture;
+        scene.environmentIntensity = 0.8;
+      },
+      undefined,
+      () => {
+        // Fallback: keep existing environment if HDR fails to load
+      },
+    );
+
+    return () => {
+      cancelled = true;
+      scene.background = prevBg;
+      if (envRT && scene.environment === envRT.texture) {
+        scene.environment = prevEnv;
+      }
+      scene.environmentIntensity = prevEnvInt;
+      envRT?.dispose();
+    };
+  }, [gl, scene]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadedTextures: THREE.Texture[] = [];
+
+    // Default walkable bounds & Studio Backdrop interact point while manifest loads
+    sceneTransient.walkBounds = { minX: -4.65, maxX: 6.65, minZ: -3.15, maxZ: 5.15 };
+    sceneTransient.interactPoint = [0, -1.38];
+    sceneTransient.roomColliderRoot = stageGroupRef.current;
+
+    fetch(`${LOFT_BASE_URL}/room_manifest.json`)
+      .then((r) => (r.ok ? (r.json() as Promise<LoftManifest>) : null))
+      .then((manifest) => {
+        if (cancelled || !manifest) return;
+
+        if (manifest.roomBounds) {
+          const PLAYER_R = 0.35;
+          sceneTransient.walkBounds = {
+            minX: manifest.roomBounds.min[0] + PLAYER_R,
+            maxX: manifest.roomBounds.max[0] - PLAYER_R,
+            minZ: manifest.roomBounds.min[2] + PLAYER_R,
+            maxZ: manifest.roomBounds.max[2] - PLAYER_R,
+          };
+        }
+
+        if (manifest.colliders) {
+          const PLAYER_R = 0.28;
+          sceneTransient.walkObstacles = manifest.colliders
+            .filter((c) => !c.id.startsWith('SM_Arch_Wall_'))
+            .map((c) => ({
+              minX: c.min[0] - PLAYER_R,
+              maxX: c.max[0] + PLAYER_R,
+              minZ: c.min[2] - PLAYER_R,
+              maxZ: c.max[2] + PLAYER_R,
+            }));
+        }
+
+        const shellLm = manifest.lightmaps?.shell;
+        const propsLm = manifest.lightmaps?.props;
+        const shellAo = manifest.aoMaps?.shell;
+        const propsAo = manifest.aoMaps?.props;
+
+        const shellSet = new Set(shellLm?.meshes ?? []);
+        const propsSet = new Set(propsLm?.meshes ?? []);
+
+        const shellLmTex = shellLm ? loadLinearUv1Tex(`${LOFT_BASE_URL}/${shellLm.file}`) : null;
+        const propsLmTex = propsLm ? loadLinearUv1Tex(`${LOFT_BASE_URL}/${propsLm.file}`) : null;
+        const shellAoTex = shellAo ? loadLinearUv1Tex(`${LOFT_BASE_URL}/${shellAo.file}`) : null;
+        const propsAoTex = propsAo ? loadLinearUv1Tex(`${LOFT_BASE_URL}/${propsAo.file}`) : null;
+
+        for (const t of [shellLmTex, propsLmTex, shellAoTex, propsAoTex]) {
+          if (t) loadedTextures.push(t);
+        }
+
+        cloned.traverse((o) => {
+          if (!(o instanceof THREE.Mesh) || !o.material) return;
+          if (!o.geometry?.getAttribute('uv1')) return;
+          const isShell = shellSet.has(o.name);
+          const isProp = propsSet.has(o.name);
+          if (!isShell && !isProp) return;
+
+          const lmTex = isShell ? shellLmTex : propsLmTex;
+          const lmInt = isShell ? (shellLm?.intensityScale ?? 1) * 0.55 : (propsLm?.intensityScale ?? 1) * 0.55;
+          const aoTex = isShell ? shellAoTex : propsAoTex;
+          const aoInt = isShell ? 1.0 : 0.95;
+
+          const mats = Array.isArray(o.material) ? o.material : [o.material];
+          for (const mat of mats) {
+            if (mat instanceof THREE.MeshStandardMaterial) {
+              if (lmTex) {
+                mat.lightMap = lmTex;
+                mat.lightMapIntensity = lmInt;
+              }
+              if (aoTex) {
+                mat.aoMap = aoTex;
+                mat.aoMapIntensity = aoInt;
+              }
+              mat.needsUpdate = true;
+            }
+          }
+        });
+      })
+      .catch(() => {
+        // Manifest optional fallback already set above
+      });
+
+    return () => {
+      cancelled = true;
+      for (const t of loadedTextures) t.dispose();
+      sceneTransient.roomColliderRoot = null;
+      sceneTransient.walkBounds = null;
+      sceneTransient.walkObstacles = [];
+    };
+  }, [cloned]);
+
+  return (
+    <group ref={stageGroupRef} name="LoftApartmentStage" position={[0, FLOOR_Y, 0]}>
+      <primitive object={cloned} />
+      <hemisphereLight args={['#e8f0ff', '#d8c8b4', 0.65]} />
+      <directionalLight
+        position={[-4.4, 4.1, 8.0]}
+        intensity={1.35}
+        color="#ffe4c4"
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-8}
+        shadow-camera-right={8}
+        shadow-camera-top={8}
+        shadow-camera-bottom={-8}
+        shadow-camera-near={0.5}
+        shadow-camera-far={24}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.025}
+        shadow-radius={4}
+      />
+    </group>
+  );
+}
+
 export function BackgroundStage({ mode }: BackgroundStageProps) {
   const { scene } = useThree();
 
@@ -924,7 +1130,9 @@ export function BackgroundStage({ mode }: BackgroundStageProps) {
 
   return (
     <Suspense fallback={<StudioPool />}>
-      {mode === 'gym' ? (
+      {mode === 'loft' ? (
+        <LoftApartmentStage />
+      ) : mode === 'gym' ? (
         <GymStage />
       ) : mode === 'snowberry-hall' ? (
         <SnowberryHallStage />
@@ -935,4 +1143,4 @@ export function BackgroundStage({ mode }: BackgroundStageProps) {
   );
 }
 
-useGLTF.preload(STUDIO_RIG_URL);
+useGLTF.preload(LOFT_STAGE_URL);

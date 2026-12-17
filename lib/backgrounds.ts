@@ -6,6 +6,7 @@
  */
 
 export const BACKGROUND_MODES = [
+  'loft',
   'studio-rig',
   'gym',
   'snowberry-hall',
@@ -23,9 +24,16 @@ export interface BackgroundPresetSpec {
 
 export const BACKGROUND_PRESETS: readonly BackgroundPresetSpec[] = [
   {
+    id: 'loft',
+    label: 'Loft Apartment',
+    sub: 'DEFAULT',
+    description: 'Baked golden-hour luxury loft with studio bay, home gym, vanity, wardrobe & lounge',
+    swatch: 'linear-gradient(135deg, #c29b6c 0%, #231e1a 100%)',
+  },
+  {
     id: 'studio-rig',
     label: 'Photo Studio',
-    sub: 'DEFAULT',
+    sub: 'STUDIO',
     description: 'Interactive softbox-and-backdrop photo studio rig (AO-baked GLB)',
     swatch: 'linear-gradient(135deg, #3a3528 0%, #121110 100%)',
   },
