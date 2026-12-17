@@ -1506,7 +1506,7 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   unrestrictedSlots: true,
   setUnrestrictedSlots: (unrestrictedSlots) => set({ unrestrictedSlots }),
   toggleUnrestrictedSlots: () => set((s) => ({ unrestrictedSlots: !s.unrestrictedSlots })),
-  nsfwEnabled: false,
+  nsfwEnabled: true,
   setNsfwEnabled: (nsfwEnabled) => {
     if (typeof window !== 'undefined') {
       try {

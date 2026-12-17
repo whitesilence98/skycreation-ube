@@ -130,8 +130,8 @@ const BODY_RACEMENU_GREEN_TABS = new Set(['quick']);
 
   React.useEffect(() => {
     try {
-      if (window.localStorage.getItem('skycreation:nsfwEnabled') === 'true') {
-        useCharacter.setState({ nsfwEnabled: true });
+      if (window.localStorage.getItem('skycreation:nsfwEnabled') === 'false') {
+        useCharacter.setState({ nsfwEnabled: false });
       }
     } catch {
       // Ignore storage errors

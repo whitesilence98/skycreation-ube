@@ -59,7 +59,7 @@ See [references/blender_rigging_scripts.py](./references/blender_rigging_scripts
    - Temporarily un-exclude `HKX_Import_Helper` and unhide `XPMSSE_Import_Rig` (648-bone XPMSSE `skeleton_female.nif` from `D:\Games\Skyrim\MO2_Archive\mods\XP32 Maximum Skeleton Special Extended\meshes\actors\character\character assets female\skeleton_female.nif`).
    - Select `XPMSSE_Import_Rig` and run `bpy.ops.import_scene.pynifly_kf(filepath=<clip>.kf)`. It imports directly at 60 fps with full `NPC COM [COM ]` translation and exact Skyrim axes in `Armature`'s exact world space (`+Y` forward, scale `1.0` — no `Rz(180°)` or X-mirroring).
 3. **Bake onto `Armature` (`ctrl_<name>`, 53 bones)**:
-   - **Lower body / COM**: `Controller_Pelvis_Movemant` (`NPC COM [COM ]`) and `Controller_Foot_L/R` (`NPC L/R Foot [Lft /Rft ]`) — world-space loc + rot with rest head offset.
+   - **Lower body / COM**: `Controller_Pelvis_Movemant` (`NPC COM [COM ]`) and `Controller_Foot_L/R` (`NPC L/R Foot [Lft /Rft ]`) — world-space loc + rot with rest head offset. Also key **`Controller_Knee_L/R`** pole targets forward (`+Y`) and outward (`±X`, at least `14` units from pelvis centerline) so the leg IK never buckles inward (knock-kneed).
    - **Direct FK**: `NPC Pelvis [Pelv]`, `Spine0..2`, `Neck`, `Head`, `L/R Clavicle`, and 30 `NPC L/R Finger*` via rest conjugation `C = M_arm_rest^-1 @ M_rig_rest`.
    - **Arm IK (constraint-space solve)**: Zero local loc/rot, call `view_layer.update()`, read evaluated world `matrix`, and solve `basis.inverted() @ (target - base)` (required because `IK_Forearm_L/R` has a `Child Of Spine2` constraint):
      - `IK_Forearm_L/R` head → `NPC L/R Hand [LHnd/RHnd]` head (identity rotation).
