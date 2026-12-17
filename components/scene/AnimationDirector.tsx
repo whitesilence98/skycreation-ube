@@ -11,6 +11,13 @@ import {
   loadAllGlbClipsForRegistry,
   type GlbAnimationMeta,
 } from '@/lib/animations/glbClipRetarget';
+import {
+  IDLE_FADE_SECONDS,
+  SVFI_BASE_IDLE_ID,
+  SVFI_PACK_URL,
+  nextBaseIdleDelaySeconds,
+  pickNextIdleFidget,
+} from '@/lib/animations/idleFidget';
 import { resolveArmCollisions } from '@/lib/character/armCollision';
 import { useBodySlideStore } from '@/lib/bodyslide/store';
 import { BlinkController, applyBlinkWeights } from '@/lib/morphs/blinkController';
@@ -108,9 +115,22 @@ export function AnimationDirector({
   const poseClipsRef = useRef<THREE.AnimationClip[]>([]);
   const locomotionActionRef = useRef<THREE.AnimationAction | null>(null);
   const locomotionClipsRef = useRef<THREE.AnimationClip[]>([]);
+  const fidgetStateRef = useRef<{
+    playingFidget: boolean;
+    timer: number;
+    lastFidgetId: string | null;
+    fidgetAction: THREE.AnimationAction | null;
+  }>({
+    playingFidget: false,
+    timer: nextBaseIdleDelaySeconds(),
+    lastFidgetId: null,
+    fidgetAction: null,
+  });
   const lastPoseIdRef = useRef<string | null>(null);
   /** Blender-authored GLB clips, retargeted onto this registry. */
   const [glbClips, setGlbClips] = useState<Map<string, THREE.AnimationClip>>(new Map());
+  const glbClipsRef = useRef<Map<string, THREE.AnimationClip>>(glbClips);
+  glbClipsRef.current = glbClips;
   const [registryReady, setRegistryReady] = useState(() => registry.byName.size > 0);
   const playingRef = useRef(animationPlaying);
   playingRef.current = animationPlaying;
@@ -201,6 +221,34 @@ export function AnimationDirector({
         metas.push(...LAZY_PACK_METAS);
         setGlbClips(clips);
         useCharacter.getState().setAvailableAnimations(metas);
+
+        // Background-load SDB SVFI feminine idles after core locomotion pack.
+        loadedPacksRef.current.add(SVFI_PACK_URL);
+        loadAllGlbClipsForRegistry(SVFI_PACK_URL, registry)
+          .catch(() => {
+            loadedPacksRef.current.delete(SVFI_PACK_URL);
+            return null;
+          })
+          .then((svfi) => {
+            if (cancelled || !svfi) return;
+            setGlbClips((prev) => {
+              const next = new Map(prev);
+              for (const [id, clip] of svfi.clips) next.set(id, clip);
+              return next;
+            });
+            const store = useCharacter.getState();
+            const baseAnimations = store.availableAnimations.filter((m) => m.id !== 'mt_idle');
+            const existingIds = new Set(baseAnimations.map((m) => m.id));
+            const svfiMetas: GlbAnimationMeta[] = svfi.metas
+              .filter((m) => !existingIds.has(m.id))
+              .map((m) => ({ ...m, category: 'Idle' as const }));
+            if (svfiMetas.length > 0 || baseAnimations.length !== store.availableAnimations.length) {
+              store.setAvailableAnimations([...baseAnimations, ...svfiMetas]);
+            }
+            if (store.animationId === 'mt_idle' && svfi.clips.has(SVFI_BASE_IDLE_ID)) {
+              store.setAnimationId(SVFI_BASE_IDLE_ID);
+            }
+          });
       });
     return () => {
       cancelled = true;
@@ -234,6 +282,10 @@ export function AnimationDirector({
 
   useEffect(() => {
     const previous = locomotionActionRef.current;
+    // Reset any in-flight idle fidget whenever the selected animation changes.
+    fidgetStateRef.current.playingFidget = false;
+    fidgetStateRef.current.fidgetAction = null;
+    fidgetStateRef.current.timer = nextBaseIdleDelaySeconds();
 
     if (isFullBodyAnimation(animationId)) {
       const clip = glbClips.get(animationId);
@@ -310,6 +362,61 @@ export function AnimationDirector({
        the mixer and desynchronise them from the springs. */
     const dt = Math.min(delta, 0.033);
     stepMixer(mixer, dt, animationPlaying, animationSpeed);
+
+    // Weighted-random SVFI idle fidget scheduler (active whenever svfi_base_idle plays).
+    if (animationPlaying && animationIdRef.current === SVFI_BASE_IDLE_ID) {
+      const clips = glbClipsRef.current;
+      const baseClip = clips.get(SVFI_BASE_IDLE_ID);
+      const fs = fidgetStateRef.current;
+      if (baseClip && locomotionActionRef.current) {
+        if (!fs.playingFidget) {
+          fs.timer -= dt * animationSpeed;
+          if (fs.timer <= 0) {
+            const nextId = pickNextIdleFidget(clips, fs.lastFidgetId);
+            const fidgetClip = nextId ? clips.get(nextId) : null;
+            if (nextId && fidgetClip) {
+              const fidgetAction = mixer.clipAction(fidgetClip);
+              fidgetAction.setLoop(THREE.LoopOnce, 1);
+              fidgetAction.clampWhenFinished = true;
+              fidgetAction.enabled = true;
+              fidgetAction.reset();
+              fidgetAction.setEffectiveWeight(1);
+              fidgetAction.play();
+              locomotionActionRef.current.crossFadeTo(fidgetAction, IDLE_FADE_SECONDS, false);
+              locomotionActionRef.current = fidgetAction;
+              locomotionClipsRef.current = [
+                fidgetClip,
+                ...locomotionClipsRef.current.filter((c) => c !== fidgetClip),
+              ].slice(0, 2);
+              fs.playingFidget = true;
+              fs.lastFidgetId = nextId;
+              fs.fidgetAction = fidgetAction;
+            } else {
+              fs.timer = nextBaseIdleDelaySeconds();
+            }
+          }
+        } else if (fs.fidgetAction) {
+          const remaining = fs.fidgetAction.getClip().duration - fs.fidgetAction.time;
+          if (remaining <= IDLE_FADE_SECONDS) {
+            const baseAction = mixer.clipAction(baseClip);
+            baseAction.setLoop(THREE.LoopRepeat, Infinity);
+            baseAction.enabled = true;
+            baseAction.reset();
+            baseAction.setEffectiveWeight(1);
+            baseAction.play();
+            fs.fidgetAction.crossFadeTo(baseAction, IDLE_FADE_SECONDS, false);
+            locomotionActionRef.current = baseAction;
+            locomotionClipsRef.current = [
+              baseClip,
+              ...locomotionClipsRef.current.filter((c) => c !== baseClip),
+            ].slice(0, 2);
+            fs.playingFidget = false;
+            fs.fidgetAction = null;
+            fs.timer = nextBaseIdleDelaySeconds();
+          }
+        }
+      }
+    }
     registry.updateWorld();
     const { weight, bodyCollisionsEnabled } = useCharacter.getState();
     if (bodyCollisionsEnabled) {

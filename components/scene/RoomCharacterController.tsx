@@ -5,8 +5,11 @@ import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useCharacter } from '@/lib/store';
 import { useGymStore } from '@/lib/gymStore';
+import { useStudioRigStore } from '@/lib/studioRigStore';
+import { useDialogueStore } from '@/lib/dialogue/dialogueStore';
 import { sceneTransient, useInteractPrompt } from '@/lib/sceneStore';
 import type { GlbAnimationCategory, GlbAnimationMeta } from '@/lib/animations/authoredAnimation';
+import { SVFI_BASE_IDLE_ID } from '@/lib/animations/idleFidget';
 
 /** Matches LYRA's rest-pose foot level (-1.5545m) so feet sit on y = 0. */
 const CHARACTER_GROUND_Y = 1.5545;
@@ -24,6 +27,10 @@ function pickClipForCategory(
   preferred: GlbAnimationCategory[],
 ): string | null {
   for (const cat of preferred) {
+    if (cat === 'Idle') {
+      const svfiBase = clips.find((c) => c.id === SVFI_BASE_IDLE_ID);
+      if (svfiBase) return svfiBase.id;
+    }
     const match = clips.find((c) => c.category === cat);
     if (match) return match.id;
   }
@@ -89,7 +96,15 @@ export function RoomCharacterController({
     };
   }, [characterGroupRef, playerPosRef, groundY]);
 
-  // Keyboard listener for WASD / Arrow keys + Shift
+  const dialogueActive = useDialogueStore((s) => s.active);
+
+  useEffect(() => {
+    if (dialogueActive && useStudioRigStore.getState().focusActive) {
+      useStudioRigStore.getState().setFocusActive(false);
+    }
+  }, [dialogueActive]);
+
+  // Keyboard listener for WASD / Arrow keys + Shift + Hold F (Focus Mode passive)
   useEffect(() => {
     const setKey = (code: string, down: boolean) => {
       const k = keysRef.current;
@@ -100,20 +115,41 @@ export function RoomCharacterController({
       else if (code === 'ShiftLeft' || code === 'ShiftRight') k.shift = down;
     };
 
+    const clearFocus = () => {
+      if (useStudioRigStore.getState().focusActive) {
+        useStudioRigStore.getState().setFocusActive(false);
+      }
+    };
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const target = e.target;
       if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (e.code === 'KeyF' && !e.repeat) {
+        if (!useDialogueStore.getState().active) {
+          e.preventDefault();
+          useStudioRigStore.getState().setFocusActive(true);
+        }
+        return;
+      }
       // Press E near an interactable (e.g. the Studio Backdrop) to open the Customize Hub.
       if (e.code === 'KeyE' && sceneTransient.nearInteractable) {
+        clearFocus();
         useGymStore.getState().setWalkMode(false);
         return;
       }
       setKey(e.code, true);
     };
-    const onKeyUp = (e: KeyboardEvent) => setKey(e.code, false);
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.code === 'KeyF') {
+        clearFocus();
+        return;
+      }
+      setKey(e.code, false);
+    };
     const onBlur = () => {
       keysRef.current = { forward: false, backward: false, left: false, right: false, shift: false };
+      clearFocus();
     };
 
     window.addEventListener('keydown', onKeyDown);
@@ -123,6 +159,7 @@ export function RoomCharacterController({
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
+      clearFocus();
     };
   }, []);
 
