@@ -49,15 +49,20 @@ export const DEFAULT_SLOT_1: PresetSlot = {
   isBuiltIn: true,
 };
 
+export const DEFAULT_SLOT_2: PresetSlot = {
+  id: 'preset-slot-default3',
+  presetId: 'lyra',
+  presetUrl: '/assets/preset-pack/presets/default3.json',
+  label: 'Default 3',
+  thumb: null,
+  isEmpty: false,
+  isBuiltIn: true,
+};
+
 export const INITIAL_PRESET_SLOTS: PresetSlot[] = [
   { ...DEFAULT_SLOT_0 },
   { ...DEFAULT_SLOT_1 },
-  {
-    id: 'preset-slot-3',
-    label: 'Preset 3',
-    thumb: null,
-    isEmpty: true,
-  },
+  { ...DEFAULT_SLOT_2 },
   {
     id: 'preset-slot-4',
     label: 'Preset 4',
@@ -407,6 +412,16 @@ export const usePresetUiStore = create<PresetUiStore>()(
           isBuiltIn: true,
           isEmpty: false,
         };
+        if (!incoming[2] || incoming[2].isEmpty || incoming[2].id === DEFAULT_SLOT_2.id) {
+          incoming[2] = {
+            ...DEFAULT_SLOT_2,
+            ...(incoming[2]?.id === DEFAULT_SLOT_2.id ? incoming[2] : {}),
+            id: DEFAULT_SLOT_2.id,
+            presetUrl: DEFAULT_SLOT_2.presetUrl,
+            isBuiltIn: true,
+            isEmpty: false,
+          };
+        }
         return {
           ...currentState,
           ...persisted,

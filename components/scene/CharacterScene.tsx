@@ -60,6 +60,7 @@ import { useStudioRigStore } from '@/lib/studioRigStore';
 import { usePresetUiStore } from '@/lib/presets/presetUiStore';
 import { useScene } from '@/lib/sceneStore';
 import { RoomCameraRig } from '@/components/scene/RoomCameraRig';
+import { EnvironmentRig } from '@/components/scene/EnvironmentRig';
 import { PlaceholderRoom } from '@/components/scene/PlaceholderRoom';
 import { RoomCharacterController } from '@/components/scene/RoomCharacterController';
 import type { Mo2Manifest } from '@/lib/head/faceTexture';
@@ -115,6 +116,7 @@ function ViewControls({ packMode }: { packMode: boolean }) {
   const physiqueSection = useCharacter((s) => s.physiqueSection);
   const equipSlot = useCharacter((s) => s.equipSlot);
   const studioPropsMode = useStudioRigStore((s) => s.editMode);
+  const walkMode = useGymStore((s) => s.walkMode);
 
   const locked = !studioPropsMode && cameraLockMode === 'locked' && cameraFraming === 'auto';
   const spec = locked
@@ -131,6 +133,7 @@ function ViewControls({ packMode }: { packMode: boolean }) {
   return (
     <OrbitControls
       makeDefault
+      enabled={!walkMode}
       enablePan={!locked}
       screenSpacePanning
       panSpeed={studioPropsMode ? 0.9 : 0.65}
@@ -621,16 +624,22 @@ function PipelineRig({
 
 function FocusModeRig({
   active,
-  baseBloom,
-  baseVignette,
+  baseSaturation,
+  baseBloomIntensity,
+  baseBloomThreshold,
+  baseVignetteOffset,
+  baseVignetteDarkness,
   hueRef,
   bcRef,
   vigRef,
   bloomRef,
 }: {
   active: boolean;
-  baseBloom: boolean;
-  baseVignette: boolean;
+  baseSaturation: number;
+  baseBloomIntensity: number;
+  baseBloomThreshold: number;
+  baseVignetteOffset: number;
+  baseVignetteDarkness: number;
   hueRef: React.RefObject<HueSaturationEffect | null>;
   bcRef: React.RefObject<BrightnessContrastEffect | null>;
   vigRef: React.RefObject<VignetteEffect | null>;
@@ -646,19 +655,19 @@ function FocusModeRig({
     const t = blend.current;
 
     if (hueRef.current) {
-      hueRef.current.saturation = THREE.MathUtils.lerp(0, -0.75, t);
+      hueRef.current.saturation = THREE.MathUtils.lerp(baseSaturation, -0.75, t);
     }
     if (bcRef.current) {
       bcRef.current.brightness = THREE.MathUtils.lerp(0, -0.12, t);
       bcRef.current.contrast = THREE.MathUtils.lerp(0, 0.15, t);
     }
     if (vigRef.current) {
-      vigRef.current.offset = THREE.MathUtils.lerp(0.34, 0.22, t);
-      vigRef.current.darkness = THREE.MathUtils.lerp(baseVignette ? 0.48 : 0, 0.78, t);
+      vigRef.current.offset = THREE.MathUtils.lerp(baseVignetteOffset, 0.22, t);
+      vigRef.current.darkness = THREE.MathUtils.lerp(baseVignetteDarkness, 0.78, t);
     }
     if (bloomRef.current) {
-      bloomRef.current.intensity = THREE.MathUtils.lerp(baseBloom ? 0.16 : 0, 0.6, t);
-      bloomRef.current.luminanceMaterial.threshold = THREE.MathUtils.lerp(0.9, 1.0, t);
+      bloomRef.current.intensity = THREE.MathUtils.lerp(baseBloomIntensity, 0.6, t);
+      bloomRef.current.luminanceMaterial.threshold = THREE.MathUtils.lerp(baseBloomThreshold, 1.0, t);
     }
   });
 
@@ -738,6 +747,7 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
   const stageMode = backgroundModeOverride ?? backgroundMode;
   const customBackgroundUrl = useCharacter((s) => s.customBackgroundUrl);
   const shadowQuality = useGraphicsSettings((s) => s.shadowQuality);
+  const roomPostFx = useGraphicsSettings((s) => s.roomPostFx);
   const shadowSpec = SHADOW_QUALITY_SPEC[shadowQuality];
   const keyLightRef = useRef<THREE.DirectionalLight>(null);
 
@@ -755,12 +765,27 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
   const isBody = bodyFraming;
   const packMode = manifest?.sourceLayout === 'pack';
   const roomPlayerPosRef = useRef(new THREE.Vector3());
+  const focusModeAllowed = isPropsMode || walkMode;
+  const focusActiveInScene = focusModeAllowed && isFocusActive;
+  const postFxAllowed = roomPostFx === 'always' || (roomPostFx === 'station' && !walkMode);
+  const baseBloomIntensity = postFxAllowed && fx.bloom ? postFxParams.bloomIntensity : 0;
+  const baseBloomThreshold = postFxParams.bloomThreshold;
+  const baseSaturation = 0;
+  const baseVignetteOffset =
+    reshadeEnabled && reshade.vignette.enabled ? reshade.vignette.offset : postFxParams.vignetteOffset;
+  const baseVignetteDarkness =
+    reshadeEnabled && reshade.vignette.enabled
+      ? reshade.vignette.darkness
+      : postFxAllowed && fx.vignette
+        ? postFxParams.vignetteDarkness
+        : 0;
 
   return (
     <>
       <Room id={stageMode} customUrl={customBackgroundUrl} />
       {walkMode ? (
         <>
+          <EnvironmentRig />
           <RoomCameraRig followTargetRef={roomPlayerPosRef} />
           <RoomCharacterController
             characterGroupRef={characterGroupRef}
@@ -773,16 +798,23 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
         <>
           <CameraRig bodyFraming={bodyFraming} packMode={packMode} />
           <PipelineRig dof={dof} packMode={packMode} />
+        </>
+      )}
+      {focusModeAllowed && (
+        <>
           <FocusModeRig
-            active={isPropsMode && isFocusActive}
-            baseBloom={fx.bloom}
-            baseVignette={fx.vignette}
+            active={focusActiveInScene}
+            baseSaturation={baseSaturation}
+            baseBloomIntensity={baseBloomIntensity}
+            baseBloomThreshold={baseBloomThreshold}
+            baseVignetteOffset={baseVignetteOffset}
+            baseVignetteDarkness={baseVignetteDarkness}
             hueRef={focusHueRef}
             bcRef={focusBCRef}
             vigRef={focusVigRef}
             bloomRef={focusBloomRef}
           />
-          <FocusPlayerOverlay active={isPropsMode && isFocusActive} characterGroupRef={characterGroupRef} />
+          <FocusPlayerOverlay active={focusActiveInScene} characterGroupRef={characterGroupRef} />
         </>
       )}
       <StatsProbe />
@@ -798,55 +830,42 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
           cool fill three stops down, a rim to separate the hair, and a low
           ambient so the shadows keep shape. The environment map carries the
           specular. */}
-      <group name="CharacterStudioLights">
-        <ambientLight intensity={(stageMode === 'loft' ? 0.25 : 0.75) * (1 + grade.ambient / 10)} color="#fff2e6" />
-        {/* The key is the one shadow caster. A directional light's shadow camera
-            is an orthographic box around its target, calibrated for both tight
-            head framing and full-body silhouette framing. */}
-        <directionalLight
-          ref={keyLightRef}
-          position={dirs.key}
-          intensity={(stageMode === 'loft' ? 0.65 : 2.8) * lighting.intensity}
-          color={lighting.keyColor}
-          castShadow={stageMode === 'loft' ? false : shadowSpec.enabled}
-          shadow-mapSize={[shadowSpec.mapSize, shadowSpec.mapSize]}
-          shadow-camera-left={isBody ? -1.1 : -0.55}
-          shadow-camera-right={isBody ? 1.1 : 0.55}
-          shadow-camera-top={isBody ? 0.95 : 0.75}
-          shadow-camera-bottom={isBody ? -1.65 : -0.75}
-          shadow-camera-near={0.1}
-          shadow-camera-far={isBody ? 6.0 : 3.0}
-          shadow-bias={-0.0003}
-          shadow-normalBias={0.012}
-        />
-        <directionalLight position={dirs.fill} intensity={(stageMode === 'loft' ? 0.35 : 1.35) * lighting.fill * lighting.intensity} color={postFxParams.fillColor} />
-        <directionalLight position={dirs.rim} intensity={(stageMode === 'loft' ? 0.4 : 1.4) * lighting.rim * lighting.intensity} color={postFxParams.rimColor} />
-        <directionalLight position={dirs.bounce} intensity={(stageMode === 'loft' ? 0.25 : 0.85) * lighting.intensity} color={postFxParams.bounceColor} />
-
-        {/* A white point source in front of the face, at eye height, 0.24 m off
-            the nose (the head's front surface is at z ≈ +0.11). The directionals
-            above are all directional — parallel rays that ignore distance, so
-            they shade the whole body evenly. This one falls off, so it lifts the
-            eyes, nose and cheeks while the neck and shoulders stay with the
-            key/fill and the rim keeps the jaw edge.
-
-            Intensity is candela under three's physical units: irradiance is
-            intensity / distance², so 0.14 cd at 0.24 m ≈ 2.4, roughly the key's
-            strength at the face. Measured, not guessed: 0.035 changed the cheek
-            by +7/255 and was invisible; 0.5 changed it by +56 and flattened the
-            freckles out of the skin. 0.14 gives +23 and keeps the texture.
-
-            Offset to screen-right (x +0.06) so it reinforces the key's side
-            rather than cancelling it — centred, it pulled the lit and shadow
-            cheek within 2/255 of each other and the face went symmetrical.
-            `distance={0}` means no cutoff: the falloff is the shaping. */}
-        <pointLight position={[0.05, 0.05, 0.38]} intensity={(stageMode === 'loft' ? 0.14 : 0.38) * lighting.intensity} color="#ffffff" distance={0} decay={2} />
-      </group>
+      {stageMode !== 'blender-preview' && (
+        <group name="CharacterStudioLights">
+          <ambientLight intensity={0.75 * (1 + grade.ambient / 10)} color="#fff2e6" />
+          {/* The key is the one shadow caster. A directional light's shadow camera
+              is an orthographic box around its target, calibrated for both tight
+              head framing and full-body silhouette framing. */}
+          <directionalLight
+            ref={keyLightRef}
+            position={dirs.key}
+            intensity={2.8 * lighting.intensity}
+            color={lighting.keyColor}
+            castShadow={shadowSpec.enabled}
+            shadow-mapSize={[shadowSpec.mapSize, shadowSpec.mapSize]}
+            shadow-camera-left={isBody ? -1.1 : -0.55}
+            shadow-camera-right={isBody ? 1.1 : 0.55}
+            shadow-camera-top={isBody ? 0.95 : 0.75}
+            shadow-camera-bottom={isBody ? -1.65 : -0.75}
+            shadow-camera-near={0.1}
+            shadow-camera-far={isBody ? 6.0 : 3.0}
+            shadow-bias={-0.0003}
+            shadow-normalBias={0.012}
+          />
+          <directionalLight position={dirs.fill} intensity={1.35 * lighting.fill * lighting.intensity} color={postFxParams.fillColor} />
+          <directionalLight position={dirs.rim} intensity={1.4 * lighting.rim * lighting.intensity} color={postFxParams.rimColor} />
+          <directionalLight position={dirs.bounce} intensity={0.85 * lighting.intensity} color={postFxParams.bounceColor} />
+        </group>
+      )}
 
 
 
 
       <group ref={characterGroupRef} visible={showCharacterModel}>
+        {/* Face key fill attached to character so it moves & turns with her in walk mode */}
+        {stageMode !== 'blender-preview' && (
+          <pointLight position={[0.05, 0.05, 0.38]} intensity={0.38 * lighting.intensity} color="#ffffff" distance={0} decay={2} />
+        )}
         <Suspense fallback={null}>
           <HeadModel
             manifest={manifest}
@@ -871,13 +890,13 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
           Canvas's own `toneMapping` option is therefore inert while this is
           mounted — do not "fix" exposure by touching it. */}
       {/* SMAA replaces MSAA when enabled; hair alpha-to-coverage needs MSAA. */}
-      <EffectComposer multisampling={stageMode === 'loft' ? 4 : fx.smaa ? 0 : 4}>
+      <EffectComposer multisampling={postFxAllowed && fx.smaa ? 0 : 4}>
         {/* World units, not normalised depth. `focusDistance`/`focusRange` are
             overwritten every frame by PipelineRig; these are only the values
             used on the first frame. Unmounting is safe: PipelineRig guards on
             a null ref, and the pass order is rebuilt on the next commit. */}
-        {fx.dof && (
-          <DepthOfField ref={dof} focusDistance={CAM.z} focusRange={0.22} bokehScale={cameraBokehScale} height={720} />
+        {postFxAllowed && fx.dof && (
+          <DepthOfField ref={dof} focusDistance={walkMode ? 2.85 : CAM.z} focusRange={0.22} bokehScale={cameraBokehScale} height={720} />
         )}
         {/* No N8AO. `n8ao@2.0.1` crashes three 0.187 inside
             `WebGLTextures.setupRenderTarget` — every frame throws and the
@@ -885,48 +904,42 @@ function SceneContent({ manifest, onAssetsReady, onIssue, backgroundModeOverride
             `enableNormalPass`, so that goes too (it costs a full extra
             normal buffer). The socket/lip contact the AO would have given is
             replaced by the key/fill ratio below. */}
-        {(stageMode === 'loft' || fx.bloom || isPropsMode) && (
+        {((postFxAllowed && fx.bloom) || focusModeAllowed) && (
           <Bloom
             ref={focusBloomRef}
-            intensity={stageMode === 'loft' ? 0.2 : fx.bloom ? postFxParams.bloomIntensity : 0}
-            luminanceThreshold={stageMode === 'loft' ? 1.2 : postFxParams.bloomThreshold}
+            intensity={baseBloomIntensity}
+            luminanceThreshold={baseBloomThreshold}
             luminanceSmoothing={0.18}
             mipmapBlur
             radius={postFxParams.bloomRadius}
           />
         )}
-        {(isPropsMode || stageMode === 'loft') && (
-          <HueSaturation ref={focusHueRef} saturation={isPropsMode ? 0 : -0.12} />
+        {focusModeAllowed && (
+          <HueSaturation ref={focusHueRef} saturation={baseSaturation} />
         )}
-        {isPropsMode && <BrightnessContrast ref={focusBCRef} brightness={0} contrast={0} />}
+        {focusModeAllowed && <BrightnessContrast ref={focusBCRef} brightness={0} contrast={0} />}
         {/* The grade pass is mounted only when it would change a pixel, so the
             neutral state costs nothing and the default frame is untouched. It
             sits before Vignette so the vignette darkens the graded image, as a
             camera overlay would. */}
-        {!isGradeNeutral(grade) && <GradeEffect settings={grade} />}
-        {(fx.vignette || (reshadeEnabled && reshade.vignette.enabled) || isPropsMode) && (
+        {stageMode !== 'blender-preview' && postFxAllowed && !isGradeNeutral(grade) && <GradeEffect settings={grade} />}
+        {stageMode !== 'blender-preview' && ((postFxAllowed && fx.vignette) || (reshadeEnabled && reshade.vignette.enabled) || focusModeAllowed) && (
           <Vignette
             ref={focusVigRef}
             eskil={false}
-            offset={reshadeEnabled && reshade.vignette.enabled ? reshade.vignette.offset : postFxParams.vignetteOffset}
-            darkness={
-              reshadeEnabled && reshade.vignette.enabled
-                ? reshade.vignette.darkness
-                : fx.vignette
-                  ? postFxParams.vignetteDarkness
-                  : 0
-            }
+            offset={baseVignetteOffset}
+            darkness={baseVignetteDarkness}
           />
         )}
-        {exposure !== 1 && <ExposureEffect exposure={exposure} />}
-        <ToneMapping mode={stageMode === 'loft' ? ToneMappingMode.AGX : TONE_MAPPING_MODE[toneMapping]} />
+        {stageMode !== 'blender-preview' && exposure !== 1 && <ExposureEffect exposure={exposure} />}
+        <ToneMapping mode={stageMode === 'blender-preview' ? ToneMappingMode.AGX : TONE_MAPPING_MODE[toneMapping]} />
         {/* ENB Palette + Warmth (sRGB post-tonemap) */}
-        {enbEnabled && <EnbEffect />}
+        {stageMode !== 'blender-preview' && enbEnabled && <EnbEffect />}
         {/* ReShade Post-Processing Injector (runs on top of ENB) */}
-        {reshadeEnabled && <ReShadeEffect />}
+        {stageMode !== 'blender-preview' && reshadeEnabled && <ReShadeEffect />}
         {/* SMAA runs on clean edges before film grain to prevent false edge noise detection */}
-        {fx.smaa && <SMAA preset={SMAAPreset.HIGH} />}
-        {(fx.grain || (reshadeEnabled && reshade.grain.enabled)) && (
+        {postFxAllowed && fx.smaa && <SMAA preset={SMAAPreset.HIGH} />}
+        {stageMode !== 'blender-preview' && ((postFxAllowed && fx.grain) || (reshadeEnabled && reshade.grain.enabled)) && (
           <Noise
             premultiply
             blendFunction={BlendFunction.SOFT_LIGHT}

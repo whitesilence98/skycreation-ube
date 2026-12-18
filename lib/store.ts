@@ -1385,7 +1385,7 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   /* The stack starts off so the first frame is exactly the face this app has
      always drawn; the preset is remembered for when the user turns it on. */
   enbPreset: 'enb',
-  enbEnabled: true,
+  enbEnabled: false,
   enbParams: {
     enbMix: 0.57,
     reshadeMix: 1,
@@ -1395,7 +1395,7 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   },
   setEnbParams: (patch) =>
     set((s) => ({ enbParams: { ...s.enbParams, ...patch } })),
-  reshadeEnabled: true,
+  reshadeEnabled: false,
   reshadePresetId: 'pure',
   reshade: cloneReShadeSettings(RESHADE_PRESETS.pure.settings),
   setReshadeEnabled: (reshadeEnabled) => set({ reshadeEnabled }),
@@ -1426,11 +1426,11 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
   },
   setPostFxParams: (patch) =>
     set((s) => ({ postFxParams: { ...s.postFxParams, ...patch } })),
-  fx: { smaa: true, bloom: true, dof: false, vignette: true, grain: true },
+  fx: { smaa: true, bloom: false, dof: false, vignette: false, grain: false },
   grade: {
     contrast: 0,
     saturation: 1,
-    ambient: 2,
+    ambient: 0,
     filter: 'vanilla',
     overlays: [
       { color: '#e8a33d', amount: 0, enabled: false },
@@ -1438,14 +1438,14 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
       { color: '#d8c39c', amount: 0, enabled: false },
     ],
   },
-  envMode: 'studio',
-  envRotation: 0,
-  envIntensity: 0.5,
-  exposure: 1,
+  envMode: 'forest',
+  envRotation: 30,
+  envIntensity: 1.0,
+  exposure: 1.25,
   setExposure: value => set(s => ({ exposure: bounded(value, s.exposure, 0.1, 4) })),
   backgroundMode: 'loft',
   customBackgroundUrl: null,
-  lighting: { intensity: 1.15, fill: 0.45, rim: 1, azimuth: 35, elevation: 20, keyColor: '#fff6ed' },
+  lighting: { intensity: 1.35, fill: 0.45, rim: 1, azimuth: 35, elevation: 20, keyColor: '#fff6ed' },
   cameraRotateSpeed: CAMERA_ROTATE_SPEED_DEFAULT,
   skinGloss: 1,
   skinSss: 0,
@@ -1490,7 +1490,7 @@ export const useCharacter = create<CharacterState>()(persist((set, get) => ({
         ? s.favoriteBrows.filter((b) => b !== id)
         : [...s.favoriteBrows, id],
     })),
-  toneMapping: 'neutral',
+  toneMapping: 'agx',
   graphicsOpen: false,
   cameraOpen: false,
   workspace: 'edit',

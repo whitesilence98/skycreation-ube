@@ -69,7 +69,7 @@ export function cameraSpherical(
 }
 
 /** 85mm portrait telephoto equivalent default (22°) eliminates wide-angle facial distortion. */
-export const CAMERA_FOV_DEFAULT = 22;
+export const CAMERA_FOV_DEFAULT = 30;
 export const CAMERA_FOV_MIN = 15;
 export const CAMERA_FOV_MAX = 60;
 

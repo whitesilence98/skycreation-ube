@@ -351,7 +351,8 @@ export function SkinnedPart({
         /lens|glass/i.test(spec.name || '') &&
         !/frame|rim|metal|temple|bridge|nose|arm/i.test(spec.name || '');
       const hairAlpha = isHair && hair?.alpha !== undefined ? hair.alpha : 1.0;
-      const Material = (skin || isClothing) ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
+      const hairTransparent = isHair ? hairMaterialState(hairAlpha, hair).transparent : false;
+      const Material = (skin || isClothing || isHair) ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
       const material = new Material({
         color: skin && skinColor ? skinColor : (isHair && hair ? hair.tone : '#ffffff'),
         roughness: isLens
@@ -362,11 +363,11 @@ export function SkinnedPart({
         metalness: isLens ? 0.1 : isHair ? 0.05 : 0.0,
         opacity: isLens ? 0.45 : isHair ? hairAlpha : 1.0,
         /* Blend only once the user actually fades the hair; see AuthoredPart. */
-        transparent: isLens ? true : isHair ? hairMaterialState(hairAlpha, hair).transparent : false,
+        transparent: isLens ? true : hairTransparent,
         /* The producer decodes the shader's authored cutout/2-sided flags;
            only fall back to the role defaults when it did not. */
         alphaTest: isLens ? 0 : (spec.alphaTest ?? (isHair ? HAIR_ALPHA_CUTOFF : 0)),
-        alphaToCoverage: false,
+        alphaToCoverage: isHair && !hairTransparent,
         depthWrite: isLens ? false : (isHair ? hairMaterialState(hairAlpha, hair).depthWrite : true),
         side: (isLens || (spec.doubleSided ?? spec.role === 'hair')) ? THREE.DoubleSide : THREE.FrontSide,
         /* Bias tight garments slightly closer in the depth buffer so underlying
@@ -379,6 +380,13 @@ export function SkinnedPart({
       material.name = spec.name;
       if (skin) {
         applySkinGloss(material, skinGloss, skinSss, skinSheen, skinWetness);
+      } else if (isHair && material instanceof THREE.MeshPhysicalMaterial) {
+        material.sheen = 0.55;
+        material.sheenColor.set('#f5e8df');
+        material.sheenRoughness = 0.42;
+        material.envMapIntensity = 0.9;
+        material.emissive.set('#141114');
+        material.emissiveIntensity = 0.35;
       } else if (isClothing && material instanceof THREE.MeshPhysicalMaterial) {
         applyFabricPbr(material, spec.name || name);
       }
@@ -519,7 +527,12 @@ export function SkinnedPart({
         material.map = pendingMap;
         material.normalMap = pendingNormal;
         material.roughnessMap = pendingRough;
-        if (pendingNormal) material.normalScale.set(ns, ns);
+        if (pendingNormal) {
+          material.normalMapType = /_msn\b|_msn\./i.test(slot.normalTexture ?? '')
+            ? THREE.ObjectSpaceNormalMap
+            : THREE.TangentSpaceNormalMap;
+          material.normalScale.set(ns, ns);
+        }
         material.visible = true;
         material.needsUpdate = true;
         setLoaded((prev) => {

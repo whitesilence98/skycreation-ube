@@ -1,0 +1,783 @@
+{
+  "version": 3,
+  "glbFile": "loft_apartment_baked.glb",
+  "coordinateSystem": "threejs_yup_meters",
+  "roomBounds": {
+    "min": [
+      -12.0,
+      0.0,
+      -6.0
+    ],
+    "max": [
+      10.5,
+      6.0,
+      6.6
+    ]
+  },
+  "sun": {
+    "direction": [
+      0.7747,
+      0.5299,
+      -0.3449
+    ],
+    "colorHex": "#FFEED1",
+    "kelvinApprox": 4800,
+    "blenderEnergy": 8.4
+  },
+  "iblEnv": {
+    "file": "loft_env_ibl.hdr"
+  },
+  "lightmaps": {
+    "uvChannel": 1,
+    "flipY": false,
+    "colorSpace": "NoColorSpace",
+    "atlases": [
+      {
+        "id": "shell",
+        "file": "loft_lightmap_shell.png",
+        "intensityScale": 5.8789,
+        "meshes": [
+          "SM_Arch_Baseboards",
+          "SM_Arch_Baseboards_Front",
+          "SM_Arch_Ceiling_Main",
+          "SM_Arch_Entry_Door",
+          "SM_Arch_Floor_Ground",
+          "SM_Arch_Floor_GymRubber",
+          "SM_Arch_Floor_Mezzanine",
+          "SM_Arch_GymEnclosure",
+          "SM_Arch_Gym_ThresholdTrim",
+          "SM_Arch_Kitchen_Backsplash",
+          "SM_Arch_Roof_Studio",
+          "SM_Arch_Roof_Trusses",
+          "SM_Arch_Stairs_Oak",
+          "SM_Arch_Stairs_Plinth",
+          "SM_Arch_Stairs_Steel",
+          "SM_Arch_Track_Rails",
+          "SM_Arch_Wall_Front",
+          "SM_Arch_Walls_LavenderAccent",
+          "SM_Arch_Walls_Main",
+          "SM_Arch_Window_Frames",
+          "SM_Arch_Window_Sills",
+          "SM_Arch_WingTransitions"
+        ]
+      },
+      {
+        "id": "props",
+        "file": "loft_lightmap_props.png",
+        "intensityScale": 2.4,
+        "meshes": [
+          "PROP_Backdrop",
+          "PROP_Curtains",
+          "SM_Gym_DumbbellRack",
+          "SM_Gym_Mirror_Frame",
+          "SM_Gym_SmallProps",
+          "SM_Gym_WeightBench",
+          "SM_Gym_YogaMat",
+          "SM_Prop_Armchair_01",
+          "SM_Prop_Armchair_02",
+          "SM_Prop_Art_Bed01",
+          "SM_Prop_Art_Bed01_Frame",
+          "SM_Prop_Art_Bed02",
+          "SM_Prop_Art_Bed02_Frame",
+          "SM_Prop_Art_Bed03",
+          "SM_Prop_Art_Bed03_Frame",
+          "SM_Prop_Art_Bed04",
+          "SM_Prop_Art_Bed04_Frame",
+          "SM_Prop_Art_Bed05",
+          "SM_Prop_Art_Bed05_Frame",
+          "SM_Prop_Art_Stair01",
+          "SM_Prop_Art_Stair01_Frame",
+          "SM_Prop_Art_Stair02",
+          "SM_Prop_Art_Stair02_Frame",
+          "SM_Prop_Bed",
+          "SM_Prop_BedroomFurniture",
+          "SM_Prop_Books_01",
+          "SM_Prop_Books_02",
+          "SM_Prop_Books_03",
+          "SM_Prop_Books_04",
+          "SM_Prop_CatPlush_01",
+          "SM_Prop_CatPlush_Bed",
+          "SM_Prop_CatPlush_Shelf01",
+          "SM_Prop_CatPlush_Shelf02",
+          "SM_Prop_Clothes_01",
+          "SM_Prop_Clothes_02",
+          "SM_Prop_Clothes_03",
+          "SM_Prop_Clothes_04",
+          "SM_Prop_DuckPlush_01",
+          "SM_Prop_DuckPlush_02",
+          "SM_Prop_FloorLamp",
+          "SM_Prop_FurMat_01",
+          "SM_Prop_GamingChair",
+          "SM_Prop_GamingDesk",
+          "SM_Prop_Kitchenette",
+          "SM_Prop_LeaningArt_01",
+          "SM_Prop_LeaningArt_02",
+          "SM_Prop_LivedInDetails",
+          "SM_Prop_LivingClutter",
+          "SM_Prop_Monstera_01",
+          "SM_Prop_Monstera_02",
+          "SM_Prop_Monstera_03",
+          "SM_Prop_Monstera_04",
+          "SM_Prop_Monstera_05",
+          "SM_Prop_Pillow_01",
+          "SM_Prop_Pillow_02",
+          "SM_Prop_Pillow_03",
+          "SM_Prop_Pillow_04",
+          "SM_Prop_Pillow_05",
+          "SM_Prop_Pillow_06",
+          "SM_Prop_Pillow_07",
+          "SM_Prop_Pouf_01",
+          "SM_Prop_Pouf_02",
+          "SM_Prop_RetroFridge",
+          "SM_Prop_Rug_Bedroom",
+          "SM_Prop_Rug_Closet",
+          "SM_Prop_Rug_Gaming",
+          "SM_Prop_Rug_Living",
+          "SM_Prop_SectionalSofa",
+          "SM_Prop_TVStand",
+          "SM_Prop_TeddyPink_01",
+          "SM_Prop_TeddyPink_02",
+          "SM_Prop_Teddy_01",
+          "SM_Prop_Teddy_02",
+          "SM_Prop_VanitySetup",
+          "SM_Prop_VanityTable",
+          "SM_Prop_WalkInCloset",
+          "SM_Prop_WardrobeMirror_Frame",
+          "SM_Studio_CameraTripod",
+          "SM_Studio_FlightCases",
+          "SM_Studio_FloorCable",
+          "SM_Studio_RingLight",
+          "SM_Studio_Softbox_01",
+          "SM_Studio_Softbox_02",
+          "SM_Studio_TrussSpot_01",
+          "SM_Studio_TrussSpot_02",
+          "SM_Studio_TrussSpot_03",
+          "SM_Studio_TrussSpot_04",
+          "SM_Studio_TrussSpot_05",
+          "SM_Studio_TrussSpot_06"
+        ]
+      }
+    ]
+  },
+  "aoMaps": {
+    "uvChannel": 1,
+    "flipY": false,
+    "recommendedIntensity": 0.65,
+    "atlases": [
+      {
+        "id": "shell",
+        "file": "loft_ao_shell.png",
+        "meshes": [
+          "SM_Arch_Baseboards",
+          "SM_Arch_Baseboards_Front",
+          "SM_Arch_Ceiling_Main",
+          "SM_Arch_Entry_Door",
+          "SM_Arch_Floor_Ground",
+          "SM_Arch_Floor_GymRubber",
+          "SM_Arch_Floor_Mezzanine",
+          "SM_Arch_GymEnclosure",
+          "SM_Arch_Gym_ThresholdTrim",
+          "SM_Arch_Kitchen_Backsplash",
+          "SM_Arch_Roof_Studio",
+          "SM_Arch_Roof_Trusses",
+          "SM_Arch_Stairs_Oak",
+          "SM_Arch_Stairs_Plinth",
+          "SM_Arch_Stairs_Steel",
+          "SM_Arch_Track_Rails",
+          "SM_Arch_Wall_Front",
+          "SM_Arch_Walls_LavenderAccent",
+          "SM_Arch_Walls_Main",
+          "SM_Arch_Window_Frames",
+          "SM_Arch_Window_Sills",
+          "SM_Arch_WingTransitions"
+        ]
+      },
+      {
+        "id": "props",
+        "file": "loft_ao_props.png",
+        "meshes": [
+          "PROP_Backdrop",
+          "PROP_Curtains",
+          "SM_Gym_DumbbellRack",
+          "SM_Gym_Mirror_Frame",
+          "SM_Gym_SmallProps",
+          "SM_Gym_WeightBench",
+          "SM_Gym_YogaMat",
+          "SM_Prop_Armchair_01",
+          "SM_Prop_Armchair_02",
+          "SM_Prop_Art_Bed01",
+          "SM_Prop_Art_Bed01_Frame",
+          "SM_Prop_Art_Bed02",
+          "SM_Prop_Art_Bed02_Frame",
+          "SM_Prop_Art_Bed03",
+          "SM_Prop_Art_Bed03_Frame",
+          "SM_Prop_Art_Bed04",
+          "SM_Prop_Art_Bed04_Frame",
+          "SM_Prop_Art_Bed05",
+          "SM_Prop_Art_Bed05_Frame",
+          "SM_Prop_Art_Stair01",
+          "SM_Prop_Art_Stair01_Frame",
+          "SM_Prop_Art_Stair02",
+          "SM_Prop_Art_Stair02_Frame",
+          "SM_Prop_Bed",
+          "SM_Prop_BedroomFurniture",
+          "SM_Prop_Books_01",
+          "SM_Prop_Books_02",
+          "SM_Prop_Books_03",
+          "SM_Prop_Books_04",
+          "SM_Prop_CatPlush_01",
+          "SM_Prop_CatPlush_Bed",
+          "SM_Prop_CatPlush_Shelf01",
+          "SM_Prop_CatPlush_Shelf02",
+          "SM_Prop_Clothes_01",
+          "SM_Prop_Clothes_02",
+          "SM_Prop_Clothes_03",
+          "SM_Prop_Clothes_04",
+          "SM_Prop_DuckPlush_01",
+          "SM_Prop_DuckPlush_02",
+          "SM_Prop_FloorLamp",
+          "SM_Prop_FurMat_01",
+          "SM_Prop_GamingChair",
+          "SM_Prop_GamingDesk",
+          "SM_Prop_Kitchenette",
+          "SM_Prop_LeaningArt_01",
+          "SM_Prop_LeaningArt_02",
+          "SM_Prop_LivedInDetails",
+          "SM_Prop_LivingClutter",
+          "SM_Prop_Monstera_01",
+          "SM_Prop_Monstera_02",
+          "SM_Prop_Monstera_03",
+          "SM_Prop_Monstera_04",
+          "SM_Prop_Monstera_05",
+          "SM_Prop_Pillow_01",
+          "SM_Prop_Pillow_02",
+          "SM_Prop_Pillow_03",
+          "SM_Prop_Pillow_04",
+          "SM_Prop_Pillow_05",
+          "SM_Prop_Pillow_06",
+          "SM_Prop_Pillow_07",
+          "SM_Prop_Pouf_01",
+          "SM_Prop_Pouf_02",
+          "SM_Prop_RetroFridge",
+          "SM_Prop_Rug_Bedroom",
+          "SM_Prop_Rug_Closet",
+          "SM_Prop_Rug_Gaming",
+          "SM_Prop_Rug_Living",
+          "SM_Prop_SectionalSofa",
+          "SM_Prop_TVStand",
+          "SM_Prop_TeddyPink_01",
+          "SM_Prop_TeddyPink_02",
+          "SM_Prop_Teddy_01",
+          "SM_Prop_Teddy_02",
+          "SM_Prop_VanitySetup",
+          "SM_Prop_VanityTable",
+          "SM_Prop_WalkInCloset",
+          "SM_Prop_WardrobeMirror_Frame",
+          "SM_Studio_CameraTripod",
+          "SM_Studio_FlightCases",
+          "SM_Studio_FloorCable",
+          "SM_Studio_RingLight",
+          "SM_Studio_Softbox_01",
+          "SM_Studio_Softbox_02",
+          "SM_Studio_TrussSpot_01",
+          "SM_Studio_TrussSpot_02",
+          "SM_Studio_TrussSpot_03",
+          "SM_Studio_TrussSpot_04",
+          "SM_Studio_TrussSpot_05",
+          "SM_Studio_TrussSpot_06"
+        ]
+      }
+    ]
+  },
+  "mirrors": [
+    {
+      "mesh": "Mirror_Gym",
+      "zone": "gym",
+      "normal": [
+        -1,
+        0,
+        0
+      ]
+    },
+    {
+      "mesh": "Mirror_Vanity",
+      "zone": "vanity",
+      "normal": [
+        -1,
+        0,
+        0
+      ]
+    },
+    {
+      "mesh": "Mirror_Wardrobe",
+      "zone": "wardrobe",
+      "normal": [
+        -0.41,
+        0,
+        0.91
+      ]
+    }
+  ],
+  "windowGlass": {
+    "mesh": "Window_Glass",
+    "suggestedEmissiveIntensity": 0.4
+  },
+  "cameras": {
+    "CAM_Overview_Cutaway": {
+      "position": [
+        -0.6,
+        11.2,
+        24.5
+      ],
+      "target": [
+        -0.6,
+        9.9178,
+        20.7111
+      ],
+      "fov": 36.87
+    },
+    "CAM_Living_Ground": {
+      "position": [
+        -3.5,
+        1.65,
+        4.6
+      ],
+      "target": [
+        -0.6395,
+        1.8467,
+        1.811
+      ],
+      "fov": 53.13
+    },
+    "CAM_Studio_Gym": {
+      "position": [
+        -7.8,
+        4.2,
+        11.5
+      ],
+      "target": [
+        -8.006,
+        3.4053,
+        7.5852
+      ],
+      "fov": 49.55
+    },
+    "CAM_Living": {
+      "position": [
+        -3.2,
+        1.75,
+        4.6
+      ],
+      "target": [
+        -0.0765,
+        1.5304,
+        2.1109
+      ],
+      "fov": 53.13
+    },
+    "CAM_DeskVanity": {
+      "position": [
+        4.8,
+        1.7,
+        1.8
+      ],
+      "target": [
+        8.7139,
+        1.3613,
+        1.0473
+      ],
+      "fov": 53.13
+    },
+    "CAM_Studio": {
+      "position": [
+        -8.6,
+        1.65,
+        1.8
+      ],
+      "target": [
+        -8.8953,
+        1.5024,
+        -2.1864
+      ],
+      "fov": 53.13
+    },
+    "CAM_Gym": {
+      "position": [
+        -10.2,
+        1.75,
+        6.2
+      ],
+      "target": [
+        -7.7005,
+        1.2501,
+        3.1173
+      ],
+      "fov": 53.13
+    },
+    "CAM_Kitchen": {
+      "position": [
+        -2.8,
+        1.7,
+        -0.6
+      ],
+      "target": [
+        -3.1455,
+        1.3977,
+        -4.5736
+      ],
+      "fov": 53.13
+    },
+    "CAM_Mezzanine_Bed": {
+      "position": [
+        1.2,
+        4.7,
+        -0.8
+      ],
+      "target": [
+        -1.6924,
+        4.4108,
+        -3.5478
+      ],
+      "fov": 53.13
+    },
+    "CAM_Mezzanine_Closet": {
+      "position": [
+        3.6,
+        4.65,
+        -3.6
+      ],
+      "target": [
+        4.3732,
+        3.9735,
+        -7.4658
+      ],
+      "fov": 61.93
+    },
+    "CAM_Final_LivingWindows": {
+      "position": [
+        -4.4,
+        1.48,
+        4.5
+      ],
+      "target": [
+        -0.9351,
+        1.5817,
+        2.5039
+      ],
+      "fov": 57.22
+    },
+    "CAM_Final_KitchenStudio": {
+      "position": [
+        2.6,
+        1.5,
+        3.2
+      ],
+      "target": [
+        -0.6696,
+        1.4443,
+        0.8964
+      ],
+      "fov": 57.22
+    },
+    "CAM_Final_Mezzanine": {
+      "position": [
+        -5.1,
+        4.53,
+        -1.0
+      ],
+      "target": [
+        -1.4307,
+        4.4725,
+        -2.5915
+      ],
+      "fov": 59.49
+    }
+  },
+  "anchors": {
+    "Spawn_Default": {
+      "position": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "yawDeg": 0.0
+    },
+    "Anchor_Studio": {
+      "position": [
+        -9.0,
+        0.0,
+        -2.8
+      ],
+      "yawDeg": 180.0
+    },
+    "Anchor_Gym": {
+      "position": [
+        -8.3,
+        0.012,
+        4.2
+      ],
+      "yawDeg": -90.0
+    },
+    "Anchor_Bench": {
+      "position": [
+        -8.3,
+        0.012,
+        2.5
+      ],
+      "yawDeg": 25.0
+    },
+    "Anchor_Kitchen": {
+      "position": [
+        -3.35,
+        0.0,
+        -4.65
+      ],
+      "yawDeg": 0.0
+    },
+    "Anchor_Living": {
+      "position": [
+        1.5,
+        0.0,
+        0.5
+      ],
+      "yawDeg": 180.0
+    },
+    "Anchor_Sofa": {
+      "position": [
+        -0.5,
+        0.0,
+        1.6
+      ],
+      "yawDeg": -90.0
+    },
+    "Anchor_Desk": {
+      "position": [
+        8.55,
+        0.0,
+        -1.3
+      ],
+      "yawDeg": -90.0
+    },
+    "Anchor_Vanity": {
+      "position": [
+        9.05,
+        0.0,
+        2.6
+      ],
+      "yawDeg": -90.0
+    },
+    "Anchor_Bed": {
+      "position": [
+        -2.4,
+        3.05,
+        -3.3
+      ],
+      "yawDeg": 180.0
+    },
+    "Anchor_Wardrobe": {
+      "position": [
+        3.7,
+        3.05,
+        -4.4
+      ],
+      "yawDeg": 0.0
+    }
+  },
+  "colliders": [
+    {
+      "id": "col_sofa",
+      "min": [
+        -2.3,
+        0.0,
+        -0.1
+      ],
+      "max": [
+        0.7,
+        0.9,
+        3.2
+      ]
+    },
+    {
+      "id": "col_coffee",
+      "min": [
+        0.7,
+        0.0,
+        1.2
+      ],
+      "max": [
+        2.3,
+        0.5,
+        2.2
+      ]
+    },
+    {
+      "id": "col_tvstand",
+      "min": [
+        1.7,
+        0.0,
+        -3.4
+      ],
+      "max": [
+        3.7,
+        1.2,
+        -2.8
+      ]
+    },
+    {
+      "id": "col_island",
+      "min": [
+        -4.2,
+        0.0,
+        -4.2
+      ],
+      "max": [
+        -2.5,
+        0.95,
+        -3.2
+      ]
+    },
+    {
+      "id": "col_kitchen_b",
+      "min": [
+        -5.9,
+        0.0,
+        -6.0
+      ],
+      "max": [
+        -0.7,
+        2.0,
+        -5.1
+      ]
+    },
+    {
+      "id": "col_gaming",
+      "min": [
+        9.4,
+        0.0,
+        -2.2
+      ],
+      "max": [
+        10.5,
+        1.3,
+        -0.4
+      ]
+    },
+    {
+      "id": "col_vanity",
+      "min": [
+        9.6,
+        0.0,
+        1.9
+      ],
+      "max": [
+        10.5,
+        1.6,
+        3.3
+      ]
+    },
+    {
+      "id": "col_bench",
+      "min": [
+        -9.1,
+        0.0,
+        1.8
+      ],
+      "max": [
+        -7.5,
+        0.95,
+        3.2
+      ]
+    },
+    {
+      "id": "col_rack",
+      "min": [
+        -10.5,
+        0.0,
+        1.0
+      ],
+      "max": [
+        -9.1,
+        0.9,
+        2.2
+      ]
+    },
+    {
+      "id": "col_bed_mz",
+      "min": [
+        -3.5,
+        3.05,
+        -5.6
+      ],
+      "max": [
+        -1.3,
+        4.3,
+        -3.3
+      ]
+    },
+    {
+      "id": "col_closet_mz",
+      "min": [
+        1.5,
+        3.05,
+        -6.0
+      ],
+      "max": [
+        5.9,
+        5.5,
+        -5.3
+      ]
+    }
+  ],
+  "walkSurfaces": {
+    "groundFloorY": 0.0,
+    "mezzanineFloorY": 3.05,
+    "staircases": [
+      {
+        "id": "stair_starter_lturn",
+        "minX": 5.95,
+        "maxX": 7.3,
+        "minZ": -2.25,
+        "maxZ": -1.1,
+        "axis": "z",
+        "startCoord": -1.1,
+        "endCoord": -2.25,
+        "startY": 0.0,
+        "endY": 0.61
+      },
+      {
+        "id": "stair_main_run",
+        "minX": 1.35,
+        "maxX": 6.05,
+        "minZ": -3.4,
+        "maxZ": -2.18,
+        "axis": "x",
+        "startCoord": 6.0,
+        "endCoord": 1.4,
+        "startY": 0.61,
+        "endY": 3.05
+      }
+    ],
+    "elevatedDecks": [
+      {
+        "id": "mezzanine_bedroom",
+        "minX": -5.85,
+        "maxX": 1.45,
+        "minZ": -5.85,
+        "maxZ": -0.35,
+        "y": 3.05
+      },
+      {
+        "id": "mezzanine_closet",
+        "minX": 1.35,
+        "maxX": 6.65,
+        "minZ": -5.85,
+        "maxZ": -3.5,
+        "y": 3.05
+      }
+    ]
+  },
+  "stats": {
+    "exportedMeshes": 121,
+    "glbSizeMB": 16.38
+  }
+}

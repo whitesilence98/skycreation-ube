@@ -7,6 +7,8 @@ import { useGLTF, MeshReflectorMaterial, Html } from '@react-three/drei';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import type { BackgroundMode } from '@/lib/backgrounds';
 import { useCharacter } from '@/lib/store';
+import { useHdr } from '@/lib/hdrState';
+import { SHADOW_QUALITY_SPEC, useGraphicsSettings } from '@/lib/graphicsSettings';
 import {
   useStudioRigStore,
   type StudioInteractType,
@@ -49,10 +51,13 @@ function applyLocomotionAnim(state: 'idle' | 'walk' | 'run'): void {
 const STUDIO_RIG_URL = '/assets/stage/studio.glb';
 const GYM_STAGE_URL = '/assets/stage/gym.glb';
 const SNOWBERRY_STAGE_URL = '/assets/stage/snowberry_hall.glb';
-const LOFT_BASE_URL = '/assets/stage/loft_apartment_v2';
-const LOFT_STAGE_URL = `${LOFT_BASE_URL}/loft_apartment_baked.glb?v=3`;
+const LOFT_BASE_URL = '/assets/stage/loft_apartment_v3';
+const LOFT_STAGE_URL = `${LOFT_BASE_URL}/loft_apartment_baked.glb?v=4`;
 
 import { sharedTextureLoader } from '@/lib/threeCache';
+import { buildBedroomData, ROOM as BEDROOM_ROOM } from '@/lib/proceduralBedroom/bedroomData';
+import { createEmptyLightmap, loadBakedLightmap } from '@/lib/proceduralBedroom/lightmap';
+import { createMaterials as createBedroomMaterials } from '@/lib/proceduralBedroom/materials';
 
 /** Character foot level: matches LYRA's rest-pose foot level (-1.5545m). */
 const FLOOR_Y = -1.5545;
@@ -875,8 +880,45 @@ function GymStage() {
 
 function SnowberryHallStage() {
   const { scene: hall } = useGLTF(SNOWBERRY_STAGE_URL);
-  const cloned = useMemo(() => hall.clone(true), [hall]);
+  const { cloned, clonedMaterials, focusTargets } = useMemo(() => {
+    const c = hall.clone(true);
+    const mats: THREE.Material[] = [];
+    const targets: FocusHighlightTarget[] = [];
+    const seen = new Map<THREE.MeshStandardMaterial, THREE.MeshStandardMaterial>();
+    c.traverse((o) => {
+      if (!(o instanceof THREE.Mesh) || !o.material) return;
+      if (!/^(PROP_|Station_|Anchor_)/.test(o.name)) return;
+      const isStation = o.name.startsWith('Station_') || o.name.startsWith('Anchor_');
+      const cloneAndTrack = (m: THREE.Material): THREE.Material => {
+        if (!(m instanceof THREE.MeshStandardMaterial)) return m;
+        let clonedMat = seen.get(m);
+        if (!clonedMat) {
+          clonedMat = m.clone();
+          seen.set(m, clonedMat);
+          mats.push(clonedMat);
+          targets.push({
+            mat: clonedMat,
+            origEmissive: clonedMat.emissive.clone(),
+            origIntensity: clonedMat.emissiveIntensity,
+            targetColor: new THREE.Color(isStation ? '#ff6ec7' : '#c084fc'),
+            targetIntensity: isStation ? 1.8 : 1.05,
+          });
+        }
+        return clonedMat;
+      };
+      o.material = Array.isArray(o.material) ? o.material.map(cloneAndTrack) : cloneAndTrack(o.material);
+    });
+    return { cloned: c, clonedMaterials: mats, focusTargets: targets };
+  }, [hall]);
   const stageGroupRef = useRef<THREE.Group>(null);
+
+  useEffect(() => {
+    return () => {
+      for (const m of clonedMaterials) m.dispose();
+    };
+  }, [clonedMaterials]);
+
+  useWalkFocusHighlights(focusTargets);
 
   useEffect(() => {
     cloned.updateMatrixWorld(true);
@@ -914,18 +956,28 @@ function SnowberryHallStage() {
   );
 }
 
+interface LoftAtlasEntry {
+  id: string;
+  file: string;
+  intensityScale?: number;
+  meshes: string[];
+}
+
 interface LoftManifest {
   roomBounds?: { min: [number, number, number]; max: [number, number, number] };
   sun?: { direction: [number, number, number]; colorHex?: string };
   lightmaps?: {
     shell?: { file: string; intensityScale: number; meshes: string[] };
     props?: { file: string; intensityScale: number; meshes: string[] };
+    atlases?: LoftAtlasEntry[];
   };
   aoMaps?: {
     shell?: { file: string; recommendedIntensity: number; meshes: string[] };
     props?: { file: string; recommendedIntensity: number; meshes: string[] };
+    atlases?: LoftAtlasEntry[];
   };
   colliders?: Array<{ id?: string; name?: string; min: [number, number, number]; max: [number, number, number] }>;
+  walkSurfaces?: import('@/lib/sceneStore').WalkSurfaces;
 }
 
 function loadLinearUv1Tex(url: string): THREE.Texture {
@@ -937,22 +989,87 @@ function loadLinearUv1Tex(url: string): THREE.Texture {
   return tex;
 }
 
+interface FocusHighlightTarget {
+  mat: THREE.MeshStandardMaterial;
+  origEmissive: THREE.Color;
+  origIntensity: number;
+  targetColor: THREE.Color;
+  targetIntensity: number;
+}
+
+const LOFT_FOCUS_INTERACT = new Set(['PROP_Backdrop']);
+const LOFT_FOCUS_STATIONS = new Set([
+  'SM_Gym_Treadmill',
+  'SM_Gym_WeightBench',
+  'SM_Gym_WorkoutMat',
+  'SM_Prop_GamingDesk',
+  'SM_Prop_GamingChair',
+  'SM_Prop_VanityTable.001',
+  'SM_Prop_Bed',
+  'SM_Prop_Wardrobe_Unit',
+  'SM_Prop_Sofa_Hallie',
+  'SM_Prop_Sofa_Moby',
+  'SM_Prop_FloorLamp.001',
+]);
+
+/** Smoothly ramps emissive uniforms on a pre-collected list of cloned materials during Free Walk Focus Mode.
+ *  Zero traversal, zero allocations, and zero material shader recompiles on press/release. */
+function useWalkFocusHighlights(targets: FocusHighlightTarget[]) {
+  const blendRef = useRef(0);
+  useFrame((_, delta) => {
+    if (targets.length === 0) return;
+    const active = useGymStore.getState().walkMode && useStudioRigStore.getState().focusActive;
+    const goal = active ? 1 : 0;
+    const prev = blendRef.current;
+    if (prev === goal) return;
+    const dt = Math.min(delta, 0.05);
+    let next = THREE.MathUtils.damp(prev, goal, 4.5, dt);
+    if (Math.abs(next - goal) < 0.002) next = goal;
+    blendRef.current = next;
+    for (let i = 0; i < targets.length; i++) {
+      const t = targets[i];
+      if (next === 0) {
+        t.mat.emissive.copy(t.origEmissive);
+        t.mat.emissiveIntensity = t.origIntensity;
+      } else {
+        t.mat.emissive.copy(t.origEmissive).lerp(t.targetColor, next);
+        t.mat.emissiveIntensity = THREE.MathUtils.lerp(t.origIntensity, t.targetIntensity, next);
+      }
+    }
+  });
+}
+
 function LoftApartmentStage() {
   const { gl, scene } = useThree();
   const { scene: loft } = useGLTF(LOFT_STAGE_URL);
-  const { cloned, clonedMaterials } = useMemo(() => {
+  const { cloned, clonedMaterials, focusTargets } = useMemo(() => {
     const c = loft.clone(true);
     const mats: THREE.Material[] = [];
+    const targets: FocusHighlightTarget[] = [];
     const noShadow = new Set(['Window_Glass', 'SM_Arch_Gym_PartitionGlass', 'SM_Arch_Exterior_Horizon', 'SM_Arch_Cove_LED']);
     c.traverse((o) => {
       if (o instanceof THREE.Mesh && o.material) {
+        const isInteract = LOFT_FOCUS_INTERACT.has(o.name);
+        const isStation = LOFT_FOCUS_STATIONS.has(o.name);
+        const track = (clonedMat: THREE.Material) => {
+          mats.push(clonedMat);
+          if ((isInteract || isStation) && clonedMat instanceof THREE.MeshStandardMaterial) {
+            targets.push({
+              mat: clonedMat,
+              origEmissive: clonedMat.emissive.clone(),
+              origIntensity: clonedMat.emissiveIntensity,
+              targetColor: new THREE.Color(isInteract ? '#ff6ec7' : '#c084fc'),
+              targetIntensity: isInteract ? 1.8 : 1.05,
+            });
+          }
+        };
         if (Array.isArray(o.material)) {
           const clonedArr = o.material.map((m) => m.clone());
-          mats.push(...clonedArr);
+          clonedArr.forEach(track);
           o.material = clonedArr;
         } else {
           const clonedMat = o.material.clone();
-          mats.push(clonedMat);
+          track(clonedMat);
           o.material = clonedMat;
         }
         if (!noShadow.has(o.name)) {
@@ -961,7 +1078,7 @@ function LoftApartmentStage() {
         }
       }
     });
-    return { cloned: c, clonedMaterials: mats };
+    return { cloned: c, clonedMaterials: mats, focusTargets: targets };
   }, [loft]);
 
   useEffect(() => {
@@ -969,9 +1086,48 @@ function LoftApartmentStage() {
       for (const m of clonedMaterials) m.dispose();
     };
   }, [clonedMaterials]);
-  const stageGroupRef = useRef<THREE.Group>(null);
 
-  // Soft daylight sky background + room-accurate HDR IBL (environmentIntensity = 0.8)
+  useWalkFocusHighlights(focusTargets);
+
+  const stageGroupRef = useRef<THREE.Group>(null);
+  const sunLightRef = useRef<THREE.DirectionalLight>(null);
+  const bakedMapsRef = useRef<Array<{ mat: THREE.MeshStandardMaterial; lmInt: number; aoInt: number }>>([]);
+  const bakedLighting = useGraphicsSettings((s) => s.bakedLighting);
+  const shadowQuality = useGraphicsSettings((s) => s.shadowQuality);
+  const shadowSpec = SHADOW_QUALITY_SPEC[shadowQuality];
+  const gradeAmbient = useCharacter((s) => s.grade.ambient);
+  const lightingIntensity = useCharacter((s) => s.lighting.intensity);
+  const envMode = useCharacter((s) => s.envMode);
+  const envIntensity = useCharacter((s) => s.envIntensity);
+  const hdrSource = useHdr((s) => s.source);
+
+  // Sync baked Cycles lightmap/AO intensities with the Graphics "Baked Lighting" toggle.
+  useEffect(() => {
+    for (const entry of bakedMapsRef.current) {
+      if (entry.mat.lightMap) entry.mat.lightMapIntensity = bakedLighting ? entry.lmInt : 0;
+      if (entry.mat.aoMap) entry.mat.aoMapIntensity = bakedLighting ? entry.aoInt : 0;
+      entry.mat.needsUpdate = true;
+    }
+  }, [bakedLighting]);
+
+  // Sync Loft sun shadow map size & enabled state with Shadow Quality.
+  useEffect(() => {
+    const sun = sunLightRef.current;
+    if (!sun) return;
+    if (sun.shadow.map) {
+      sun.shadow.map.dispose();
+      sun.shadow.map = null;
+    }
+    sun.shadow.mapSize.set(shadowSpec.mapSize, shadowSpec.mapSize);
+    sun.shadow.needsUpdate = true;
+  }, [shadowSpec.mapSize, shadowSpec.enabled]);
+
+  // Scale room IBL intensity with Ambient Light & Lighting Key Intensity sliders.
+  useEffect(() => {
+    scene.environmentIntensity = 0.8 * Math.max(0.2, 1 + gradeAmbient / 12) * envIntensity;
+  }, [scene, gradeAmbient, envIntensity]);
+
+  // Soft daylight sky background + room-accurate HDR IBL (only when default 'studio' mode & no custom HDRI)
   useEffect(() => {
     let cancelled = false;
     const prevBg = scene.background;
@@ -980,26 +1136,29 @@ function LoftApartmentStage() {
     scene.background = new THREE.Color('#d8e6f5');
 
     let envRT: THREE.WebGLRenderTarget | null = null;
-    new HDRLoader().load(
-      `${LOFT_BASE_URL}/loft_env_ibl.hdr`,
-      (hdrTex) => {
-        if (cancelled) {
+    if (envMode === 'studio' && !hdrSource) {
+      new HDRLoader().load(
+        `${LOFT_BASE_URL}/loft_env_ibl.hdr`,
+        (hdrTex) => {
+          if (cancelled) {
+            hdrTex.dispose();
+            return;
+          }
+          hdrTex.mapping = THREE.EquirectangularReflectionMapping;
+          const pmrem = new THREE.PMREMGenerator(gl);
+          envRT = pmrem.fromEquirectangular(hdrTex);
+          pmrem.dispose();
           hdrTex.dispose();
-          return;
-        }
-        hdrTex.mapping = THREE.EquirectangularReflectionMapping;
-        const pmrem = new THREE.PMREMGenerator(gl);
-        envRT = pmrem.fromEquirectangular(hdrTex);
-        pmrem.dispose();
-        hdrTex.dispose();
-        scene.environment = envRT.texture;
-        scene.environmentIntensity = 0.8;
-      },
-      undefined,
-      () => {
-        // Fallback: keep existing environment if HDR fails to load
-      },
-    );
+          scene.environment = envRT.texture;
+          const cur = useCharacter.getState();
+          scene.environmentIntensity = 0.8 * Math.max(0.2, 1 + cur.grade.ambient / 12) * cur.envIntensity;
+        },
+        undefined,
+        () => {
+          // Fallback: keep existing environment if HDR fails to load
+        },
+      );
+    }
 
     return () => {
       cancelled = true;
@@ -1010,15 +1169,15 @@ function LoftApartmentStage() {
       scene.environmentIntensity = prevEnvInt;
       envRT?.dispose();
     };
-  }, [gl, scene]);
+  }, [gl, scene, envMode, hdrSource]);
 
   useEffect(() => {
     let cancelled = false;
     const loadedTextures: THREE.Texture[] = [];
 
-    // Default walkable bounds (22x12m expanded loft) & Studio Backdrop interact point while manifest loads
-    sceneTransient.walkBounds = { minX: -4.65, maxX: 16.55, minZ: -3.10, maxZ: 8.10 };
-    sceneTransient.interactPoint = [0, -1.38];
+    // Default walkable bounds (two-story duplex loft) & Studio Backdrop interact point while manifest loads
+    sceneTransient.walkBounds = { minX: -11.65, maxX: 10.15, minZ: -5.65, maxZ: 6.25 };
+    sceneTransient.interactPoint = [-9.0, -2.8];
     sceneTransient.roomColliderRoot = stageGroupRef.current;
 
     fetch(`${LOFT_BASE_URL}/room_manifest.json`)
@@ -1036,6 +1195,8 @@ function LoftApartmentStage() {
           };
         }
 
+        sceneTransient.walkSurfaces = manifest.walkSurfaces ?? null;
+
         if (manifest.colliders) {
           const PLAYER_R = 0.28;
           sceneTransient.walkObstacles = manifest.colliders
@@ -1045,13 +1206,15 @@ function LoftApartmentStage() {
               maxX: c.max[0] + PLAYER_R,
               minZ: c.min[2] - PLAYER_R,
               maxZ: c.max[2] + PLAYER_R,
+              minY: c.min[1],
+              maxY: c.max[1],
             }));
         }
 
-        const shellLm = manifest.lightmaps?.shell;
-        const propsLm = manifest.lightmaps?.props;
-        const shellAo = manifest.aoMaps?.shell;
-        const propsAo = manifest.aoMaps?.props;
+        const shellLm = manifest.lightmaps?.shell ?? manifest.lightmaps?.atlases?.find((a) => a.id === 'shell');
+        const propsLm = manifest.lightmaps?.props ?? manifest.lightmaps?.atlases?.find((a) => a.id === 'props');
+        const shellAo = manifest.aoMaps?.shell ?? manifest.aoMaps?.atlases?.find((a) => a.id === 'shell');
+        const propsAo = manifest.aoMaps?.props ?? manifest.aoMaps?.atlases?.find((a) => a.id === 'props');
 
         const shellSet = new Set(shellLm?.meshes ?? []);
         const propsSet = new Set(propsLm?.meshes ?? []);
@@ -1065,6 +1228,8 @@ function LoftApartmentStage() {
           if (t) loadedTextures.push(t);
         }
 
+        const trackedBaked: Array<{ mat: THREE.MeshStandardMaterial; lmInt: number; aoInt: number }> = [];
+        const bakedOn = useGraphicsSettings.getState().bakedLighting;
         cloned.traverse((o) => {
           if (!(o instanceof THREE.Mesh) || !o.material) return;
           if (!o.geometry?.getAttribute('uv1')) return;
@@ -1082,16 +1247,18 @@ function LoftApartmentStage() {
             if (mat instanceof THREE.MeshStandardMaterial) {
               if (lmTex) {
                 mat.lightMap = lmTex;
-                mat.lightMapIntensity = lmInt;
+                mat.lightMapIntensity = bakedOn ? lmInt : 0;
               }
               if (aoTex) {
                 mat.aoMap = aoTex;
-                mat.aoMapIntensity = aoInt;
+                mat.aoMapIntensity = bakedOn ? aoInt : 0;
               }
+              if (lmTex || aoTex) trackedBaked.push({ mat, lmInt, aoInt });
               mat.needsUpdate = true;
             }
           }
         });
+        bakedMapsRef.current = trackedBaked;
       })
       .catch(() => {
         // Manifest optional fallback already set above
@@ -1099,23 +1266,26 @@ function LoftApartmentStage() {
 
     return () => {
       cancelled = true;
+      bakedMapsRef.current = [];
       for (const t of loadedTextures) t.dispose();
       sceneTransient.roomColliderRoot = null;
       sceneTransient.walkBounds = null;
       sceneTransient.walkObstacles = [];
+      sceneTransient.walkSurfaces = null;
     };
   }, [cloned]);
 
   return (
     <group ref={stageGroupRef} name="LoftApartmentStage" position={[0, FLOOR_Y, 0]}>
       <primitive object={cloned} />
-      <hemisphereLight args={['#e8f0ff', '#d8c8b4', 0.65]} />
+      <hemisphereLight args={['#e8f0ff', '#d8c8b4', 0.65 * Math.max(0.2, 1 + gradeAmbient / 10)]} />
       <directionalLight
+        ref={sunLightRef}
         position={[-4.4, 4.1, 8.0]}
-        intensity={1.35}
+        intensity={1.35 * lightingIntensity}
         color="#ffe4c4"
-        castShadow
-        shadow-mapSize={[2048, 2048]}
+        castShadow={shadowSpec.enabled}
+        shadow-mapSize={[shadowSpec.mapSize, shadowSpec.mapSize]}
         shadow-camera-left={-8}
         shadow-camera-right={8}
         shadow-camera-top={8}
@@ -1130,21 +1300,249 @@ function LoftApartmentStage() {
   );
 }
 
+function ProceduralBedroomStage() {
+  const { gl, scene } = useThree();
+  const stageGroupRef = useRef<THREE.Group>(null);
+  const bakedLighting = useGraphicsSettings((s) => s.bakedLighting);
+  const shadowQuality = useGraphicsSettings((s) => s.shadowQuality);
+  const shadowSpec = SHADOW_QUALITY_SPEC[shadowQuality];
+
+  const { rootGroup, materials, geometries, emptyLightmap } = useMemo(() => {
+    const emptyLm = createEmptyLightmap();
+    const mats = createBedroomMaterials(emptyLm, gl.capabilities.getMaxAnisotropy());
+    const data = buildBedroomData(512);
+    const grpRoot = new THREE.Group();
+    grpRoot.name = 'ProceduralBedroomMeshes';
+    const geos: THREE.BufferGeometry[] = [];
+    for (const grp of data.groups) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(grp.positions, 3));
+      geo.setAttribute('normal', new THREE.BufferAttribute(grp.normals, 3));
+      geo.setAttribute('uv', new THREE.BufferAttribute(grp.uv0, 2));
+      geo.setAttribute('uv1', new THREE.BufferAttribute(grp.uv1, 2));
+      geo.computeBoundingSphere();
+      geos.push(geo);
+      const mesh = new THREE.Mesh(geo, mats.map[grp.material]);
+      mesh.name = grp.material;
+      mesh.castShadow = grp.castShadow;
+      mesh.receiveShadow = grp.receiveShadow;
+      grpRoot.add(mesh);
+    }
+    return { rootGroup: grpRoot, materials: mats, geometries: geos, emptyLightmap: emptyLm };
+  }, [gl]);
+
+  // Dispose procedural geometries & materials cleanly on unmount
+  useEffect(() => {
+    return () => {
+      for (const g of geometries) g.dispose();
+      materials.dispose();
+      emptyLightmap.dispose();
+    };
+  }, [geometries, materials, emptyLightmap]);
+
+  // Load Rust path-traced RGBE lightmap, indoor PMREM environment & set walkable bounds
+  useEffect(() => {
+    let cancelled = false;
+    let bakedTex: THREE.DataTexture | null = null;
+    const prevBg = scene.background;
+    const prevEnv = scene.environment;
+    const prevEnvInt = scene.environmentIntensity;
+    scene.background = new THREE.Color(0x090b10);
+
+    // Lightweight indoor PMREM env (warm overhead/bedside/desk + cool evening window)
+    const pmrem = new THREE.PMREMGenerator(gl);
+    pmrem.compileEquirectangularShader();
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0x141720);
+    const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+    const panelMats: THREE.MeshBasicMaterial[] = [];
+    const addPanel = (hex: number, intensity: number, pos: [number, number, number], scl: [number, number, number]) => {
+      const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(intensity) });
+      const mesh = new THREE.Mesh(boxGeo, m);
+      mesh.position.set(...pos);
+      mesh.scale.set(...scl);
+      envScene.add(mesh);
+      panelMats.push(m);
+    };
+    addPanel(0xffe6c4, 1.8, [0, 3.0, 0], [1.6, 0.05, 1.6]);      // warm overhead
+    addPanel(0xffb56b, 2.4, [-2.2, 1.1, -2.0], [0.7, 0.7, 0.7]); // bedside lamp
+    addPanel(0xffd8a8, 1.5, [2.2, 1.3, 0.1], [0.6, 0.6, 0.6]);   // desk lamp
+    addPanel(0x7fb0eb, 1.2, [-3.0, 1.7, 0.0], [0.05, 1.8, 2.0]); // cool evening window
+    addPanel(0x3a322c, 0.6, [0, -2.5, 0], [6, 0.05, 6]);         // warm floor bounce
+    const envRT = pmrem.fromScene(envScene, 0.05);
+    boxGeo.dispose();
+    for (const m of panelMats) m.dispose();
+    pmrem.dispose();
+    scene.environment = envRT.texture;
+    scene.environmentIntensity = 1.0;
+
+    const hw = BEDROOM_ROOM.width * 0.5 - 0.45;
+    const hd = BEDROOM_ROOM.depth * 0.5 - 0.45;
+    sceneTransient.walkBounds = { minX: -hw, maxX: hw, minZ: -hd, maxZ: hd };
+    sceneTransient.walkObstacles = [];
+    sceneTransient.walkSurfaces = null;
+    sceneTransient.interactPoint = null;
+    sceneTransient.roomColliderRoot = stageGroupRef.current;
+
+    loadBakedLightmap('/assets/stage/procedural_bedroom/lightmap.bin')
+      .then((tex) => {
+        if (cancelled) {
+          tex?.dispose();
+          return;
+        }
+        if (tex) {
+          bakedTex = tex;
+          const giOn = useGraphicsSettings.getState().bakedLighting;
+          for (const m of materials.lightmapped) {
+            m.lightMap = tex;
+            m.lightMapIntensity = giOn ? 1.0 : 0;
+            m.needsUpdate = true;
+          }
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+      scene.background = prevBg;
+      if (scene.environment === envRT.texture) scene.environment = prevEnv;
+      scene.environmentIntensity = prevEnvInt;
+      envRT.dispose();
+      bakedTex?.dispose();
+      sceneTransient.roomColliderRoot = null;
+      sceneTransient.walkBounds = null;
+      sceneTransient.walkObstacles = [];
+    };
+  }, [gl, scene, materials]);
+
+  // Sync baked GI toggle
+  useEffect(() => {
+    for (const m of materials.lightmapped) {
+      if (m.lightMap) {
+        m.lightMapIntensity = bakedLighting ? 1.0 : 0;
+        m.needsUpdate = true;
+      }
+    }
+  }, [bakedLighting, materials]);
+
+  return (
+    <group ref={stageGroupRef} name="ProceduralBedroomStage" position={[0, FLOOR_Y, 0]}>
+      <primitive object={rootGroup} />
+      <pointLight
+        color="#ffe1b5"
+        intensity={6.2}
+        distance={7.2}
+        decay={2}
+        position={[0, BEDROOM_ROOM.height - 0.14, 0]}
+        castShadow={shadowSpec.enabled}
+        shadow-mapSize={[shadowSpec.mapSize, shadowSpec.mapSize]}
+        shadow-bias={-0.0007}
+        shadow-normalBias={0.025}
+      />
+      <pointLight color="#ffad58" intensity={3.4} distance={4.6} decay={2} position={[-1.8, 0.85, -1.74]} />
+      <pointLight color="#ffd09a" intensity={1.85} distance={3.2} decay={2} position={[1.94, 1.04, 0.04]} />
+      <pointLight color="#78aee8" intensity={0.42} distance={2.2} decay={2} position={[1.94, 1.04, -0.46]} />
+    </group>
+  );
+}
+
+/**
+ * Blender 5.3 Material Preview (`studio.exr`) look-alike stage for `/test`:
+ * - Clean neutral-grey Blender viewport background (`#3d3d3d`) + subtle floor grid
+ * - High-dynamic-range 360° studio softbox PMREM dome (overhead softbox, warm
+ *   front-right key panel, cool front-left fill panel, crisp rear rim strip,
+ *   neutral dark floor bounce) driving 100% of skin/hair/cloth shading.
+ */
+function BlenderMaterialPreviewStage() {
+  const { gl, scene } = useThree();
+
+  useEffect(() => {
+    const prevBg = scene.background;
+    const prevEnv = scene.environment;
+    const prevEnvInt = scene.environmentIntensity;
+
+    scene.background = new THREE.Color('#3d3d3d');
+
+    const pmrem = new THREE.PMREMGenerator(gl);
+    pmrem.compileEquirectangularShader();
+
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color('#8c9098');
+
+    const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+    const panelMats: THREE.MeshBasicMaterial[] = [];
+    const addPanel = (
+      hex: number,
+      intensity: number,
+      pos: [number, number, number],
+      scl: [number, number, number],
+      rot?: [number, number, number],
+    ) => {
+      const m = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(hex).multiplyScalar(intensity),
+      });
+      const mesh = new THREE.Mesh(boxGeo, m);
+      mesh.position.set(...pos);
+      mesh.scale.set(...scl);
+      if (rot) mesh.rotation.set(...rot);
+      envScene.add(mesh);
+      panelMats.push(m);
+    };
+
+    // Blender studio.exr-inspired 360° softbox dome (full bright diffuse irradiance + crisp speculars)
+    addPanel(0xfffaf4, 4.2, [0, 4.0, 0.5], [4.6, 0.05, 4.6]);                         // broad overhead softbox
+    addPanel(0xfff6ee, 5.5, [3.2, 1.8, 2.8], [2.8, 3.0, 0.05], [0, -0.7, 0]);         // warm-neutral front-right key
+    addPanel(0xe6f0ff, 3.2, [-3.4, 1.4, 2.2], [2.8, 2.6, 0.05], [0, 0.85, 0]);        // soft cool front-left fill
+    addPanel(0xffffff, 4.0, [-1.4, 2.2, -3.5], [3.4, 1.8, 0.05], [0, 0.35, 0]);       // rear hair/shoulder rim strip
+    addPanel(0xfff4e8, 2.4, [1.8, 2.0, -3.2], [2.4, 1.6, 0.05], [0, -0.45, 0]);       // secondary right rim
+    addPanel(0x9a9da4, 1.8, [0, -3.0, 0], [10, 0.05, 10]);                            // bright neutral grey studio bounce
+
+    const envRT = pmrem.fromScene(envScene, 0.035);
+    boxGeo.dispose();
+    for (const m of panelMats) m.dispose();
+    pmrem.dispose();
+
+    scene.environment = envRT.texture;
+    scene.environmentIntensity = 1.65;
+
+    return () => {
+      scene.background = prevBg;
+      if (scene.environment === envRT.texture) scene.environment = prevEnv;
+      scene.environmentIntensity = prevEnvInt;
+      envRT.dispose();
+    };
+  }, [gl, scene]);
+
+  return (
+    <group name="BlenderMaterialPreviewStage" position={[0, FLOOR_Y, 0]}>
+      <color attach="background" args={['#3d3d3d']} />
+      <hemisphereLight args={['#fffaf6', '#b8bcc4', 0.85]} />
+      <gridHelper args={[24, 24, '#565656', '#484848']} position={[0, 0.001, 0]} />
+    </group>
+  );
+}
+
 export function BackgroundStage({ mode }: BackgroundStageProps) {
   const { scene } = useThree();
 
   useEffect(() => {
     scene.fog = null;
-    scene.background = null;
+    if (mode !== 'blender-preview') {
+      scene.background = null;
+    }
     return () => {
       scene.background = null;
     };
-  }, [scene]);
+  }, [scene, mode]);
 
   return (
     <Suspense fallback={<StudioPool />}>
       {mode === 'snowberry-hall' ? (
         <SnowberryHallStage />
+      ) : mode === 'bedroom' ? (
+        <ProceduralBedroomStage />
+      ) : mode === 'blender-preview' ? (
+        <BlenderMaterialPreviewStage />
       ) : (
         <LoftApartmentStage />
       )}

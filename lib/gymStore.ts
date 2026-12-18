@@ -17,6 +17,7 @@ interface GymStore {
   activeStationId: string;
   doorOpen: boolean;
   walkMode: boolean;
+  pointerLocked: boolean;
   savedCameraFov: number | null;
   registerStations: (stations: GymStation[]) => void;
   setActiveStation: (id: string) => void;
@@ -24,6 +25,7 @@ interface GymStore {
   toggleDoor: () => void;
   setWalkMode: (on: boolean) => void;
   toggleWalkMode: () => void;
+  setPointerLocked: (locked: boolean) => void;
 }
 
 export const useGymStore = create<GymStore>()(
@@ -34,6 +36,7 @@ export const useGymStore = create<GymStore>()(
     // Free Walk is the default gameplay mode (HUB_GAME_MIGRATION_PLAN): the
     // creator HUD is now reached via the Backdrop E-interact, not shown on load.
     walkMode: true,
+    pointerLocked: false,
     savedCameraFov: null,
 
     registerStations: (stations) =>
@@ -49,7 +52,7 @@ export const useGymStore = create<GymStore>()(
       if (walkMode && savedCameraFov !== null) {
         useCharacter.getState().setCameraFov(savedCameraFov);
       }
-      set({ activeStationId: id, walkMode: false, savedCameraFov: null });
+      set({ activeStationId: id, walkMode: false, pointerLocked: false, savedCameraFov: null });
     },
     setDoorOpen: (open) => set({ doorOpen: open }),
     toggleDoor: () => set((s) => ({ doorOpen: !s.doorOpen })),
@@ -66,9 +69,11 @@ export const useGymStore = create<GymStore>()(
         if (cur.savedCameraFov !== null) {
           charStore.setCameraFov(cur.savedCameraFov);
         }
-        set({ walkMode: false, savedCameraFov: null });
+        set({ walkMode: false, pointerLocked: false, savedCameraFov: null });
       }
     },
     toggleWalkMode: () => get().setWalkMode(!get().walkMode),
+    setPointerLocked: (locked) =>
+      set((s) => (s.pointerLocked === locked ? s : { pointerLocked: locked })),
   })),
 );

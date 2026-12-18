@@ -298,7 +298,7 @@ export function PoseExportStepPanel({
           {/* Studio Lighting */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-label text-[13px] font-medium text-on-surface">Studio Lighting</span>
+              <span className="font-label text-[13px] font-medium text-on-surface">Lighting</span>
               <span className="font-mono text-[10px] text-primary">STUDIO KEY</span>
             </div>
 

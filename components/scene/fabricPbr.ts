@@ -109,10 +109,17 @@ export function applyFabricPbr(material: THREE.MeshPhysicalMaterial, name: strin
   const profile = detectFabricProfile(name);
   material.roughness = profile.roughness;
   material.metalness = profile.metalness;
-  material.sheen = profile.sheen;
+  material.sheen = Math.max(profile.sheen, 0.45);
   material.sheenColor.set(profile.sheenColor);
-  material.sheenRoughness = profile.sheenRoughness;
-  material.envMapIntensity = profile.metalness > 0.5 ? 1.0 : 0.28;
+  material.sheenRoughness = Math.min(profile.sheenRoughness, 0.65);
+  material.envMapIntensity = profile.metalness > 0.5 ? 1.0 : 0.8;
+  // Clamp overly crushed dark cloth albedos so black garments show real fabric folds
+  if (profile.metalness < 0.5) {
+    const luma = 0.2126 * material.color.r + 0.7152 * material.color.g + 0.0722 * material.color.b;
+    if (luma < 0.025) {
+      material.color.set('#1e1e24');
+    }
+  }
   if (profile.clearcoat !== undefined) {
     material.clearcoat = profile.clearcoat;
   }

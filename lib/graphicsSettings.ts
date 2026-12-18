@@ -61,7 +61,7 @@ export const GRAPHICS_PRESETS: Record<Exclude<GraphicsPreset, 'custom'>, Graphic
     renderScale: 1.25,
     shadowQuality: 'medium',
     anisotropy: 4,
-    roomPostFx: 'station',
+    roomPostFx: 'always',
     maxFps: 60,
     glassBlur: false,
     bakedLighting: true,

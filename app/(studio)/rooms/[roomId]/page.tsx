@@ -9,6 +9,7 @@ import type { BackgroundMode } from '@/lib/backgrounds';
 const ROOM_SLUG_TO_MODE: Record<string, BackgroundMode> = {
   snowberry: 'snowberry-hall',
   'snowberry-hall': 'snowberry-hall',
+  bedroom: 'bedroom',
 };
 
 export default function StandaloneRoomPage() {

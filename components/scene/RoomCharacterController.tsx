@@ -203,8 +203,12 @@ export function RoomCharacterController({
         bounds ? bounds.maxZ : halfExtent,
       );
 
-      // Push out of curtain / prop collision boxes along shortest XZ axis
+      // Push out of curtain / prop collision boxes along shortest XZ axis (respecting floor level)
+      const curElev = group.position.y - groundY;
       for (const obs of sceneTransient.walkObstacles) {
+        if (obs.minY !== undefined && obs.maxY !== undefined) {
+          if (curElev < obs.minY - 0.5 || curElev > obs.maxY) continue;
+        }
         if (nextX > obs.minX && nextX < obs.maxX && nextZ > obs.minZ && nextZ < obs.maxZ) {
           const penLeft = nextX - obs.minX;
           const penRight = obs.maxX - nextX;
@@ -221,6 +225,42 @@ export function RoomCharacterController({
       group.position.x = nextX;
       group.position.z = nextZ;
 
+      // Multi-level staircase & mezzanine vertical elevation
+      const surfaces = sceneTransient.walkSurfaces;
+      if (surfaces) {
+        let targetElev = surfaces.groundFloorY;
+        let matched = false;
+        for (const st of surfaces.staircases) {
+          if (nextX >= st.minX && nextX <= st.maxX && nextZ >= st.minZ && nextZ <= st.maxZ) {
+            const coord = st.axis === 'x' ? nextX : nextZ;
+            const span = st.endCoord - st.startCoord;
+            const t = span !== 0 ? THREE.MathUtils.clamp((coord - st.startCoord) / span, 0, 1) : 0;
+            const rampY = THREE.MathUtils.lerp(st.startY, st.endY, t);
+            if (Math.abs(rampY - curElev) <= 1.25) {
+              targetElev = rampY;
+              matched = true;
+              break;
+            }
+          }
+        }
+        if (!matched) {
+          for (const deck of surfaces.elevatedDecks) {
+            if (
+              nextX >= deck.minX &&
+              nextX <= deck.maxX &&
+              nextZ >= deck.minZ &&
+              nextZ <= deck.maxZ &&
+              curElev >= deck.y - 0.85
+            ) {
+              targetElev = deck.y;
+              matched = true;
+              break;
+            }
+          }
+        }
+        group.position.y = THREE.MathUtils.damp(group.position.y, groundY + targetElev, 14, dt);
+      }
+
       // Shortest-angle damped turn toward movement direction.
       const targetYaw = Math.atan2(moveVec.current.x, moveVec.current.z);
       let diff = targetYaw - yawRef.current;
@@ -230,7 +270,7 @@ export function RoomCharacterController({
       group.rotation.y = yawRef.current;
     }
 
-    playerPosRef.current.set(group.position.x, 0, group.position.z);
+    playerPosRef.current.set(group.position.x, group.position.y - groundY, group.position.z);
 
     // Proximity check against the active room's Customize interact point
     // (e.g. Studio Backdrop). Null when the room has none (e.g. Gym today).

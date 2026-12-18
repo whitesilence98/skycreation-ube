@@ -462,14 +462,16 @@ export function updateSkinGloss(
 ): void {
   updateSkinUniforms(mat, skinParamsFromGloss(skinGloss, sssStrength));
   const wet = Math.min(1, Math.max(0, wetness));
-  mat.roughness = skinRoughnessFromGloss(skinGloss) * (1 - 0.35 * wet);
+  const baseRough = THREE.MathUtils.clamp(skinRoughnessFromGloss(skinGloss), 0.38, 0.58);
+  mat.roughness = baseRough * (1 - 0.35 * wet);
+  mat.envMapIntensity = 1.0;
   if (mat instanceof THREE.MeshPhysicalMaterial) {
     mat.ior = 1.45;
     mat.specularIntensity = 1.0;
     mat.specularColor.set('#fff3ed');
-    mat.sheen = Math.max(sheen, 0.35);
-    mat.sheenColor.set('#ffd8c8');
-    mat.sheenRoughness = 0.55;
+    mat.sheen = Math.max(sheen, 0.42);
+    mat.sheenColor.set('#e59884');
+    mat.sheenRoughness = 0.62;
     mat.clearcoat = THREE.MathUtils.lerp(0.08, 0.95, wet);
     mat.clearcoatRoughness = THREE.MathUtils.lerp(0.45, 0.04, wet);
   }

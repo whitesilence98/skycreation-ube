@@ -47,6 +47,7 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
   const preview = useCharacter(s => s.previewMode);
   const studioPropsMode = useStudioRigStore(s => s.editMode);
   const walkMode = useGymStore(s => s.walkMode);
+  const pointerLocked = useGymStore(s => s.pointerLocked);
   const dialogueActive = useDialogueStore(s => s.active);
   const nearInteract = useInteractPrompt(s => s.near);
   const hideCreatorHud = preview || studioPropsMode || walkMode;
@@ -282,7 +283,7 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
           onClick={() => useCharacter.getState().setWorkspace(settingsOpen ? null : 'settings')}
           aria-label="Open settings"
           title="Settings"
-          className="pointer-events-auto fixed top-3 right-14 z-[60] h-8 px-2.5 rounded-sm bg-[#16171d]/80 hover:bg-[#22232c]/95 backdrop-blur-md border border-white/10 hover:border-[#dfba73]/50 text-[11px] tracking-wide text-white/90 flex items-center gap-1.5 shadow-lg transition-all cursor-pointer"
+          className="pointer-events-auto fixed top-3 right-3 z-[60] h-8 px-2.5 rounded-sm bg-[#16171d]/80 hover:bg-[#22232c]/95 backdrop-blur-md border border-white/10 hover:border-[#dfba73]/50 text-[11px] tracking-wide text-white/90 flex items-center gap-1.5 shadow-lg transition-all cursor-pointer"
         >
           <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-none stroke-current stroke-[1.8]" aria-hidden>
             <circle cx="12" cy="12" r="3" />
@@ -301,6 +302,11 @@ export function Hud({ manifest }: { manifest: Mo2Manifest | null }) {
         {!preview && !dialogueActive && nearInteract && (
           <div className="pointer-events-none fixed bottom-8 left-1/2 -translate-x-1/2 z-30 rounded-sm border border-[#dfba73]/50 bg-[#16171d]/90 px-4 py-2 text-xs text-[#eac87f] backdrop-blur-md shadow-lg">
             Press <kbd className="mx-1 rounded-sm bg-white/15 px-1.5 py-0.5 font-mono">E</kbd> to Customize
+          </div>
+        )}
+        {!preview && !pointerLocked && !settingsOpen && !dialogueActive && !nearInteract && (
+          <div className="pointer-events-none fixed bottom-4 left-1/2 -translate-x-1/2 z-20 rounded-sm border border-white/10 bg-[#16171d]/60 px-3 py-1 text-[11px] tracking-wide text-white/65 backdrop-blur-md">
+            Click to look · <kbd className="mx-0.5 rounded-xs bg-white/10 px-1 py-0.5 font-mono text-[10px]">Esc</kbd> for cursor
           </div>
         )}
       </div>

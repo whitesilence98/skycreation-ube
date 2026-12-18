@@ -8,6 +8,7 @@ import {
   useGraphicsSettings,
   type AnisotropyOption,
 } from '@/lib/graphicsSettings';
+import { useScene } from '@/lib/sceneStore';
 
 const TEXTURE_KEYS = [
   'map',
@@ -50,12 +51,12 @@ export function GraphicsRuntimeBridge() {
   const renderScale = useGraphicsSettings((s) => s.renderScale);
   const shadowQuality = useGraphicsSettings((s) => s.shadowQuality);
   const anisotropy = useGraphicsSettings((s) => s.anisotropy);
+  const activeRoomId = useScene((s) => s.activeRoomId);
   const prevSoftRef = useRef<boolean | null>(null);
 
   useEffect(() => {
-    const deviceDpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-    // Allow explicit scaling both below 1.0 (e.g. 0.85x) and up to the configured cap
-    const targetDpr = renderScale < 1 ? renderScale : Math.min(deviceDpr, renderScale);
+    // Apply configured render scale directly (0.75x..1.5x) so 125%/150% supersampling works on 1x displays too.
+    const targetDpr = Math.max(0.5, Math.min(1.5, renderScale));
     setDpr(targetDpr);
   }, [renderScale, setDpr]);
 
@@ -81,8 +82,11 @@ export function GraphicsRuntimeBridge() {
 
   useEffect(() => {
     const maxAniso = gl.capabilities.getMaxAnisotropy();
-    applyTextureAnisotropy(scene, anisotropy, maxAniso);
-  }, [gl, scene, anisotropy]);
+    const run = () => applyTextureAnisotropy(scene, anisotropy, maxAniso);
+    run();
+    const timer = window.setTimeout(run, 400);
+    return () => window.clearTimeout(timer);
+  }, [gl, scene, anisotropy, activeRoomId]);
 
   return null;
 }

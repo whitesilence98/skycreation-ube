@@ -9,7 +9,7 @@ export function FpsCounter() {
   return (
     <div
       aria-label="Frames per second"
-      className="fixed top-2 right-3 z-50 pointer-events-none select-none font-mono text-[11px] tabular-nums leading-none text-white/75 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]"
+      className="fixed top-2.5 left-1/2 -translate-x-1/2 z-50 pointer-events-none select-none font-mono text-3xl sm:text-4xl font-bold tabular-nums leading-none tracking-tight text-emerald-400 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]"
     >
       {fps}
     </div>

@@ -28,6 +28,37 @@ export interface WalkBox2D {
   maxX: number;
   minZ: number;
   maxZ: number;
+  minY?: number;
+  maxY?: number;
+}
+
+export interface StairRamp {
+  id: string;
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  axis: 'x' | 'z';
+  startCoord: number;
+  endCoord: number;
+  startY: number;
+  endY: number;
+}
+
+export interface ElevatedDeck {
+  id: string;
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  y: number;
+}
+
+export interface WalkSurfaces {
+  groundFloorY: number;
+  mezzanineFloorY: number;
+  staircases: StairRamp[];
+  elevatedDecks: ElevatedDeck[];
 }
 
 export interface SceneTransient {
@@ -52,6 +83,8 @@ export interface SceneTransient {
   walkBounds: WalkBox2D | null;
   /** Obstacle XZ AABBs (e.g. Studio curtains) that push the player out cleanly. */
   walkObstacles: WalkBox2D[];
+  /** Multi-level staircase ramps & elevated mezzanine decks for vertical walking. */
+  walkSurfaces: WalkSurfaces | null;
 }
 
 export const sceneTransient: SceneTransient = {
@@ -65,6 +98,7 @@ export const sceneTransient: SceneTransient = {
   roomColliderRoot: null,
   walkBounds: null,
   walkObstacles: [],
+  walkSurfaces: null,
 };
 
 export function resetSceneTransient(): void {
@@ -80,6 +114,7 @@ export function resetSceneTransient(): void {
   sceneTransient.roomColliderRoot = null;
   sceneTransient.walkBounds = null;
   sceneTransient.walkObstacles = [];
+  sceneTransient.walkSurfaces = null;
 }
 
 export interface SceneState {

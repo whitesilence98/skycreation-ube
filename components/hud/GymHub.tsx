@@ -36,8 +36,14 @@ export function GymHub() {
     };
   }, [open]);
 
-  const isSnowberry = backgroundMode === 'snowberry-hall';
-  const activeLabel = isSnowberry ? 'Snowberry Hall' : 'Loft Apartment';
+  const activeLabel =
+    backgroundMode === 'snowberry-hall'
+      ? 'Snowberry Hall'
+      : backgroundMode === 'bedroom'
+        ? 'Cozy Bedroom'
+        : backgroundMode === 'blender-preview'
+          ? 'Blender Preview'
+          : 'Loft Apartment';
 
   return (
     <div
@@ -91,6 +97,7 @@ export function GymHub() {
             [
               { id: 'loft', label: 'Loft Apartment', href: '/loft' },
               { id: 'snowberry-hall', label: 'Snowberry Hall', href: '/rooms/snowberry' },
+              { id: 'bedroom', label: 'Cozy Bedroom', href: '/rooms/bedroom' },
             ] as const
           ).map((room) => {
             const active = backgroundMode === room.id;

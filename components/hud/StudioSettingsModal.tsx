@@ -34,7 +34,7 @@ interface StudioSettingsModalProps {
 
 const NAV_TABS: ReadonlyArray<{ id: SettingsTabId; label: string }> = [
   { id: 'graphics', label: 'Graphics & Render' },
-  { id: 'lighting', label: 'Studio Lighting' },
+  { id: 'lighting', label: 'Lighting' },
   { id: 'enb', label: 'ENB' },
   { id: 'reshade', label: 'ReShade' },
   { id: 'camera', label: 'Camera & Orbit' },

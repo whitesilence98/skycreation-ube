@@ -8,6 +8,8 @@
 export const BACKGROUND_MODES = [
   'loft',
   'snowberry-hall',
+  'bedroom',
+  'blender-preview',
 ] as const;
 
 export type BackgroundMode = (typeof BACKGROUND_MODES)[number];
@@ -34,5 +36,19 @@ export const BACKGROUND_PRESETS: readonly BackgroundPresetSpec[] = [
     sub: 'BAKED',
     description: 'Lighter baked salon & gallery hall for free-walk exploration',
     swatch: 'linear-gradient(135deg, #4b5663 0%, #171b21 100%)',
+  },
+  {
+    id: 'bedroom',
+    label: 'Cozy Bedroom',
+    sub: 'RUST GI',
+    description: 'Procedural evening bedroom with Rust path-traced HDR lightmap',
+    swatch: 'linear-gradient(135deg, #d8a468 0%, #242938 100%)',
+  },
+  {
+    id: 'blender-preview',
+    label: 'Blender Preview',
+    sub: 'TEST',
+    description: 'Pure 360° Blender studio.exr-style HDRI + AgX tone mapping test stage',
+    swatch: 'linear-gradient(135deg, #686b72 0%, #3a3c40 100%)',
   },
 ] as const;

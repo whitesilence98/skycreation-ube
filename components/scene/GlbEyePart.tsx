@@ -184,13 +184,13 @@ ${shader.fragmentShader}`;
             opacity: 1.0,
             blending: THREE.AdditiveBlending,
             depthWrite: false,
-            roughness: 0.01,
+            roughness: 0.04,
             metalness: 0.0,
             ior: 1.45,
             specularIntensity: 1.0,
             clearcoat: 1.0,
-            clearcoatRoughness: 0.01,
-            envMapIntensity: 0.85,
+            clearcoatRoughness: 0.03,
+            envMapIntensity: 1.8,
           });
           corneaMats.push(corneaMat);
           obj.material = corneaMat;
@@ -277,8 +277,8 @@ ${shader.fragmentShader}`;
             ior: 1.45,
             specularIntensity: 1.0,
             clearcoat: 1.0,
-            clearcoatRoughness: 0.02,
-            envMapIntensity: 1.15,
+            clearcoatRoughness: 0.03,
+            envMapIntensity: 1.8,
           });
           phys.onBeforeCompile = makeDavletIrisPatch(isLeft ? irisUniformsL : irisUniformsR);
           phys.customProgramCacheKey = () => 'glbEyeIris-davlet-v4';
